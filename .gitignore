@@ -1,0 +1,10 @@
+# The owner's photos and the raw Planner 5D web save stay on the Mac only
+房子外觀/
+既有區域/
+既有物件/
+買現成/
+找圖用/
+Planner 5D_files/
+*.heic
+*.HEIC
+.DS_Store
