@@ -1342,23 +1342,28 @@ function d3Divider(g, steps = [3, 2, 1], O) {
 }
 // Entry along the garage's east wall: coat cupboard only for clothes (to the ceiling), then a padded bench with closed storage and a low cupboard by the door.
 // Local x runs north -> south. Cupboard doors are a separate piece, so hiding them shows the inside
-const COAT = { a: -153, t: -41, H: 225, D: 60, TW: 40, TH: 88, NI: { y0: 44, y1: 76, d: 20, w: 50 } };   // TW/TH: one-column helmet cabinet under the window sill (90); NI: display niche in the living-room side                     // 225 high, the same as the entry screen beside it: the two read as one L                     // starts 14 cm further toward the door so the entry screen can sit against its side; the bench is 138
+const COAT = { a: -153, t: -41, H: 225, D: 60, TW: 40, TH: 88, NI: { y0: 100, y1: 220, d: 20, w: 50 } };   // TW/TH: one-column helmet cabinet under the window sill (90); NI: display niche in the living-room side                     // 225 high, the same as the entry screen beside it: the two read as one L                     // starts 14 cm further toward the door so the entry screen can sit against its side; the bench is 138
 function d3Entry(g) {
   const oak = D3.oak(), b = 97, back = -30, { a, t, H, D, TW, TH, NI } = COAT, tb = t + TW, e = b, d = D, z = back + d / 2, p = D3.paint(), w0 = t - a, m = (a + t) / 2;
   // Low part: oak shoe boards at 3 / 21.6 / 40.2, level with the entry screen's box; its east end opens into this cabinet's front, so the two lower tiers are one L
-  B(g, w0 - 4, 3, D - 6, D3.dark(), m, 0, -3); B(g, w0, H - 3, 1.5, p, m, 3, back + .8); B(g, w0 - NI.d, 2, D - 2, p, m + NI.d / 2, 62, -1); B(g, w0, 2, D - 2, p, m, H - 2, -1);
+  B(g, w0 - 4, 3, D - 6, D3.dark(), m, 0, -3); B(g, w0, H - 3, 1.5, p, m, 3, back + .8); B(g, w0, 2, D - 2, p, m, 62, -1); B(g, w0, 2, D - 2, p, m, H - 2, -1);
   // living-room side (north): closed down to the floor, with a teak-lined niche (50 wide, 32 high, 20 deep) for small things, lit from above
   B(g, 1.8, NI.y0 - 3, D - 2, p, a + .8, 3, -1); B(g, 1.8, H - NI.y1, D - 2, p, a + .8, NI.y1, -1); B(g, 1.8, NI.y1 - NI.y0, 5, p, a + .8, NI.y0, -27.5); B(g, 1.8, NI.y1 - NI.y0, 3, p, a + .8, NI.y0, 26.5);
-  { const xm = a + 1.7 + (NI.d - 1.7) / 2, dd = NI.d - 1.7; TB(g, 1.2, NI.y1 - NI.y0, NI.w, oak, a + NI.d - .6, NI.y0, 0); TB(g, dd, 1.8, NI.w + 3.6, oak, xm, NI.y0 - 1.8, 0); TB(g, dd, 1.8, NI.w + 3.6, oak, xm, NI.y1, 0);
+  { const xm = a + 1.7 + (NI.d - 1.7) / 2, dd = NI.d - 1.7; TB(g, 1.2, NI.y1 - NI.y0, NI.w, oak, a + NI.d + .6, NI.y0, 0); TB(g, dd, 1.8, NI.w + 3.6, oak, xm, NI.y0 - 1.8, 0); TB(g, dd, 1.8, NI.w + 3.6, oak, xm, NI.y1, 0);
     for (const sz of [-1, 1]) TB(g, dd, NI.y1 - NI.y0, 1.8, oak, xm, NI.y0, sz * (NI.w / 2 + .9)); B(g, 1, .6, NI.w - 4, D3.led(), a + 4, NI.y1 - .6, 0);
-    P(g, new THREE.LatheGeometry([[.2, 0], [4, 1], [4.6, 7], [2.2, 15], [2.8, 18]].map(v => new THREE.Vector2(...v)), 20), mat('#b5674a', { roughness: .35, side: THREE.DoubleSide }), a + 10, NI.y0, -13);
-    B(g, 1.4, 16, 12, D3.ink(), a + 13, NI.y0, 4); B(g, .3, 12.5, 9, '#e8e2d4', a + 12.2, NI.y0 + 1.8, 4); const q = new THREE.Group(); q.position.set(a + 10, NI.y0, 16); plant(q, 12, 12, 18, '#efece6', 9); g.add(q); } B(g, 1.8, H - 3, D - 2, p, t - .8, 3, -1); B(g, 1.8, H - 64, D - 2, p, m, 64, -1);
-  openShoes(g, a + .1, t, 3, D, 2, 18.6, NI.d);                                                      // three open tiers: the lower two continue into the screen's box
-  TB(g, w0 - 3, 2, D - 5, oak, m, 190, -1);                                                                   // hat shelf, bag shelf (cupboard 192..225)
+    for (const y of [NI.y0 + 28, NI.y0 + 58, NI.y0 + 88]) TB(g, dd, 2, NI.w, oak, xm, y, 0);   // three teak shelves: four levels of 30, like the tall cabinet's old recess
+    const brass = mat('#c2a060', { roughness: .3, metalness: .2 }), vase = (y, z, h, c) => P(g, new THREE.LatheGeometry([[.2, 0], [.33, .3], [.3, .62], [.12, .86], [.16, 1]].map(v => new THREE.Vector2(v[0] * h, v[1] * h)), 20), mat(c, { roughness: .4, side: THREE.DoubleSide }), a + 10, y, z);
+    const frame = (y, z, h, w) => { B(g, 1.4, h, w, D3.ink(), a + 13, y, z); B(g, .3, h - 3.5, w - 3, '#e8e2d4', a + 12.2, y + 1.8, z); }, pot = (y, z, h, seed) => { const q = new THREE.Group(); q.position.set(a + 10, y, z); plant(q, 12, 12, h, '#efece6', seed); g.add(q); };
+    pot(NI.y0, -14, 20, 9); frame(NI.y0, 8, 16, 12);
+    vase(NI.y0 + 30, -14, 18, '#b5674a'); vase(NI.y0 + 30, -4, 12, '#e4dccb'); frame(NI.y0 + 30, 12, 14, 18);
+    for (const z of [-12, -3]) { B(g, 1, 14, 3.2, '#a8452f', a + 12, NI.y0 + 68, z); P(g, new THREE.CylinderGeometry(4, 4, .8, 24), brass, a + 12.6, NI.y0 + 66, z).rotation.z = Math.PI / 2; } frame(NI.y0 + 60, 12, 15, 20);   // medals
+    B(g, 10, 2, 10, mat('#2b2b2b'), a + 10, NI.y0 + 90, -12); B(g, 3, 16, 3, brass, a + 10, NI.y0 + 92, -12); B(g, 10, 3, 7, brass, a + 10, NI.y0 + 108, -12); pot(NI.y0 + 90, 12, 20, 11); } B(g, 1.8, H - 3, D - 2, p, t - .8, 3, -1); B(g, 1.8, H - 64, D - 2, p, m, 64, -1);
+  openShoes(g, a + .1, t, 3, D, 2, 18.6);                                                      // three open tiers: the lower two continue into the screen's box
+  TB(g, w0 - 3 - NI.d, 2, D - 5, oak, m + NI.d / 2, 190, -1);                                                                   // hat shelf, bag shelf (cupboard 192..225)
   const coats = ['#2d3a4a', '#7a5c3e', '#9b9b95', '#b5674a', '#5d6b57', '#3e2f2a', '#c9b38c', '#48545c'];
   for (const s of [0, 1]) {
-    const x0 = a + 3 + s * w0 / 2, r = Cyl(g, 1.3, 1.3, w0 / 2 - 5, mat('#c9cdd1', { roughness: .3 }), 0, 0, 0, 10); r.rotation.z = Math.PI / 2; r.position.set(x0 + w0 / 4 - 2, 182, 0);
-    for (let k = 0; k < 8; k++) { const h = 70 + (k * 37 % 5) * 11, c = mat(coats[(k + s * 3) % 8], { roughness: .95 }); B(g, 4.2, h, 44, c, x0 + 5 + k * 6, 178 - h, 0, 2); }   // coats end above the 58 shelf
+    const x0 = s ? a + 3 + w0 / 2 : a + 3 + NI.d, rl = s ? w0 / 2 - 5 : w0 / 2 - 5 - NI.d, r = Cyl(g, 1.3, 1.3, rl, mat('#c9cdd1', { roughness: .3 }), 0, 0, 0, 10); r.rotation.z = Math.PI / 2; r.position.set(x0 + rl / 2 - .5, 182, 0);
+    for (let k = 0; k < (s ? 8 : 5); k++) { const h = 70 + (k * 37 % 5) * 11, c = mat(coats[(k + s * 3) % 8], { roughness: .95 }); B(g, 4.2, h, 44, c, x0 + 5 + k * 6, 178 - h, 0, 2); }   // coats end above the 58 shelf
     if (s === 0) B(g, 40, 24, 34, D3.linen(), x0 + 25, 192, -2, 1);   // the south half of the top cupboard holds three helmets
   }
   // helmet column (40 wide, 88 high, under the window sill) between wardrobe and bench: below it, the bench's low cupboard runs on (four equal doors under both); a teak
@@ -1515,21 +1520,18 @@ function oldGreyCabinet(g) {                           // the door is on the nar
 // Owner's final take: the turned wood cabinet stands inside the tall cabinet's lower part, so the tall cabinet is as deep as the wood cabinet is long (82).
 // Lower part, 106 high (1 cm over the wood cabinet so it slides in): wood cabinet (doors to the living room, that side open) beside the grey unit (door to the garage, a shallow drawer above it).
 // Front of the lower part: a false drawer and false door over the wood cabinet's side, matching the drawer and grey door beside them. Four doors above
-const TALL2 = { W: 90.2, D: 85, H: 250, low: 106, wood: 39.4, niche: { y0: 126, y1: 246, d: 25 } }, RUN2 = { W: 186.8, fill: 10.8 };
+const TALL2 = { W: 90.2, D: 85, H: 250, low: 106, wood: 39.4 }, RUN2 = { W: 186.8, fill: 10.8 };
 function d3TallWood(g) {                               // local +x points north (toward the living room)
   const { W, D, H, low, wood } = TALL2, p = D3.paint(), f = D / 2, a = W / 2, xd = a - 1.8 - wood - .9, gx0 = -a + 1.8, gx1 = xd - .9;
-  const N = TALL2.niche;                                                                     // display recess in the living-room side: cabinet-coloured box, wood shelves
-  B(g, 1.8, H, D, p, -a + .9, 0, 0); B(g, 1.8, N.y0 - low, D, p, a - .9, low, 0); B(g, 1.8, H - N.y1, D, p, a - .9, N.y1, 0); B(g, 1.8, low, D, p, xd, 0, 0);
-  B(g, 1.6, N.y1 - N.y0, D - 1.8, p, a - N.d - .8, N.y0, -.9); B(g, N.d, 1.8, D - 1.8, p, a - N.d / 2, N.y1 - 1.8, -.9);   // recess back and top, both to the front face: nothing in front of the shelves
-  B(g, .8, .6, D - 12, D3.led(), a - 5, N.y1 - 2.4, -1.5); B(g, W, 1.8, D, p, 0, H - 1.8, 0); B(g, W - 1.8, 2.5, D, p, -.9, low, 0);
+  // the north side (toward the living room) is one plain panel above the wood cabinet: the calligraphy hangs there
+  B(g, 1.8, H, D, p, -a + .9, 0, 0); B(g, 1.8, H - low, D, p, a - .9, low, 0); B(g, 1.8, low, D, p, xd, 0, 0);
+  B(g, W, 1.8, D, p, 0, H - 1.8, 0); B(g, W - 1.8, 2.5, D, p, -.9, low, 0);
   B(g, gx1 - gx0, 2, D, p, (gx0 + gx1) / 2, OLD_GREY.H + .3, 0); B(g, gx1 - gx0 - .7, low - OLD_GREY.H - 2.7, 1.8, p, (gx0 + gx1) / 2, OLD_GREY.H + 2.6, f - .9, .3); B(g, 12, .8, .8, D3.dark(), (gx0 + gx1) / 2, low - 8, f + .3);   // shallow drawer over the grey unit
   { const x = (xd + a) / 2, w = a - xd - 2.7, gh = OLD_GREY.H;                                                                                          // look-alike front over the wood cabinet's side: a false drawer level with the real one, a false door below
     B(g, w, gh + 1.6, 1.8, p, x, .5, f - .9, .3); for (let r = 0; r < 4; r++) B(g, 14, .7, .3, D3.dark(), x, 74 - r * 2.4, f + .05);
     B(g, w, low - gh - 2.7, 1.8, p, x, gh + 2.6, f - .9, .3); B(g, 12, .8, .8, D3.dark(), x, low - 8, f + .3); }
-  B(g, W - 3.6 - N.d, H - low - 4.3, D - 2, D3.gap(), -N.d / 2, low + 2.5, -1); B(g, N.d, N.y0 - low - 2.5, D - 2, D3.gap(), a - N.d / 2 - 1, low + 2.5, -1); B(g, N.d, H - N.y1 - 1.8, D - 2, D3.gap(), a - N.d / 2 - 1, N.y1, -1);   // cupboard inside, clear of the recess
-  const xr = a - N.d - 1.6;                                                                  // doors stop at the recess wall, so the shelves show from the front too
-  d3Doors(g, -a, xr, low + 2.5, 178, f, 2); d3Doors(g, -a, xr, 178, H, f, 2);
-  B(g, a - xr - .7, N.y0 - low - 2.85, 1.8, p, (xr + a) / 2, low + 2.85, f - .9, .3); B(g, a - xr - .7, H - N.y1 - .35, 1.8, p, (xr + a) / 2, N.y1, f - .9, .3);   // fixed fronts below and above the recess
+  B(g, W - 3.6, H - low - 4.3, D - 2, D3.gap(), 0, low + 2.5, -1);
+  d3Doors(g, -a, a, low + 2.5, 178, f, 2); d3Doors(g, -a, a, 178, H, f, 2);
 }
 function d3SideShelves(g) {                            // four oak shelves in a recess on the tall cabinet's living-room side, above the wood cabinet: medals, photos, small plants
   const oak = D3.oak(), L = 83, d = 24, ys = [126, 156, 186, 216], brass = mat('#c2a060', { roughness: .3, metalness: .2 });   // inside the recess (local -z is into the cabinet)
@@ -2720,8 +2722,8 @@ function buildVersion(v) {
       ['系統櫃・電視牆（高櫃 82.5＋矮櫃 228）', '高 255・高櫃 82.5 寬・展示格 38・懸空矮櫃 228・鋼琴塞隔間時：靠隔間那扇下門固定，下層兩格內部打通從另一扇門伸手拿', -178, 168, W90, b => d3TvWall(b, 'mid')],
       ['電視旁開放櫃側板', '35 × 155 cm', -178, 168, W90, d3TvSide],                           // the TV wall stops 0.3 cm short of the divider
       ['系統櫃・外套櫃＋穿鞋椅', '高櫃 112 × 60 × 225 cm（跟玄關隔屏接成 L，北邊 15 cm 固定板）・安全帽櫃 40 × 60 × 88（窗台以下；下面有門、上面一格放 2 全罩，另外 3 頂在衣櫃最上層）・長椅 50 × 60 × 44 cm（一格、鐵層板可拆）', 166, 540.3, -W90, d3Entry], ['系統櫃・外套櫃＋穿鞋椅門片（隱藏可看裡面）', '衣櫃 112 × 225 cm・下方矮櫃 4 片（安全帽格＋長椅下）', 166, 540.3, -W90, d3CoatDoors],
-      ['系統櫃・工具高櫃（下層嵌實木櫃＋灰櫃，上四門）', '90.2 × 85 × 250 cm・下層 106 cm 高・上段放工地圖', -153.5, 493.1, W90, d3TallWood],
-      ['舊實木鞋櫃（沿用・轉 90 度，門朝客廳）', '81.5 × 39 × 105 cm', -155.25, 469.5, Math.PI, oldWoodCabinet], ['高櫃側面內嵌展示格（4 層）', '83 × 24 深 × 120 cm・4 層', -153.5, 448, Math.PI, d3SideShelves], ['舊灰色系統櫃（沿用・在高櫃下層）', '45 × 66 × 83 cm', -145.5, 513.7, W90, oldGreyCabinet],
+      ['系統櫃・工具高櫃（下層嵌實木櫃＋灰櫃，上四門）', '90.2 × 85 × 250 cm・下層 106 cm 高・上段放工地圖・朝客廳那面掛鶴衝天', -153.5, 493.1, W90, d3TallWood],
+      ['舊實木鞋櫃（沿用・轉 90 度，門朝客廳）', '81.5 × 39 × 105 cm', -155.25, 469.5, Math.PI, oldWoodCabinet], ['舊灰色系統櫃（沿用・在高櫃下層）', '45 × 66 × 83 cm', -145.5, 513.7, W90, oldGreyCabinet],
       ['系統櫃・重機器下櫃（落地、金屬層板可調）', '186.8 × 45 × 88 cm・兩格，每格 0～1 片鐵層板（可拆，5 cm 一段調高）', -173.5, 631.6, W90, d3RunHeavy], ['系統櫃・重機器下櫃門片（隱藏可看裡面）', '186.8 × 88 cm・4 片，每格一組對開', -173.5, 631.6, W90, d3RunHeavyDoors],
       ['系統櫃・洞洞板工具牆', '176 × 22 × 162 cm', -185, 636.5, W90, b => d3PegWall(b)], ['系統櫃・木直條滑門', '176 × 162 cm', -185, 636.5, W90, d3PegDoors],
     ]);
@@ -2767,7 +2769,7 @@ function buildVersion(v) {
     at('掛畫・山水布（沿用）', '48 × 54 cm（實測）・黑色上下桿・掛在外套櫃面向大門那側', 166, 500.7, 0, up(126, b => d3ClothScroll(b, 'fuji', 48, 54)));   // fills the 60 cm face; the first thing seen from the front door
     at('掛畫・涵碧樓花（沿用）', '26.5 × 36 cm（實測）・金色木框・位置未定', 166, 501.9, 0, up(132, b => d3Framed(b, 'cosmos', 26.5, 36))).userData.startHidden = true;   // replaced here by the cloth landscape; kept in the hidden list
     // on the coat cabinet's living-room side, above the niche: the calligraphy 鶴衝天 (hidden when the piano stands against this side)
-    pm(at('掛畫・鶴衝天（沿用）', '約 28 × 90 cm・掛在外套櫃面向客廳那側', 166, 385.35, Math.PI, up(108, d3Crane)), ['lsofa', 'wsofa', 'no', 'divider', 'wall']);
+    at('掛畫・鶴衝天（沿用）', '約 28 × 90 cm・掛在工具高櫃面向客廳那側，實木鞋櫃上方', -153.5, 447.4, Math.PI, up(120, d3Crane));
     pm(at('鋼琴（推進隔間櫃下方開口）', '152 × 60 × 125 cm・琴身退到電視牆高櫃後面，琴鍵凸出', -80.2, -43, 0, d3PianoPlain), ['divider']).userData.piano = 'divider';
     for (const c of g.children) if (/^(升降桌|辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name || '')) c.userData.pianoDz = { ...(c.userData.pianoDz || {}), divider: -10 };   // the deeper piano section pushes the desks 10 cm back
     for (const c of g.children) { if (/^系統櫃・隔間（/.test(c.userData.name || '')) pm(c, /塞鋼琴/.test(c.userData.name) ? ['divider'] : ['screen', 'wall', 'no', 'lsofa', 'wsofa']); }   // the step choice applies when the piano is not in the divider
@@ -3382,8 +3384,8 @@ function dDrawer(g, list, x0, x1, y0, y1, zf, depth, label, opt = {}) {
 // south of it the heavy run (186.8 x 45 x 88) under a teak counter, and above that the pegboard wall behind two sliding slat panels
 function toolWallDetail() {
   const g = new THREE.Group(), stuff = new THREE.Group(), doors = [], oak = D3.oak(), p = D3.paint(), { T, BK, DR } = DT;
-  const { W, D, H, low, wood } = TALL2, N = TALL2.niche, a = W / 2, zb = -D / 2, zf = D / 2 - DR, CD = zf - zb, zc = (zb + zf) / 2;
-  const xd = a - T - wood - .9, xr = a - N.d - 1.6, up = low + 2.5, mid = 178, gx0 = -a + T, gx1 = xd - .9;
+  const { W, D, H, low, wood } = TALL2, a = W / 2, zb = -D / 2, zf = D / 2 - DR, CD = zf - zb, zc = (zb + zf) / 2;
+  const xd = a - T - wood - .9, xr = a - T, up = low + 2.5, mid = 178, gx0 = -a + T, gx1 = xd - .9;
   // A: lower box 0..108.5, no bottom board: the old cabinets stand on the floor
   dBoard(g, T, up, CD, p, -a + T / 2, 0, zc); dBoard(g, T, low, CD, p, xd, 0, zc); dBoard(g, W - T, 2.5, CD, p, (-a + T + a) / 2, low, zc);
   B(g, 1.5, 3, 34, metalM(), a - .75, low - 3, zb + BK + 17);                                                     // wall bracket under the open north end
@@ -3393,27 +3395,19 @@ function toolWallDetail() {
   { const x = (xd + a) / 2, w = a - xd - 2.7, gh = OLD_GREY.H; B(g, w, gh + 1.6, DR, p, x, .5, zf + DR / 2, .3); for (let r = 0; r < 4; r++) B(g, 14, .7, .3, D3.dark(), x, 74 - r * 2.4, zf + DR + .05);
     B(g, w, low - gh - 2.7, DR, p, x, gh + 2.6, zf + DR / 2, .3); B(g, 12, .8, .8, D3.dark(), x, low - 8, zf + DR + .4); }       // fixed look-alike drawer and door over the wood cabinet's side
   // B, C: upper box 108.5..250 (its own carcass: 141.5 high sides fit a 244 board); the display recess opens to the north
-  dBoard(g, T, H - up, CD, p, -a + T / 2, up, zc); dBoard(g, T, N.y0 - up, CD, p, a - T / 2, up, zc); dBoard(g, T, H - N.y1, CD, p, a - T / 2, N.y1, zc);
+  dBoard(g, T, H - up, CD, p, -a + T / 2, up, zc); dBoard(g, T, H - up, CD, p, a - T / 2, up, zc);
   dBoard(g, W - 2 * T, T, CD - BK, p, 0, up, zc + BK / 2); dBoard(g, W - 2 * T, T, CD - BK, p, 0, H - T, zc + BK / 2); dBoard(g, W - 2 * T, H - up - 2 * T, BK, p, 0, up + T, zb + BK / 2);
-  dBoard(g, 1.6, H - up - 2 * T, CD - BK, p, xr + .8, up + T, zc + BK / 2);                                // partition: closed part | recess
-  dBoard(g, W - 2 * T - (a - xr), T, CD - BK, p, (-a + T + xr) / 2, mid - T, zc + BK / 2);                     // fixed shelf on the door line
+  dBoard(g, xr + a - T, T, CD - BK, p, (-a + T + xr) / 2, mid - T, zc + BK / 2);                     // fixed shelf on the door line
   const inn = { x0: -a + T, x1: xr, zb: zb + BK, zf };
   // drawings, 110.3..176.2: books stand record-bin style (60 x 42, covers to the door), rolls stand on end in a 16 cm slot
-  const xb = -a + T + 44; dBoard(g, T, mid - T - up - T, CD - BK, p, xb + .9, up + T, zc + BK / 2);
-  { const cols = ['#1f3b63', '#2b2b2b', '#7a2e2e', '#3d5a40', '#c9c3b6', '#5f6f7a', '#8a6a3a'], r = rng(17); let z = zf - 2;
-    for (let k = 0; k < 19; k++) { const th = 2 + r() * 3.4; B(stuff, 42, 60, th, cols[k % 7], (-a + T + xb) / 2, up + T, z - th / 2, .4); z -= th + .3; }
-    for (let i = 0; i < 2; i++) for (let k = 0; k < 10; k++) Cyl(stuff, 3.2, 3.2, 60, k % 2 ? '#e9e4d8' : '#d8cfbd', xb + T + 3.2 + i * 6.5, up + T, zf - 5 - k * 7.4, 14); }
+  const xb = -a + T + 43; dBoard(g, T, mid - T - up - T, CD - BK, p, xb + .9, up + T, zc + BK / 2);   // 43 for the 42-wide books; the divider stays clear of the door latches
+  { const cols = ['#1f3b63', '#2b2b2b', '#7a2e2e', '#3d5a40', '#c9c3b6', '#5f6f7a', '#8a6a3a'], r = rng(17); let z = zf - 7;                                                   // start behind the hinge plates
+    for (let k = 0; k < 18; k++) { const th = 2 + r() * 3.4; B(stuff, 42, 60, th, cols[k % 7], (-a + T + xb) / 2, up + T, z - th / 2, .4); z -= th + .3; }
+    for (let i = 0; i < 5; i++) for (let k = 0; k < 6; k++) Cyl(stuff, 3.2, 3.2, 60, (i + k) % 2 ? '#e9e4d8' : '#d8cfbd', xb + T + 3.4 + i * 7.6, up + T, zf - 5 - k * 7.4, 14); }
   dShelf(g, inn, 214, false, -a + T, xr);                                                                    // C: little-used things and gifts
   for (const [x, y] of [[-30, mid], [2, mid], [-26, 214 + T]]) B(stuff, 26, 22, 30, ['#d8d2c4', '#b5674a', '#e8e2d4'][Math.abs(x) % 3], x, y, -6, 1);
-  // D: display recess toward the living room, 120 high x 25 deep, teak, lit from the top
-  TB(g, a - T - xr - 1.6, T, CD - BK, oak, (xr + 1.6 + a - T) / 2, N.y0 - T, zc + BK / 2); TB(g, a - T - xr - 1.6, T, CD - BK, oak, (xr + 1.6 + a - T) / 2, N.y1 - T, zc + BK / 2);
-  for (const y of [156, 186, 216]) TB(g, a - xr - 1.6, 2.5, CD - BK, oak, (xr + 1.6 + a) / 2, y, zc + BK / 2);
-  B(g, 1, .6, CD - 8, D3.led(), xr + 5, N.y1 - T - .6, zc);
-  for (const [y, z, c] of [[N.y0, -20, '#b5674a'], [156 + 2.5, 10, '#2b2b2b'], [186 + 2.5, -10, '#c2a060'], [216 + 2.5, 15, '#8a9680']]) B(stuff, 10, 14, 10, c, (xr + a) / 2 + 2, y, z, 1);
   // doors: two rows of two over the closed part (push latches, no handles); fixed fronts under and over the recess
-  const m = (-a + xr) / 2;
-  for (const [y0, y1, part, t] of [[up, mid, 'B', '圖'], [mid, H, 'C', '頂']]) { dDoor(g, doors, -a, m, y0, y1, zf, 'L', `高櫃${t}左`, { part }); dDoor(g, doors, m, xr, y0, y1, zf, 'R', `高櫃${t}右`, { part }); }
-  B(g, a - xr - .7, N.y0 - up - .7, DR, p, (xr + a) / 2, up + .35, zf + DR / 2, .3); B(g, a - xr - .7, H - N.y1 - .7, DR, p, (xr + a) / 2, N.y1 + .35, zf + DR / 2, .3);
+  for (const [y0, y1, part, t] of [[up, mid, 'B', '圖'], [mid, H, 'C', '頂']]) { dDoor(g, doors, -a, 0, y0, y1, zf, 'L', `高櫃${t}左`, { part }); dDoor(g, doors, 0, a, y0, y1, zf, 'R', `高櫃${t}右`, { part }); }
 
   // E: heavy run south of the tall cabinet: no plinth, no bottom board, slotted steel posts, lift-out shelves, teak counter
   const R = RUN, RW = RUN2.W, r1 = -a, r0 = r1 - RW, rm = (r0 + r1) / 2, rzf = zb + R.D - DR, rzc = (zb + rzf) / 2, hb = R.H - R.top;
@@ -3443,10 +3437,9 @@ function toolWallDetail() {
   const parts = [
     { key: 'A', name: '高櫃下段（嵌兩個舊櫃）', dim: '90.2 × 108.5 × 85', box: [-a, 0, zb, a, up, zf + DR],
       text: '沒有底板，舊櫃直接站在地上。左：灰櫃（沿用）門朝玄關，上面加一個淺抽屜。右：實木鞋櫃（沿用）轉 90°，門朝客廳，從北側推進去（高 105，開口 106）。正面的假抽屜、假門固定，遮住實木櫃側面。' },
-    { key: 'B', name: '高櫃上段・工地圖', dim: '62 × 66 × 80 內', box: [-a, up, zb, xr, mid, zf + DR],
-      text: '圖本（60 × 42）像唱片架立著放，封面朝門，約 20 本，從前面往後翻。右邊 16 cm 窄格放圖捲直立，約 20 卷。常用的 1～2 本另放辦公桌旁。' },
-    { key: 'C', name: '高櫃頂段', dim: '62 × 70 × 80 內', box: [-a, mid, zb, xr, H, zf + DR], text: '一片活動層板。禮品、少用的東西。' },
-    { key: 'D', name: '側面展示格（朝客廳）', dim: '25 深 × 120 高', box: [xr, N.y0, zb, a, N.y1, zf + DR], text: '柚木層板 4 層、上方 LED。放獎牌、相框、小盆栽。正面在展示格上下各一塊固定面板。' },
+    { key: 'B', name: '高櫃上段・工地圖', dim: '86.6 × 66 × 80 內', box: [-a, up, zb, a, mid, zf + DR],
+      text: '左邊圖本（60 × 42）像唱片架立著放，封面朝門，約 20 本，從前面往後翻。隔板右邊 40 cm 放圖捲直立，約 30 卷。常用的 1～2 本另放辦公桌旁。' },
+    { key: 'C', name: '高櫃頂段', dim: '86.6 × 70 × 80 內', box: [-a, mid, zb, a, H, zf + DR], text: '一片活動層板。禮品、少用的東西。北側（朝客廳）是一整片側板，掛家裡的書法鶴衝天。' },
     { key: 'E', name: '重機器下櫃', dim: '186.8 × 88 × 45', box: [r0, 0, zb, r1, R.H, rzf + DR],
       text: '落地、沒有踢腳板和底板，機器直接推進去。兩格，每格四支有孔鐵立柱，鐵層板可拆，5 cm 一段調高。四扇門兩兩對開，下緣黑色橫帶到 3 cm。上面 4.5 cm 柚木檯面。' },
     { key: 'F', name: '洞洞板工具牆＋木直條滑門', dim: '176 × 162 × 22', box: [px0, PEG.y0, zb, px1, PEG.y1, zb + PEG.D],
@@ -3466,7 +3459,7 @@ function toolWallDetail() {
 const DETAILS = {
   tool: {
     title: '工具高櫃＋重機器下櫃（系統櫃）', short: '工具櫃', match: /^系統櫃・(工具高櫃|重機器下櫃|洞洞板工具牆|木直條滑門)|^高櫃側面內嵌展示格|^舊實木鞋櫃|^舊灰色系統櫃/,
-    sub: '大門進來左手邊整面：工具高櫃（下段嵌兩個沿用的舊櫃、上段放工地圖）、重機器下櫃、上方洞洞板工具牆。奶油白門片，柚木檯面和展示格。',
+    sub: '大門進來左手邊整面：工具高櫃（下段嵌兩個沿用的舊櫃、上段放工地圖）、重機器下櫃、上方洞洞板工具牆。奶油白門片、柚木檯面。',
     facts: [['寬', '277'], ['高', '250'], ['深', '85 / 45']],
     build: toolWallDetail,
     hardware: [
@@ -3474,7 +3467,6 @@ const DETAILS = {
       'HINGES',
       '灰櫃上方的淺抽屜用三節式滑軌，深 50。',
       '高櫃層板用層板粒，3.2 cm 一段可調；重機器下櫃用有孔鐵立柱＋可拆鐵層板，5 cm 一段。',
-      '側面展示格上方 LED 鋁條燈。',
       '木直條滑門：上吊軌、下導輪，兩片前後交錯。',
     ],
     notes: [
