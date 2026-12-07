@@ -178,7 +178,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       <button type="button" data-view="top" aria-pressed="false">正上方</button>
       <button type="button" data-view="front" aria-pressed="false">站在門口看</button>
  <button type="button" data-view="alley" aria-pressed="false">從巷子看</button>
-      <button type="button" data-view="inside" aria-pressed="false">站在客廳</button>
+      <button type="button" data-view="inside" aria-pressed="false">站在客廳角落</button>
       <button type="button" data-view="desk" aria-pressed="false">坐在辦公桌</button>
       <button type="button" data-view="sofa" aria-pressed="false">坐在沙發</button>
     </div>
@@ -237,22 +237,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
           <button type="button" data-step="4-3-2" aria-pressed="false">4-3-2</button>
           <button type="button" data-step="3-3" aria-pressed="false">3-3</button>
           <button type="button" data-step="3-2-1" aria-pressed="true">3-2-1</button>
+          <button type="button" data-step="4-3-2t" aria-pressed="false">4-3-2＋餐桌（收起）</button>
+          <button type="button" data-step="4-3-2to" aria-pressed="false">餐桌打開</button>
         </div>
-        <h2 style="margin-top:16px">電視旁開放櫃</h2>
-        <div class="seg" role="group" aria-label="電視旁開放櫃側板">
-          <button type="button" data-side="yes" aria-pressed="true">有木側板</button>
-          <button type="button" data-side="no" aria-pressed="false">沒有側板</button>
-        </div>
-      </div>
-      <h2 style="margin-top:16px">鞋櫃上方（大門進來左邊）</h2>
-      <div class="seg" role="group" aria-label="鞋櫃上方">
-        <button type="button" data-rack="doors" aria-pressed="true">木柵滑門＋工具牆</button>
-        <button type="button" data-rack="hooks" aria-pressed="false">固定格柵＋掛鉤</button>
-      </div>
-      <h2 style="margin-top:16px">橫木展示格和掛畫（從客廳看過去）</h2>
-      <div class="seg" role="group" aria-label="橫木展示格和掛畫">
-        <button type="button" data-art="coat" aria-pressed="true">橫木在左（外套櫃）・掛畫在右（高櫃）</button>
-        <button type="button" data-art="tool" aria-pressed="false">掛畫在左（外套櫃）・橫木在右（高櫃）</button>
       </div>
       <h2 style="margin-top:16px">辦公桌後面的櫃子</h2>
       <p class="note" style="margin:0 0 6px">號碼就是照片檔名的號碼。寬 160 公分：</p>
@@ -277,7 +264,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       <div class="seg" role="group" aria-label="鋼琴或黑沙發">
         <button type="button" data-piano="screen" aria-pressed="true">鋼琴在隔屏後面</button>
         <button type="button" data-piano="lsofa" aria-pressed="false">改用黑沙發五人座</button>
-        <button type="button" data-piano="wsofa" aria-pressed="false">改用白色 L 型沙發</button>
+        <button type="button" data-piano="wsofa" aria-pressed="false">改用灰褐色 L 型沙發</button>
         <button type="button" data-piano="divider" aria-pressed="false">鋼琴塞進隔間櫃</button>
         <button type="button" data-piano="no" aria-pressed="false">都不放</button>
       </div>
@@ -1281,11 +1268,10 @@ function d3Deco(g, x0, x1, y, z, hMax, seed) {
 // TV wall variants (owner felt the right side was heavy): tall cupboard width and floating cabinet length; the TV always lines up with the sofa
 const TVW = { orig: { tall: 105, a: -199.5, tv: -19.5 }, mid: { tall: 82.5, a: -149, tv: -35 } };   // only 'mid' is built now; 'orig' stays as the side board's reference   // mid: the owner's average of the first tries (tall 105/60, floating 256/200); TV centred on the shorter cabinet
 // horizontal lines shared with the divider beside it: its counter (90), its shelf pitch (33) and the top of its tallest step (222); the wall is one more cell high (255)
-const TVL = { low: 90, top: 222, pitch: 33 };
+const TVL = { low: 80, top: 212, pitch: 33, H: 255 };   // lowered 10 cm on 2026-12-07 (counter 80 = table height); the wall stays 255, so the band over the cells is 43
 const tvC0 = k => 199.5 - TVW[k].tall - 38;                                    // where the lit display column starts
-function d3TvSide(g) { TB(g, 2, TVL.top - TVL.low, 35, D3.oak(), tvC0('orig') + 1, TVL.low, 0); }
 function d3TvWall(g, k = 'orig') {
-  const H = TVL.top + TVL.pitch, D = 35, oak = D3.oak(), f = D / 2, b = 199.5, t0 = b - TVW[k].tall,   // 255: the band over the open cells is one cell high
+  const H = TVL.H, D = 35, oak = D3.oak(), f = D / 2, b = 199.5, t0 = b - TVW[k].tall,   // 255: the band over the open cells is one cell high
   c0 = t0 - 38, a = TVW[k].a;
   d3Tall(g, t0, b, H, D, 2, [TVL.low, TVL.top]);
   const x = (c0 + t0) / 2, w = t0 - c0, lo = TVL.low, hi = TVL.top, rows = [0, 1, 2, 3].map(i => lo + i * TVL.pitch);   // one lit display column
@@ -1313,47 +1299,66 @@ function d3TvWall(g, k = 'orig') {
 // body sits behind the end of the TV-wall cupboard (its keys stick out; that cupboard's lower door by the piano stays shut, its lower bays open into one); the cabinet's own ribbed back stands 3 cm behind the piano with
 // gaps for air. The piano rolls out toward the living room for tuning.
 function d3Divider(g, steps = [3, 2, 1], O) {
-  if (O) { const h = new THREE.Group(); h.position.z = 16 - O.deep / 2; g.add(h); g = h; }                 // with the piano the whole run is as deep as its piano section: the living-room face stays put, the office side is one flat face
-  const L = 284, D = O ? O.deep : 32, oak = D3.oak(), f = D / 2, t = 2.6, S = 33, cw = 39, a = -L / 2, c = a + 36, top = n => 90 + n * S;      // a..c: closed corner behind the tall TV-wall cabinet
-  const open = O && O.x, segs = open ? [[a, open[0] - 1.8], [open[1] + 1.8, L / 2]] : [[a, L / 2]], inOpen = x => open && x > open[0] && x < open[1], bridge = O ? O.piano + 2 : 0;   // the legs stand beside the base, not inside it
-  const yb = bridge + 4, p2 = O ? (top(steps[0]) - yb) / 3 : S, T = O ? (k, n) => (inOpen(c + t + k * cw + cw - t) ? yb : 90) + n * (inOpen(c + t + k * cw + cw - t) ? p2 : S) : (k, n) => top(n);
+  const D = O && O.deep || 35; { const h = new THREE.Group(); h.position.z = 16 - D / 2; g.add(h); g = h; }   // 35 deep everywhere (45 with the piano): the living-room face stays where the 32-deep run had it, the extra depth goes to the office side
+  const L = 284, oak = D3.oak(), f = D / 2, t = 2.6, S = 33, cw = 39, a = -L / 2, c = a + 36, C = TVL.low, top = n => C + n * S;      // C: counter height, the line shared with the TV wall      // a..c: closed corner behind the tall TV-wall cabinet
+  const tbl = O && O.table, tx = c + t + steps.length * cw;                                     // tbl: the low end's top is a swivel-and-unfold table; tx: where the shelves end
+  const open = O && O.x, segs = open ? [[a, open[0] - 1.8], [open[1] + 1.8, L / 2]] : tbl ? [[a, tx], [tx, L / 2, DIV_TABLE.drop]] : [[a, L / 2]], inOpen = x => open && x > open[0] && x < open[1], bridge = open ? O.piano + 2 : 0;   // the legs stand beside the base, not inside it
+  const yb = bridge + 4, p2 = open ? (top(steps[0]) - yb) / 3 : S, T = open ? (k, n) => (inOpen(c + t + k * cw + cw - t) ? yb : C) + n * (inOpen(c + t + k * cw + cw - t) ? p2 : S) : (k, n) => top(n);
   const rowsOf = k => O && inOpen(c + t + k * cw + cw - t) ? 3 - k : steps[k];
-  for (const [s0, s1] of segs) { const m = (s0 + s1) / 2, len = s1 - s0; B(g, len - (s1 === L / 2 ? 6 : 3), 8, D - 6, D3.dark(), m - (s1 === L / 2 ? 0 : 1.5), 0, 0); B(g, len, 79, D - 3, D3.gap(), m, 8, 0); B(g, len, 79, 1.6, D3.paint(), m, 8, -f + .8); TB(g, len + (s1 === L / 2 ? 1 : 0), 3, D + 1, oak, m, 87, 0);
-    const r0 = Math.max(s0, c), n = Math.round((s1 - r0) / 3); if (n > 0) { const bw = (s1 - r0) / n; for (let k = 0; k < n; k++) TB(g, bw - 1.1, 78, 1.6, oak, r0 + bw * (k + .5), 8.5, f - .9); } }   // ribbed oak front, opens to the living room
-  TB(g, 1.6, 79, D - 1, oak, L / 2 - .3, 8, 0);
+  for (const [s0, s1, dr = 0] of segs) { const m = (s0 + s1) / 2, len = s1 - s0; B(g, len - (s1 === L / 2 ? 6 : 3), 8, D - 6, D3.dark(), m - (s1 === L / 2 ? 0 : 1.5), 0, 0); B(g, len, C - 11 - dr, D - 3, D3.gap(), m, 8, 0); B(g, len, C - 11 - dr, 1.6, D3.paint(), m, 8, -f + .8);
+    if (!tbl) TB(g, len + (s1 === L / 2 ? 1 : 0), 3, D + 1, oak, m, C - 3, 0); else if (!dr) { TB(g, len, 3, D + 1, oak, m, C - 3, 0); TB(g, 1.6, DIV_TABLE.drop + 3, D + 1, oak, s1 - .8, C - 3 - DIV_TABLE.drop, 0); }   // with the table: the counter board stops at the shelves' end; the table's two leaves lie flush with it
+    const r0 = Math.max(s0, c), n = Math.round((s1 - r0) / 3); if (n > 0) { const bw = (s1 - r0) / n; for (let k = 0; k < n; k++) TB(g, bw - 1.1, C - 12 - dr, 1.6, oak, r0 + bw * (k + .5), 8.5, f - .9); } }   // ribbed oak front, opens to the living room
+  TB(g, 1.6, C - 11 - (tbl ? DIV_TABLE.drop : 0), D - 1, oak, L / 2 - .3, 8, 0);
   if (open) { const w = open[1] - open[0], m = (open[0] + open[1]) / 2, dd = O.deep, zc = f - dd / 2;                              // the piano section runs back into the office
     B(g, 1.8, bridge, dd, D3.paint(), open[0] - .9, 0, zc); B(g, 1.8, bridge, dd, D3.paint(), open[1] + .9, 0, zc);                     // the ㄇ's legs, full height and depth
     TB(g, w + 3.6, 4, dd + 1, oak, m, bridge, zc);                                                                                      // bridge, steel flat bar inside; its back half is a shelf on the office side
     const n = Math.round(w / 3), bw = w / n; for (let k = 0; k < n; k++) TB(g, bw - 1.1, bridge - 12, 1.6, oak, open[0] + bw * (k + .5), 6, f - dd + .8);   // its own ribbed back, air gaps top and bottom
   }
   { const ct = top(steps[0]) - t;                                                                                     // corner behind the TV-wall tall cupboard: open oak cells toward the office, cream back on the TV-cupboard side
-    TB(g, t, ct - 90, D, oak, a + t / 2, 90, 0); B(g, c - a - t, ct - 90, 1.6, D3.paint(), (a + t + c) / 2, 90, f - .8);
-    for (let r = 1; r < steps[0]; r++) TB(g, c - a - t, t, D - 1.6, oak, (a + t + c) / 2, 90 + r * S - t, -.8); }
+    TB(g, t, ct - C, D, oak, a + t / 2, C, 0); B(g, c - a - t, ct - C, 1.6, D3.paint(), (a + t + c) / 2, C, f - .8);
+    for (let r = 1; r < steps[0]; r++) TB(g, c - a - t, t, D - 1.6, oak, (a + t + c) / 2, C + r * S - t, -.8); }
   // open shelves go down like stairs, e.g. 3 - 2 - 1 cells, from the wall to the counter; few, quiet things so the steps stay readable
   const rr = rng(5), cols = ['#cfc7b6', '#8a9680', '#b5674a', '#5f6f7a', '#e4dccb', '#c9a56c'], pot = (x, y, c, h) => P(g, new THREE.LatheGeometry([[.2, 0], [.33, .28], [.29, .62], [.12, .86], [.16, 1]].map(q => new THREE.Vector2(q[0] * h, q[1] * h)), 20), mat(c, { roughness: .4, side: THREE.DoubleSide }), x, y, 0);
   const books = m => (x, y) => { for (let i = 0; i < m; i++) { const w = 2.2 + rr() * 1.6, h = 20 + rr() * 6; B(g, w, h, 18, cols[rr() * 6 | 0], x + w / 2, y, 0); x += w + .2; } };
   const box = (x, y) => B(g, 28, 18, 24, D3.linen(), x + 17, y, 0, 1), jar = (x, y) => pot(x + 17, y, '#e4dccb', 22), pile = (x, y) => [0, 1, 2].forEach(i => B(g, 24 - i * 2, 3, 18 - i, cols[i + 1], x + 15, y + i * 3, 0, .3));
   const fill = [[books(10), jar, books(5), box], [box, books(7), jar, books(6)], [pile, books(5)]];
-  [box, books(6), jar, pile].slice(0, steps[0]).forEach((fn, r) => fn(a + t + .5, 90 + r * S));                            // the corner cells
-  const yc = open ? yb : 90; TB(g, 36 + cw + t, t, D, oak, a + (36 + cw + t) / 2, top(steps[0]) - t, 0); TB(g, t, top(steps[0]) - yc - t, D, oak, c + t / 2, yc, 0);   // over the piano the first post starts on the bridge
+  [box, books(6), jar, pile].slice(0, steps[0]).forEach((fn, r) => fn(a + t + .5, C + r * S));                            // the corner cells
+  const yc = open ? yb : C; TB(g, 36 + cw + t, t, D, oak, a + (36 + cw + t) / 2, top(steps[0]) - t, 0); TB(g, t, top(steps[0]) - yc - t, D, oak, c + t / 2, yc, 0);   // over the piano the first post starts on the bridge
   for (let k = 0; k < steps.length; k++) {
     const rows = rowsOf(k), x0 = c + t + k * cw, x1 = x0 + cw - t, y0 = T(k, 0);                                                            // clear opening of this column; over the piano: 3-2-1 cells of ~30
     TB(g, t, T(k, rows) - y0 - t, D, oak, x1 + t / 2, y0, 0); if (k) TB(g, cw, t, D, oak, x0 + cw / 2, T(k, rows) - t, 0);
     for (let r = 0; r < rows; r++) { if (r) TB(g, x1 - x0, t, D, oak, (x0 + x1) / 2, T(k, r) - t, 0); fill[k][r](x0 + 1, T(k, r)); }
   }
   if (steps.length > 2) pot(c + t + cw * 1.55, T(1, rowsOf(1)), '#b5674a', 20);
-  if (!open) { const flat = steps[0] === steps[steps.length - 1], q = new THREE.Group(); q.position.set(c + t + cw * (steps.length - .5) + (flat ? 32 : 0), flat ? 90 : top(steps[steps.length - 1]), 0); plant(q, 20, 20, 23, '#efece6', 5); g.add(q); }
-  Cyl(g, 11, 6, 6, mat('#8a9680', { roughness: .4 }), open ? 90 : 40, 90, 0, 24);
+  if (!open) { const flat = steps[0] === steps[steps.length - 1], q = new THREE.Group(); q.position.set(c + t + cw * (steps.length - .5) + (flat ? 32 : 0), flat ? C : top(steps[steps.length - 1]), 0); plant(q, 20, 20, 23, '#efece6', 5); g.add(q); }
+  if (tbl) d3DividerTable(g, tx, L / 2, D, tbl); else Cyl(g, 11, 6, 6, mat('#8a9680', { roughness: .4 }), open ? 90 : 40, C, 0, 24);
+}
+const DIV_TABLE = { block: 10, th: 2, y: 76, gap: 2, drop: 1.5 };   // y: underside of the lower leaf; the two leaves (4 cm) end flush with the 80 counter, so the cabinet under them is 1.5 lower than under the 3 cm counter board; block: lift-out filler between the shelves and the table (the table's corner needs 7.2 cm to swing past); th: each of the two leaves; gap: between the leg frame and the cabinet's end
+function d3DividerTable(g, x0, e, D, state) {            // the low end of the divider as a table: lift the block out, swing the top 90 degrees into the living room, unfold the upper leaf
+  const oak = D3.oak(), { block, th, y, gap } = DIV_TABLE, xa = x0 + block, len = e - xa, isOpen = state === 'open', steel = mat('#8f9396', { roughness: .4 });
+  TB(g, e - x0, .5, D, oak, (x0 + e) / 2, y - .5, 0);                                                  // teak face on the cabinet's own top, seen when the table is out
+  TB(g, block - .3, 2 * th, D, oak, isOpen ? e - 22 : x0 + block / 2, y, 0);                          // the lift-out block: flush with the table when closed; set aside on the cabinet's far end when the table is out
+  const T = new THREE.Group(); T.position.set(xa + D / 2, y, 0); if (isOpen) T.rotation.y = -Math.PI / 2; g.add(T);   // pivot: a steel pin half a depth in from the table's end
+  Cyl(g, 1.2, 1.2, 3, steel, xa + D / 2, y - 3.4, 0, 12);
+  TB(T, len, th, D, oak, len / 2 - D / 2, 0, 0); TB(T, len, th, D, oak, len / 2 - D / 2, isOpen ? 0 : th, isOpen ? -D : 0);   // lower leaf; upper leaf folded on top, or unfolded beside it (piano hinge on the long edge)
+  const xl = len - D / 2 + gap + 1.5; for (const z of [-D / 2 + 2, D / 2 - 2]) TB(T, 3, y, 4, oak, xl, -y, z); for (const yy of [-y + 8, -12]) TB(T, 3, 4, D - 8, oak, xl, yy, 0); TB(T, gap + 3, th, D, oak, len - D / 2 + (gap + 3) / 2, 0, 0);   // leg frame fixed under the table's free end; it hangs outside the cabinet's end and travels with the top
+  if (isOpen) { for (const x of [len * .45, len - D / 2 - 4]) B(T, 3, 2, D * 1.5, steel, x, -2, -D * .75);   // two pull-out bars under the unfolded leaf
+    const lin = mat('#c9b38c', { roughness: .8 });
+    for (const [sx, sz, dir] of [[xa - 26, 46, 1], [xa - 26, 92, 1], [xa + 2 * D + 26, 46, -1], [xa + 2 * D + 26, 92, -1]]) { TB(g, 40, 3, 40, oak, sx, 42, sz); B(g, 36, 1.5, 36, lin, sx, 45, sz, .6); for (const [dx, dz] of [[-17, -17], [17, -17], [-17, 17], [17, 17]]) TB(g, 3, 42, 3, oak, sx + dx, 0, sz + dz); for (const dz of [-17, 17]) TB(g, 3, 38, 3, oak, sx - dir * 18.5, 45, sz + dz); TB(g, 2, 14, 37, oak, sx - dir * 18.5, 68, sz); } }   // four chairs (seat 45) around the 80-high table
 }
 // Entry along the garage's east wall: coat cupboard only for clothes (to the ceiling), then a padded bench with closed storage and a low cupboard by the door.
 // Local x runs north -> south. Cupboard doors are a separate piece, so hiding them shows the inside
 const COAT = { a: -153, t: -41, H: 225, D: 60, TW: 40, TH: 88, NI: { y0: 100, y1: 220, d: 20, w: 50 } };   // TW/TH: one-column helmet cabinet under the window sill (90); NI: display niche in the living-room side                     // 225 high, the same as the entry screen beside it: the two read as one L                     // starts 14 cm further toward the door so the entry screen can sit against its side; the bench is 138
-const COAT_NI_SMALL = { y0: 44, y1: 76, d: 20, w: 50 };   // the other left/right arrangement: a small lit niche under the calligraphy instead of the tall teak recess
+const COAT_NI_SMALL = { y0: 44, y1: 76, d: 20, w: 50 };
+const COAT_NI_FLAT = { y0: 46, y1: 46, d: 0, w: 50, flat: true, sd: 12 };   // chosen instead of the small niche: nothing cut into the side, one teak board (50 x 12 x 3) screwed on outside at 46
+   // the other left/right arrangement: a small lit niche under the calligraphy instead of the tall teak recess
 function d3Entry(g, NI = COAT.NI) {
   const oak = D3.oak(), b = 97, back = -30, { a, t, H, D, TW, TH } = COAT, big = NI.y1 - NI.y0 > 60, cut = big ? 0 : NI.d, hc = big ? NI.d : 0, tb = t + TW, e = b, d = D, z = back + d / 2, p = D3.paint(), w0 = t - a, m = (a + t) / 2;
   // Low part: oak shoe boards at 3 / 21.6 / 40.2, level with the entry screen's box; its east end opens into this cabinet's front, so the two lower tiers are one L
   B(g, w0 - 4, 3, D - 6, D3.dark(), m, 0, -3); B(g, w0, H - 3, 1.5, p, m, 3, back + .8); B(g, w0 - cut, 2, D - 2, p, m + cut / 2, 62, -1); B(g, w0, 2, D - 2, p, m, H - 2, -1);
   // living-room side (north): closed down to the floor, with a teak-lined niche (50 wide, 32 high, 20 deep) for small things, lit from above
+  if (NI.flat) { B(g, 1.8, H - 3, D - 2, p, a + .8, 3, -1);   // plain side panel; the little board outside is its own piece (d3CoatBoard)
+  } else {
   B(g, 1.8, NI.y0 - 3, D - 2, p, a + .8, 3, -1); B(g, 1.8, H - NI.y1, D - 2, p, a + .8, NI.y1, -1); B(g, 1.8, NI.y1 - NI.y0, 5, p, a + .8, NI.y0, -27.5); B(g, 1.8, NI.y1 - NI.y0, 3, p, a + .8, NI.y0, 26.5);
   { const xm = a + 1.7 + (NI.d - 1.7) / 2, dd = NI.d - 1.7; B(g, 1.2, NI.y1 - NI.y0, NI.w, p, a + NI.d + .6, NI.y0, 0); TB(g, dd, 1.8, NI.w + 3.6, oak, xm, NI.y0 - 1.8, 0); TB(g, dd, 1.8, NI.w + 3.6, oak, xm, NI.y1, 0);   // back and sides in the cabinet's cream, only the horizontal boards are teak
     for (const sz of [-1, 1]) B(g, dd, NI.y1 - NI.y0, 1.8, p, xm, NI.y0, sz * (NI.w / 2 + .9)); B(g, 1, .6, NI.w - 4, D3.led(), a + 4, NI.y1 - .6, 0);
@@ -1363,14 +1368,15 @@ function d3Entry(g, NI = COAT.NI) {
     if (big) { pot(NI.y0, -14, 20, 9); frame(NI.y0, 8, 16, 12);
     vase(NI.y0 + 30, -14, 18, '#b5674a'); vase(NI.y0 + 30, -4, 12, '#e4dccb'); frame(NI.y0 + 30, 12, 14, 18);
     for (const z of [-12, -3]) { B(g, 1, 14, 3.2, '#a8452f', a + 12, NI.y0 + 68, z); P(g, new THREE.CylinderGeometry(4, 4, .8, 24), brass, a + 12.6, NI.y0 + 66, z).rotation.z = Math.PI / 2; } frame(NI.y0 + 60, 12, 15, 20);   // medals
-    B(g, 10, 2, 10, mat('#2b2b2b'), a + 10, NI.y0 + 90, -12); B(g, 3, 16, 3, brass, a + 10, NI.y0 + 92, -12); B(g, 10, 3, 7, brass, a + 10, NI.y0 + 108, -12); pot(NI.y0 + 90, 12, 20, 11); } else { vase(NI.y0, -13, 18, '#b5674a'); frame(NI.y0, 4, 16, 12); pot(NI.y0, 16, 18, 9); } } B(g, 1.8, H - 3, D - 2, p, t - .8, 3, -1); B(g, 1.8, H - 64, D - 2, p, m, 64, -1);
+    B(g, 10, 2, 10, mat('#2b2b2b'), a + 10, NI.y0 + 90, -12); B(g, 3, 16, 3, brass, a + 10, NI.y0 + 92, -12); B(g, 10, 3, 7, brass, a + 10, NI.y0 + 108, -12); pot(NI.y0 + 90, 12, 20, 11); } else { vase(NI.y0, -13, 18, '#b5674a'); frame(NI.y0, 4, 16, 12); pot(NI.y0, 16, 18, 9); } } }
+  B(g, 1.8, H - 3, D - 2, p, t - .8, 3, -1); B(g, 1.8, H - 64, D - 2, p, m, 64, -1);
   openShoes(g, a + .1, t, 3, D, 2, 18.6, cut);                                                      // three open tiers: the lower two continue into the screen's box
-  TB(g, w0 - 3 - hc, 2, D - 5, oak, m + hc / 2, 190, -1);                                                                   // hat shelf, bag shelf (cupboard 192..225)
+  TB(g, w0 - 3 - hc, 2, D - 5, oak, m + hc / 2, 181, -1);                                                                   // hat shelf, bag shelf (cupboard 183..225), low enough for a 160 cm person
   const coats = ['#2d3a4a', '#7a5c3e', '#9b9b95', '#b5674a', '#5d6b57', '#3e2f2a', '#c9b38c', '#48545c'];
   for (const s of [0, 1]) {
-    const x0 = s ? a + 3 + w0 / 2 : a + 3 + hc, rl = s ? w0 / 2 - 5 : w0 / 2 - 5 - hc, r = Cyl(g, 1.3, 1.3, rl, mat('#c9cdd1', { roughness: .3 }), 0, 0, 0, 10); r.rotation.z = Math.PI / 2; r.position.set(x0 + rl / 2 - .5, 182, 0);
-    for (let k = 0; k < (s || !big ? 8 : 5); k++) { const h = 70 + (k * 37 % 5) * 11, c = mat(coats[(k + s * 3) % 8], { roughness: .95 }); B(g, 4.2, h, 44, c, x0 + 5 + k * 6, 178 - h, 0, 2); }   // coats end above the 58 shelf
-    if (s === 0) B(g, 40, 24, 34, D3.linen(), x0 + 25, 192, -2, 1);   // the south half of the top cupboard holds three helmets
+    const x0 = s ? a + 3 + w0 / 2 : a + 3 + hc, rl = s ? w0 / 2 - 5 : w0 / 2 - 5 - hc, r = Cyl(g, 1.3, 1.3, rl, mat('#c9cdd1', { roughness: .3 }), 0, 0, 0, 10); r.rotation.z = Math.PI / 2; r.position.set(x0 + rl / 2 - .5, 175, 0);
+    for (let k = 0; k < (s || !big ? 8 : 5); k++) { const h = 64 + (k * 37 % 5) * 10, c = mat(coats[(k + s * 3) % 8], { roughness: .95 }); B(g, 4.2, h, 44, c, x0 + 5 + k * 6, 171 - h, 0, 2); }   // coats end above the 58 shelf
+    if (s === 0) B(g, 40, 24, 34, D3.linen(), x0 + 25, 183, -2, 1);   // the south half of the top cupboard holds three helmets
   }
   // helmet column (40 wide, 88 high, under the window sill) between wardrobe and bench: below it, the bench's low cupboard runs on (four equal doors under both); a teak
   // band at 40..44 carries the bench top's line across; above, one open cell (44..85) for two full-face helmets lying sideways (28 x 34 each,
@@ -1380,7 +1386,7 @@ function d3Entry(g, NI = COAT.NI) {
     const v = P(q, new THREE.SphereGeometry(14.3, 22, 10, -Math.PI * .32, Math.PI * .64, Math.PI * .34, Math.PI * .2), mat('#3a3f46', { roughness: .1, metalness: .2 }), 0, 12.5, 0); v.scale.set(1, 1.02, 1.2); };
   const openHelmet = (x, y, zz, c) => { const q = P(g, new THREE.SphereGeometry(12.5, 20, 10, 0, Math.PI * 2, 0, Math.PI * .5), mat(c, { roughness: .3, side: THREE.DoubleSide }), x, y, zz); q.scale.set(1, 1.2, 1.12); B(g, 14, 1, 4, mat('#2b2b2b'), x, y + .2, zz + 14); };
   { const iw = TW - 1.8, xm = t + iw / 2;
-    B(g, 1.8, TH - 44, D - 2, p, tb - .9, 44, -1); B(g, iw, TH - 44, 1.5, p, xm, 44, back + .8); TB(g, TW, 4, D, oak, t + TW / 2, 40, 0); B(g, TW, 3, D, p, t + TW / 2, TH - 3, 0);   // white top (owner's call)
+    B(g, 1.8, TH - 44, D - 2, p, tb - .9, 44, -1); B(g, iw, TH - 44, 1.5, p, xm, 44, back + .8); TB(g, TW, 4, D, oak, t + TW / 2, 40, 0); B(g, TW, 1.8, D, p, t + TW / 2, TH - 1.8, 0);   // white top (owner's call), 18 mm like the sides
     fullHelmet(xm, 44, 13.5, '#1f2226', 1); fullHelmet(xm, 44, -14.5, '#f2f2ef', 1);
     fullHelmet(t - 20, 192, -12, '#2c4a7a', 0); openHelmet(t - 48, 192, 8, '#b03a2e'); openHelmet(t - 48, 192, -16, '#c9cdd1'); }   // wardrobe top cupboard, south half
   // bench, as deep as the coat cabinet (60): no plinth and no bottom board, so heavy things slide in on the floor. Two bays (the middle panel
@@ -1401,12 +1407,19 @@ function d3Entry(g, NI = COAT.NI) {
   { const n = Math.max(1, Math.round((w - 2) / 45)); for (let k = 0; k < n; k++) B(g, (w - 2) / n - .6, 36, 10, mat('#c3bbab', { roughness: .95 }), tb + 1 + (w - 2) / n * (k + .5), 50, back + 5.4, 3); }   // 10 cm back pads: the seat is 60 deep, about 50 to sit on
   B(g, 36, 26, 10, D3.sage(), x, 50, back + 16, 5).rotation.x = -.16;
 }
+function d3CoatBoard(g) {                                // one teak board screwed to the outside of the coat cabinet's living-room side, with a vase, a frame and a small plant
+  const NI = COAT_NI_FLAT, { a } = COAT, oak = D3.oak(), x = a - 1.3 - NI.sd / 2, y = NI.y0 + 3;
+  TB(g, NI.sd, 3, NI.w, oak, x, NI.y0, 0);
+  P(g, new THREE.LatheGeometry([[.2, 0], [.33, .3], [.3, .62], [.12, .86], [.16, 1]].map(v => new THREE.Vector2(v[0] * 16, v[1] * 16)), 20), mat('#b5674a', { roughness: .4, side: THREE.DoubleSide }), x, y, -14);
+  B(g, 1.4, 16, 12, D3.ink(), x + 3, y, 3); B(g, .3, 12.5, 9, '#e8e2d4', x + 2.2, y + 1.8, 3); { const q = new THREE.Group(); q.position.set(x, y, 17); plant(q, 10, 10, 16, '#efece6', 9); g.add(q); }
+}
 function d3CoatDoors(g, N = COAT.NI) {
   const { a, t, H, D } = COAT, w = t - a, f = D / 2;
   { const L = 97 - t, nd = 4, dw = L / nd; for (let k = 0; k < nd; k++) { const x = t + dw * (k + .5); B(g, dw - .7, 38.7, 1.8, D3.paint(), x, 1, f - .9, .3); B(g, dw - .7, 2, .3, D3.dark(), x, 1, f + .05); B(g, 14, .7, .3, D3.dark(), x, 35, f + .05); B(g, 14, .7, .3, D3.dark(), x, 32.6, f + .05); } }   // bench: one pair per bay, vent slots
   const fx = a + 15, dw = (t - fx) / 2;                                                      // a 15 cm fixed panel at the north end clears the dowels; the planter keeps low plants (under 62), so the doors (from 64) swing over them
-  for (const [y0, y1] of [[64, 190], [190, H]]) { B(g, 15 - .7, y1 - y0 - .7, 1.8, D3.paint(), a + 7.5, y0 + .35, f - .9, .3); for (const k of [0, 1]) B(g, dw - .7, y1 - y0 - .7, 1.8, D3.paint(), fx + dw * (k + .5), y0 + .35, f - .9, .3); }   // wardrobe doors
+  for (const [y0, y1] of [[64, 183], [183, H]]) { B(g, 15 - .7, y1 - y0 - .7, 1.8, D3.paint(), a + 7.5, y0 + .35, f - .9, .3); for (const k of [0, 1]) B(g, dw - .7, y1 - y0 - .7, 1.8, D3.paint(), fx + dw * (k + .5), y0 + .35, f - .9, .3); }   // wardrobe doors
   B(g, 1.2, H - COAT.TH, D, D3.paint(), t + .75, COAT.TH, 0);   // wardrobe's south cap above the helmet cell; below it the low cupboard's doors run on
+  if (N.flat) B(g, 1.2, H - 3, D, D3.paint(), a - .7, 3, 0); else
   { B(g, 1.2, N.y0 - 3, D, D3.paint(), a - .7, 3, 0); B(g, 1.2, H - N.y1, D, D3.paint(), a - .7, N.y1, 0); for (const sz of [-1, 1]) B(g, 1.2, N.y1 - N.y0, (D - N.w) / 2, D3.paint(), a - .7, N.y0, sz * (D + N.w) / 4); }   // north cap with the niche opening
   for (const s of [-1, 1]) B(g, 1.4, 46, 1.6, D3.oak(), (fx + t) / 2 + s * 4, 100, f + .8, .5);
 }
@@ -1519,24 +1532,22 @@ function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H) {
 }
 function oldGreyCabinet(g) {                           // the door is on the narrow side
   const { W, D, H } = OLD_GREY, f = D / 2, gloss = mat('#b8b0a6', { roughness: .16 }), side = mat('#c4bdb4', { roughness: .2 });
-  for (const s of [-1, 1]) B(g, 1.8, H - 1, D, side, s * (W / 2 - .9), 1, 0); B(g, W - 3.6, H - 3, D - 2, mat('#cfcac3'), 0, 2, -1); B(g, W - 1, H - 2, 1.8, gloss, 0, 1.5, f - .9, .2);
+  for (const s of [-1, 1]) B(g, 1.8, H - 1, D, side, s * (W / 2 - .9), 1, 0); B(g, W - 3.6, H - 3, D - 2, mat('#cfcac3'), 0, 2, -1); B(g, W - 1, H - 2, 1.8, D3.paint(), 0, 1.5, f - .9, .3); for (let r = 0; r < 4; r++) B(g, 14, .7, .3, D3.dark(), 0, 74 - r * 2.4, f + .05);   // the old carcass stays; only its door is replaced by a new cream one like the doors around it
 }
 // The owner's layout (sketch, 2026-12-05) with the wood cabinet turned: the tool cabinet holds the grey unit at the bottom and four doors above
 // (small parts low, gifts and odds on top); the run toward the front door takes heavy machines, standing on the floor with steel shelves set at any height
 // Owner's final take: the turned wood cabinet stands inside the tall cabinet's lower part, so the tall cabinet is as deep as the wood cabinet is long (82).
 // Lower part, 106 high (1 cm over the wood cabinet so it slides in): wood cabinet (doors to the living room, that side open) beside the grey unit (door to the garage, a shallow drawer above it).
 // Front of the lower part: a false drawer and false door over the wood cabinet's side, matching the drawer and grey door beside them. Four doors above
-const TALL2 = { W: 95.8, D: 85, H: 250, low: 106, wood: 45, niche: { y0: 126, y1: 246, d: 22.25 } },   // front symmetric: grey 45 | false door 45 below (the wood cabinet sits at the north opening, 6 cm short of the divider); doors 45 | 45 above, or 45 | 22.5 | 22.5 recess
- RUN2 = { W: 186.8, fill: 10.8 };
+const TALL2 = { W: 95.8, D: 85, H: 250, low: 106, wood: 45, shelf: 67, niche: { y0: 126, y1: 246, d: 22.25 } },   // front symmetric: grey 45 | false door 45 below (the wood cabinet sits at the north opening, 6 cm short of the divider); doors 45 | 45 above, or 45 | 22.5 | 22.5 recess
+ RUN2 = { W: 181.2, fill: 5.2 };
 function d3TallWood(g) {                               // local +x points north (toward the living room)
   const { W, D, H, low, wood } = TALL2, p = D3.paint(), f = D / 2, a = W / 2, xd = a - 1.8 - wood - .9, gx0 = -a + 1.8, gx1 = xd - .9;
   // the north side (toward the living room) is one plain panel above the wood cabinet: the calligraphy hangs there
   B(g, 1.8, H, D, p, -a + .9, 0, 0); B(g, 1.8, H - low, D, p, a - .9, low, 0); B(g, 1.8, low, D, p, xd, 0, 0);
   B(g, W, 1.8, D, p, 0, H - 1.8, 0); B(g, W - 1.8, 2.5, D, p, -.9, low, 0);
-  B(g, gx1 - gx0, 2, D, p, (gx0 + gx1) / 2, OLD_GREY.H + .3, 0); B(g, gx1 - gx0 - .7, low - OLD_GREY.H - 2.7, 1.8, p, (gx0 + gx1) / 2, OLD_GREY.H + 2.6, f - .9, .3); B(g, 12, .8, .8, D3.dark(), (gx0 + gx1) / 2, low - 8, f + .3);   // shallow drawer over the grey unit
-  { const x = (xd + a) / 2, w = a - xd - 2.7, gh = OLD_GREY.H;                                                                                          // look-alike front over the wood cabinet's side: a false drawer level with the real one, a false door below
-    B(g, w, gh + 1.6, 1.8, p, x, .5, f - .9, .3); for (let r = 0; r < 4; r++) B(g, 14, .7, .3, D3.dark(), x, 74 - r * 2.4, f + .05);
-    B(g, w, low - gh - 2.7, 1.8, p, x, gh + 2.6, f - .9, .3); B(g, 12, .8, .8, D3.dark(), x, low - 8, f + .3); }
+  B(g, gx1 - gx0, 3, D - 6, D3.dark(), (gx0 + gx1) / 2, 0, -1); B(g, gx1 - gx0, 1.8, D - 2, p, (gx0 + gx1) / 2, 3, -1); B(g, gx1 - gx0, 1.8, D - 2, p, (gx0 + gx1) / 2, TALL2.shelf, -1); B(g, gx1 - gx0 - .7, low - .6, 1.8, p, (gx0 + gx1) / 2, .5, f - .9, .3);   // south bay (the old grey unit is not kept): bottom board, one fixed shelf, one door; the site drawings stand here
+  B(g, a - xd - 2.7, low - .6, 1.8, p, (xd + a) / 2, .5, f - .9, .3);   // fixed look-alike door over the wood cabinet's side, the same size as the real door beside it
   B(g, W - 3.6, H - low - 4.3, D - 2, D3.gap(), 0, low + 2.5, -1);
   for (const [y0, y1] of [[low + 2.5, 178], [178, H]]) { d3Doors(g, -a, xd, y0, y1, f, 1); d3Doors(g, xd, a, y0, y1, f, 1); }   // 45 | 45, joints on the divider line
 }
@@ -1547,10 +1558,8 @@ function d3TallWoodRecess(g) {                               // local +x points 
   B(g, 1.8, H, D, p, -a + .9, 0, 0); B(g, 1.8, N.y0 - low, D, p, a - .9, low, 0); B(g, 1.8, H - N.y1, D, p, a - .9, N.y1, 0); B(g, 1.8, low, D, p, xd, 0, 0);
   B(g, 1.6, N.y1 - N.y0, D - 1.8, p, a - N.d - .8, N.y0, -.9); B(g, N.d, 1.8, D - 1.8, p, a - N.d / 2, N.y1 - 1.8, -.9);   // recess back and top, both to the front face: nothing in front of the shelves
   B(g, .8, .6, D - 12, D3.led(), a - 5, N.y1 - 2.4, -1.5); B(g, W, 1.8, D, p, 0, H - 1.8, 0); B(g, W - 1.8, 2.5, D, p, -.9, low, 0);
-  B(g, gx1 - gx0, 2, D, p, (gx0 + gx1) / 2, OLD_GREY.H + .3, 0); B(g, gx1 - gx0 - .7, low - OLD_GREY.H - 2.7, 1.8, p, (gx0 + gx1) / 2, OLD_GREY.H + 2.6, f - .9, .3); B(g, 12, .8, .8, D3.dark(), (gx0 + gx1) / 2, low - 8, f + .3);   // shallow drawer over the grey unit
-  { const x = (xd + a) / 2, w = a - xd - 2.7, gh = OLD_GREY.H;                                                                                          // look-alike front over the wood cabinet's side: a false drawer level with the real one, a false door below
-    B(g, w, gh + 1.6, 1.8, p, x, .5, f - .9, .3); for (let r = 0; r < 4; r++) B(g, 14, .7, .3, D3.dark(), x, 74 - r * 2.4, f + .05);
-    B(g, w, low - gh - 2.7, 1.8, p, x, gh + 2.6, f - .9, .3); B(g, 12, .8, .8, D3.dark(), x, low - 8, f + .3); }
+  B(g, gx1 - gx0, 3, D - 6, D3.dark(), (gx0 + gx1) / 2, 0, -1); B(g, gx1 - gx0, 1.8, D - 2, p, (gx0 + gx1) / 2, 3, -1); B(g, gx1 - gx0, 1.8, D - 2, p, (gx0 + gx1) / 2, TALL2.shelf, -1); B(g, gx1 - gx0 - .7, low - .6, 1.8, p, (gx0 + gx1) / 2, .5, f - .9, .3);   // south bay (the old grey unit is not kept): bottom board, one fixed shelf, one door; the site drawings stand here
+  B(g, a - xd - 2.7, low - .6, 1.8, p, (xd + a) / 2, .5, f - .9, .3);   // fixed look-alike door over the wood cabinet's side, the same size as the real door beside it
   B(g, W - 3.6 - N.d, H - low - 4.3, D - 2, D3.gap(), -N.d / 2, low + 2.5, -1); B(g, N.d, N.y0 - low - 2.5, D - 2, D3.gap(), a - N.d / 2 - 1, low + 2.5, -1); B(g, N.d, H - N.y1 - 1.8, D - 2, D3.gap(), a - N.d / 2 - 1, N.y1, -1);   // cupboard inside, clear of the recess
   const xr = a - N.d - 1.6;                                                                  // doors stop at the recess wall, so the shelves show from the front too
   for (const [y0, y1] of [[low + 2.5, 178], [178, H]]) { d3Doors(g, -a, xd, y0, y1, f, 1); d3Doors(g, xd, xr, y0, y1, f, 1); }   // 45 | 22.5 | 22.5 open recess
@@ -1568,16 +1577,39 @@ function d3SideShelves(g) {                            // four oak shelves in a 
     if (i === 3) { B(g, 10, 2, 10, mat('#2b2b2b'), -20, y0, 10); B(g, 3, 18, 3, brass, -20, y0 + 2, 10); B(g, 12, 3, 8, brass, -20, y0 + 20, 10); const q = new THREE.Group(); q.position.set(14, y0, 10); plant(q, 15, 15, 22, '#efece6', 11); g.add(q); }   // a small trophy, a plant
   });
 }
+// the chosen form of "teak boards on the tall cabinet": three teak boards screwed to the outside of the plain side panel (no recess), different lengths, staggered.
+// Local +z points out into the living room, local +x toward the west wall; the open corner (x -42.5) stays clear of boards at head height.
+const SIDE_BOARDS = { d: 15, t: 5, rows: [[218, 50, -3], [186, 46, 19], [165, 40, -8], [122, 70, 7]] };   // rows: [height, length, centre]; deliberately uneven spacing (32, 21, 43)
+function d3SideBoards(g) {                               // after the owner's reference photo: plain panel, four thick floating boards at uneven heights, staggered left and right, books, black pots, a leaning print
+  const oak = D3.oak(), { d, t, rows } = SIDE_BOARDS, blk = mat('#232326', { roughness: .5 }), white = mat('#ece8df', { roughness: .5 }), greens = ['#4f7f46', '#5f9150', '#3f6b3c', '#76a35c'];
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const leaf = (x, y, z, r, k) => { const m = P(g, new THREE.IcosahedronGeometry(r, 1), greens[k % 4], x, y, z, { flatShading: true }); m.scale.set(1, 1.25, .45); m.rotation.z = (rnd() - .5) * 1.6; return m; };
+  const pot = (x, y, r, h, m = blk) => Cyl(g, r, r * .85, h, m, x, y, 7.5, 18);
+  const bush = (x, y, r, h, n = 9) => { for (let k = 0; k < n; k++) { const a = k / n * 6.283, q = r * (.35 + rnd() * .5); leaf(x + Math.cos(a) * q, y + h * (.35 + rnd() * .65), 7.5 + Math.sin(a) * q * .7, r * (.42 + rnd() * .2), k); } };
+  const vine = (x, y, len, z) => { let px = x; for (let q = 0; q < len; q += 3.4) { px = Math.min(39.5, Math.max(x - 4, px + (rnd() - .5) * 2.4)); leaf(px, y - q, z + rnd(), 1.9 + rnd() * .7, Math.floor(rnd() * 4)); } };
+  const blades = (x, y, n, h) => { for (let k = 0; k < n; k++) { const m = B(g, 2.2, h * (.6 + rnd() * .4), .5, greens[k % 4], x, y, 7.5); m.rotation.z = (k - (n - 1) / 2) * .16; m.rotation.y = k * .9; } };   // snake plant
+  const frame = (x, y, w, h) => { const f = new THREE.Group(); f.position.set(x, y, 5); f.rotation.x = -.12; B(f, w, h, 1.4, oak, 0, 0, 0); B(f, w - 3, h - 3, .3, '#f1ede4', 0, 1.5, .8); for (const [yy, r, c] of [[h * .68, 3.2, '#c9a878'], [h * .46, 3.6, '#59636e'], [h * .22, 4.2, '#7f8c98']]) { const m = Cyl(f, r, r, .2, c, 0, 0, 0, 24); m.rotation.x = Math.PI / 2; m.position.set(0, yy, 1.05); } g.add(f); };
+  const vase = (x, y, h, m = blk) => P(g, new THREE.LatheGeometry([[.2, 0], [.4, .25], [.36, .5], [.12, .78], [.14, 1]].map(v => new THREE.Vector2(v[0] * h, v[1] * h)), 24), m, x, y, 7.5);
+  const books = (x, y, list) => list.reduce((px, [w, h, c]) => { B(g, w, h, 11, c, px + w / 2, y, 7.5, .2); return px + w + .15; }, x);       // standing books, spines out
+  const flat = (x, y, list) => list.reduce((py, [w, h, c]) => { B(g, w, h, 11, c, x, py, 7.5, .2); return py + h; }, y);                 // a pile lying flat
+  rows.forEach(([y, L, cx], i) => {
+    TB(g, L, t, d, oak, cx, y, d / 2); const y0 = y + t;                                                                                  // same teak as the rest of the woodwork, plain panel behind
+    if (i === 0) { books(-24, y0, [[2.4, 17, '#232326'], [2, 16, '#2e2e33'], [2.6, 18, '#232326'], [2.2, 16, '#3a3a40']]); pot(-9, y0, 4.4, 9); bush(-9, y0 + 7, 5, 5, 7); flat(8, y0, [[14, 2.2, '#3a3a40'], [13, 2, '#8a8d92'], [12, 1.8, '#232326']]); vase(8, y0 + 6, 10); }   // black books, a succulent, a pile with a black vase on it
+    if (i === 1) { books(27, y0, [[2.2, 17, '#e8e4da'], [2.4, 18, '#3f5f86'], [2, 16, '#e8e4da'], [2.6, 17, '#232326'], [2.2, 15, '#2e2e33']]); flat(14, y0, [[13, 2, '#e8e4da'], [12, 1.8, '#b9bcc0']]); pot(2, y0, 4.6, 8); bush(2, y0 + 6, 5.5, 6, 8); }                      // books at the wall end, a low pile, a plant in a black pot
+    if (i === 2) { flat(-1, y0, [[14, 1.8, '#8a8d92'], [13.5, 1.8, '#e8e4da'], [13, 1.6, '#e8e4da']]); pot(-18, y0, 5, 9); bush(-18, y0 + 7, 7, 9, 10); vine(-21, y0 + 6, 24, d + .5); vine(-15, y0 + 6, 14, d + .2); }                                           // a pile, pothos trailing toward the bottom board
+    if (i === 3) { pot(33, y0, 5, 9, white); blades(33, y0 + 8, 7, 17); frame(13, y0, 19, 25); { const gl = P(g, new THREE.SphereGeometry(4.5, 20, 14), mat('#2c3238', { roughness: .4 }), -3, y0 + 6.5, 7.5); Cyl(g, 2.6, 3, 1, '#c2a060', -3, y0, 7.5, 16); Cyl(g, .4, .4, 2, '#c2a060', -3, y0 + 1, 7.5, 8); }
+      flat(-18, y0, [[14, 2.2, '#232326'], [13.5, 2, '#e8e4da'], [13, 2, '#e8e4da'], [12.5, 1.8, '#b9bcc0']]); }                                                                    // snake plant in a white pot, a large leaning print, a globe, a pile of books
+  });
+}
 function d3RunHeavy(g) {                               // heavy-tool run: no plinth and no bottom board, so a machine rolls straight in on the floor tiles
-  // Two bays split by one partition (it also holds up the 187 cm counter). Each bay has four slotted steel posts and lift-out steel shelves:
+  // Two bays split by one partition (it also holds up the 181 cm counter). Each bay has four slotted steel posts and lift-out steel shelves:
   // 0 or 1 shelf per bay as the tools need, hooked into the slots at any 5 cm step. Shown: south bay empty for a big machine, north bay one shelf.
   const { D, H, top } = RUN, { W, fill } = RUN2, p = D3.paint(), f = D / 2, a = W / 2, steel = mat('#9aa0a4', { roughness: .4, metalness: .1 }), rail = mat('#6d7276', { roughness: .4 }), slot = mat('#2c2f31');
   for (const x of [a - .9, -a + .9, 0]) B(g, 1.8, H - top, D - 1.8, p, x, 0, -.9); B(g, W - 3.6, H - top, 1, p, 0, 0, -f + .5); TB(g, W, top, D + 1, D3.oak(), 0, H - top, 0);   // sides stop behind the doors; teak counter on top
   const shelves = [[], [38]];                                                                // per bay (south, north): shelf heights
   [-1, 1].forEach((s, i) => {
     const cx = s * a / 2, x0 = s < 0 ? -a + 1.8 : .9, x1 = s < 0 ? -.9 : a - 1.8;
-    for (const x of [x0 + 1.5, x1 - 1.5]) for (const z of [-f + 3, f - 6]) { B(g, 1.2, H - top - 2, 1.2, rail, x, 1, z); if (z > 0) for (let y = 8; y < H - top - 4; y += 5) B(g, .3, 2, .2, slot, x, y, z + .65); }   // slotted posts
-    for (const y of shelves[i]) { B(g, x1 - x0 - 4, 1.2, D - 8, steel, cx, y, -1); for (const zz of [f - 5, -f + 2]) B(g, x1 - x0 - 4, 3, .4, steel, cx, y - 1.8, zz); }      // steel shelf with turned-down lips
+    for (const y of shelves[i]) B(g, x1 - x0 - .4, 2.5, D - 6, p, cx, y - 1.3, -1);      // 25 mm board shelf on pins, lift it out for a tall machine
   });
   const blk = D3.ink(), teal = mat('#2f5d5a', { roughness: .5 }), red = mat('#a8452f', { roughness: .5 }), yel = mat('#d9a63a', { roughness: .5 });
   { const x0 = -a + 1.8, x1 = -.9, tank = Cyl(g, 15, 15, 38, red, 0, 0, 0, 24); tank.rotation.z = Math.PI / 2; tank.position.set(x0 + 21, 21, -2);   // south bay: air compressor on the floor, cases stacked beside it
@@ -1586,25 +1618,20 @@ function d3RunHeavy(g) {                               // heavy-tool run: no pli
   { const x0 = .9, x1 = a - 1.8; B(g, 42, 30, 32, mat('#4b5563', { roughness: .45 }), x0 + 29, 0, -2, 2);                            // north bay: a machine under the shelf, reels and a case on it
     for (const x of [x0 + 8, x0 + 20]) { const r = Cyl(g, 14, 14, 9, '#d98a3a', 0, 0, 0, 20); r.rotation.z = Math.PI / 2; r.position.set(x, 53.5, -2); }
     B(g, 30, 22, 30, yel, x1 - 17, 39.2, -2, 2); }
-  TB(g, fill - .5, 159, 1.5, mat('#8b7256'), a - (fill - .5) / 2, H + 2, -f + 1); for (let k = 0; k < 3; k++) TB(g, 3, 157, 1.5, D3.oak(), a - 2 - k * 3.3, H + 2, -2.5);
+  TB(g, fill - .5, 159, 1.5, mat('#8b7256'), a - (fill - .5) / 2, H + 2, -f + 1); TB(g, 3, 157, 1.5, D3.oak(), a - 2.35, H + 2, -2.5);
+  TB(g, fill - .5, 159, .6, mat('#8b7256'), a - (fill - .5) / 2, H + 2, -3.6); B(g, fill - .5, 1.8, 16.8, mat('#8b7256'), a - (fill - .5) / 2, H + 2 + 159 - 1.8, -12.3);   // the strip between the tool wall and the tall cabinet is closed: a board behind the slat and a cap on top, no open slot
 }
 function d3RunHeavyDoors(g) { const { D, H, top } = RUN, { W } = RUN2, f = D / 2, n = 4, w = W / n; for (let k = 0; k < n; k++) { const x = -W / 2 + w * (k + .5); B(g, w - .7, H - top - 1, 1.8, D3.paint(), x, .5, f - .9, .3); B(g, w - .7, 2.5, .3, D3.dark(), x, .5, f + .05); for (let r = 0; r < 4; r++) B(g, 14, .7, .3, D3.dark(), x, 74 - r * 2.4, f + .05); } }   // two pairs of doors, one pair per bay, meeting with no post between them
 // In front of the window that is never opened: a 22 cm deep pegboard wall for hand tools, behind two ribbed oak sliding panels (separate piece)
 const PEG = { W: 176, D: 22, y0: 88, y1: 250 };
+const pegMetal = () => new THREE.MeshStandardMaterial({ map: canvasTex(64, (c, s) => { c.fillStyle = '#474b4f'; c.fillRect(0, 0, s, s); c.fillStyle = '#1b1d1f'; c.beginPath(); c.arc(s / 2, s / 2, 7, 0, 6.283); c.fill(); }, 5), roughness: .55, metalness: .3 });   // powder-coated steel pegboard, graphite
+const pegBoardM = () => new THREE.MeshStandardMaterial({ map: canvasTex(64, (c, s) => { c.fillStyle = '#dcd6c8'; c.fillRect(0, 0, s, s); c.fillStyle = '#8d8577'; c.beginPath(); c.arc(s / 2, s / 2, 7, 0, 6.283); c.fill(); }, 5), roughness: .7 });   // the tool wall's own back: cream HDF pegboard from the cabinet maker
+const pegSteel = () => mat('#34373a', { roughness: .5, metalness: .35 });
 function d3PegWall(g, bare) {
   const { W, D, y0, y1 } = PEG, oak = D3.oak(), h = y1 - y0, back = -D / 2, p = D3.paint();
-  const t = canvasTex(64, (c, s) => { c.fillStyle = '#dcd6c8'; c.fillRect(0, 0, s, s); c.fillStyle = '#8d8577'; c.beginPath(); c.arc(s / 2, s / 2, 7, 0, 6.283); c.fill(); }, 5);
-  TB(g, W - 3, h - 2, 1.5, new THREE.MeshStandardMaterial({ map: t, roughness: .7 }), 0, y0, back + 5);       // the board stands clear of the window grille
+  TB(g, W - 3, h - 2, 1.5, pegBoardM(), 0, y0, back + 5);       // the board stands clear of the window grille
   if (!bare) { for (const s2 of [-1, 1]) B(g, 1.8, h, D, p, s2 * (W / 2 - .9), y0, 0); B(g, W, 2, D, p, 0, y1 - 2, 0); B(g, W - 8, .8, 1.2, D3.led(), 0, y1 - 3, 0); }
-  const z = back + 8, steel = mat('#b4b8bb', { roughness: .35, metalness: .3 }), red = mat('#a8452f'), yel = mat('#d9a63a'), teal = mat('#2f5d5a'), blk = D3.ink(), wood = mat('#8a6a44');
-  for (const [x, y, hh] of [[-68, 196, 30], [-58, 192, 34], [-48, 198, 28]]) { B(g, 2.4, hh, 2, wood, x, y, z); B(g, 11, 4, 3, steel, x, y + hh - 2, z, .6); }          // hammers
-  for (let k = 0; k < 7; k++) { B(g, 2.4, 10, 2.4, k % 2 ? red : yel, -30 + k * 6, 214, z, .8); Cyl(g, .5, .5, 12 + k, steel, -30 + k * 6, 202 - k, z, 8); }                  // screwdrivers
-  for (let k = 0; k < 4; k++) for (const s2 of [-1, 1]) { const q = B(g, 1.8, 17, 1.6, k % 2 ? red : teal, 22 + k * 12 + s2 * 2, 202, z, .6); q.rotation.z = s2 * .12; }      // pliers
-  for (let k = 0; k < 8; k++) B(g, 2.2, 13 + k * 2.2, 1, steel, -70 + k * 6, 176 - k * 2.2, z, .4);                                                                     // spanners
-  const saw = new THREE.Shape([[0, 0], [44, 5], [44, 15], [0, 8]].map(q => new THREE.Vector2(...q))); P(g, new THREE.ExtrudeGeometry(saw, { depth: .5, bevelEnabled: false }), steel, -6, 166, z); B(g, 12, 13, 2.4, wood, 44, 167, z, 2);
-  for (const [x, c] of [[-60, teal], [-32, yel], [-4, red]]) { const d = new THREE.Group(); d.position.set(x, 122, z + 1); B(d, 20, 8, 7, c, 0, 14, 0, 2.5); B(d, 6, 17, 6, blk, -5, -2, 0, 2); B(d, 11, 5, 7, c, -5, -5, 0, 1.2); const m = Cyl(d, 1.6, 2.4, 8, blk, 0, 0, 0, 12); m.rotation.z = Math.PI / 2; m.position.set(13, 18, 0); g.add(d); }   // cordless drills
-  for (const [x, c] of [[26, '#d98a3a'], [50, '#3d4a57']]) { const r = P(g, new THREE.TorusGeometry(9, 2.2, 8, 24), c, x, 136, z + 1); P(g, new THREE.TorusGeometry(6, 2, 8, 20), c, x, 136, z + 1.5); }                // coiled cables
-  for (let k = 0; k < 6; k++) B(g, 22, 11, 8, k % 2 ? teal : mat('#c9c2b2'), -62 + k * 24.5, 92, z, 1);                                                              // small-parts bins
+  if (!bare) pegFit(g); pegTools(g);
 }
 // Instead of the tool board and its doors: a thin slatted panel with wooden pegs. The wall behind it is mostly a barred window, so it hangs on a
 // timber frame that stands on the shoe cabinet and is screwed to the solid wall above and beside the window, never to the bars
@@ -1634,6 +1661,144 @@ function d3PegDoors(g) {
     for (let k = 0; k < n; k++) TB(g, bw - 1, y1 - y0 - 5, 1.5, oak, cx - pw / 2 + 1 + (pw - 2) / n * (k + .5), y0 + 2, z);
   }
 }
+// Option B for the tool wall (owner, 2026-12-07): a bought floor-standing steel pegboard rack (164 wide, 190 high, base 35 deep) inside a 45-deep cabinet shell that
+// only carries the doors; a row of cupboards above it. Replaces the heavy-tool run, its teak counter and the shallow pegboard wall (kept in the hidden list).
+const RACKB = { W: 164, H: 190, D: 35, back: 5, sd: 26, ys: [114, 146, 177], div: 212, rail: 88 };   // back: clear of the window grille; sd: shelf depth (assumed, to be checked on the product); ys: shelf tops; div: underside of the top cupboards; rail: teak band
+function d3RackShell(g) {
+  const { D, top } = RUN, { W } = RUN2, { div, rail } = RACKB, p = D3.paint(), f = D / 2, a = W / 2, T = 1.8, H = 250;
+  for (const s of [-1, 1]) { B(g, T, H, D - T, p, s * (a - T / 2), 0, -T / 2); B(g, a - T - RACKB.W / 2, rail, T, p, s * (a - T + RACKB.W / 2) / 2, 0, f - T - 1.5); B(g, a - T - RACKB.W / 2, div - rail - top, T, p, s * (a - T + RACKB.W / 2) / 2, rail + top, f - T - 1.5); }   // end panels; filler strips beside the rack
+  B(g, W - 2 * T, T, D - T, p, 0, H - T, -T / 2); B(g, W - 2 * T, T, D - T, p, 0, div, -T / 2); B(g, W - 2 * T, H - T - div - T, 1, p, 0, div + T, -f + .5); B(g, T, H - T - div - T, D - T - 1, p, 0, div + T, -T / 2 + .5);   // top, floor of the top cupboards, their back and partition
+  B(g, W - 2 * T, 4, T, p, 0, div - 4, -f + T / 2);                                                                                  // tie rail at the back, above the rack
+  B(g, T, rail - 3.2, 6, p, 0, 3.2, f - T - 3); TB(g, W, top, 8, D3.oak(), 0, rail, f - 3.5);                                        // centre post for the two middle doors (it clears the rack's foot), teak band where the counter was
+  for (const [x, w, c] of [[-60, 40, '#d8d2c4'], [-22, 30, '#cfc7b6'], [30, 44, '#e8e2d4'], [68, 26, '#d8d2c4']]) B(g, w, 22, 30, c, x, div + T, -2, 1);   // top cupboards: light, seldom-used boxes
+}
+function d3RackDoors(g) {
+  const { D, top } = RUN, { W } = RUN2, { div, rail } = RACKB, f = D / 2, p = D3.paint(), oak = D3.oak(), w = W / 4, H = 250;
+  for (let k = 0; k < 4; k++) { const x = -W / 2 + w * (k + .5); B(g, w - .7, rail - 1, 1.8, p, x, .5, f - .9, .3); B(g, w - .7, 2.5, .3, D3.dark(), x, .5, f + .05); for (let r = 0; r < 4; r++) B(g, 14, .7, .3, D3.dark(), x, 74 - r * 2.4, f + .05);
+    B(g, w - .7, H - div - .7, 1.8, p, x, div + .35, f - .9, .3); }                                                                    // four low doors (vent slits), four top-cupboard doors
+  const lw = W / 2, n = 22, bw = (lw - .7) / n, y0 = rail + top + .35, h = div - .35 - y0;
+  for (let k = 0; k < 2; k++) { const x0 = -W / 2 + lw * k + .35; B(g, lw - .7, h, 1.8, mat('#8b7256'), x0 + (lw - .7) / 2, y0, f - .9); for (let i = 0; i < n; i++) TB(g, bw - .9, h, PEG_RIB, oak, x0 + bw * (i + .5), y0, f + PEG_RIB / 2); }   // one pair of slatted doors, hinged on the end panels
+}
+function d3RackSteel(g) {                                 // the bought rack: three uprights with feet, eight pegboard panels, six bracket shelves; what stands and hangs on it follows the owner's reference photo
+  const { D } = RUN, { W, H, D: RD, back, sd, ys } = RACKB, f = D / 2, zb = -f + back, st = pegSteel(), pm = pegMetal(), dk = D3.dark(), a = W / 2, bay = a - 3, zs = zb + 3.2 + sd / 2, zh = zb + 4.4;
+  const metal = mat('#9aa0a4', { roughness: .35, metalness: .2 }), blk = '#26282b', red = '#c8423a', yel = '#e0b021', blu = '#2f5fa8', grn = '#2f8f5a', org = '#e2702f', teal = '#2a9d8f', gry = '#8d9296';
+  for (const x of [-a + 1.5, 0, a - 1.5]) { B(g, 3, H, 3, st, x, 0, zb + 1.5); B(g, 3, 3, RD - 3, st, x, 0, zb + 3 + (RD - 3) / 2); for (let y = 70; y < H - 4; y += 5) B(g, .5, 1.6, .1, dk, x, y, zb + 3.05); }
+  B(g, W - 6, 3, 2, st, 0, H - 3, zb + 1.5);
+  for (const s of [-1, 1]) { const cx = s * (1.5 + bay / 2); for (let k = 0; k < 4; k++) TB(g, bay - .3, 28.6, .6, pm, cx, 72 + k * 29, zb + 2.5);
+    for (const y of ys) { B(g, bay - .4, .4, sd, st, cx, y - .4, zs); B(g, bay - .4, 3, .4, st, cx, y - 3, zs + sd / 2 - .2); B(g, bay - 2, 2, 2.4, st, cx, y - 2.4, zs - 2); for (const e of [-1, 1]) B(g, .3, 6, sd - 1, st, cx + e * (bay / 2 - .35), y - 6.4, zs - .3); } }
+  const X = v => -a + v, [s1, s2, s3] = ys;
+  const driver = (x, y, c, L) => { Cyl(g, 1.2, 1, 7.5, c, X(x), y, zh, 10); Cyl(g, .3, .3, L, metal, X(x), y - L, zh, 6); }, plier = (x, y, c, L = 11) => { for (const sx of [-1, 1]) B(g, 1.1, L, 1, c, X(x) + sx * 1.3, y, zh - .4, .4).rotation.z = -sx * .1; B(g, 2.4, 6, 1, metal, X(x), y + L - .5, zh - .4, .3); };
+  // on the floor between the feet: the heavy things (compressor, machine, stacked tool cases and crates)
+  { const tank = Cyl(g, 15, 15, 38, red, 0, 0, 0, 24); tank.rotation.z = Math.PI / 2; tank.position.set(X(26), 21, 0); for (const x of [10, 40]) { const w = Cyl(g, 6, 6, 4, blk, 0, 0, 0, 16); w.rotation.x = Math.PI / 2; w.position.set(X(x), 6, 12); } B(g, 22, 14, 18, '#4b5563', X(26), 36, 0, 1.5);
+    B(g, 26, 24, 28, red, X(62), 0, 0, 2); B(g, 26, 22, 30, '#2f5d5a', X(62), 24, 0, 2); B(g, 38, 26, 30, '#4b5563', X(104), 0, 0, 2); B(g, 38, 26, 30, '#4b5563', X(144), 0, 0, 2);
+    for (const x of [104, 144]) for (let k = 0; k < 2; k++) { B(g, 34, 8, 26, '#3a3d40', X(x), 26 + k * 9, 0, 1); B(g, 12, 2, .4, yel, X(x), 29 + k * 9, 13.2); } }
+  // hung on the pegboard under the lowest shelf: clamps, pliers, wrenches, screwdrivers, hammer; trowels, ear defenders, a wire basket, coils of wire
+  for (const [x, c] of [[10, blu], [19, teal]]) { for (const sx of [-1, 1]) B(g, 1.6, 10, 1.2, c, X(x) + sx * 2.2, 88, zh - .4, .5).rotation.z = sx * .28; B(g, 3.4, 6, 1.2, org, X(x), 97, zh - .4, .6); }
+  [blk, red, blu, yel].forEach((c, i) => plier(29 + i * 7, 86, c, 13)); B(g, 2, 16, .8, metal, X(59), 84, zh - .5, .3); B(g, 4.6, 5, .8, metal, X(59), 99, zh - .5, 1);
+  for (let i = 0; i < 4; i++) driver(66 + i * 3.6, 98, [red, blu, red, yel][i], 10 + i % 2 * 3); B(g, 2.2, 24, 2, '#b98a55', X(84), 78, zh, .6); B(g, 9, 3.2, 3, '#3a3d40', X(84), 101, zh + .4, .6);
+  [[92, 7], [100, 5], [108, 8]].forEach(([x, w], i) => { Cyl(g, 1.3, 1.1, 9, i % 2 ? '#b98a55' : red, X(x), 96, zh, 10); B(g, w, 10, .4, metal, X(x), 86, zh - .2); });
+  for (const x of [120, 132]) { const m = Cyl(g, 4.6, 4.6, 4, yel, 0, 0, 0, 18); m.rotation.x = Math.PI / 2; m.position.set(X(x), 88, zh + 1.6); } P(g, new THREE.TorusGeometry(6.6, .7, 6, 20, Math.PI), blk, X(126), 90, zh + 1.6);
+  for (const [i, c] of [red, blk].entries()) P(g, new THREE.TorusGeometry(6.5, 1.5, 8, 24), c, X(144 + i * 12), 80 + i * 14, zh + 1);
+  // shelf 1: router, tape measure, multimeter, glue gun; clear small-parts boxes with red lids
+  Cyl(g, 6.5, 6.5, 2, gry, X(14), s1, zs, 20); B(g, 9, 11, 8, grn, X(14), s1 + 2, zs, 1.5); for (const sx of [-1, 1]) B(g, 5, 5, 4.5, grn, X(14 + sx * 7.5), s1 + 6, zs, 2); B(g, 6, 3, 5, blk, X(14), s1 + 13, zs, 1);
+  B(g, 8, 7, 4, red, X(34), s1, zs, 1.6); B(g, 8, 14, 3.4, blk, X(46), s1, zs, 1); B(g, 5.6, 4, .2, '#cfd8c8', X(46), s1 + 9, zs + 1.8); B(g, 14, 5, 4, teal, X(64), s1 + 7, zs, 1.2); B(g, 4.5, 8, 4, teal, X(68), s1, zs, .8).rotation.z = .15;
+  for (let i = 0; i < 7; i++) { B(g, 9.6, 9, 14, mat('#eef1f1', { roughness: .3, transparent: true, opacity: .75 }), X(91 + i * 10.6), s1, zs, .6); B(g, 10, 1.2, 14.4, red, X(91 + i * 10.6), s1 + 9, zs, .3); B(g, 7.6, 3 + i % 3, 12, ['#c9ccd0', '#d9c27a', '#9fb8d6'][i % 3], X(91 + i * 10.6), s1 + .6, zs); }
+  // shelf 2: a rack of pliers and cutters, pen cup, glue; stacks of flat boxes (bits, screws, anchors), level
+  B(g, 40, 5, 9, gry, X(24), s2, zs, .5); for (let i = 0; i < 9; i++) B(g, 2.6, 8 + i % 3 * 1.5, 1.6, [red, yel, blk, blu][i % 4], X(7 + i * 4.3), s2 + 5, zs, .5);
+  Cyl(g, 3.2, 3.2, 8, gry, X(52), s2, zs, 16); for (let i = 0; i < 5; i++) Cyl(g, .45, .45, 6, [red, yel, blu, grn, org][i], X(50.4 + i * .8), s2 + 8, zs + (i % 2 - .5) * 1.6, 6); B(g, 8, 12, 6, yel, X(63), s2, zs, .4); Cyl(g, 1, .6, 3, org, X(63), s2 + 12, zs, 10);
+  [[98, 18, 3, 5, red], [116, 14, 4, 3, grn], [132, 15, 3.6, 4, org]].forEach(([x, w, h, n, c]) => { for (let k = 0; k < n; k++) { B(g, w, h - .3, 14, c, X(x), s2 + k * h, zs, .3); B(g, w * .5, h * .45, .2, '#f1ede4', X(x), s2 + k * h + h * .25, zs + 7.1); } });
+  B(g, 60, 5, 2.2, yel, X(122), s2, zs + 9, .3);
+  // shelf 3 (top): oil bottles, spray cans, glue and lubricant, a fuel can, boxes of consumables
+  for (let i = 0; i < 4; i++) { Cyl(g, 3.6, 3.6, 17, '#1f3a3d', X(96 + i * 8.4), s3, zs, 14); Cyl(g, 1.3, 2.4, 4, '#1f3a3d', X(96 + i * 8.4), s3 + 17, zs, 12); B(g, 5, 7, .2, '#d9c27a', X(96 + i * 8.4), s3 + 5, zs + 3.6); }
+  [red, blu, yel].forEach((c, i) => { Cyl(g, 3.1, 3.1, 17, c, X(34 + i * 7.4), s3, zs, 16); Cyl(g, 1.6, 2.6, 2.6, '#f1ede4', X(34 + i * 7.4), s3 + 17, zs, 12); });
+  Cyl(g, 4.2, 4.2, 16, '#e9dfb8', X(60), s3, zs, 16); Cyl(g, 1.3, 2.6, 4, '#e9dfb8', X(60), s3 + 16, zs, 12); for (let k = 0; k < 3; k++) B(g, 18, 4, 14, '#d8d2c4', X(14), s3 + k * 4.2, zs, .3);
+  B(g, 14, 20, 12, red, X(138), s3, zs, 2); Cyl(g, 1.6, 1.6, 3, blk, X(142), s3 + 20, zs, 10); B(g, 12, 9, 10, '#d8d2c4', X(154), s3, zs, .5);
+}
+// Chosen for the tool wall: one pair of hinged doors meeting in the middle (no post), each a board faced with glued-on vertical teak slats like the entry screen. Each leaf 88 x 162.
+const PEG_RIB = 1.2;
+const PEG_SHELF = { ys: [112, 150, 182, 210], fixed: [112, 150], d: 13, zb: 5.8 };   // shelf tops inside the tool wall. The two lower ones are fixed (screwed to the sides and the centre upright) and carry the heavier things; the two upper ones sit on pins. None at a hinge height (97, 145, 193, 241)
+function pegFit(g, board = B) {                           // inside the tool wall, all in cabinet board (owner's sketch, 2026-12-07): centre upright from the counter to the top, two fixed shelves propped by short uprights at mid-span, two loose shelves above
+  const { W, D, y0, y1 } = PEG, { ys, fixed, d, zb } = PEG_SHELF, p = D3.paint(), z = -D / 2 + zb + d / 2, bay = W / 2 - 1.8 - .9, pin = mat('#8f9396', { roughness: .4 }), mid = .9 + bay / 2;
+  board(g, 1.8, y1 - 2 - y0, d, p, 0, y0, z);
+  for (const y of ys) for (const sx of [-1, 1]) { const f = fixed.includes(y); board(g, bay - (f ? 0 : .4), 1.8, d - (f ? 0 : 1), p, sx * mid, y - 1.8, z - (f ? 0 : .5));
+    if (!f) for (const ex of [1.3, bay + .5]) for (const dz of [-d / 2 + 2.5, d / 2 - 3.5]) Cyl(g, .25, .25, .8, pin, sx * ex, y - 2.6, z + dz, 8); }   // shelf pins under the loose shelves
+  for (const sx of [-1, 1]) board(g, 1.8, fixed[0] - 1.8 - y0, d, p, sx * mid, y0, z); board(g, 1.8, fixed[1] - 1.8 - fixed[0], d, p, -mid, fixed[0], z);   // short uprights: counter to the first fixed shelf in both bays, first to second fixed shelf in the south bay
+}
+function pegTools(g) {                                    // what really goes in a tool wall, after the owner's reference photos (2026-12-07): hand tools hung on the pegboard, power tools, meters, boxes, bins and bottles on the shelves
+  const { W, D } = PEG, zp = -D / 2 + 5.9, zs = -D / 2 + PEG_SHELF.zb + 6.5, st = mat('#9aa0a4', { roughness: .35, metalness: .2 }), X = v => -W / 2 + v, [s1, s2, s3, s4] = PEG_SHELF.ys;
+  const blk = '#26282b', red = '#c8423a', yel = '#e0b021', blu = '#2f5fa8', grn = '#2f8f5a', org = '#e2702f', teal = '#2a9d8f', gry = '#8d9296', cs = [red, yel, blu, grn, blk, org];
+  const driver = (x, y, c, L) => { Cyl(g, 1.2, 1, 7.5, c, X(x), y, zp + 1.4, 10); Cyl(g, .3, .3, L, st, X(x), y - L, zp + 1.4, 6); };                                  // y: where handle and shaft meet
+  const plier = (x, y, c, L = 11) => { for (const sx of [-1, 1]) B(g, 1.1, L, 1, c, X(x) + sx * 1.3, y, zp + .9, .4).rotation.z = -sx * .1; B(g, 2.4, 6, 1, st, X(x), y + L - .5, zp + .9, .3); };   // y: bottom of the handles
+  const blade = (x, y, c, w) => { Cyl(g, 1.3, 1.1, 9, c, X(x), y, zp + 1.4, 10); B(g, w, 10, .4, st, X(x), y - 10, zp + 1.2); };                                        // scraper / trowel, hung by the handle
+  for (let i = 0; i < 12; i++) { const x = X([2.7, 45.4, 88.9, 132.4][i / 3 | 0] + 7.4 + (i % 3) * 13.4); B(g, 12.4, 8, 9, [blu, red, yel][i % 3], x, 88, zp + 4.7, .6); B(g, 10.8, .3, 7.4, '#d8d2c4', x, 95, zp + 4.7); }   // on the counter: parts bins (fittings, wire nuts, screws, anchors)
+  // above shelf 1, hung: glove holder and work gloves, spring clamps, crimpers, pipe wrench; scrapers and trowels, coils of wire. Standing: drill, hex keys, steel rule, tape rolls, torch
+  B(g, 9, 12, 3.4, gry, X(14), 127, zp + 1.9, .8); for (const [x, r] of [[27, .08], [33, -.06]]) B(g, 7, 15, 1.4, yel, X(x), 125, zp + .9, 1.5).rotation.z = r;
+  for (const [x, c] of [[53, blu], [62, teal]]) { for (const sx of [-1, 1]) B(g, 1.6, 10, 1.2, c, X(x) + sx * 2.2, 124, zp + .9, .5).rotation.z = sx * .28; B(g, 3.4, 6, 1.2, org, X(x), 133, zp + .9, .6); }
+  plier(71, 124, blk, 14); plier(79, 124, red, 14);
+  [[100, 7], [109, 9], [118, 5], [126, 3]].forEach(([x, w], i) => blade(x, 133, i % 2 ? '#b98a55' : red, w));
+  for (const [i, c] of [red, blk].entries()) P(g, new THREE.TorusGeometry(7.5, 1.6, 8, 24), c, X(143 + i * 19), s1 + 21, zp + 1.8);
+  B(g, 6, 6, 5, blk, X(11), s1, zs, 1); B(g, 16, 7, 6, '#1f6f8b', X(22), s1, zs, 1.5); B(g, 5, 10, 5, '#1f6f8b', X(27), s1 + 6, zs, 1.2).rotation.z = -.2; B(g, 7, 3, 6, blk, X(27), s1 + 15, zs, .6);
+  B(g, 11, 2.6, 6, grn, X(53), s1, zs, .5); for (let i = 0; i < 6; i++) B(g, 1, 1, 5 - i * .4, st, X(49 + i * 1.6), s1 + 2.6, zs); B(g, 20, .5, 4, st, X(73), s1, zs);
+  for (let i = 0; i < 3; i++) Cyl(g, 4.2, 4.2, 2, [blk, yel, red][i], X(104), s1 + i * 2, zs, 20); Cyl(g, 2, 1.6, 13, yel, X(116), s1, zs, 14);
+  // above shelf 2, hung: a rail of screwdrivers, spirit level, long screwdrivers, putty knife, adjustable wrench; a row of pliers and a cable cutter. Standing: router, tape measure, multimeter, glue gun, cable reel, bit box
+  B(g, 24, 1, 1.4, blk, X(19), 168.5, zp + .9); for (let i = 0; i < 7; i++) driver(9 + i * 3.3, 166, red, 8 + i % 3 * 2);
+  B(g, 3, 22, 1.6, blu, X(37), 152, zp + 1.1, .4); B(g, 1.6, 3, .3, '#bfe3a0', X(37), 162, zp + 2); driver(44, 166, blu, 12); driver(49, 166, red, 12);
+  blade(57, 166, yel, 5); B(g, 2, 16, .8, st, X(66), 154, zp + .7, .3); B(g, 4.6, 5, .8, st, X(66), 169, zp + .7, 1);
+  [blu, yel, blu, yel, blu].forEach((c, i) => plier(100 + i * 7.5, 157, c)); plier(140, 157, red, 13);
+  Cyl(g, 6.5, 6.5, 2, gry, X(22), s2, zs, 20); B(g, 9, 11, 8, grn, X(22), s2 + 2, zs, 1.5); for (const sx of [-1, 1]) B(g, 5, 5, 4.5, grn, X(22 + sx * 7.5), s2 + 6, zs, 2); B(g, 6, 3, 5, blk, X(22), s2 + 13, zs, 1);
+  B(g, 8, 7, 4, red, X(46), s2, zs, 1.6); B(g, 8, 14, 3.4, blk, X(58), s2, zs, 1); B(g, 5.6, 4, .2, '#cfd8c8', X(58), s2 + 9, zs + 1.8); { const m = Cyl(g, 1.7, 1.7, .4, yel, 0, 0, 0, 16); m.rotation.x = Math.PI / 2; m.position.set(X(58), s2 + 4.5, zs + 1.9); }
+  B(g, 14, 5, 4, teal, X(104), s2 + 7, zs, 1.2); B(g, 4.5, 8, 4, teal, X(108), s2, zs, .8).rotation.z = .15; B(g, 3, 1.6, 1.6, org, X(96), s2 + 8.7, zs, .4); B(g, 9, 1.2, 5, blk, X(104), s2, zs);
+  for (const [r, h, c] of [[8.5, 2.6, blk], [7.6, 4.6, org]]) { const m = Cyl(g, r, r, h, c, 0, 0, 0, 24); m.rotation.x = Math.PI / 2; m.position.set(X(134), s2 + 9.5, zs); } B(g, 13, 1, 6, blk, X(134), s2, zs);
+  B(g, 13, 6, 7, '#3a3d40', X(158), s2, zs, .6); B(g, 9, .3, 4, red, X(158), s2 + 6, zs);
+  // on shelf 3: a rack of pliers and cutters standing in slots, pen cup, glue and tape boxes; clear small-parts boxes with red lids
+  B(g, 36, 5, 8, gry, X(26), s3, zs, .5); for (let i = 0; i < 8; i++) B(g, 2.6, 8 + i % 3 * 1.5, 1.6, [red, yel, blk, blu][i % 4], X(11 + i * 4.3), s3 + 5, zs, .5);
+  Cyl(g, 3.2, 3.2, 8, gry, X(54), s3, zs, 16); for (let i = 0; i < 5; i++) Cyl(g, .45, .45, 6, cs[i], X(52.4 + i * .8), s3 + 8, zs + (i % 2 - .5) * 1.6, 6);
+  B(g, 8, 11, 6, yel, X(65), s3, zs, .4); B(g, 10, 7, 7, '#d8d2c4', X(77), s3, zs, .4);
+  for (let i = 0; i < 7; i++) { B(g, 9.6, 8, 9, mat('#eef1f1', { roughness: .3, transparent: true, opacity: .75 }), X(98.5 + i * 10.6), s3, zs, .6); B(g, 10, 1.2, 9.4, red, X(98.5 + i * 10.6), s3 + 8, zs, .3); B(g, 7.6, 3 + i % 3, 7, ['#c9ccd0', '#d9c27a', '#9fb8d6'][i % 3], X(98.5 + i * 10.6), s3 + .6, zs); }
+  // on shelf 4 (top): oil and glue bottles, spray cans; stacks of flat boxes (drill bits, screws, anchors), a pile of rags, hard hat
+  Cyl(g, 4.2, 4.2, 16, '#e9dfb8', X(12), s4, zs, 16); Cyl(g, 1.3, 2.6, 4, '#e9dfb8', X(12), s4 + 16, zs, 12); B(g, 5.6, 6, .2, org, X(12), s4 + 5, zs + 4.1); Cyl(g, 2.4, 2.4, 9, '#3b2a20', X(21), s4, zs, 12); Cyl(g, 1.1, 1.1, 2.4, blk, X(21), s4 + 9, zs, 10);
+  [red, blu, yel].forEach((c, i) => { Cyl(g, 3.1, 3.1, 17, c, X(31 + i * 7.4), s4, zs, 16); Cyl(g, 1.6, 2.6, 2.6, '#f1ede4', X(31 + i * 7.4), s4 + 17, zs, 12); }); B(g, 11, 15, 6.5, yel, X(57), s4, zs, 1.2); Cyl(g, 1.4, 1.4, 2, blk, X(60), s4 + 15, zs, 10);
+  B(g, 12, 9, 7, '#d8d2c4', X(72), s4, zs, .5);
+  [[101, 16, 3, 5, red], [117, 12, 4, 3, grn], [131, 13, 3.6, 4, org]].forEach(([x, w, h, n, c]) => { for (let k = 0; k < n; k++) { B(g, w, h - .3, 9, c, X(x), s4 + k * h, zs, .3); B(g, w * .5, h * .45, .2, '#f1ede4', X(x), s4 + k * h + h * .25, zs + 4.6); } });
+  for (let k = 0; k < 6; k++) B(g, 13, 1.5, 9, k % 2 ? '#9a9d98' : '#b3b6b0', X(146), s4 + k * 1.6, zs, .6);
+  P(g, new THREE.SphereGeometry(6.2, 18, 10, 0, 6.283, 0, 1.571), yel, X(162), s4, zs);
+}
+function pegHook(g, x, y, z) { const m = D3.ink(); B(g, 1.6, 3.6, .2, m, x, y - 2.6, z + .1); B(g, 1.2, .5, 1, m, x, y - .9, z + .5); B(g, 1.2, 1.4, .25, m, x, y - .9, z + .95); }   // black hook screwed to the door's slats: back plate, a lip under the wire, an upturned tip in front of it
+                                                                          // slat thickness: things on the doors sit on the slats
+function d3PegHinged(g) {
+  const { W, D, y0, y1 } = PEG, lw = (W - 3.6) / 2, n = 22, bw = (lw - .7) / n, oak = D3.oak(), h = y1 - 2 - y0 - .7;
+  for (let k = 0; k < 2; k++) { const x0 = -W / 2 + 1.8 + lw * k + .35; B(g, lw - .7, h, 1.8, mat('#8b7256'), x0 + (lw - .7) / 2, y0 + .35, D / 2 - .9);   // leaves inset between the sides, under the top board
+    for (let i = 0; i < n; i++) TB(g, bw - .9, h, PEG_RIB, oak, x0 + bw * (i + .5), y0 + .35, D / 2 + PEG_RIB / 2); }
+}
+// things on the doors: every piece sits inside one leaf (4 cm clear of the leaf edges), screwed flat to it, so each door still opens on its own
+function d3PegPhotos(g) {                                 // after the owner's reference: a black wire grid on each leaf, unframed family prints clipped to it with wooden pegs (placeholder pictures until the family picks theirs)
+  const z = PEG.D / 2 + PEG_RIB, blk = D3.ink(), W = 62, H = 94, y0 = 128, nx = 8, ny = 12, sky = ['#b9cbd6', '#d8c9b0', '#c5d1bd', '#dcc4bd', '#c9c3d6', '#e6dcc6'], who = ['#3d4a57', '#a8452f', '#2f5d5a', '#d9a63a', '#6b5a4a'];
+  const slots = [[-17, 33, 22, 17], [12, 35, 11, 14], [25, 20, 9, 9], [-21, 10, 12, 16], [2, 8, 20, 26], [24, -2, 10, 13], [-20, -14, 13, 10], [-16, -34, 18, 14], [6, -27, 10, 13], [22, -30, 16, 20]];   // [centre x, centre y, width, height] from the grid's centre: big and small prints mixed
+  [[43, slots.map((_, i) => i)]].forEach(([cx, use], pi) => {                                   // one grid on the right-hand leaf (the one next to the tall cabinet), 12 cm clear of the middle joint
+    for (let k = 0; k <= nx; k++) B(g, .4, H, .4, blk, cx - W / 2 + W / nx * k, y0, z + .4); for (let k = 0; k <= ny; k++) B(g, W, .4, .4, blk, cx, y0 + H / ny * k - .2, z + .4);
+    for (const hx of [-27, -9, 9, 27]) pegHook(g, cx + hx, y0 + H - .2, z); for (const hx of [-27, 27]) pegHook(g, cx + hx, y0 - .2, z);                         // four hooks carry the top wire, two keep the bottom from swinging when the door moves
+
+    use.forEach((si, i) => { const [dx, dy, w, h] = slots[si], q = new THREE.Group(), n = 1 + (si + pi) % 3, pw = w - 1.6, ph = h - 1.6, sp = pw / (n + 1), r = Math.min(sp * .42, ph * .2); q.position.set(cx + dx, y0 + H / 2 + dy, z + 1); q.rotation.z = ((si * 7 + pi * 3) % 5 - 2) * .03;
+      B(q, w, h, .2, '#f7f4ee', 0, -h / 2, 0); B(q, pw, ph, .2, sky[(si + pi * 2) % 6], 0, -ph / 2, .1); B(q, 1, 3.2, .8, '#c9a878', 0, h / 2 - 1.6, .4);                        // print with a white border, wooden peg at the top
+      for (let k = 0; k < n; k++) { const px = -pw / 2 + sp * (k + 1), hh = ph * (.4 + (k * 7 % 3) * .06); B(q, r * 2.1, hh, .15, who[(k + si) % 5], px, -ph / 2, .2, r * .6); const hd = P(q, new THREE.CylinderGeometry(r, r, .15, 14), mat('#e3c4a8'), px, -ph / 2 + hh + r * .8, .25); hd.rotation.x = Math.PI / 2; }
+      g.add(q); }); });
+}
+const PEG_RACKS = { d: 10, hb: 20, rows: [[-40, 182, 56], [-52, 139, 44]] };   // black wire shelves on the left-hand leaf: [centre x, board height, length]; the lower one sits 6 cm further left than the upper one, 12 cm from the hinge edge
+function d3PegDecor(g) {                                  // after the owner's reference: wire-grid back, sloping wire sides, a pale wood board, plush toys sitting with their legs over the edge
+  const z = PEG.D / 2 + PEG_RIB, { d, hb, rows } = PEG_RACKS, blk = D3.ink(), wood = mat('#dcc199', { roughness: .6 }), cream = '#efe8d8';
+  const toy = (x, y, body, belly) => { const zz = z + d - 2.5; P(g, new THREE.SphereGeometry(3.6, 16, 12), body, x, y + 4.2, zz).scale.set(1, 1.15, .9); P(g, new THREE.SphereGeometry(2.2, 12, 10), belly, x, y + 3.8, zz + 2.2).scale.set(1, 1.1, .5);
+    for (const sx of [-1, 1]) { Cyl(g, .35, .35, 6.5, '#7a9a55', x + sx * 1.5, y - 5.5, z + d + 1, 8); P(g, new THREE.SphereGeometry(1, 10, 8), '#5d7d3f', x + sx * 1.5, y - 6, z + d + 1.3); for (const ey of [6.2]) P(g, new THREE.SphereGeometry(.35, 8, 6), blk, x + sx * 1.1, y + ey, zz + 3.1); } };
+  rows.forEach(([cx, y, L], i) => {
+    TB(g, L, 1.5, d, wood, cx, y, z + d / 2); const nv = Math.round(L / 7), y0 = y + 1.5;
+    for (let k = 0; k <= nv; k++) B(g, .5, hb, .5, blk, cx - L / 2 + L / nv * k, y0, z + .3); for (let k = 1; k <= 3; k++) B(g, L, .5, .5, blk, cx, y0 + hb / 3 * k - .5, z + .3);       // wire grid against the slats
+    for (const hx of [-L / 2 + 5, 0, L / 2 - 5]) pegHook(g, cx + hx, y0 + hb - .5, z); for (const hx of [-L / 2 + 5, L / 2 - 5]) pegHook(g, cx + hx, y0 + hb / 3 - .5, z);   // three hooks under the top wire, two on the lowest wire
+
+    for (const sx of [-1, 1]) { const len = Math.hypot(d, hb), r = P(g, new THREE.BoxGeometry(.5, len, .5), blk, cx + sx * L / 2, y0 + hb / 2, z + d / 2); r.rotation.x = Math.atan2(d, hb); B(g, .5, .5, d, blk, cx + sx * L / 2, y - .5, z + d / 2); }   // sloping side wires
+    if (i === 0) { toy(cx - 8, y0, '#e9dfb8', '#8a5a34'); toy(cx + 2, y0, '#e9dfb8', '#8a5a34'); B(g, 10, 13, 1.2, '#b98a55', cx - 21, y0, z + 2.5); B(g, 7.5, 10, .3, cream, cx - 21, y0 + 1.5, z + 3.2); B(g, 8, 5, 4, blk, cx + 18, y0, z + 5, .6); const ln = Cyl(g, 1.8, 1.8, 2, '#8f9396', 0, 0, 0, 16); ln.rotation.x = Math.PI / 2; ln.position.set(cx + 18, y0 + 2.5, z + 8); }   // two avocado plushes, a frame, a toy camera
+    if (i === 1) { toy(cx + 6, y0, '#b98a55', '#e3c9a2'); B(g, 6, 5, 5, cream, cx - 11, y0, z + 5); const rf = P(g, new THREE.BoxGeometry(4.6, 4.6, 5.2), '#b5674a', cx - 11, y0 + 5, z + 5); rf.rotation.z = Math.PI / 4; }                                    // a bear, a little wooden house
+    if (i === 2) { toy(cx - 14, y0, '#d9b7a8', '#f3e6dc'); B(g, 12, 15, 1.2, '#b98a55', cx + 4, y0, z + 2.5); B(g, 9, 12, .3, cream, cx + 4, y0 + 1.5, z + 3.2); Cyl(g, 2.6, 2.6, 6, mat('#e9e4d8', { roughness: .3 }), cx + 19, y0, z + 5, 16); for (const a of [-.25, 0, .25]) { const st = Cyl(g, .12, .12, 13, blk, cx + 19 + a * 6, y0 + 5, z + 5, 6); st.rotation.z = -a; } }   // a plush, a frame, a reed diffuser
+  });
+}
 function d3PianoPlain(g) {                             // the family's upright with its white lace cover (photo), stool tucked under the keys
   lacePiano(g, 152, 60, 125); const ink = D3.ink(); B(g, 76, 5, 34, ink, 0, 41, 23.5, 1); B(g, 74, 5, 32, D3.linen(), 0, 46, 23.5, 2); for (const a of [-1, 1]) for (const b of [-1, 1]) B(g, 4, 41, 4, ink, a * 34, 0, 23.5 + b * 13);
 }
@@ -1659,7 +1824,7 @@ function d3Sofa(g, w, d) {
 }
 // White fabric L sofa, built from its back corner (x = 0, z = 0): the long side runs north (-z) along the east wall, the short side west (-x) with its back to the entry screen
 function d3LSofa(g, A = 312, R = 173, d = 92) {
-  const c = mat('#e9e4da', { roughness: .95 }), c2 = mat('#f1ede5', { roughness: .95 }), leg = D3.oak(), bk = 18, arm = 14, top = 85;
+  const c = mat('#85796a', { roughness: .95 }), c2 = mat('#94887a', { roughness: .95 }), leg = D3.oak(), bk = 18, arm = 14, top = 85;
   for (const [x, z] of [[-8, -8], [-d + 8, -8], [-8, -A + 8], [-d + 8, -A + 8], [-R + 8, -8], [-R + 8, -d + 8], [-d + 8, -d + 8]]) TB(g, 4, 12, 4, leg, x, 0, z);
   B(g, d, 14, A, c, -d / 2, 12, -A / 2, 4); B(g, R - d, 14, d, c, -(R + d) / 2, 12, -d / 2, 4);                       // bases
   B(g, bk, top - 24, A, c, -bk / 2, 24, -A / 2, 6); B(g, R - bk, top - 24, bk, c, -(R + bk) / 2, 24, -bk / 2, 6);    // backs along both walls
@@ -2260,19 +2425,19 @@ function gardenMat(m, plane, side) {
 // Option 3: wood / stone boundary as straight runs with two equal 40 cm rounded corners, each run lined up with a piece of furniture.
 // From the east wall: along the joint between shoe bench and tall cupboard, north on the line of the slatted screen's end, west on the line of the tool cupboard's end
 // what option 3 opens with (the family's current picks)
-const DEF3 = { tvw: 'mid', plan: 'built', step: '4-3-2', side: false, rack: 'doors', office: '10b', piano: 'lsofa', art: 'coat' };
+const DEF3 = { tvw: 'mid', plan: 'built', step: '4-3-2', side: false, rack: 'plain', office: '10b', piano: 'lsofa', art: 'tool' };
 let planAfter = 'built';                                // which cabinet plan stands once the current change is done: tells why a piece is hidden
 const choiceGroup = o => o.userData.art ? ART_GROUP : o.userData.tvw ? TVW_GROUP : o.userData.step ? STEP_GROUP : o.userData.pm ? PIANO_GROUP : o.userData.rack ? RACK_GROUP : o.userData.office ? OFFICE_GROUP : o.userData.side ? SIDE_GROUP : PLAN_GROUP;
-const ART_GROUP = { id: 'art', name: '橫木展示格和掛畫左右對調' }, TVW_GROUP = { id: 'tvw', name: '電視牆的其他款式' }, SIDE_GROUP = { id: 'side', name: '電視旁開放櫃側板' }, OFFICE_GROUP = { id: 'office', name: '辦公櫃的其他款式' }, RACK_GROUP = { id: 'rack', name: '鞋櫃上方的另一種做法' }, STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' }, PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' }, PLAN_GROUP = { id: 'plan', name: '另一種櫃子做法' };
+const ART_GROUP = { id: 'art', name: '橫木展示格和掛畫・舊做法' }, TVW_GROUP = { id: 'tvw', name: '電視牆的其他款式' }, SIDE_GROUP = { id: 'side', name: '電視旁開放櫃側板' }, OFFICE_GROUP = { id: 'office', name: '辦公櫃的其他款式' }, RACK_GROUP = { id: 'rack', name: '工具牆門上掛的東西・舊做法' }, STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' }, PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' }, PLAN_GROUP = { id: 'plan', name: '另一種櫃子做法' };
 // Option 3's wood floor toward the garage: one straight line level with the tool cabinet, or (before) a strip with rounded corners along the bench
 function floorEdge3(r, mode) {                         // mode: 'rounded' (default), 'straight', 'curve'
   const X = 42, Z1 = 642, Z0 = 448, R = 40, out = [], P2 = (x, z) => out.push(new THREE.Vector2(r[4] - 202 + x, r[5] - 377.5 + z));
   const line = (x0, z0, x1, z1) => { const n = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / 4)); for (let i = 0; i < n; i++) P2(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n); };
   const arc = (cx, cz, a0, a1) => { for (let i = 0; i < 24; i++) { const a = a0 + (a1 - a0) * i / 24; P2(cx + Math.cos(a) * R, cz + Math.sin(a) * R); } };
   if (mode === 'straight') { line(201, Z0, -201, Z0); P2(-201, Z0); return out; }
-  if (mode === 'curve') {                              // one soft S: flat against the tool cabinet's edge on the west, flat at the bench's end on the east
-    const c = new THREE.CubicBezierCurve(new THREE.Vector2(201, Z1), new THREE.Vector2(-30, Z1), new THREE.Vector2(30, Z0), new THREE.Vector2(-201, Z0));
-    for (const v of c.getPoints(96)) P2(v.x, v.y); return out;
+  if (mode === 'curve') {                              // one soft S: flat at the bench's end on the east; on the west it runs straight along the tall tool cabinet's face and only starts to curve past the cabinet's corner
+    const XC = -105, k = (201 - XC) * .575, c = new THREE.CubicBezierCurve(new THREE.Vector2(201, Z1), new THREE.Vector2(201 - k, Z1), new THREE.Vector2(XC + k, Z0), new THREE.Vector2(XC, Z0));
+    for (const v of c.getPoints(96)) P2(v.x, v.y); line(XC, Z0, -201, Z0); P2(-201, Z0); return out;
   }
   line(201, Z1, X + R, Z1); arc(X + R, Z1 - R, Math.PI / 2, Math.PI); line(X, Z1 - R, X, Z0 + R); arc(X - R, Z0 + R, 0, -Math.PI / 2); line(X - R, Z0, -201, Z0); P2(-201, Z0);
   return out;
@@ -2554,6 +2719,7 @@ function buildVersion(v) {
     else if (en === 'Garage') { const big = it.w === 88; Object.assign(it, { x: cx + (big ? -71 : 5), y: cy + (big ? 628 : 634), a: 0, fx: 0 }); }   // scooters side by side, a clear lane from the door
     else if (en === 'Coffee tables' && it.w === 125) Object.assign(it, { x: cx + 34, y: cy + 175 });
     else if (en === 'Paintings' && s === '60x1x120') it.y = cy - 82;                               // clock and calendar by the desk
+    else if (en === 'Halloween' && it.w === 143) it.y = cy - 184.5;                                // heart sutra: centred on the free wall between the divider's back (-68.5) and the office cabinet's front (-300.5)
     else if (en === 'Curtains, blinds') { if (it.h === 140) Object.assign(it, { z: 227, h: 25 }); }  // blinds up
     else if (!/Climate|Halloween|Mirrors|Clocks/.test(en) && it.w < 300) it.skip = true;
   }
@@ -2733,28 +2899,36 @@ function buildVersion(v) {
   }
   if (opt3) {
     const at = (name, size, X, Z, rot, build) => add(name, size, X + cx, Z + cy, rot, build), up = (y, f) => b => { const q = new THREE.Group(); q.position.y = y; f(q); b.add(q); };
-    at('玄關隔屏（細圓木柱＋植栽，下面兩層鞋櫃）', '121 × 28 × 225 cm・西端切齊白色 L 沙發再多 5 cm，東端頂外套櫃・跟外套櫃等高、鞋櫃接成 L', 75.5, 400.1, 0, b => d3DowelScreen(b, 121, 225, true)); at('花槽下鞋櫃門（隱藏可看裡面）', '59.5 × 41 cm × 2 片', 75.5, 400.1, 0, b => d3PlanterDoors(b, 119));
+    at('玄關隔屏（細圓木柱＋植栽，下面兩層鞋櫃）', '121 × 28 × 225 cm・西端切齊灰褐色 L 沙發再多 5 cm，東端頂外套櫃・跟外套櫃等高、鞋櫃接成 L', 75.5, 400.1, 0, b => d3DowelScreen(b, 121, 225, true)); at('花槽下鞋櫃門（隱藏可看裡面）', '59.5 × 41 cm × 2 片', 75.5, 400.1, 0, b => d3PlanterDoors(b, 119));
     // the family chose built-in cabinets throughout ('built'); the choices left are within that
     const W90 = Math.PI / 2, pick = (key, list) => { for (const [n, size, X, Z, rot, f] of list) { const q = at(n, size, X, Z, rot, f); q.userData.plan = key; if (key === 'built') { q.userData.startHidden = true; q.userData.hideGroup = PLAN_GROUP; } } };
     pick('built', [
-      ['系統櫃・隔間（4-4）', '284 × 32 cm・書架 222・矮櫃 90 cm', -54, -49, 0, b => d3Divider(b, [4, 4])],
-      ['系統櫃・隔間（3-3）', '284 × 32 cm・書架 189・矮櫃 90 cm', -54, -49, 0, b => d3Divider(b, [3, 3])],
-      ['系統櫃・隔間（4-3-2 階梯）', '284 × 32 cm・書架 222／189／156・矮櫃 90 cm', -54, -49, 0, b => d3Divider(b, [4, 3, 2])],
-      ['系統櫃・隔間（3-2-1 階梯）', '284 × 32 cm・書架 189／156／123・矮櫃 90 cm', -54, -49, 0, b => d3Divider(b, [3, 2, 1])],
-      ['系統櫃・隔間（4-3-2，下方ㄇ字塞鋼琴）', '284 × 45 cm（整排同深，客廳那面位置不變）・開口寬 156 × 高 127・上面三格各約 30', -54, -49, 0, b => d3Divider(b, [4, 3, 2], { x: [-104.2, 51.8], deep: 45, piano: 125 })],
+      ['系統櫃・隔間（4-4）', '284 × 35 cm・書架 212・矮櫃 80 cm', -54, -49, 0, b => d3Divider(b, [4, 4])],
+      ['系統櫃・隔間（3-3）', '284 × 35 cm・書架 179・矮櫃 80 cm', -54, -49, 0, b => d3Divider(b, [3, 3])],
+      ['系統櫃・隔間（4-3-2 階梯）', '284 × 35 cm・書架 212／179／146・矮櫃 80 cm', -54, -49, 0, b => d3Divider(b, [4, 3, 2])],
+      ['系統櫃・隔間（4-3-2＋餐桌・收起）', '284 × 35 cm・書架 212／179／146・檯面 80・沒有書架那段的檯面是可旋轉翻開的餐桌，和檯面同高（收起 118 × 35，厚 4）・書架旁一塊 10 × 35 × 4 的活動方塊', -54, -49, 0, b => d3Divider(b, [4, 3, 2], { table: 'closed' })],
+      ['系統櫃・隔間（4-3-2＋餐桌・打開）', '拿起方塊，桌面往客廳轉 90°，再翻開：餐桌 70 × 118，高 80・一端靠櫃子，另一端有桌腳', -54, -49, 0, b => d3Divider(b, [4, 3, 2], { table: 'open' })],
+      ['系統櫃・隔間（3-2-1 階梯）', '284 × 35 cm・書架 179／146／113・矮櫃 80 cm', -54, -49, 0, b => d3Divider(b, [3, 2, 1])],
+      ['系統櫃・隔間（4-3-2，下方ㄇ字塞鋼琴）', '284 × 45 cm（整排同深，客廳那面位置不變）・開口寬 156 × 高 127・上面三格各約 27', -54, -49, 0, b => d3Divider(b, [4, 3, 2], { x: [-104.2, 51.8], deep: 45, piano: 125 })],
       ['系統櫃・電視牆（高櫃 82.5＋矮櫃 228）', '高 255・高櫃 82.5 寬・展示格 38・懸空矮櫃 228・鋼琴塞隔間時：靠隔間那扇下門固定，下層兩格內部打通從另一扇門伸手拿', -178, 168, W90, b => d3TvWall(b, 'mid')],
-      ['電視旁開放櫃側板', '35 × 155 cm', -178, 168, W90, d3TvSide],                           // the TV wall stops 0.3 cm short of the divider
       ['系統櫃・外套櫃＋穿鞋椅', '高櫃 112 × 60 × 225 cm（跟玄關隔屏接成 L，北邊 15 cm 固定板）・安全帽櫃 40 × 60 × 88（窗台以下；下面有門、上面一格放 2 全罩，另外 3 頂在衣櫃最上層）・長椅 50 × 60 × 44 cm（一格、鐵層板可拆）', 166, 540.3, -W90, d3Entry], ['系統櫃・外套櫃＋穿鞋椅門片（隱藏可看裡面）', '衣櫃 112 × 225 cm・下方矮櫃 4 片（安全帽格＋長椅下）', 166, 540.3, -W90, d3CoatDoors],
-      ['系統櫃・工具高櫃（下層嵌實木櫃＋灰櫃，上四門）', '95.8 × 85 × 250 cm・正面上 45｜45、下 45｜45・下層 106 cm 高・上段放工地圖・朝客廳那面掛鶴衝天', -153.5, 490.3, W90, d3TallWood],
-      ['系統櫃・工具高櫃（側面內嵌展示格版）', '95.8 × 85 × 250 cm・正面上 45｜22.5｜22.5 凹格、下 45｜45・朝客廳那面挖一個 22 深的展示凹格（4 層柚木板）', -153.5, 490.3, W90, d3TallWoodRecess], ['高櫃側面內嵌展示格（4 層）', '83 × 21 深 × 120 cm・4 層', -153.5, 442.4, Math.PI, d3SideShelves],
-      ['系統櫃・外套櫃＋穿鞋椅（掛畫版・下方小凹格）', '高櫃 112 × 60 × 225 cm・朝客廳那面掛鶴衝天，下面一個 50 × 32 × 20 的小凹格', 166, 540.3, -W90, b => d3Entry(b, COAT_NI_SMALL)], ['系統櫃・外套櫃＋穿鞋椅門片（掛畫版・隱藏可看裡面）', '衣櫃 112 × 225 cm・下方矮櫃 4 片', 166, 540.3, -W90, b => d3CoatDoors(b, COAT_NI_SMALL)],
-      ['舊實木鞋櫃（沿用・轉 90 度，門朝客廳）', '81.5 × 39 × 105 cm・門齊高櫃北面，不推到底（後面留約 6 cm）', -155.25, 464.1, Math.PI, oldWoodCabinet], ['舊灰色系統櫃（沿用・在高櫃下層）', '45 × 66 × 83 cm', -145.5, 513.7, W90, oldGreyCabinet],
-      ['系統櫃・重機器下櫃（落地、金屬層板可調）', '186.8 × 45 × 88 cm・兩格，每格 0～1 片鐵層板（可拆，5 cm 一段調高）', -173.5, 631.6, W90, d3RunHeavy], ['系統櫃・重機器下櫃門片（隱藏可看裡面）', '186.8 × 88 cm・4 片，每格一組對開', -173.5, 631.6, W90, d3RunHeavyDoors],
-      ['系統櫃・洞洞板工具牆', '176 × 22 × 162 cm', -185, 636.5, W90, b => d3PegWall(b)], ['系統櫃・木直條滑門', '176 × 162 cm', -185, 636.5, W90, d3PegDoors],
+      ['系統櫃・工具高櫃（下層施工圖＋實木櫃，上四門）', '95.8 × 85 × 250 cm・正面上 45｜45、下 45｜45・下層 106 cm 高・下層左格放施工圖（舊灰櫃不留）・朝客廳那面是一整片側板（掛鶴衝天，或鎖三片柚木橫板）', -153.5, 495.9, W90, d3TallWood],
+      ['高櫃側面柚木層架（4 片厚板・交錯）', '長 50／46／40／70 × 深 15 × 厚 5 cm・離地 218／186／165／122・四片厚板左右錯開、上下間距故意不一樣・背後是素面側板・鎖在側板外面，不挖凹格', -153.5, 448, Math.PI, d3SideBoards],
+      ['系統櫃・工具高櫃（側面內嵌展示格版）', '95.8 × 85 × 250 cm・正面上 45｜22.5｜22.5 凹格、下 45｜45・朝客廳那面挖一個 22 深的展示凹格（4 層柚木板）', -153.5, 495.9, W90, d3TallWoodRecess], ['高櫃側面內嵌展示格（4 層）', '83 × 21 深 × 120 cm・4 層', -153.5, 448, Math.PI, d3SideShelves],
+      ['系統櫃・外套櫃＋穿鞋椅（掛畫版）', '高櫃 112 × 60 × 225 cm・朝客廳那面是整片側板，掛鶴衝天，不挖凹格', 166, 540.3, -W90, b => d3Entry(b, COAT_NI_FLAT)], ['外套櫃側面柚木小橫板（外掛）', '50 × 12 × 3 cm・離地 46・已拿掉（2026-12-06）', 166, 540.3, -W90, d3CoatBoard], ['系統櫃・外套櫃＋穿鞋椅門片（掛畫版・隱藏可看裡面）', '衣櫃 112 × 225 cm・下方矮櫃 4 片', 166, 540.3, -W90, b => d3CoatDoors(b, COAT_NI_FLAT)],
+      ['系統櫃・外套櫃＋穿鞋椅（掛畫版・下方小凹格・舊）', '高櫃 112 × 60 × 225 cm・朝客廳那面掛鶴衝天，下面一個 50 × 32 × 20 的小凹格', 166, 540.3, -W90, b => d3Entry(b, COAT_NI_SMALL)],
+      ['舊實木鞋櫃（沿用・轉 90 度，門朝客廳）', '81.5 × 39 × 105 cm・門齊高櫃北面，不推到底（後面留約 6 cm）', -155.25, 469.7, Math.PI, oldWoodCabinet], ['舊灰色系統櫃（沿用・在高櫃下層）', '45 × 66 × 83 cm・2026-12-07 決定不留（原本要放在高櫃下層）', -145.5, 519.3, W90, oldGreyCabinet],
+      ['系統櫃・重機器下櫃（落地、層板可拿掉）', '181.2 × 45 × 88 cm・兩格，每格 0～1 片 25 mm 活動層板（可拿掉）', -173.5, 634.4, W90, d3RunHeavy], ['系統櫃・重機器下櫃門片（隱藏可看裡面）', '181.2 × 88 cm・4 片，每格一組對開', -173.5, 634.4, W90, d3RunHeavyDoors],
+      ['系統櫃・工具鐵架櫃外殼（B 做法：落地鐵架）', '181.2 × 45 × 250 cm・只做兩片側板、頂櫃、柚木橫帶和門，裡面站一座現成鐵架・沒有底板', -173.5, 634.4, W90, d3RackShell], ['系統櫃・工具鐵架櫃門片（隱藏可看裡面）', '下 4 片 45 × 88・中間柚木格柵對開 2 片 90 × 115・頂櫃 4 片 45 × 37', -173.5, 634.4, W90, d3RackDoors],
+      ['現成鐵製洞洞板層架（黑色 164）', '164 × 35 × 190 cm・落地・6 層板＋8 洞洞板・層板深度先假設 26', -173.5, 634.4, W90, d3RackSteel],
+      ['鐵架櫃門上的照片牆（鐵網夾照片）', '右邊那片格柵門・黑色鐵網 62 × 94', -162, 634.4, W90, b => { const q = new THREE.Group(); q.position.y = -14; b.add(q); d3PegPhotos(q); }], ['鐵架櫃門上的鐵網層架和玩偶', '左邊那片格柵門・2 個黑色鐵網層架', -162, 634.4, W90, d3PegDecor],
+      ['系統櫃・洞洞板工具牆', '176 × 22 × 162 cm', -185, 636.5, W90, b => d3PegWall(b)], ['系統櫃・工具牆格柵對開門（2 片，隱藏可看工具牆）', '176 × 162 cm・2 片各 88 寬，一組對開・柚木直條格柵（貼在門板上）、反彈器', -185, 636.5, W90, d3PegHinged],
+      ['工具牆門上的照片牆（鐵網夾照片）', '右邊那片門（靠高櫃）一片黑色鐵網（62 × 94），用木夾子夾沒有框的照片，10 張、有大有小（9～22 寬）・四角鎖在格柵上', -185, 636.5, W90, d3PegPhotos], ['工具牆門上的鐵網層架和玩偶', '左邊那片門（靠大門）2 個黑色鐵網層架（長 56／44 × 深 10，淺木板，離地 182／139）・下面那個比上面那個再往左 6 cm・離鉸鏈邊 12 cm 以上・放玩偶、相框等輕的東西', -185, 636.5, W90, d3PegDecor],
+      ['系統櫃・木直條滑門（舊做法）', '176 × 162 cm', -185, 636.5, W90, d3PegDoors],
     ]);
-    { const named = n => g.children.find(c => c.userData.name === n), tall = named('系統櫃・工具高櫃（側面內嵌展示格版）'), sh = named('高櫃側面內嵌展示格（4 層）');
+    { const named = n => g.children.find(c => c.userData.name === n), tall = named('系統櫃・工具高櫃（下層施工圖＋實木櫃，上四門）'), sh = named('高櫃側面柚木層架（4 片厚板・交錯）');
       if (tall && sh) { tall.userData.groupId = sh.userData.groupId = 'tallWood'; sh.userData.fixedIn = true; }
-      for (const [n, art] of [['系統櫃・外套櫃＋穿鞋椅', 'coat'], ['系統櫃・外套櫃＋穿鞋椅門片（隱藏可看裡面）', 'coat'], ['系統櫃・工具高櫃（下層嵌實木櫃＋灰櫃，上四門）', 'coat'], ['系統櫃・外套櫃＋穿鞋椅（掛畫版・下方小凹格）', 'tool'], ['系統櫃・外套櫃＋穿鞋椅門片（掛畫版・隱藏可看裡面）', 'tool'], ['系統櫃・工具高櫃（側面內嵌展示格版）', 'tool'], ['高櫃側面內嵌展示格（4 層）', 'tool']]) named(n).userData.art = art; }   // the left/right choice: teak shelves and calligraphy swap sides   // the recess shelves move with the tall cabinet, never with the wood cabinet under them
+      for (const [n, art] of [['系統櫃・外套櫃＋穿鞋椅', 'coat'], ['系統櫃・外套櫃＋穿鞋椅門片（隱藏可看裡面）', 'coat'], ['系統櫃・外套櫃＋穿鞋椅（掛畫版）', 'tool'], ['系統櫃・外套櫃＋穿鞋椅（掛畫版・下方小凹格・舊）', 'old'], ['外套櫃側面柚木小橫板（外掛）', 'old'], ['系統櫃・外套櫃＋穿鞋椅門片（掛畫版・隱藏可看裡面）', 'tool'], ['高櫃側面柚木層架（4 片厚板・交錯）', 'tool'], ['系統櫃・工具高櫃（側面內嵌展示格版）', 'old'], ['高櫃側面內嵌展示格（4 層）', 'old']]) named(n).userData.art = art; named('外套櫃側面柚木小橫板（外掛）').userData.pmBlock = ['screen', 'wsofa']; }   // the left/right choice: teak shelves and calligraphy swap sides   // the recess shelves move with the tall cabinet, never with the wood cabinet under them
     at('龜背芋和傘桶', '', 170, 672, 0, d3DoorCorner);
     at('布沙發', '220 × 92 × 93 cm', 147, 175, -Math.PI / 2, b => d3Sofa(b, 220, 92));
     at('單椅', '72 × 74 × 80 cm', 62, 312, Math.PI + .35, d3Chair);
@@ -2770,10 +2944,14 @@ function buildVersion(v) {
     at('電腦螢幕', '56 cm 螢幕', -140, -94, Math.PI, up(74, q => { q.scale.setScalar(.85); deskSetup(q, 98, 24, 63); }));
     at('活動抽屜櫃', '38 × 50 × 56 cm', -22, -102, 0, d3Drawers); at('活動抽屜櫃', '38 × 50 × 56 cm', -150, -102, 0, d3Drawers);
     at('大橋黑白掛畫', '87 × 3 × 100 cm', 193.5, 296, -Math.PI / 2, up(128, q => canvasArt(q, 87, 3, 100))).userData.high = true;
-    for (const c of g.children) { const m = /^系統櫃・隔間（([\d-]+)/.exec(c.userData.name || ''); if (m && !/塞鋼琴/.test(c.userData.name)) { c.userData.step = m[1]; c.userData.hideGroup = STEP_GROUP; } }
+    for (const c of g.children) { const m = /^系統櫃・隔間（([\d-]+)/.exec(c.userData.name || ''); if (m && !/塞鋼琴/.test(c.userData.name)) { c.userData.step = m[1] + (/餐桌・收起/.test(c.userData.name) ? 't' : /餐桌・打開/.test(c.userData.name) ? 'to' : ''); c.userData.hideGroup = STEP_GROUP; } }
     for (const c of g.children) if (c.userData.name === '電視旁開放櫃側板') { c.userData.side = true; c.userData.groupId = 'tvwall3'; } else if (/^系統櫃・電視牆（/.test(c.userData.name)) c.userData.tvw = /原本/.test(c.userData.name) ? 'orig' : 'mid', c.userData.groupId = 'tvwall3';
     // above the shoe cabinet: tool board behind sliding slats, or a fixed slatted panel with pegs (both plans)
-    for (const c of g.children) if (/洞洞板|木柵滑門|木直條滑門/.test(c.userData.name || '')) c.userData.rack = 'doors';
+    for (const c of g.children) { const n = c.userData.name || ''; if (/木柵滑門|木直條滑門/.test(n)) c.userData.rack = 'slide'; }
+    for (const c of g.children) if (/^舊灰色系統櫃/.test(c.userData.name || '')) c.userData.rack = 'gone';   // not kept: stays in the hidden list
+    for (const c of g.children) if (/^系統櫃・工具鐵架櫃|^現成鐵製洞洞板層架|^鐵架櫃門上的/.test(c.userData.name || '')) c.userData.rack = 'rackB';   // option B (bought steel rack in a shell), tried on 2026-12-07 and not chosen: the owner keeps the shallow tool wall, all in cabinet board. Kept in the hidden list
+    { const dr = g.children.find(c => /^系統櫃・工具鐵架櫃門片/.test(c.userData.name || '')); for (const c of g.children) if (/^鐵架櫃門上的/.test(c.userData.name || '')) { c.userData.groupId = dr.userData.groupId = 'rackDoors'; c.userData.fixedIn = true; } }
+    { const dr = g.children.find(c => /^系統櫃・工具牆格柵對開門/.test(c.userData.name || '')); for (const c of g.children) if (/^工具牆門上的(照片牆|鐵網層架)/.test(c.userData.name || '')) { c.userData.groupId = dr.userData.groupId = 'pegDoors'; c.userData.fixedIn = true; } }
     for (const [n, z, f] of [['木角材框（鎖在窗戶上方實牆，不鎖鐵窗）', '176 × 3 × 188 cm', d3HookFrame], ['固定木格柵＋木掛鉤（隱藏可看木框）', '176 × 7 × 188 cm', d3HookPanel], ['掛的外套和包包', '', d3HookThings]]) { const o = at(n, z, -196, 636.5, W90, f); Object.assign(o.userData, { rack: 'hooks', startHidden: true, hideGroup: RACK_GROUP, groupId: 'hooks3' }); }
     // behind the desks: one of the ready-made cabinets, the same choice in both plans
     for (const id in TB_CABS) { const { W, pal } = TB_CABS[id], o = at(`辦公櫃 ${parseInt(id)}（${TB_PAL[pal].label}）`, `${W} × 40 × 200 cm`, -196 + W / 2, -320.5, 0, b => tbCabinet(b, id)); o.userData.office = id; if (id !== '6') { o.userData.startHidden = true; o.userData.hideGroup = OFFICE_GROUP; } }
@@ -2789,23 +2967,23 @@ function buildVersion(v) {
     pm(at('黑色皮沙發（沿用・三人座）', '203 × 106 × 103 cm（寬為實測）', 143, 155, -Math.PI / 2, b => leatherSofa(b, 203, 106, 103, [['#7d8a72', -.55], ['#e2dccd', .5]])), ['lsofa']).userData.piano = 'lsofa';
     pm(at('黑色皮沙發（沿用・二人座）', '157 × 98 × 99 cm（寬為實測）', 42, 336.8, Math.PI, b => leatherSofa(b, 157, 98, 99, [['#b5674a', .45]])), ['lsofa']);
     // a white fabric L instead: long side on the east wall facing the TV, short side with its back 2 cm off the entry screen, ending well short of the walkway
-    pm(at('白色 L 型沙發（布面）', '長邊 312 × 短邊 173 × 深 92 × 高 85 cm・坐 5 人', 191.5, 385.8, 0, d3LSofa), ['wsofa']).userData.piano = 'wsofa';
+    pm(at('灰褐色 L 型沙發（布面）', '長邊 312 × 短邊 173 × 深 92 × 高 85 cm・坐 5 人', 191.5, 385.8, 0, d3LSofa), ['wsofa']).userData.piano = 'wsofa';
     { const o = g.children.find(c => c.userData.name === '升降茶几' && !c.userData.startHidden); if (o) { o.userData.pianoDz.lsofa = -12; o.userData.pianoDx = { lsofa: -10 }; } const q = g.children.find(c => c.userData.name === '植物（大盆栽）' && !c.userData.startHidden); if (q) q.userData.pianoDz = { wall: 0, screen: 0, no: 0, lsofa: -10, wsofa: -10 }; }   // the big plant steps back off the sofa's north arm
     // on the coat cabinet's entry side, above the helmet column: the cloth landscape (the owner's pick); the flower print waits in the hidden list
     at('掛畫・山水布（沿用）', '48 × 54 cm（實測）・黑色上下桿・掛在外套櫃面向大門那側', 166, 500.7, 0, up(126, b => d3ClothScroll(b, 'fuji', 48, 54)));   // fills the 60 cm face; the first thing seen from the front door
     at('掛畫・涵碧樓花（沿用）', '26.5 × 36 cm（實測）・金色木框・位置未定', 166, 501.9, 0, up(132, b => d3Framed(b, 'cosmos', 26.5, 36))).userData.startHidden = true;   // replaced here by the cloth landscape; kept in the hidden list
     // on the coat cabinet's living-room side, above the niche: the calligraphy 鶴衝天 (hidden when the piano stands against this side)
-    at('掛畫・鶴衝天（沿用）', '約 28 × 90 cm・掛在工具高櫃面向客廳那側，實木鞋櫃上方', -153.5, 441.8, Math.PI, up(120, d3Crane)).userData.art = 'coat';
-    at('掛畫・鶴衝天（沿用・外套櫃側面）', '約 28 × 90 cm・掛在外套櫃面向客廳那側，小凹格上方（底 128，鋼琴背靠隔屏時也在琴上方）', 166, 385.35, Math.PI, up(128, d3Crane)).userData.art = 'tool';
+    at('掛畫・鶴衝天（沿用）', '約 28 × 90 cm・掛在工具高櫃面向客廳那側，實木鞋櫃上方', -153.5, 447.4, Math.PI, up(120, d3Crane)).userData.art = 'coat';
+    at('掛畫・鶴衝天（沿用・外套櫃側面）', '約 28 × 90 cm・掛在外套櫃面向客廳那側（底 128，鋼琴背靠隔屏時也在琴上方）', 166, 385.35, Math.PI, up(128, d3Crane)).userData.art = 'tool';
     pm(at('鋼琴（推進隔間櫃下方開口）', '152 × 60 × 125 cm・琴身退到電視牆高櫃後面，琴鍵凸出', -80.2, -43, 0, d3PianoPlain), ['divider']).userData.piano = 'divider';
-    for (const c of g.children) if (/^(升降桌|辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name || '')) c.userData.pianoDz = { ...(c.userData.pianoDz || {}), divider: -10 };   // the deeper piano section pushes the desks 10 cm back
+    for (const c of g.children) if (/^(升降桌|辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name || '')) { c.position.z -= 3; c.userData.pianoDz = { ...(c.userData.pianoDz || {}), divider: -10 }; }   // the divider is 35 deep (was 32): the desks stand 3 cm further back; the deeper piano section pushes them 10 cm more
     for (const c of g.children) { if (/^系統櫃・隔間（/.test(c.userData.name || '')) pm(c, /塞鋼琴/.test(c.userData.name) ? ['divider'] : ['screen', 'wall', 'no', 'lsofa', 'wsofa']); }   // the step choice applies when the piano is not in the divider
     pm(g.children.find(c => c.userData.name === '布沙發' && !c.userData.startHidden), ['screen', 'wall', 'no', 'divider']);
     for (const [n, modes] of [['單椅', ['wall', 'no', 'divider']], ['立燈', ['wall', 'no', 'lsofa', 'divider']]]) pm(g.children.find(c => c.userData.name === n && !c.userData.startHidden), modes);      // the lamp lights the corner between the two black sofas
     for (const c of g.children) {
       const u = c.userData; if (!u.plan && !u.pm && !u.step && !u.rack && !u.office && !u.tvw && !u.art) continue;
       const show = (u.plan || DEF3.plan) === DEF3.plan && (!u.step || u.step === DEF3.step) && (!u.side || DEF3.side) && (!u.rack || u.rack === DEF3.rack) && (!u.tvw || u.tvw === DEF3.tvw) && (!u.office || u.office === DEF3.office) && (!u.art || u.art === DEF3.art) && (!u.pm || u.pm.includes(DEF3.piano) && (u.pmPlan || DEF3.plan) === DEF3.plan);
-      if (show) { delete u.startHidden; delete u.hideGroup; } else { u.startHidden = true; planAfter = DEF3.plan; u.hideGroup = choiceGroup(c); }
+      if (show) { delete u.startHidden; delete u.hideGroup; } else { u.startHidden = true; planAfter = DEF3.plan; u.hideGroup = u.rack === 'rackB' ? { id: 'rackB', name: '工具牆 B 做法（落地鐵架，沒有採用）' } : u.rack === 'gone' ? { id: 'gone', name: '不留的舊櫃' } : choiceGroup(c); }
     }
     const edge = mine.find(r => r.edge).edge, trim = new THREE.CatmullRomCurve3(edge.map(p => new THREE.Vector3(p.x - cx, 0, p.y - cy)));
     const tr = new THREE.Mesh(new THREE.TubeGeometry(trim, 260, .9, 6), mat('#6b5136', { roughness: .4, metalness: .3 })); tr.scale.y = .45; tr.position.y = .35; tr.receiveShadow = true; g.add(tr);   // slim bronze strip along the curve
@@ -3093,7 +3271,7 @@ function syncOffice() {                                // a 200 cm cabinet pushe
   if (c && dx !== (world.copierDx || 0)) { c.position.x += dx - (world.copierDx || 0); world.copierDx = dx; }
   for (const b of document.querySelectorAll('[data-office]')) b.setAttribute('aria-pressed', b.dataset.office === now);
 }
-const hooksOn = () => world.group.children.some(o => o.userData.rack === 'hooks' && o.userData.state !== 'hidden');
+const rackNow = () => { const o = world.group.children.find(o => o.userData.rack && o.userData.state !== 'hidden'); return o ? o.userData.rack : 'plain'; };   // 'plain': nothing on the tool wall's doors
 const tvwNow = () => { const o = world.group.children.find(o => o.userData.tvw && o.userData.state !== 'hidden'); return o ? o.userData.tvw : 'orig'; };
 function syncTvw() {                                   // the TV-side board follows the display column
   const k = tvwNow(), sb = sideBoard(); if (sb && sb.userData.tvAt !== k) { sb.position.z += -(tvC0(k) - tvC0(sb.userData.tvAt || 'orig')); sb.userData.tvAt = k; }
@@ -3137,7 +3315,7 @@ function syncScreens() {
   const inDiv = pianoNow() === 'divider'; if (st) world.step = st;
   for (const b of document.querySelectorAll('[data-step]')) { b.setAttribute('aria-pressed', !inDiv && b.dataset.step === st); b.disabled = inDiv; b.title = inDiv ? '鋼琴塞進隔間櫃時固定用 4-3-2' : ''; }
   if (world.group.children.some(o => o.userData.office)) syncOffice();
-  for (const b of document.querySelectorAll('[data-rack]')) b.setAttribute('aria-pressed', (b.dataset.rack === 'hooks') === hooksOn());
+  for (const b of document.querySelectorAll('[data-rack]')) b.setAttribute('aria-pressed', b.dataset.rack === rackNow());
   for (const b of document.querySelectorAll('[data-art]')) b.setAttribute('aria-pressed', world.group.children.some(o => o.userData.art === b.dataset.art && o.userData.state !== 'hidden'));
   if (world.group.children.some(o => o.userData.tvw)) syncTvw();
   const sb = sideBoard(); if (sb) for (const b of document.querySelectorAll('[data-side]')) b.setAttribute('aria-pressed', (b.dataset.side === 'yes') === (sb.userData.state !== 'hidden'));
@@ -3159,10 +3337,13 @@ document.getElementById('planSec').addEventListener('click', e => {
   else if (d) steps = world.group.children.filter(o => o.userData.step).map(o => [o, o.userData.state || 'normal', o.userData.step === d.dataset.step ? 'normal' : 'hidden']).filter(([, p, q]) => p !== q);
   else {                                               // the built-in TV wall has no room for the piano, so there it stands behind the screen; coming back restores the last spot
     { const o = world.group.children.find(o => o.userData.art && o.userData.plan && o.userData.state !== 'hidden'); world.art = o ? o.userData.art : world.art || DEF3.art; }
-    const now = pianoNow(), to = b.dataset.plan; world.step = stepNow() || world.step || '3-2-1'; if (!saveShown()) { world.noSide = sideBoard().userData.state === 'hidden'; } if (saveShown() || now === 'no' || world.pianoPref !== 'wall') world.pianoPref = now;
-    steps = choiceItems(CHOICES[0]).map(o => [o, o.userData.state || 'normal', o.userData.plan === to && (!o.userData.step || o.userData.step === world.step) && !(o.userData.side && world.noSide) && !(o.userData.rack && hooksOn()) && !(o.userData.art && o.userData.art !== world.art) ? 'normal' : 'hidden']).filter(([, p, q]) => p !== q)
+    const now = pianoNow(), to = b.dataset.plan; world.step = stepNow() || world.step || '3-2-1'; if (!saveShown()) { world.noSide = true; } if (saveShown() || now === 'no' || world.pianoPref !== 'wall') world.pianoPref = now;
+    steps = choiceItems(CHOICES[0]).map(o => [o, o.userData.state || 'normal', o.userData.plan === to && (!o.userData.step || o.userData.step === world.step) && !(o.userData.side && world.noSide) && !(o.userData.rack && o.userData.rack !== rackNow()) && !(o.userData.art && o.userData.art !== world.art) ? 'normal' : 'hidden']).filter(([, p, q]) => p !== q)
       .concat(pianoSteps(to === 'built' && world.pianoPref === 'wall' ? 'screen' : world.pianoPref, to));
   }
+  { const artOn = world.group.children.find(o => o.userData.art && !o.userData.pmBlock && o.userData.state !== 'hidden');   // pieces that belong to one left/right choice but have no room in some piano/sofa layouts
+    const mode = k ? k.dataset.piano : b ? (b.dataset.plan === 'built' && world.pianoPref === 'wall' ? 'screen' : world.pianoPref) : pianoNow(), art = ar ? ar.dataset.art : artOn ? artOn.userData.art : DEF3.art, plan = b ? b.dataset.plan : saveShown() ? 'save' : 'built';
+    for (const o of world.group.children) if (o.userData.pmBlock) { const cur = o.userData.state || 'normal', want = o.userData.art === art && (o.userData.plan || plan) === plan && !o.userData.pmBlock.includes(mode) ? 'normal' : 'hidden'; steps = steps.filter(q => q[0] !== o); if (cur !== want) steps.push([o, cur, want]); } }
   if (!steps.length) return;
   select(null); runSteps(steps); record({ st: steps, plan: true }); render();
 });
@@ -3261,7 +3442,7 @@ function setView(name, instant) {
     top:    { pos: [0, D * 1.45, 1], tgt: [0, 0, 0] },
     front:  { pos: [-10, 158, D * .5 - 50], tgt: [-25, 112, D * .5 - 520] },      // standing just inside the front door, eye height
     alley:  { pos: [760, 250, D * .5 + 330], tgt: [80, 110, D * .1] },
-    inside: { pos: [182, 158, 358], tgt: [-80, 92, -150] },          // standing by the piano at the window wall, looking across the living room to the desks
+    inside: { pos: [186, 188, 350], tgt: [-105, 95, -50] },        // standing in the living room's south-east corner behind the sofa, looking across to the TV wall and the divider
     desk:   { pos: [SEAT[current][0], 118, seatZ()], tgt: [SEAT[current][0] + (current === 3 ? -8 : 14), 115, seatZ() + 100] },
     sofa:   name === 'sofa' ? sofaSeat() : null,
   }[name];
@@ -3324,7 +3505,7 @@ function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
     B(g, 1, 4, 6, metalM(), hx + s * (T + .5), y0 + y - 2, zf - 3.5);                                                // mounting plate on the side
   }
   B(g, 1.4, 1.4, 3.5, mat('#8f9396', { roughness: .4 }), hx + s * (w - 2.5), y1 - T - 1.6, zf - 1.75);             // push latch at the free edge
-  const rec = { pv, leaf, s, angle: 0, target: 0, fixed: !!opt.fixed, label, hinges: n, part: opt.part };
+  const rec = { pv, leaf, s, angle: 0, target: 0, fixed: !!opt.fixed, label, hinges: n, part: opt.part, max: opt.max };   // max: a hinge that stops earlier than DT.open (radians)
   leaf.userData.door = rec; list.push(rec); return rec;
 }
 const dGrommet = (g, x, y, z, axis) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 2.2, 20), holeM()); if (axis === 'x') c.rotation.z = Math.PI / 2; c.position.set(x, y, z); g.add(c); };
@@ -3334,13 +3515,13 @@ function stuffFiles(g, x0, x1, y, z, h, seed) { const r = rng(seed), cols = ['#5
 
 function tvWallDetail() {
   const g = new THREE.Group(), stuff = new THREE.Group(), doors = [], D = 35, zb = -D / 2, zf = D / 2 - DT.DR, oak = D3.oak();
-  const k = TVW.mid, b = 199.5, t0 = b - k.tall, c0 = t0 - 38, a = k.a, lo = TVL.low, hi = TVL.top, H = hi + TVL.pitch, mA = (t0 + b) / 2, mE = (a + c0) / 2;
+  const k = TVW.mid, b = 199.5, t0 = b - k.tall, c0 = t0 - 38, a = k.a, lo = TVL.low, hi = TVL.top, H = TVL.H, mA = (t0 + b) / 2, mE = (a + c0) / 2;
   const piano = !!(world && world.pianoAt === 'divider');
   B(g, b - c0, 8, D - 6, D3.dark(), (b + c0) / 2, 0, -3);                                    // recessed plinth under the tall part
 
-  // A: tall cupboard body, 8..222 (sides 214 long: one board), fixed shelf on the door line, adjustable shelves level with the display cells
+  // A: tall cupboard body, 8..212 (sides 204 long: one board), fixed shelf on the door line, adjustable shelves level with the display cells
   const A = dCarcass(g, t0, b, 8, hi, zb, zf);
-  dShelf(g, A, lo - DT.T, true); dShelf(g, A, 49, false); for (const y of [123, 156, 189]) dShelf(g, A, y, false);
+  dShelf(g, A, lo - DT.T, true); dShelf(g, A, 49, false); for (const y of [lo + 33, lo + 66, lo + 99]) dShelf(g, A, y, false);
   dDoor(g, doors, t0, mA, 8, lo, zf, 'L', '高櫃左下', { part: 'A' });
   dDoor(g, doors, mA, b, 8, lo, zf, 'R', '高櫃右下', { part: 'A', fixed: piano });
   dDoor(g, doors, t0, mA, lo, hi, zf, 'L', '高櫃左上', { part: 'A' }); dDoor(g, doors, mA, b, lo, hi, zf, 'R', '高櫃右上', { part: 'A' });
@@ -3348,10 +3529,10 @@ function tvWallDetail() {
   const Bx = dCarcass(g, c0, t0, 8, lo, zb, zf); dShelf(g, Bx, 49, false);
   dGrommet(g, c0 + DT.T / 2, 31, -6, 'x'); for (let i = 0; i < 5; i++) B(g, 18, .8, .3, holeM(), (c0 + t0) / 2, 62 + i * 3, Bx.zb + .2);
   dDoor(g, doors, c0, t0, 8, lo, zf, 'L', '展示格下門', { part: 'B' });
-  // C: open teak display cells 90..222, four of 33; side toward the TV left open (side board optional), shelves fixed to the wall with hidden steel
+  // C: open teak display cells 80..212, four of 33; side toward the TV left open (side board optional), shelves fixed to the wall with hidden steel
   TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0); TB(g, t0 - 2 - c0, hi - lo, 1.5, oak, (c0 + t0 - 2) / 2, lo, zb + .75);
   for (let i = 0; i < 4; i++) { const y = lo + i * TVL.pitch; TB(g, t0 - 2 - c0, 2, D - 1.5, oak, (c0 + t0 - 2) / 2, y, .75); B(g, t0 - 8 - c0, .6, 1, D3.led(), (c0 + t0 - 2) / 2, y + TVL.pitch - .6, zf - 3); d3Deco(stuff, c0 + 3, t0 - 3, y + 2, -1, TVL.pitch - 2, [23, 42, 57, 34][i]); }
-  // D: top box 222..255 over A and C (a separate box: 255 is longer than a 244 board)
+  // D: top box 212..255 over A and C (a separate box: 255 is longer than a 244 board)
   const Dx = dCarcass(g, c0, b, hi, H, zb, zf); dPartition(g, Dx, t0);
   dDoor(g, doors, c0, t0, hi, H, zf, 'L', '頂箱左', { part: 'D' }); dDoor(g, doors, t0, mA, hi, H, zf, 'L', '頂箱中', { part: 'D' }); dDoor(g, doors, mA, b, hi, H, zf, 'R', '頂箱右', { part: 'D' });
   // E: floating cabinet, wall-hung 18 off the floor, centre partition, teak top with cable holes
@@ -3368,9 +3549,9 @@ function tvWallDetail() {
   stuffBox(stuff, 36, 28, 28, D3.linen(), t0 + 20, A.y0, -2); stuffBox(stuff, 36, 28, 28, '#cfc7b6', b - 20, A.y0, -2);
   for (let i = 0; i < 4; i++) stuffBox(stuff, 17, 11, 24, '#f2efe8', t0 + 12 + i * 18, 49 + DT.T, -2);
   stuffFiles(stuff, A.x0 + 1, A.x1, lo, -1, 30, 7);
-  stuffBox(stuff, 37, 22, 28, D3.sage(), t0 + 21, 123 + DT.T, -2); stuffBox(stuff, 37, 22, 28, D3.linen(), b - 21, 123 + DT.T, -2);
-  stuffBox(stuff, 30, 18, 24, '#e8e2d4', t0 + 18, 156 + DT.T, -2); stuffBox(stuff, 26, 14, 20, '#b5674a', b - 16, 156 + DT.T, -2);
-  stuffFiles(stuff, A.x0 + 1, A.x1, 189 + DT.T, -1, 28, 11);
+  stuffBox(stuff, 37, 22, 28, D3.sage(), t0 + 21, lo + 33 + DT.T, -2); stuffBox(stuff, 37, 22, 28, D3.linen(), b - 21, lo + 33 + DT.T, -2);
+  stuffBox(stuff, 30, 18, 24, '#e8e2d4', t0 + 18, lo + 66 + DT.T, -2); stuffBox(stuff, 26, 14, 20, '#b5674a', b - 16, lo + 66 + DT.T, -2);
+  stuffFiles(stuff, A.x0 + 1, A.x1, lo + 99 + DT.T, -1, 28, 11);
   for (const x of [c0 + 20, t0 + 22, b - 22]) stuffBox(stuff, 34, 26, 28, '#d8d2c4', x, Dx.y0, -2);
   stuffBox(stuff, 22, 4, 16, '#f4f4f2', (c0 + t0) / 2, 49 + DT.T, -2); for (const s of [-1, 1]) B(stuff, .8, 12, .8, '#f4f4f2', (c0 + t0) / 2 + s * 8, 53, -9);   // router
   stuffBox(stuff, 26, 5, 6, '#e8e8e6', (c0 + t0) / 2, Bx.y0, 4);                                                                                  // power strip
@@ -3380,11 +3561,11 @@ function tvWallDetail() {
   const pl = new THREE.Group(); pl.position.set(a + 20, 48, 0); plant(pl, 28, 28, 42, '#efece6', 3); stuff.add(pl);
 
   const parts = [
-    { key: 'A', name: '高櫃主體', dim: '82.5 × 214 × 35', box: [t0, 8, zb, b, hi, D / 2],
+    { key: 'A', name: '高櫃主體', dim: '82.5 × 204 × 35', box: [t0, 8, zb, b, hi, D / 2],
       text: `下層一片活動層板：收納箱、衛生紙存貨。上層三片活動層板，高度跟展示格對齊：文件盒、收納籃、藥箱。兩扇門對開，中間沒有隔板。${piano ? '鋼琴塞進隔間櫃時，右下那扇門固定不開，從左下那扇伸手拿。' : ''}` },
-    { key: 'B', name: '展示格下櫃', dim: '38 × 82 × 35', box: [c0, 8, zb, t0, lo, D / 2], text: '網路分享器、數據機、延長線。側板開線孔通到懸空矮櫃，背板開散熱孔。' },
+    { key: 'B', name: '展示格下櫃', dim: '38 × 72 × 35', box: [c0, 8, zb, t0, lo, D / 2], text: '網路分享器、數據機、延長線。側板開線孔通到懸空矮櫃，背板開散熱孔。' },
     { key: 'C', name: '柚木展示格', dim: '38 × 132，四格各 33', box: [c0, lo, zb, t0, hi, D / 2], text: '開放格，放獎牌、相框、小擺飾。每格上緣藏 LED 燈條。朝電視那側不加側板。' },
-    { key: 'D', name: '頂箱', dim: '120.5 × 33 × 35', box: [c0, hi, zb, b, H, D / 2], text: '少用的東西：換季物品、備品。另外做一個箱子疊上去，接縫藏在門縫線上。' },
+    { key: 'D', name: '頂箱', dim: '120.5 × 43 × 35', box: [c0, hi, zb, b, H, D / 2], text: '少用的東西：換季物品、備品。另外做一個箱子疊上去，接縫藏在門縫線上。' },
     { key: 'E', name: '懸空矮櫃', dim: '228 × 27 × 35，離地 18', box: [a, 18, zb, c0, 48, D / 2], text: '左邊：機上盒、遊戲機。右邊：遙控器、相簿。上面 3 cm 柚木檯面，後方開兩個線孔接電視和聲霸。下面離地 18，掃地機器人進得去。' },
   ];
   const dims = [
@@ -3411,7 +3592,7 @@ function dDrawer(g, list, x0, x1, y0, y1, zf, depth, label, opt = {}) {
 }
 // Entry west wall, as the cabinet maker would build it (local x runs north, front = +z, back against the wall):
 // tool tall cabinet (95.8 x 85 x 250) over the reused wood and grey cabinets, with the drawings section and a display recess toward the living room;
-// south of it the heavy run (186.8 x 45 x 88) under a teak counter, and above that the pegboard wall behind two sliding slat panels
+// south of it the heavy run (181.2 x 45 x 88) under a teak counter, and above that the pegboard wall behind two sliding slat panels
 function toolWallDetail() {
   const g = new THREE.Group(), stuff = new THREE.Group(), doors = [], oak = D3.oak(), p = D3.paint(), { T, BK, DR } = DT;
   const { W, D, H, low, wood } = TALL2, a = W / 2, zb = -D / 2, zf = D / 2 - DR, CD = zf - zb, zc = (zb + zf) / 2;
@@ -3419,11 +3600,12 @@ function toolWallDetail() {
   // A: lower box 0..108.5, no bottom board: the old cabinets stand on the floor
   dBoard(g, T, up, CD, p, -a + T / 2, 0, zc); dBoard(g, T, low, CD, p, xd, 0, zc); dBoard(g, W - T, 2.5, CD, p, (-a + T + a) / 2, low, zc);
   B(g, 1.5, 3, 34, metalM(), a - .75, low - 3, zb + BK + 17);                                                     // wall bracket under the open north end
-  B(g, 45, 83, 66, mat('#a7abad', { roughness: .12, metalness: .1 }), (gx0 + gx1) / 2, 0, zf + DR - 33, .4); B(g, 1, 30, 1, D3.ink(), gx1 - 4, 40, zf + DR + .5);   // grey unit (reused), its door to the entry
-  dDrawer(g, doors, gx0 - T, gx1 + .9, OLD_GREY.H + 2.6, low, zf, 50, '灰櫃上方淺抽屜', { part: 'A', inner: [gx0, xd - T / 2] });
+  { const m = (gx0 + gx1) / 2, w = gx1 - gx0, y1 = TALL2.shelf, r = rng(23), blue = mat('#1f4f8f', { roughness: .6 }), paper = '#f1ede4';   // south bay (the old grey unit is not kept): plinth, bottom board, fixed shelf, one door
+    B(g, w, 3, CD - 6, D3.dark(), m, 0, zc); dBoard(g, w, T, CD, p, m, 3, zc); dBoard(g, w, T, CD, p, m, y1, zc); dDoor(g, doors, -a, xd, 0, low, zf, 'L', '高櫃下左（施工圖）', { part: 'A' });
+    for (let x = gx0 + .4; ;) { const th = Math.min(2 + Math.round(r() * 8) / 2, 6); if (x + th > gx1 - .3) break; B(stuff, th, 60, 42, blue, x + th / 2, 3 + T, zf - 28, .3); if (th > 1) B(stuff, th - .8, .3, 40.6, paper, x + th / 2, 3 + T + 60, zf - 28); B(stuff, th - .7, 16, .2, paper, x + th / 2, 3 + T + 34, zf - 6.95); x += th + .3; }   // drawing sets, spine to the door
+    for (let k = 0; k < 3; k++) for (let i = 0; i < 6 - k % 2; i++) { const q = Cyl(stuff, 3.2, 3.2, 70, (i + k) % 2 ? '#e9e4d8' : '#d8cfbd', 0, 0, 0, 14); q.rotation.x = Math.PI / 2; q.position.set(gx0 + 4 + (k % 2) * 3.4 + i * 6.9, y1 + T + 3.2 + k * 5.9, zf - 40); } }   // rolled drawings lie on the shelf, ends to the door
   { const q = new THREE.Group(); q.position.set(a - 2.2 - OLD_WOOD.D / 2, 0, zb + .5 + OLD_WOOD.W / 2); q.rotation.y = Math.PI / 2; oldWoodCabinet(q); g.add(q); }   // wood cabinet (reused), doors to the living room
-  { const x = (xd + a) / 2, w = a - xd - 2.7, gh = OLD_GREY.H; B(g, w, gh + 1.6, DR, p, x, .5, zf + DR / 2, .3); for (let r = 0; r < 4; r++) B(g, 14, .7, .3, D3.dark(), x, 74 - r * 2.4, zf + DR + .05);
-    B(g, w, low - gh - 2.7, DR, p, x, gh + 2.6, zf + DR / 2, .3); B(g, 12, .8, .8, D3.dark(), x, low - 8, zf + DR + .4); }       // fixed look-alike drawer and door over the wood cabinet's side
+  B(g, a - xd - 2.7, low - .6, DR, p, (xd + a) / 2, .5, zf + DR / 2, .3);   // fixed look-alike door over the wood cabinet's side
   // B, C: upper box 108.5..250 (its own carcass: 141.5 high sides fit a 244 board); the display recess opens to the north
   dBoard(g, T, H - up, CD, p, -a + T / 2, up, zc); dBoard(g, T, H - up, CD, p, a - T / 2, up, zc);
   dBoard(g, W - 2 * T, T, CD - BK, p, 0, up, zc + BK / 2); dBoard(g, W - 2 * T, T, CD - BK, p, 0, H - T, zc + BK / 2); dBoard(g, W - 2 * T, H - up - 2 * T, BK, p, 0, up + T, zb + BK / 2);
@@ -3431,9 +3613,11 @@ function toolWallDetail() {
   const inn = { x0: -a + T, x1: xr, zb: zb + BK, zf };
   // drawings, 110.3..176.2: books stand record-bin style (60 x 42, covers to the door), rolls stand on end in a 16 cm slot
   const xb = xd - 1.5; dBoard(g, T, mid - T - up - T, CD - BK, p, xb + .9, up + T, zc + BK / 2);   // on the door joint (45 | 45): 44.8 for the 42-wide books; the left door's latch sits just west of it
-  { const cols = ['#1f3b63', '#2b2b2b', '#7a2e2e', '#3d5a40', '#c9c3b6', '#5f6f7a', '#8a6a3a'], r = rng(17); let z = zf - 7;                                                   // start behind the hinge plates
-    for (let k = 0; k < 18; k++) { const th = 2 + r() * 3.4; B(stuff, 42, 60, th, cols[k % 7], (-a + T + xb) / 2, up + T, z - th / 2, .4); z -= th + .3; }
-    for (let i = 0; i < 5; i++) for (let k = 0; k < 6; k++) Cyl(stuff, 3.2, 3.2, 60, (i + k) % 2 ? '#e9e4d8' : '#d8cfbd', xb + T + 3.4 + i * 7.6, up + T, zf - 5 - k * 7.4, 14); }
+  { const L0 = -a + T, m1 = (L0 + xb) / 2, m2 = (xb + T + xr) / 2, r = rng(17), blue = mat('#1f4f8f', { roughness: .6 }), paper = '#f1ede4';                 // two more uprights: four bays of about 21.7
+    for (const x of [m1, m2]) dBoard(g, T, mid - T - up - T, CD - BK, p, x, up + T, zc + BK / 2);
+    for (const [x0, x1] of [[L0, m1 - T / 2]]) { let x = x0 + .4;                                                  // drawing sets stand like books, spine (with its title label) to the door: blue covers, 60 high, 42 deep, 2 to 6 thick
+      for (;;) { const th = Math.min(2 + Math.round(r() * 8) / 2, 6); if (x + th > x1 - .3) break; B(stuff, th, 60, 42, blue, x + th / 2, up + T, zf - 28, .3); if (th > 1) B(stuff, th - .8, .3, 40.6, paper, x + th / 2, up + T + 60, zf - 28); B(stuff, th - .7, 16, .2, paper, x + th / 2, up + T + 34, zf - 6.95); x += th + .3; } }
+    for (const [x, c, h] of [[(m1 + xb) / 2 + .45, '#d8d2c4', 30], [(xb + T + m2) / 2, '#cfc7b6', 24], [(m2 + xr) / 2 + .45, '#e8e2d4', 34]]) { B(stuff, 17, h, 34, c, x, up + T, zf - 22, .8); B(stuff, 15, 20, 28, '#b9ad97', x, up + T + h, zf - 20, .8); } }   // the other three bays: storage boxes (the rolls and most books moved down)
   dShelf(g, inn, 214, false, -a + T, xr);                                                                    // C: little-used things and gifts
   for (const [x, y] of [[-30, mid], [2, mid], [-26, 214 + T]]) B(stuff, 26, 22, 30, ['#d8d2c4', '#b5674a', '#e8e2d4'][Math.abs(x) % 3], x, y, -6, 1);
   // doors: two rows of two over the closed part (push latches, no handles); fixed fronts under and over the recess
@@ -3445,35 +3629,46 @@ function toolWallDetail() {
   TB(g, RW, R.top, R.D + 1, oak, rm, hb, zb + (R.D + 1) / 2);
   const rail = mat('#6d7276', { roughness: .4 }), slot = mat('#2c2f31'), steel = mat('#9aa0a4', { roughness: .4, metalness: .1 });
   for (const [x0, x1, sh] of [[r0 + T, rm - T / 2, null], [rm + T / 2, r1 - T, 38]]) {
-    for (const x of [x0 + 3.5, x1 - 3.5]) for (const z of [zb + 3, rzf - 7.5]) { B(g, 1.2, hb - 2, 1.2, rail, x, 1, z); if (z > zb + 3) for (let y = 8; y < hb - 4; y += 5) B(g, .3, 2, .2, slot, x, y, z + .65); }   // posts stay clear of the hinge plates
-    if (sh) { B(g, x1 - x0 - 8.4, 1.2, R.D - 14, steel, (x0 + x1) / 2, sh, zb + 3.6 + (R.D - 14) / 2); for (const zz of [rzf - 8.6, zb + 4.2]) B(g, x1 - x0 - 8.4, 3, .4, steel, (x0 + x1) / 2, sh - 3, zz); }
+    if (sh) dBoard(g, x1 - x0 - .4, 2.5, R.D - DR - BK - 6, p, (x0 + x1) / 2, sh - 1.3, rzc + BK / 2);   // 25 mm board shelf on pins
   }
-  { const c = Cyl(stuff, 15, 15, 46, mat('#a8452f', { roughness: .5 }), 0, 0, 0, 24); c.rotation.z = Math.PI / 2; c.position.set(r0 + 30, 21, rzc); B(stuff, 34, 24, 28, '#2f5d5a', rm - 22, 0, rzc, 2);
-    B(stuff, 42, 30, 32, '#4b5563', r1 - 30, 0, rzc, 2); B(stuff, 30, 22, 30, '#d9a63a', r1 - 24, 39.2, rzc, 2); }
+  { const xl = r0 + T, xr2 = rm + T / 2, blk = '#26282b', sy = 39.2;                                                 // what a plumber-electrician keeps: everything 28 deep or less, between the steel posts
+    for (const [dz, rr, c] of [[-11.5, 17, '#3a3d40'], [11.5, 17, '#3a3d40'], [0, 12, '#d9773a']]) { const d = Cyl(stuff, rr, rr, dz ? 1.6 : 21, c, 0, 0, 0, 28); d.rotation.x = Math.PI / 2; d.position.set(xl + 24, 17, rzc + dz); }   // extension cable reel
+    B(stuff, 6, 3, 3, blk, xl + 24, 34, rzc, 1);
+    for (let i = 0; i < 7; i++) Cyl(stuff, i % 3 ? 2.1 : 2.8, i % 3 ? 2.1 : 2.8, 62 + (i * 5) % 16, i % 2 ? '#d9773a' : '#b9bcc0', xl + 46 + (i % 4) * 5.6, 0, rzc - 5 + (i > 3 ? 9 : 0), 12);   // PVC pipe and conduit offcuts, standing
+    B(stuff, 23, 36, 26, '#1f6f8b', xl + 73.5, 0, rzc, 2); B(stuff, 23.4, 1, 26.4, blk, xl + 73.5, 24, rzc); B(stuff, 10, 3, 3, blk, xl + 73.5, 36, rzc, 1);   // rotary hammer in its case
+    B(stuff, 44, 22, 24, '#c8423a', xr2 + 29, 0, rzc, 2); B(stuff, 44.4, 6, 24.4, blk, xr2 + 29, 22, rzc, 1.5); B(stuff, 16, 2.5, 3, '#8f9396', xr2 + 29, 28, rzc, 1);   // tool box
+    B(stuff, 28, 28, 26, '#e0b021', xr2 + 69, 0, rzc, 2); B(stuff, 20, 12, .4, blk, xr2 + 69, 10, rzc + 13.2); for (const dx of [-6, 6]) Cyl(stuff, 1.6, 1.6, 1, '#c8423a', xr2 + 69 + dx, 3, rzc + 13.2, 12).rotation.x = Math.PI / 2; B(stuff, 18, 3, 3, blk, xr2 + 69, 28, rzc, 1);   // welding machine
+    B(stuff, 38, 13, 27, '#2f5d5a', xr2 + 26, sy, rzc, 1.5); B(stuff, 36, 12, 26, '#1f6f8b', xr2 + 26, sy + 13, rzc, 1.5); B(stuff, 9, 2.5, 2.5, blk, xr2 + 26, sy + 25, rzc, 1);   // drill and grinder cases on the shelf
+    B(stuff, 30, 24, 26, '#b98a55', xr2 + 68, sy, rzc, .5); B(stuff, 16, 9, .3, '#f1ede4', xr2 + 68, sy + 8, rzc + 13.1); P(stuff, new THREE.TorusGeometry(9, 2, 8, 22), '#2f7d4f', xr2 + 68, sy + 26.2, rzc).rotation.x = Math.PI / 2; }   // carton of fittings, a coil of hose
   const q4 = RW / 4;
   [[r0, r0 + q4, 'L'], [r0 + q4, rm, 'R'], [rm, rm + q4, 'L'], [rm + q4, r1, 'R']].forEach(([x0, x1, sd], i) => {
     const d = dDoor(g, doors, x0, x1, .5, hb - .5, rzf, sd, `重機器下櫃 ${i + 1}`, { part: 'E' }), w = x1 - x0 - DT.gap, cx = d.s * w / 2;
     B(d.pv, w, 2.5, .3, D3.dark(), cx, 0, DR + .05); for (let r = 0; r < 4; r++) B(d.pv, 14, .7, .3, D3.dark(), cx, 74 - .5 - r * 2.4, DR + .05); });
   // F: pegboard wall above the counter (in front of the window that is never opened) behind two sliding slat panels; filler strip by the tall cabinet
-  const px1 = r1 - 10.3, px0 = px1 - PEG.W, pzc = zb + PEG.D / 2;
-  dBoard(g, PEG.W - 2 * T, PEG.y1 - PEG.y0 - T, 1.2, mat('#d9d2c4', { roughness: .8 }), (px0 + px1) / 2, PEG.y0, zb + 2);
+  const px1 = r1 - 4.7, px0 = px1 - PEG.W, pzc = zb + PEG.D / 2;
+  dBoard(g, PEG.W - 2 * T, PEG.y1 - PEG.y0 - T, 1.2, pegBoardM(), (px0 + px1) / 2, PEG.y0, zb + 5.2);
   for (const x of [px0 + .9, px1 - .9]) dBoard(g, T, PEG.y1 - PEG.y0, PEG.D, p, x, PEG.y0, pzc); dBoard(g, PEG.W - 2 * T, T, PEG.D, p, (px0 + px1) / 2, PEG.y1 - T, pzc);
-  for (let i = 0; i < 9; i++) { const x = px0 + 15 + i * 17, h = 18 + (i * 7) % 14; B(stuff, 3, h, 2, ['#c8423a', '#2b2b2b', '#d9a63a', '#3b6aa0'][i % 4], x, 190 - h / 2, zb + 4); }   // hand tools on hooks
-  for (const [k, zz] of [[0, zb + PEG.D - 1.2], [1, zb + PEG.D - 3.2]]) { const pw = (PEG.W - 2 * T) / 2 + 1.5, x0 = k ? px1 - T - pw : px0 + T + 20, n = 24, bw = pw / n;
-    for (let i = 0; i < n; i++) TB(g, bw - .9, PEG.y1 - PEG.y0 - 5.6, 1.4, oak, x0 + bw * (i + .5), PEG.y0 + 2, zz); }       // two ribbed panels on a top track, one slid aside
-  B(g, PEG.W - 2 * T, 1.5, 3, metalM(), (px0 + px1) / 2, PEG.y1 - T - 1.5, zb + PEG.D - 2.2);
-  TB(g, 10.3, 159, 1.5, mat('#8b7256'), r1 - 5.15, R.H + 2, zb + 1); for (let k = 0; k < 3; k++) TB(g, 3, 157, 1.5, oak, r1 - 2 - k * 3.3, R.H + 2, zb + 20);
+  { const q = new THREE.Group(), q2 = new THREE.Group(); for (const o of [q, q2]) o.position.set((px0 + px1) / 2, 0, pzc); pegFit(q, dBoard); pegTools(q2); g.add(q); stuff.add(q2); }   // steel uprights, shelves, tools: the same as in the house model
+  { const pm = (px0 + px1) / 2, pzf = zb + PEG.D, w = pm - px0 - DT.gap, h = PEG.y1 - PEG.y0 - DT.gap, n = 22, bw = w / n;   // one pair of hinged doors meeting in the middle, teak slats glued on each leaf
+    for (const [x0, x1, sd, t] of [[px0, pm, 'L', '左'], [pm, px1, 'R', '右']]) { const d = dDoor(g, doors, x0, x1, PEG.y0, PEG.y1, pzf, sd, `工具牆格柵門${t}`, { part: 'F' }); d.leaf.material = mat('#8b7256');
+      for (let i = 0; i < n; i++) TB(d.pv, bw - .9, h, 1.2, oak, d.s * bw * (i + .5), 0, DR + .6); 
+      const on = new THREE.Group(); on.position.set(d.s * PEG.W / 2, -(PEG.y0 + DT.gap / 2), DR - PEG.D / 2); (sd === 'R' ? d3PegPhotos : d3PegDecor)(on); d.pv.add(on); } }   // right leaf: photo grid; left leaf: wire shelves; both hang on hooks and swing with the door
+  TB(g, 4.7, 159, 1.5, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 1); TB(g, 3, 157, 1.5, oak, r1 - 2.35, R.H + 2, zb + 20);
+  TB(g, 4.7, 159, .6, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 18.9); dBoard(g, 4.7, 1.8, 16.8, mat('#8b7256'), r1 - 2.35, R.H + 2 + 159 - 1.8, zb + 10.2);   // closed strip: board behind the slat, cap on top
+  { const q = new THREE.Group(); q.position.set(a, 0, 0); q.rotation.y = Math.PI / 2; d3SideBoards(q); g.add(q); }   // G: four floating teak boards on the side panel that faces the living room
 
   const parts = [
-    { key: 'A', name: '高櫃下段（嵌兩個舊櫃）', dim: '95.8 × 108.5 × 85', box: [-a, 0, zb, a, up, zf + DR],
-      text: '沒有底板，舊櫃直接站在地上。左：灰櫃（沿用）門朝玄關，上面加一個淺抽屜。右：實木鞋櫃（沿用）轉 90°，門朝客廳，從北側推進去（高 105，開口 106），門跟高櫃北面差 2 cm，不推到底，跟隔板之間留約 6 cm。實木櫃那格做 45 寬，正面假門跟灰櫃一樣 45，左右對稱。正面的假抽屜、假門固定，遮住實木櫃側面。' },
-    { key: 'B', name: '高櫃上段・工地圖', dim: '92.2 × 66 × 80 內', box: [-a, up, zb, a, mid, zf + DR],
-      text: '左邊圖本（60 × 42）像唱片架立著放，封面朝門，約 20 本，從前面往後翻。隔板右邊約 46 cm 放圖捲直立，約 30 卷。常用的 1～2 本另放辦公桌旁。' },
+    { key: 'A', name: '高櫃下段（施工圖＋實木鞋櫃）', dim: '95.8 × 108.5 × 85', box: [-a, 0, zb, a, up, zf + DR],
+      text: '左格（門朝玄關，內寬約 43、深 80）全部用系統櫃板材新做，舊灰櫃不留。一片門 45 × 105。下層（離地 5～67）放施工圖本：高 60 × 深 42，書背朝門，約 10 本，重的放低好拿。上層（69～106）放圖捲，躺著放、頭朝門，約 16 卷。下面 3 cm 內縮踢腳加底板。右格：實木鞋櫃（沿用）轉 90°，門朝客廳，從北側推進去（高 105，開口 106），門跟高櫃北面差 2 cm，不推到底，跟隔板之間留約 6 cm；這格沒有底板，舊櫃直接站在地上。正面右邊是一片固定假門，跟左邊的門一樣大，遮住實木櫃側面。' },
+    { key: 'B', name: '高櫃上段', dim: '92.2 × 66 × 80 內', box: [-a, up, zb, a, mid, zf + DR],
+      text: '三片立板分成四格（每格約 21.7 寬、66 高）。施工圖大部分已經移到下面左格；下面放不完的（約 5 本）放最左一格，其他三格放收納箱。施工圖不到 10 本的話，這三片立板可以不做，改成一般層板。常用的 1～2 本另放辦公桌旁。' },
     { key: 'C', name: '高櫃頂段', dim: '92.2 × 70 × 80 內', box: [-a, mid, zb, a, H, zf + DR], text: '一片活動層板。禮品、少用的東西。北側（朝客廳）是一整片側板，掛家裡的書法鶴衝天。' },
-    { key: 'E', name: '重機器下櫃', dim: '186.8 × 88 × 45', box: [r0, 0, zb, r1, R.H, rzf + DR],
-      text: '落地、沒有踢腳板和底板，機器直接推進去。兩格，每格四支有孔鐵立柱，鐵層板可拆，5 cm 一段調高。四扇門兩兩對開，下緣黑色橫帶到 3 cm。上面 4.5 cm 柚木檯面。' },
-    { key: 'F', name: '洞洞板工具牆＋木直條滑門', dim: '176 × 162 × 22', box: [px0, PEG.y0, zb, px1, PEG.y1, zb + PEG.D],
-      text: '在不開的窗戶前面。螺絲起子、小電鑽等手工具掛在洞洞板上。前面兩片柚木直條滑門，上軌道吊掛。高櫃旁一條 10 cm 收邊。' },
+    { key: 'E', name: '重機器下櫃', dim: '181.2 × 88 × 45', box: [r0, 0, zb, r1, R.H, rzf + DR],
+      text: '落地、沒有踢腳板和底板，機器直接推進去（示意：延長線輪、PVC 管料、電鎚、工具箱、電焊機、電鑽和砂輪機的箱子、零件箱）。兩格，每格可以放一片 25 mm 厚的活動層板（層板粒，3.2 cm 一段可調；圖上只有右格放一片），要放高的機器就把層板拿掉。四扇門兩兩對開，下緣黑色橫帶到 3 cm。上面 4.5 cm 柚木檯面。' },
+    { key: 'F', name: '工具牆（洞洞板＋層板）＋格柵對開門 2 片', dim: '176 × 162 × 22', box: [px0, PEG.y0, zb, px1, PEG.y1, zb + PEG.D],
+      text: '在不開的窗戶前面。裡面全部用系統櫃板材。背面是洞洞板，中間一片立板從檯面到頂，把 172 寬分成兩格（各約 85）。每格四層層板，深 13：下面兩層（離地 112、150）固定鎖死，底下再加短立板撐在中間（檯面到 112 兩格都有；112 到 150 左格有），放比較重的東西；上面兩層（182、210）是活動的，用層板粒，3.2 cm 一段可調。水電手工具掛在層板之間的洞洞板上或放在層板上（示意）。前面一組對開門（2 片，各 88 寬 × 162 高），門板正面貼柚木直條格柵，反彈器。高櫃旁一條約 5 cm 收邊。門上的東西都掛在鎖進格柵的黑色掛鉤上：右門一片 62 × 94 黑色鐵網夾照片（上 4 個、下 2 個掛鉤），左門 2 個黑色鐵網層架放玩偶（每個 5 個掛鉤）。' },
+    { key: 'G', name: '高櫃側面柚木層板 4 片', dim: '長 50／46／40／70 × 深 15 × 厚 5', box: [a, 122, -42.5, a + 15, H, 42.5],
+      text: '鎖在朝客廳那片側板外面，離地 218／186／165／122，左右錯開、上下間距故意不一樣。空心盒＋隱藏支架，支架從櫃內穿過側板鎖。靠走道的轉角留 14 cm 不裝板。' },
   ];
   const dims = [
     [[r0, H, zf + DR + 2], [a, H, zf + DR + 2], [0, 26, 0], `總寬 ${(a - r0).toFixed(1)}`],
@@ -3486,28 +3681,281 @@ function toolWallDetail() {
   return { group: g, stuff, doors, parts, dims, center: [(r0 + a) / 2, 125, 0], span: a - r0, wallZ: zb - .1 };
 }
 
+// Entry east wall, as the cabinet maker would build it (same local frame as d3Entry: x runs north -> south, front = +z, back against the wall):
+// wardrobe box (112 x 60 x 225: three open shoe tiers, hanging space behind two doors, top cupboard), helmet cell (40 x 88) and the
+// shoe bench (98) over one low cupboard run (138, four doors). The living-room side is a plain panel with the calligraphy
+function coatDetail() {
+  const g = new THREE.Group(), stuff = new THREE.Group(), doors = [], oak = D3.oak(), p = D3.paint(), { T, BK, DR } = DT;
+  const { a, t, H, D, TW, TH } = COAT, b = 97, tb = t + TW, zb = -D / 2, zf = D / 2 - DR, CD = zf - zb, zc = (zb + zf) / 2, f = D / 2;
+  const fx = a + 15, dj = (fx + t) / 2, mid = (a + t) / 2, m = dj, xn = a - .1 + T, xs = t - T, wm = (xn + xs) / 2, lo = 64, hat = 183, rail = 175;
+
+  // wardrobe box: recessed dark plinth (3), sides 3..225 (222 long: one board), 12 mm end panels that cover the door edges
+  B(g, t - a - 4, 3, D - 6, D3.dark(), mid, 0, -3);
+  dBoard(g, T, H - 3, CD, p, xn - T / 2, 3, zc); dBoard(g, T, H - 3, CD, p, xs + T / 2, 3, zc);
+  dBoard(g, 1.2, H - 3, D, p, a - .7, 3, 0); dBoard(g, 1.2, H - TH, D, p, t + .6, TH, 0);
+  dBoard(g, xs - xn, H - 3, BK, p, wm, 3, zb + BK / 2); dBoard(g, xs - xn, T, CD - BK, p, wm, H - T, zc + BK / 2);
+  // A: three open teak shoe tiers (3 / 21.6 / 40.2) under the fixed shelf at 64; an upright behind the door joint carries the tiers, the shelf and the partition above
+  TB(g, xs - xn, T, D - BK, oak, wm, 3, BK / 2);
+  dBoard(g, T, lo - T - 3 - T, CD - BK, p, m, 3 + T, zc + BK / 2);
+  for (const y of [21.6, 40.2]) for (const [x0, x1] of [[xn, m - T / 2], [m + T / 2, xs]]) TB(g, x1 - x0, T, D - BK, oak, (x0 + x1) / 2, y, BK / 2);
+  dBoard(g, xs - xn, T, CD - BK, p, wm, lo - T, zc + BK / 2);
+  // B, C: centre partition and the stile that carries the left door's hinges (behind the 15 cm fixed front), hat shelf under the door line, two rails
+  dBoard(g, T, H - T - lo, CD - BK, p, m, lo, zc + BK / 2);
+  for (const [y0, y1] of [[lo, hat - T], [hat, H - T]]) dBoard(g, T, y1 - y0, 10, p, fx + T / 2, y0, zf - 5);   // only a 10 cm deep stile behind the fixed front: the inside stays full width, you reach in past it
+  const bays = [[xn, m - T / 2], [m + T / 2, xs]];
+  for (const [x0, x1] of bays) {
+    TB(g, x1 - x0, T, CD - BK, oak, (x0 + x1) / 2, hat - T, zc + BK / 2);
+    const r = Cyl(g, 1.3, 1.3, x1 - x0 - 1.2, metalM(), 0, 0, 0, 14); r.rotation.z = Math.PI / 2; r.position.set((x0 + x1) / 2, rail, 0);
+    for (const x of [x0 + .3, x1 - .3]) B(g, .6, 4.4, 4.4, metalM(), x, rail - 2.2, 0);
+  }
+  for (const [y0, y1] of [[lo, hat], [hat, H]]) B(g, 15 - DT.gap, y1 - y0 - DT.gap, DR, p, a + 7.5, y0 + DT.gap / 2, zf + DR / 2, .2);   // fixed front, clears the entry screen's dowels
+  for (const [y0, y1, part, n] of [[lo, hat, 'B', '衣櫃'], [hat, H, 'C', '上櫃']]) {
+    const dl = dDoor(g, doors, fx, dj, y0, y1, zf, 'L', `${n}左門`, { part, max: 1.658 }), dr = dDoor(g, doors, dj, t, y0, y1, zf, 'R', `${n}右門`, { part });
+    // the two left doors stop at 95° (1.658): at 110° their edge would hit the entry screen's dowels and top rail
+    if (part === 'B') for (const d of [dl, dr]) TB(d.pv, 1.4, 46, 1.6, oak, d.s * (dj - fx - DT.gap - 4), 100 - lo, DR + .8);   // teak pulls on the two tall doors
+  }
+
+  // D, E: the low run (138): two boxes side by side, no plinth and no bottom board, stretchers under one teak top (138 x 60 x 4); helmet cell on top of it
+  const cl = (t + b) / 2, q4 = (b - t) / 4, lowBays = [[t + T, cl - T, 19], [cl + T, b - T, null]];
+  for (const x of [t + T / 2, cl - T / 2, cl + T / 2, b - T / 2]) dBoard(g, T, 40, CD - BK, p, x, 0, zc + BK / 2);
+  for (const [x0, x1] of [[t, cl], [cl, b]]) dBoard(g, x1 - x0, 40, BK, p, (x0 + x1) / 2, 0, zb + BK / 2);
+  for (const [x0, x1] of lowBays) for (const z of [zf - 4, zb + BK + 4]) dBoard(g, x1 - x0, T, 8, p, (x0 + x1) / 2, 40 - T, z);
+  TB(g, b - t, 4, D, oak, cl, 40, 0);
+  for (const x of [t + T / 2, tb - T / 2]) dBoard(g, T, TH - T - 44, D, p, x, 44, 0);
+  dBoard(g, TW - 2 * T, TH - T - 44, BK, p, t + TW / 2, 44, zb + BK / 2); dBoard(g, TW, T, D, p, t + TW / 2, TH - T, 0);
+  const post = mat('#6d7276', { roughness: .4 }), slot = mat('#2c2f31'), steel = mat('#9aa0a4', { roughness: .4, metalness: .1 });
+  const shoeCols = ['#efece4', '#2d2b2a', '#7a4a2e', '#5f6f7a', '#b5674a', '#8a9680', '#c9b38c'];
+  for (const [x0, x1, sh] of lowBays) {
+    for (const x of [x0 + 3.5, x1 - 3.5]) for (const z of [zb + 3, zf - 4]) { B(g, 1.2, 37, 1.2, post, x, .6, z); if (z > 0) for (let y = 6; y < 34; y += 5) B(g, .3, 2, .2, slot, x, y, z + .65); }
+    if (sh) {
+      const cx = (x0 + x1) / 2, sw = x1 - x0 - 8.4; B(g, sw, 1.2, 49.6, steel, cx, sh, -1.4); for (const z of [23, -25.8]) B(g, sw, 3, .4, steel, cx, sh - 3, z);
+      for (const [y, r] of [[0, 0], [sh + 1.2, 1]]) for (let k = 0; k < 3; k++) for (const z of [-13.8, 11.2]) for (const s of [-1, 1]) B(stuff, 8.5, 9, 24, shoeCols[(k * 2 + r + (z > 0 ? 1 : 0)) % 6], x0 + 13.4 + k * 18.8 + s * 4.6, y, z, 2.5);
+    } else {
+      const cx = (x0 + x1) / 2; B(stuff, 32, 22, 26, mat('#a8452f', { roughness: .45 }), cx - 6, 0, -8, 1.5); B(stuff, 22, 2, 4, D3.ink(), cx - 6, 22, -8);
+      Cyl(stuff, 8, 8, 15, mat('#c9cdd1', { roughness: .35, metalness: .3 }), cx + 15, 0, 14, 22);
+    }
+  }
+  [[t, t + q4, 'L'], [t + q4, cl, 'R'], [cl, cl + q4, 'L'], [cl + q4, b, 'R']].forEach(([x0, x1, sd], i) => {
+    const d = dDoor(g, doors, x0, x1, .7, 40, zf, sd, `矮櫃門 ${i + 1}`, { part: 'E' }), w = x1 - x0 - DT.gap, cx = d.s * w / 2;
+    B(d.pv, w, 2.2, .3, D3.dark(), cx, 0, DR + .05); for (const y of [31.4, 33.8]) B(d.pv, 14, .7, .3, D3.dark(), cx, y, DR + .05);
+  });
+  // F: seat pad on the teak top, two back pads on the wall (under the window sill at 90)
+  B(g, b - tb - 2, 5, D - 8, D3.linen(), (tb + b) / 2, 44, 3, 2.2);
+  for (let k = 0; k < 2; k++) B(g, (b - tb - 2) / 2 - .6, 36, 10, mat('#c3bbab', { roughness: .95 }), tb + 1 + (b - tb - 2) / 2 * (k + .5), 50, zb + 5.4, 3);
+  B(stuff, 36, 26, 10, D3.sage(), (tb + b) / 2, 50, zb + 17.5, 5).rotation.x = -.16;
+  // G: the side that faces the living room: calligraphy at 128; cloth landscape on the side that faces the front door
+  { const c = new THREE.Group(); c.position.set(a - 1.95, 128, 0); c.rotation.y = -Math.PI / 2; d3Crane(c); g.add(c); }
+  { const c = new THREE.Group(); c.position.set(t + 1.25, 126, 0); c.rotation.y = Math.PI / 2; d3ClothScroll(c, 'fuji', 48, 54); g.add(c); }
+
+  // H, I, J: the entry screen, one L with the wardrobe. It is built in its own frame (the same as d3DowelScreen: x runs west -> east along the screen,
+  // +z toward the entrance, so dDoor works as usual) inside a sub-group. From the house placements (screen 75.5, 400.1, rot 0; cabinet 166, 540.3, rot -90°):
+  // cabinet x = screen z - 140.2, cabinet z = 90.5 - screen x. Its east end (screen x 60.5) lies on the cabinet's front plane (z 30)
+  const SC = { L: 121, x: -140.2, z: 90.5, F: 11, B: -11, RT: 1.2, RZ: -8.2, dz: -10.7, n: 17 }, sg = new THREE.Group(), ss = new THREE.Group();
+  for (const q of [sg, ss]) { q.position.set(SC.x, 0, SC.z); q.rotation.y = Math.PI / 2; }
+  g.add(sg); stuff.add(ss);
+  const W0 = -SC.L / 2, W1 = SC.L / 2, SX = W0, SI = SX + T, SJ = (SX + W1) / 2, SD = SC.F - SC.B, ST = PB.T, SH = PB.H, gapM = D3.gap();
+  const sRibs = (q, x0, x1, y, h, z, n) => { const bw = (x1 - x0) / n; for (let k = 0; k < n; k++) TB(q, bw - .9, h, SC.RT, oak, x0 + bw * (k + .5), y, z); };
+  // H: shoe cabinet under the trough. One teak side at the walkway end (the doors and slats lie over its edges, as in the house model), 18 mm back toward the
+  // living room with the slats glued on, a partition under the door joint; the east end stays open into the wardrobe's shoe tiers. Teak boards at 3 / 21.6 / 40.2
+  B(sg, W1 - SI, 3, SD - 2.5, D3.dark(), (SI + W1) / 2, 0, -1.25);
+  TB(sg, T, SH - 4, SD + T, oak, SX + T / 2, 0, -T / 2); TB(sg, T, 4, SC.F - SC.RZ, oak, SX + T / 2, SH - 4, (SC.F + SC.RZ) / 2);
+  B(sg, W1 - SI, SH - 4, T, gapM, (SI + W1) / 2, 0, SC.B - T / 2); sRibs(sg, SX, W1, 0, SH, SC.B - T - SC.RT / 2, 34);
+  TB(sg, W1 - SI, T, SD, oak, (SI + W1) / 2, 3, 0); TB(sg, W1 - SI, T, SD, oak, (SI + W1) / 2, 40.2, 0);
+  TB(sg, T, 40.2 - 3 - T, SD, oak, SJ + T / 2, 3 + T, 0);
+  for (const [x0, x1] of [[SI, SJ], [SJ + T, W1]]) TB(sg, x1 - x0, T, SD, oak, (x0 + x1) / 2, 21.6, 0);
+  for (const [x0, x1, n] of [[SX, SJ, '隔屏鞋櫃左門'], [SJ, W1, '隔屏鞋櫃右門']]) {                    // both leaves hinge on their west edge: the end side and the partition
+    const d = dDoor(sg, doors, x0, x1, .7, ST - .3, SC.F, 'L', n, { part: 'H' }), w = x1 - x0 - DT.gap, h = ST - 1 - DT.gap, bw = w / 17;
+    B(d.pv, w, h, .15, gapM, w / 2, 0, DR + .075); for (let i = 0; i < 17; i++) TB(d.pv, bw - .9, h, SC.RT, oak, bw * (i + .5), 0, DR + SC.RT / 2);
+  }
+  // I: planter trough 42..58 on the cabinet's top board: slatted front, east end panel, a stainless tray (no hole) and three lift-out inner boxes on risers
+  B(sg, W1 - SX, SH - ST, T, gapM, (SX + W1) / 2, ST, SC.F + T / 2); sRibs(sg, SX, W1, ST, SH - ST, SC.F + T + SC.RT / 2, 34);
+  TB(sg, T, SH - 4 - ST, SD, oak, W1 - T / 2, ST, 0); TB(sg, T, 4, SC.F - SC.RZ, oak, W1 - T / 2, SH - 4, (SC.F + SC.RZ) / 2);
+  { const x0 = SI + .5, x1 = W1 - T - .5, z0 = SC.RZ + .4, z1 = SC.F - .4, xm = (x0 + x1) / 2, zm = (z0 + z1) / 2, st = metalM(), bx = mat('#4b4f52', { roughness: .7 }), n = 3, bw = (x1 - x0 - 1.2) / n;
+    B(sg, x1 - x0, .3, z1 - z0, st, xm, ST, zm); for (const z of [z0 + .15, z1 - .15]) B(sg, x1 - x0, 15, .3, st, xm, ST, z); for (const x of [x0 + .15, x1 - .15]) B(sg, .3, 15, z1 - z0 - .6, st, x, ST, zm);
+    for (let k = 0; k < n; k++) { const cx = x0 + .6 + bw * (k + .5); for (const s of [-1, 1]) B(sg, 2, 2, z1 - z0 - 2, bx, cx + s * bw * .3, ST + .3, zm);
+      B(sg, bw - .6, 11.2, z1 - z0 - 1.4, bx, cx, ST + 2.3, zm, .5); B(sg, bw - 1.8, .5, z1 - z0 - 2.6, '#4a3b2c', cx, ST + 13.5, zm); } }
+  // J: bottom rail on the back panel (54..58), 17 dowels (2.3 thick, 163 clear) and the top rail (221..225), which is fixed to the wardrobe's fixed front panel;
+  // a flat steel angle lies on top of the rail and the wardrobe (225 up, out of sight)
+  TB(sg, W1 - SX, 4, SC.RZ - SC.B + T, oak, (SX + W1) / 2, SH - 4, (SC.RZ + SC.B - T) / 2);
+  for (let k = 0; k < SC.n; k++) Cyl(sg, 1.15, 1.15, H - 4 - SH, oak, W0 + 2 + (SC.L - 4) * k / (SC.n - 1), SH, SC.dz, 12);
+  TB(sg, SC.L, 4, 5, oak, 0, H - 4, SC.dz);
+  B(g, 4, .3, 44, metalM(), SC.x + SC.dz, H, f + 6); B(g, 26, .3, 4, metalM(), SC.x + SC.dz + 15, H, f - 14);
+
+  // what goes inside
+  for (let tier = 0; tier < 3; tier++) for (const [x0, n] of [[xn, 3], [m + T / 2, 2]]) for (let k = 0; k < n; k++) { const boot = tier === 2 && k === 0;
+    for (const s of [-1, 1]) B(stuff, 7, boot ? 17 : 8, 27, shoeCols[(k * 3 + tier * 2 + (x0 > m ? 1 : 0)) % 7], x0 + (n === 3 ? 11.5 : 13) + k * (n === 3 ? 19 : 20) + s * 4, 3 + T + tier * 18.6, 11, 2.8); }
+  const coatCols = ['#2d3a4a', '#7a5c3e', '#9b9b95', '#b5674a', '#5d6b57', '#3e2f2a', '#c9b38c', '#48545c'], wood = mat('#b98a55', { roughness: .6 });
+  const coat = (x, h, c) => { B(stuff, 4.2, h, 44, mat(c, { roughness: .95 }), x, rail - 4.5 - h, 0, 2); B(stuff, .8, 1.2, 40, wood, x, rail - 5, 0); Cyl(stuff, .25, .25, 3.8, metalM(), x, rail - 3.8, 1.6, 6);
+    const hk = P(stuff, new THREE.TorusGeometry(1.6, .25, 6, 12, Math.PI), metalM(), x, rail, 0); hk.rotation.y = Math.PI / 2; };
+  [3.2, 9.6, 18.5, 25.5, 32.5, 39.5, 46.5, 53.5].forEach((dx, k) => coat(bays[0][0] + dx, 62 + (k * 37 % 5) * 10, coatCols[k]));
+  for (let k = 0; k < 3; k++) coat(bays[1][0] + 5.1 + k * 7, 62 + ((k + 2) * 37 % 5) * 10, coatCols[(k + 3) % 8]);
+  for (const k of [0, 1]) coat(xs - 15.2 + k * 6.5, 60, coatCols[(k + 6) % 8]);                                   // two short jackets, a bag under them, a long umbrella on the rail
+  B(stuff, 16, 28, 36, mat('#7a5c3e', { roughness: .8 }), xs - 9.7, lo, 0, 3); B(stuff, 1.2, 8, 20, mat('#5a4330', { roughness: .8 }), xs - 9.7, lo + 28, 0, .5);
+  { const x = xs - 3.4, c = mat('#22262b', { roughness: .6 }); Cyl(stuff, 1.2, 2, 68, c, x, 90, 4.6, 10); Cyl(stuff, .4, .4, 14.8, D3.ink(), x, 158, 4.6, 6);
+    const hk = P(stuff, new THREE.TorusGeometry(4.6, .5, 6, 14, Math.PI), D3.ink(), x, rail - 2.2, 0); hk.rotation.y = Math.PI / 2; }
+  const fullHelmet = (x, y, zz, c, dir) => { const q = new THREE.Group(); q.position.set(x, y, zz); q.rotation.y = dir * Math.PI / 2; stuff.add(q);
+    const sh = P(q, new THREE.SphereGeometry(14, 22, 16, 0, Math.PI * 2, 0, Math.PI * .8), mat(c, { roughness: .28, side: THREE.DoubleSide }), 0, 12.5, 0); sh.scale.set(1, 1.02, 1.2);
+    const v = P(q, new THREE.SphereGeometry(14.3, 22, 10, -Math.PI * .32, Math.PI * .64, Math.PI * .34, Math.PI * .2), mat('#3a3f46', { roughness: .1, metalness: .2 }), 0, 12.5, 0); v.scale.set(1, 1.02, 1.2); };
+  const openHelmet = (x, y, zz, c) => { const q = P(stuff, new THREE.SphereGeometry(12.5, 20, 10, 0, Math.PI * 2, 0, Math.PI * .5), mat(c, { roughness: .3, side: THREE.DoubleSide }), x, y, zz); q.scale.set(1, 1.2, 1.12); B(stuff, 14, 1, 4, mat('#2b2b2b'), x, y + .2, zz + 14); };
+  fullHelmet(t + TW / 2, 44, 13.5, '#1f2226', 1); fullHelmet(t + TW / 2, 44, -14.8, '#f2f2ef', 1);                // helmet cell: two full-face helmets lying sideways, one behind the other
+  stuffBox(stuff, 30, 22, 24, D3.linen(), bays[0][0] + 17.2, hat, -16); openHelmet(bays[0][0] + 34, hat, 11, '#c9cdd1');   // top cupboard: hats box, the third full-face and two open-face helmets, a bag
+  fullHelmet(xs - 15.2, hat, 8, '#2c4a7a', 0); B(stuff, 13, 20, 26, mat('#c9b38c', { roughness: .9 }), bays[1][0] + 7.5, hat, 0, 3);
+
+  // entry screen: shoes lying sideways (two pairs per bay and tier, 8 pairs), the planting from the house model (low next to the wardrobe, taller at the walkway end)
+  for (let tier = 0; tier < 2; tier++) for (const [x0, bi] of [[SI, 0], [SJ + T, 1]]) for (let k = 0; k < 2; k++) { const col = shoeCols[(k + bi * 2 + tier * 3) % 7], cx = x0 + 15 + k * 28.5, y = 3 + T + tier * 18.6;
+    for (const s of [-1, 1]) { B(ss, 27, 4.5, 9, col, cx, y, s * 5.2, 2); B(ss, 14, 9, 8.6, col, cx - 6, y, s * 5.2, 2.5); } }
+  lowPlanting(ss, SC.L, SH - 2, PB.D / 2, 31);
+
+  const parts = [
+    { key: 'A', name: '下段・開放鞋架三層', dim: '108.5 × 61 × 60，層板離地 3／21.6／40.2', box: [a - 1.3, 0, zb, t, lo, f],
+      text: '柚木層板三層，每層淨高約 17～20，一層放 5～6 雙，共約 15～18 雙，最上層可以放短靴。正面開放、不做門，北端跟玄關隔屏的鞋櫃在轉角連通。朝客廳那面側板封到地，從客廳看不到鞋子。一片立板（對齊上面兩扇門的門縫）把 108 寬分成兩格（約 61 和 46），層板才不會下垂。下面 3 cm 黑色內縮踢腳。' },
+    { key: 'B', name: '中段・掛衣區', dim: '門 48.5 × 119 兩扇，內高 117', box: [a - 1.3, lo, zb, t, hat, f],
+      text: '門從離地 64 開始，兩扇對開，柚木直把手。裡面中隔板對齊門縫，分成兩格：左格約 61（含固定面板後面那段）、右格約 46，掛衣桿離地 175（160 cm 的人順手的高度），106 以內的大衣掛得下。右格示意：短外套下面放包包，長雨傘掛在桿上。最左邊 15 cm 是固定面板（避開隔屏的木柱），面板後面的空間一樣可以用：裡面不隔開，掛衣桿和層板都通到最左邊，只是拿最左邊的東西手要伸進去一點。上櫃也一樣。' },
+    { key: 'C', name: '上段・帽子安全帽', dim: '門 48.5 × 42 兩扇，內高 40', box: [a - 1.3, hat, zb, t, H, f],
+      text: '帽架（柚木層板）上緣離地 183，160 cm 的人伸手拿得到前半部的東西。放帽子收納盒、包包、1 頂全罩和 1 頂西瓜皮安全帽。門用反彈器，按一下彈開。' },
+    { key: 'D', name: '安全帽格（開放）', dim: '40 × 44（離地 44～88）× 60', box: [t, 44, zb, tb, TH, f],
+      text: '在窗台（90）以下，不擋窗戶。開放一格，內寬 36.4、內高 42：2 頂全罩安全帽側放、一前一後。頂板白色，和側板一樣 18 mm。上方外套櫃朝大門那面掛山水布（48 × 54，離地約 126～195）。' },
+    { key: 'E', name: '矮櫃一整排（安全帽格和椅子下面）', dim: '138 × 40 × 60，門 4 片各 34.5', box: [t, 0, zb, b, 40, f],
+      text: '四扇等寬的門兩兩對開，平常關著，鞋子和工具都看不到。門下緣一條黑色橫帶到離地 3，上面兩條透氣縫。沒有踢腳板也沒有底板，重的水電工具貼地推進去。每格四支有孔鐵立柱，鐵層板可拆：放上去是兩層鞋（示意左格，12 雙），拿掉放重物（示意右格：工具箱、油漆桶）。' },
+    { key: 'F', name: '穿鞋椅・柚木椅面＋坐墊', dim: '椅面 138 × 60 × 4，坐墊 96 × 52 × 5', box: [tb, 40, zb, b, 86, f],
+      text: '一片柚木從安全帽格下面連到椅子末端，上緣離地 44。坐墊 5 cm、靠背墊兩塊各 47 × 36 × 10 貼在牆上（上緣 86，在窗台下）。椅面 60 深，扣掉靠背實際坐約 50。' },
+    { key: 'G', name: '朝客廳那面（掛鶴衝天）', dim: '60 × 222 整片側板', box: [a - 14, 3, zb, a, H, f],
+      text: `一整片素面側板，不挖凹格。掛家裡的書法鶴衝天（約 28 × 90），下緣離地 128。下面不裝橫板。` },
+    { key: 'H', name: '隔屏下段・兩層鞋櫃＋柚木直條門', dim: '121 × 42 × 28，門 2 片各 60.2 × 40.7', box: [SC.x - 14, 0, f, SC.x + 14, ST, f + SC.L], cam: [SC.x + 300, 110, SC.z + 70],
+      text: '花槽下面的兩層鞋櫃。柚木層板在離地 3／21.6／40.2，跟外套櫃的鞋架同高，在轉角直接連通。每層淨高 16.8、內深 22，鞋子側著放，一格一層 2 雙，共約 8 雙。中間一片立板把 119 分成兩格（各 58.7）。兩扇門都掛在左邊（左門掛西端側板、右門掛中間立板），往走道那邊開；東端要跟外套櫃連通，沒有側板。門關著就看不到鞋子。' },
+    { key: 'I', name: '隔屏中段・花槽', dim: '121 × 16（離地 42～58）× 28，接水盤約 115 × 18 × 15', box: [SC.x - 14, ST, f, SC.x + 14, SH, f + SC.L], cam: [SC.x + 260, 170, SC.z + 70],
+      text: '外面是柚木直條，跟下面的門連成一片。裡面放一個不鏽鋼接水盤（不開孔），盤裡再放 3 個拿得出來的塑膠內盒（各約 38 × 17 × 11，底部有洞，墊高 2 cm）。澆多的水留在盤底，不會流到下面的鞋櫃。靠外套櫃那 48 cm 衣櫃門會掃過，只種 62 cm 以下的矮植物（椒草、麥門冬、黃金葛垂在邊上）；靠走道那邊種虎尾蘭和白鶴芋。都是真的植物。' },
+    { key: 'J', name: '隔屏上段・細圓木柱＋上下橫桿', dim: '木柱 17 支・直徑 2.3・淨高 163；上橫桿 121 × 5 × 4', box: [SC.x - 14, SH, f, SC.x - 6, H, f + SC.L], cam: [SC.x + 420, 150, SC.z + 130],
+      text: '木柱在靠客廳那側，中心間距 7.3（空隙 5）。下端插進花槽後緣的柚木下橫桿（離地 54～58），上端插進上橫桿，各插 2.5 cm 上膠。上橫桿頂 225，跟外套櫃等高，不碰天花板；東端鎖在外套櫃最北邊的固定面板上，頂上再壓一片 L 形鐵片（在 225 高的地方，看不到）。' },
+  ];
+  const zd = f + 2, xl = a - 1.3;
+  const dims = [
+    [[xl, H, zd], [b, H, zd], [0, 26, 0], `總寬 ${(b - xl).toFixed(1)}`],
+    [[a, H, zd], [fx, H, zd], [0, 11, 0], '15'], [[fx, H, zd], [dj, H, zd], [0, 11, 0], `${dj - fx}`], [[dj, H, zd], [t, H, zd], [0, 11, 0], `${t - dj}`], [[t, H, zd], [tb, H, zd], [0, 11, 0], `${TW}`], [[tb, H, zd], [b, H, zd], [0, 11, 0], `${b - tb}`],
+    [[xl, 0, zd], [xl, H, zd], [-80, 0, 0], `總高 ${H}`],
+    [[xl, 0, zd], [xl, lo, zd], [-62, 0, 0], `${lo}`], [[xl, lo, zd], [xl, hat, zd], [-62, 0, 0], `${hat - lo}`], [[xl, hat, zd], [xl, H, zd], [-62, 0, 0], `${H - hat}`],   // far enough left to stay clear of the entry screen, which stands in front of this corner
+    [[b, 0, zd], [b, 40, zd], [14, 0, 0], '40'], [[b, 40, zd], [b, 44, zd], [14, 0, 0], '4'], [[tb, 0, zd], [tb, TH, zd], [b - tb + 42, 0, 0], `安全帽格頂 ${TH}`],
+    [[b, 44, zb], [b, 44, f], [8, 6, 0], `深 ${D}`],
+    [[SC.x + 14, 0, f], [SC.x + 14, 0, f + SC.L], [30, 0, 0], `隔屏長 ${SC.L}`],
+    [[SC.x + 14, 0, f], [SC.x + 14, 0, SC.z - SJ], [14, 0, 0], '門 60.5'], [[SC.x + 14, 0, SC.z - SJ], [SC.x + 14, 0, SC.z - SX], [14, 0, 0], '門 60.5'],
+    [[SC.x + 14, 0, f + SC.L], [SC.x + 14, ST, f + SC.L], [0, 0, 12], `鞋櫃 ${ST}`], [[SC.x + 14, ST, f + SC.L], [SC.x + 14, SH, f + SC.L], [0, 0, 12], `花槽 ${SH - ST}`], [[SC.x + 14, SH, f + SC.L], [SC.x + 14, H, f + SC.L], [0, 0, 12], `木柱＋橫桿 ${H - SH}`],
+    [[SC.x - 14, SH, f + SC.L], [SC.x + 14, SH, f + SC.L], [0, 8, 8], `隔屏深 ${PB.D}`],
+  ];
+  return { group: g, stuff, doors, parts, dims, center: [(xl + b) / 2 - 25, 112, 25], span: b - xl + 50, wallZ: zb - .1 };   // centre and span widened for the screen (121 out from the front) and its dimension lines
+}
+
+// Office / living-room divider (4-3-2 steps, no table), as the cabinet maker would build it. Same frame as d3Divider: x runs from the west wall (a) to the
+// free end (e), front = +z = living room, back = office. Base: four carcasses on a recessed plinth frame with a vertical under every shelf post, six slatted
+// doors toward the living room, a finished back toward the office, a two-piece teak counter. On it the stepped shelf frame in 25 mm boards, fixed to the west
+// wall and to the side of the TV wall's tall cupboard (drawn as a short stub; in the house it stands 0.8 in front of this cabinet's front plane, x a+0.5..a+35.5)
+function dividerDetail() {
+  const g = new THREE.Group(), stuff = new THREE.Group(), doors = [], oak = D3.oak(), p = D3.paint(), dark = D3.dark(), { T, DR } = DT;
+  const L = 284, D = 35, f = D / 2, a = -L / 2, e = L / 2, c = a + 36, C = TVL.low, S = TVL.pitch, cw = 39, t = 2.5, steps = [4, 3, 2], top = n => C + n * S, H = top(steps[0]);
+  const RT = 1.2, zf = f - DR - RT, zb = -f + T, yc = C - 3;                  // door = 18 mm leaf + 12 mm slats, its face on the house model's front plane; the carcasses stand in front of the 18 mm finished back
+  const px = k => c + t + k * cw + cw - t, pc = k => px(k) + t / 2;          // post that closes column k: its left face, its centre line
+  const s1 = pc(0) + T / 2, s2 = pc(1), s3 = pc(2) - T / 2, end = e - T, dw = (end - s3) / 3, s4 = s3 + dw, s5 = s4 + dw;   // door seams: every post has a carcass side or partition right under it
+
+  // plinth 0..8, recessed 3 on both faces and both ends: a frame of long rails (two pieces each) and cross rails under the carcass joints
+  for (const z of [f - 3 - T / 2, -f + 3 + T / 2]) for (const [x0, x1] of [[a + 3, s2], [s2, e - 3]]) B(g, x1 - x0, 8, T, dark, (x0 + x1) / 2, 0, z);
+  for (const x of [a + 3 + T / 2, c, s2, s4, e - 3 - T / 2]) B(g, T, 8, D - 6 - 2 * T, dark, x, 0, 0);
+  // base 8..77: K1 the closed corner behind the TV cupboard, K2 / K3 / K4 two bays each, one adjustable shelf per bay
+  dCarcass(g, a, c, 8, yc, zb, zf); const K2 = dCarcass(g, c, s2, 8, yc, zb, zf), K3 = dCarcass(g, s2, s4, 8, yc, zb, zf), K4 = dCarcass(g, s4, end, 8, yc, zb, zf);
+  dPartition(g, K2, s1 - T / 2); dPartition(g, K3, s3 + T / 2); dPartition(g, K4, s5 + T / 2);
+  const bays = [[K2.x0, s1 - T, K2], [s1, K2.x1, K2], [K3.x0, s3, K3], [s3 + T, K3.x1, K3], [K4.x0, s5, K4], [s5 + T, K4.x1, K4]];
+  for (const [x0, x1, inn] of bays) dShelf(g, inn, 42, false, x0, x1);
+  dBoard(g, c - a, yc - 8, T, p, (a + c) / 2, 8, zf + T / 2);                                                       // fixed front of the corner box
+  for (const [x0, x1] of [[a, s2], [s2, end]]) dBoard(g, x1 - x0, yc - 8, T, p, (x0 + x1) / 2, 8, -f + T / 2);       // finished back toward the office, two pieces
+  TB(g, T, yc - 8, D - 1, oak, e - T / 2, 8, 0);                                                                    // teak end panel
+  // six doors: 1 and 2 hinge on the right (door 1 swings away from the TV cupboard), 3..6 on the left; 2 and 3 share a seam and stop at 90°
+  const gapM = D3.gap();
+  [[c, s1, 'R'], [s1, s2, 'R'], [s2, s3, 'L'], [s3, s4, 'L'], [s4, s5, 'L'], [s5, end, 'L']].forEach(([x0, x1, sd], i) => {
+    const d = dDoor(g, doors, x0, x1, 8, yc, zf, sd, `下櫃門 ${i + 1}`, { part: i < 3 ? 'A' : 'B', max: i === 1 || i === 2 ? Math.PI / 2 : undefined });
+    const w = x1 - x0 - DT.gap, h = yc - 8 - DT.gap, n = Math.round(w / 3), bw = w / n;
+    B(d.pv, w, h, .15, gapM, d.s * w / 2, 0, DR + .075); for (let k = 0; k < n; k++) TB(d.pv, bw - 1.1, h, RT, oak, d.s * bw * (k + .5), 0, DR + RT / 2);
+  });
+  // counter 77..80, 0.5 proud on both faces and at the free end; the joint lies under the last post
+  for (const [x0, x1] of [[a, pc(2)], [pc(2), e + .5]]) TB(g, x1 - x0, 3, D + 1, oak, (x0 + x1) / 2, yc, 0);
+  // shelf frame in 25 mm boards: posts run from the counter to the underside of their top board, fixed shelves between them
+  TB(g, t, H - t - C, D, oak, a + t / 2, C, 0); TB(g, t, H - t - C, D, oak, c + t / 2, C, 0); TB(g, px(0) + t - a, t, D, oak, (a + px(0) + t) / 2, H - t, 0);
+  steps.forEach((rows, k) => { const x0 = c + t + k * cw;
+    TB(g, t, top(rows) - t - C, D, oak, px(k) + t / 2, C, 0); if (k) TB(g, cw, t, D, oak, x0 + cw / 2, top(rows) - t, 0);
+    for (let r = 1; r < rows; r++) TB(g, cw - t, t, D, oak, x0 + (cw - t) / 2, top(r) - t, 0); });
+  // corner cells: open toward the office, 18 mm cream back toward the TV cupboard; screws into the west wall and into the TV cupboard's side
+  dBoard(g, c - a - t, H - t - C, T, p, (a + t + c) / 2, C, f - T / 2);
+  for (let r = 1; r < steps[0]; r++) TB(g, c - a - t, t, D - T, oak, (a + t + c) / 2, top(r) - t, -T / 2);
+  for (const y of [95, 128, 161, 194]) { B(g, .3, 1.6, 1.6, metalM(), a + t + .15, y, -4); for (const dx of [-9, 9]) B(g, 1.6, 1.6, .3, metalM(), (a + t + c) / 2 + dx, y, f - T - .15); }
+  // around it: the west wall (seen from the room side only) and the end of the TV wall's tall cupboard, cut short
+  dBoard(g, 35, TVL.H, 14, p, a + 18, 0, f + .8 + 7);
+  { const w = new THREE.Mesh(new THREE.PlaneGeometry(420, 290), mat('#ece8df', { roughness: .9 })); w.rotation.y = Math.PI / 2; w.position.set(a - .05, 145, 0); g.add(w); }
+
+  // what stands on the shelves: the same things as in the house model
+  const rr = rng(5), cols = ['#cfc7b6', '#8a9680', '#b5674a', '#5f6f7a', '#e4dccb', '#c9a56c'], pot = (x, y, col, h) => P(stuff, new THREE.LatheGeometry([[.2, 0], [.33, .28], [.29, .62], [.12, .86], [.16, 1]].map(q => new THREE.Vector2(q[0] * h, q[1] * h)), 20), mat(col, { roughness: .4, side: THREE.DoubleSide }), x, y, 0);
+  const books = m => (x, y) => { for (let i = 0; i < m; i++) { const w = 2.2 + rr() * 1.6, h = 20 + rr() * 6; B(stuff, w, h, 18, cols[rr() * 6 | 0], x + w / 2, y, 0); x += w + .2; } };
+  const box = (x, y) => B(stuff, 28, 18, 24, D3.linen(), x + 17, y, 0, 1), jar = (x, y) => pot(x + 17, y, '#e4dccb', 22), pile = (x, y) => [0, 1, 2].forEach(i => B(stuff, 24 - i * 2, 3, 18 - i, cols[i + 1], x + 15, y + i * 3, 0, .3));
+  const fill = [[books(10), jar, books(5), box], [box, books(7), jar, books(6)], [pile, books(5)]];
+  [box, books(6), jar, pile].forEach((fn, r) => fn(a + t + .5, top(r)));
+  steps.forEach((rows, k) => { for (let r = 0; r < rows; r++) fill[k][r](c + t + k * cw + 1, top(r)); });
+  pot(c + t + cw * 1.55, top(steps[1]), '#b5674a', 20);
+  { const q = new THREE.Group(); q.position.set(c + t + cw * 2.5, top(steps[2]), 0); plant(q, 20, 20, 23, '#efece6', 5); stuff.add(q); }
+  Cyl(stuff, 11, 6, 6, mat('#8a9680', { roughness: .4 }), 40, C, 0, 24);
+  // what goes inside the base: storage box below and board games above, or files below and a basket above
+  bays.forEach(([x0, x1, inn], i) => { const m = (x0 + x1) / 2, w = x1 - x0, y0 = inn.y0, y1 = 42 + T;
+    if (i % 2) { stuffFiles(stuff, x0 + 1, x1, y0, -.5, 28, 31 + i); stuffBox(stuff, w - 6, 20, 24, i === 3 ? D3.sage() : D3.linen(), m, y1, -.5); }
+    else { stuffBox(stuff, w - 5, 24, 25, ['#d8d2c4', '#cfc7b6', '#e8e2d4'][i / 2], m, y0, -.5); for (let k = 0; k < 4; k++) stuffBox(stuff, 30 - k * 2, 5, 22, ['#b5674a', '#5f6f7a', '#e4dccb', '#8a9680'][k], m, y1 + k * 5, -.5); } });
+
+  const n1 = v => `${+(v + 1e-6).toFixed(1)}`;
+  const parts = [
+    { key: 'A', name: '下櫃・書架下面三格（門 1～3）', dim: `門 ${n1(s1 - c)}／${n1(s2 - s1)}／${n1(s3 - s2)} × 69`, box: [c, 8, -f, s3, yc, f],
+      text: '柚木直條門三扇，沒有把手，按一下彈開。門 1、門 2 的鉸鏈在右邊（靠電視牆高櫃的門 1 往東開，才不會撞到高櫃），門 3 在左邊。每格一片活動層板，內寬 36～37.5、內深 29、內高 65。示意：收納箱、桌遊、文件盒、收納籃。每格的側板或中立板都在書架立板的正下方，書架的重量從這裡往下傳。' },
+    { key: 'B', name: '下櫃・檯面下面三格（門 4～6）', dim: `門 ${n1(dw)} × 69 三扇`, box: [s3, 8, -f, e, yc, f],
+      text: '三扇等寬，鉸鏈都在左邊。每格一片活動層板，內寬 39～41。最東端是一片柚木見光側板（18 mm），從沙發那邊看到的就是這片。' },
+    { key: 'C', name: '柚木檯面', dim: `284.5 × 36 × 3，分兩片 ${n1(pc(2) - a)}＋${n1(e + .5 - pc(2))}`, box: [a, yc, -f - .5, e + .5, C, f + .5],
+      text: `上緣離地 ${C}，跟電視牆的 ${C} 線對齊。前後兩面和東端各凸出 0.5。兩片的接縫壓在書架最後一支立板（146 那一階）正下方。沒有書架那一段長 ${n1(e - px(2) - t)}。` },
+    { key: 'D', name: '階梯書架 4-3-2', dim: `三排各寬 ${cw}，頂 ${top(4)}／${top(3)}／${top(2)}`, box: [c, C, -f, px(2) + t, H, f],
+      text: `柚木色 25 mm 厚板，客廳和辦公室兩面都開放，兩邊都拿得到。靠牆那排 4 格、中間 3 格、最外面 2 格，共 9 格，每格淨寬 ${n1(cw - t)}、淨高 ${n1(S - t)}、深 ${D}。立板從檯面一路到頂，層板夾在立板中間鎖死，不做活動層板。` },
+    { key: 'E', name: '轉角格（電視牆高櫃後面）', dim: `36 × ${n1(H - C)}，四格`, box: [a, C, -f, c, H, f], cam: [a + 170, 175, -330],
+      text: `只朝辦公室開放。朝客廳那面是一片 18 mm 奶油白背板，貼著電視牆高櫃的側面（畫面上那塊白色的就是電視牆高櫃，只畫一小段）。每格淨寬 ${n1(c - a - t)}、深 ${n1(D - T)}。整座櫃子防傾倒靠這裡：最西邊的立板鎖進西牆，背板鎖在高櫃的側板上（畫面上的小鐵點是螺絲位置）。` },
+    { key: 'F', name: '轉角下櫃（封死）', dim: '36 × 69 × 35', box: [a, 8, -f, c, yc, f], cam: [a + 170, 100, -300],
+      text: '在電視牆高櫃後面，客廳這一面打不開，所以正面是固定面板，裡面是空的，只負責撐住上面的轉角格。想利用這一格的話，可以在辦公室那面開一扇門（見「施工要注意」）。' },
+    { key: 'G', name: '朝辦公室那面', dim: `奶油白背板 ${n1(s2 - a)}＋${n1(end - s2)} × 69`, box: [a, 0, -f - .5, e, yc, -f + T], cam: [20, 150, -560],
+      text: '整面素面奶油白，沒有門也沒有把手，媽媽的辦公桌在這一面。背板分兩片，接縫在 179 那一階盡頭的立板正下方。下面 8 cm 黑色內縮踢腳，兩面和兩端都縮 3 cm。' },
+  ];
+  const zd = f + 2, xs = px(2) + t;
+  const dims = [
+    [[a, H, zd], [e, H, zd], [0, 26, 0], `總長 ${L}`],
+    [[a, H, zd], [c, H, zd], [0, 11, 0], '36'], [[c, H, zd], [px(0) + t, H, zd], [0, 11, 0], n1(px(0) + t - c)], [[px(0) + t, H, zd], [px(1) + t, H, zd], [0, 11, 0], `${cw}`], [[px(1) + t, H, zd], [xs, H, zd], [0, 11, 0], `${cw}`], [[xs, H, zd], [e, H, zd], [0, 11, 0], n1(e - xs)],
+    [[e, 0, zd], [e, 8, zd], [14, 0, 0], '8'], [[e, 8, zd], [e, yc, zd], [14, 0, 0], `${yc - 8}`], [[e, yc, zd], [e, C, zd], [30, 0, 0], '檯面 3'],
+    [[xs, 0, zd], [xs, top(2), zd], [e - xs + 50, 0, 0], `${top(2)}`], [[px(1) + t, 0, zd], [px(1) + t, top(3), zd], [e - px(1) - t + 68, 0, 0], `${top(3)}`], [[px(0) + t, 0, zd], [px(0) + t, H, zd], [e - px(0) - t + 86, 0, 0], `總高 ${H}`],
+    ...[c, s1, s2, s3, s4, s5].map((x, i, q) => [[x, 0, f], [q[i + 1] || end, 0, f], [0, 0, 14], `門 ${n1((q[i + 1] || end) - x)}`]),
+    [[e, C, -f], [e, C, f], [8, 6, 0], `深 ${D}`],
+  ];
+  return { group: g, stuff, doors, parts, dims, center: [0, 106, 0], span: L, wallZ: -210, noBackWall: true };   // free-standing: no wall behind it, the floor runs 210 to both sides
+}
+
 const DETAILS = {
   tool: {
-    title: '工具高櫃＋重機器下櫃（系統櫃）', short: '工具櫃', match: /^系統櫃・(工具高櫃|重機器下櫃|洞洞板工具牆|木直條滑門)|^高櫃側面內嵌展示格|^舊實木鞋櫃|^舊灰色系統櫃/,
-    sub: '大門進來左手邊整面：工具高櫃（下段嵌兩個沿用的舊櫃、上段放工地圖）、重機器下櫃、上方洞洞板工具牆。奶油白門片、柚木檯面。',
+    title: '工具高櫃＋重機器下櫃（系統櫃）', short: '工具櫃', match: /^系統櫃・(工具高櫃|重機器下櫃|洞洞板工具牆|工具牆格柵對開門|木直條滑門)|^高櫃側面(內嵌展示格|柚木層架)|^舊實木鞋櫃|^舊灰色系統櫃/,
+    sub: '大門進來左手邊整面：工具高櫃（下段左邊放施工圖、右邊嵌沿用的實木鞋櫃）、重機器下櫃、上方洞洞板工具牆。奶油白門片、柚木檯面。',
     facts: [['寬', '282.6'], ['高', '250'], ['深', '85 / 45']],
     build: toolWallDetail,
     hardware: [
       '板材：櫃體 18 mm，背板 8 mm，門片 18 mm（顏色跟櫃體一樣）。門沒有把手，用反彈器。',
       'HINGES',
-      '灰櫃上方的淺抽屜用三節式滑軌，深 50。',
-      '高櫃層板用層板粒，3.2 cm 一段可調；重機器下櫃用有孔鐵立柱＋可拆鐵層板，5 cm 一段。',
-      '木直條滑門：上吊軌、下導輪，兩片前後交錯。',
+      '高櫃下段左格：85 深的櫃子放 42 深的圖本，後面會空出約 38 cm，要先拿開圖本才拿得到，只適合放很少用的東西。想把深度用滿，可以把下層改成一個重型全拉式拉籃（滑軌 80 cm、承重 60 公斤以上），圖本封面朝門一本一本往後排，約可放 18 本；要加錢，請屋主決定。',
+      '高櫃和重機器下櫃的活動層板都用層板粒，3.2 cm 一段可調。重機器下櫃的層板用 25 mm 厚板。',
+      '工具牆的門：一組對開 2 片，各 88 × 162，門板 18 mm 正面貼柚木直條（每片 22 條，約 3 寬 × 1.2 厚）。門片 88 寬比一般系統櫃門（60 以內）寬很多、連格柵約 20 公斤：每片至少 5 個鉸鏈，請廠商確認不會下垂，不行就改 4 片。門打開會伸出檯面外約 65 cm；檯面靠門那 23 cm 要留空，門才開得了。門上掛的東西（已定案）：右邊那片（靠高櫃）掛一片 62 × 94 的黑色鐵網夾照片，幾乎不凸出；左邊那片（靠大門）鎖 2 個黑色鐵網層架（長 56／44 × 深 10，凸出門面約 11 cm）放玩偶。每件都鎖在單一片門內，不跨門縫。',
+      '門上的鐵網用黑色掛鉤掛：掛鉤鎖進格柵木條（螺絲不穿過 18 mm 門板）。照片鐵網上緣 4 個、下緣 2 個；每個鐵網層架上緣 3 個、下緣 2 個，共 16 個。下緣那幾個是防止開關門時鐵網晃動。',
     ],
     notes: [
-      '這頁畫的是「橫木在左（外套櫃）・掛畫在右（高櫃）」：高櫃朝客廳那面是一整片側板掛鶴衝天，正面上 45｜45、下 45｜45。如果選另一種（橫木在右），高櫃朝客廳那面要挖一個 22 深、126～246 高的展示凹格，正面上段變成 45｜22.5 門｜22.5 凹格，圖捲那格窄 22 cm，到時候再另畫一份給廠商。',
-      '正面左右對稱：下段灰櫃 45｜假門 45，上段門縫對齊中間那片隔板。所以實木鞋櫃那格做 45 寬（實木櫃 39，不推到底），高櫃從 90.2 加寬到 95.8，多出來的 5.6 往客廳那邊長，靠重機器下櫃那邊不動。',
+      '高櫃朝客廳那面是一整片側板，正面上 45｜45、下 45｜45。那片側板外面鎖四片柚木厚橫板（深 15、厚 5；長 50／46／40／70，離地 218／186／165／122），上下間距故意不一樣（32／21／43）、左右錯開，顏色和其他柚木一樣，背後是素面側板、不貼直條。厚板是空心盒＋隱藏支架，支架從櫃內穿過側板鎖。靠走道的轉角留 14 cm 不裝板。',
+      '正面左右對稱：下段左門 45｜假門 45，上段門縫對齊中間那片隔板。所以實木鞋櫃那格做 45 寬（實木櫃 39，不推到底），高櫃從 90.2 加寬到 95.8，多出來的 5.6 往客廳那邊長，靠重機器下櫃那邊不動。',
       '高櫃 250 比板材 244 長，分成下段（0～108.5，嵌舊櫃）和上段箱體（108.5～250），接縫藏在 108.5 那條線。',
       '高櫃要 85 深：實木鞋櫃長 81.5，加正面假門 1.8 和推入空隙約 1 cm。',
       '下段沒有底板，北側（客廳那側）開口給實木鞋櫃從客廳推進去；上段箱體北端下方用壁掛鐵件鎖牆撐住。',
       '高櫃加寬後北邊 5.6 cm 超過地板交界線（z 448）：交界線在高櫃這段沿著高櫃正面轉進去，高櫃底下整片都鋪磁磚，舊櫃才不會一邊站磁磚一邊站木地板。',
       '重機器下櫃不做底板、門片離地 0.5，地面要平。',
-      '洞洞板在不開的窗戶前面，固定在窗戶兩側的實牆上，不鎖鐵窗。',
+      '工具牆的洞洞板在不開的窗戶前面，鎖在外框側板、中間立板和窗戶兩側的實牆上，不鎖鐵窗。',
+      '工具牆裡面怎麼受力（都用系統櫃板材）：兩邊側板和中間立板都站在柚木檯面上，重量往下傳到重機器下櫃的側板和中立板，一路到地。下面兩層固定層板（112、150）用三合一鎖在側板和中間立板上，中間再有短立板撐著，跨距從 85 變成約 42，下垂只剩原來的八分之一左右；每一小格（約 42 寬）放 20 公斤以內。這兩層也可以改用 25 mm 厚板。上面兩層活動層板跨 85、只靠層板粒，每片 15 公斤以內，放輕的。固定層板也把又高又淺的箱體（162 高、22 深）拉住，不會外張。更重的機器放下櫃的地上。活動層板不要調到門鉸鏈的高度（離地約 193／241），會卡到鉸鏈座。',
       '尺寸照平面圖換算，下單前要到現場量；兩個舊櫃的尺寸是實測。',
     ],
   },
@@ -3525,11 +3973,79 @@ const DETAILS = {
       '展示格和懸空矮櫃下方用 LED 鋁條燈，開關接在牆上。',
     ],
     notes: [
-      '高櫃 255 比板材 244 長，所以分成「高櫃主體 8～222」和「頂箱 222～255」兩段，接縫藏在 222 那條門縫。',
+      '高櫃 255 比板材 244 長，所以分成「高櫃主體 8～212」和「頂箱 212～255」兩段，接縫藏在 212 那條門縫。',
       '展示格朝電視那側不加側板時，層板要用隱藏式鐵件鎖進牆，不能只靠背板。',
       '電視掛牆不靠櫃子。施工前先在牆裡埋電源和 HDMI 穿線管，從電視後面走到懸空矮櫃的線孔。',
       '原本在西牆離地 115 的插座 3 會被高櫃蓋住，請水電移到電視後面（往南約 2.2 m，同樣離地 115，電視會擋住）。',
       '尺寸是照平面圖換算的，下單前要到現場量。',
+    ],
+  },
+  coat: {
+    title: '外套櫃＋穿鞋椅＋玄關隔屏（系統櫃）', short: '外套櫃＋玄關隔屏', match: /^系統櫃・外套櫃＋穿鞋椅（掛畫版）|^系統櫃・外套櫃＋穿鞋椅門片（掛畫版・隱藏可看裡面）|^玄關隔屏（細圓木柱＋植栽，下面兩層鞋櫃）|^花槽下鞋櫃門/,
+    sub: '大門進來右手邊靠東牆：外套衣櫃（下面三層開放鞋架、中間掛外套、上面放帽子安全帽）、安全帽格、穿鞋椅和椅子下的矮櫃。奶油白門片、柚木椅面。朝客廳那面是整片側板，掛鶴衝天。外套櫃正面最北邊接玄關隔屏（121 長：下面兩層鞋櫃、柚木直條門 2 片，中間花槽，上面細圓木柱到 225），兩座做成一個 L。',
+    facts: [['寬（沿東牆）', '251.3'], ['高', '225'], ['深', '60'], ['隔屏長', '121'], ['隔屏深', '28']],
+    build: coatDetail,
+    hardware: [
+      '板材：櫃體 18 mm，背板 8 mm，門片 18 mm（顏色跟櫃體一樣）。外套櫃兩端各加一片 12 mm 見光側封板（60 深，蓋住門片側邊）。',
+      '板子厚度只有三種：白色櫃體板（側板、立板、頂板、層板、門）全部 18 mm；柚木層板（鞋架、帽架）也是 18 mm；只有穿鞋椅那片柚木椅面是 4 cm（要坐人、138 長，做厚才不會彎，也是整座的一條重點線）。畫面上有些地方看起來比較厚，是兩片板併在一起（例如外套櫃側板 18 mm 外面再貼一片 12 mm 封板、矮櫃中間兩個箱體的側板併排）。',
+      '外套櫃中段兩扇大門裝柚木直把手（46 長）；上段兩扇和矮櫃四扇沒有把手，用反彈器。',
+      'HINGES',
+      '掛衣桿：橢圓或圓鋁管兩支（約 60 和 45 長），兩頭用桿座鎖在立板上，中心離地 175，離上面帽架約 6 cm。',
+      '鞋架和帽架是柚木色層板，固定（鎖死），不用層板粒。',
+      '矮櫃：每格四支有孔鐵立柱＋可拆鐵層板，5 cm 一段調高；跟對面重機器下櫃同一種。',
+      '柚木椅面一片 138 × 60 × 4，從下面的拉條往上鎖。坐墊用魔鬼氈固定，可以拆下來洗；靠背墊背後一片薄板鎖在牆上。',
+      '朝客廳那面：鶴衝天用掛畫鉤鎖在側板上（側板 18 mm＋封板 12 mm，螺絲用 25 mm 以內，不要穿進衣櫃）。',
+      '玄關隔屏的板材：側板、背板、立板、層板、花槽前板、門片都是 18 mm（柚木色）。柚木直條約 2.6 寬 × 1.2 厚、間隔 0.9，用貼的：貼在朝客廳的背板、花槽前板和兩扇門上。最長的板是 121（背板、層板、橫桿），木柱一支 168，244 的料都裁得出來。',
+      '隔屏鞋櫃門：每片約 60 × 41，門板加直條共 3 cm 厚、約 5 公斤，各 2 個鉸鏈（用全鋼的厚門鉸鏈）。不裝把手，用反彈器。右門掛在中間立板上，那片立板同時掛門、撐層板和花槽底板。',
+      '花槽：不鏽鋼（或 FRP）接水盤一個，約 115 × 18 × 15，不開孔，上緣摺邊蓋住木板。裡面 3 個可拆塑膠內盒（各約 38 × 17 × 11，底部有洞，墊高 2 cm）。花槽底板和內側四面先上防水漆。',
+      '圓木柱：柚木圓棒直徑約 2.3（現成 2.4 也可以）共 17 支，上下橫桿各鑽 2.5 cm 深的孔，上膠插入。下橫桿 121 × 4.6 × 4 鎖在背板上緣，兩頭卡進兩端側板；上橫桿 121 × 5 × 4。',
+      '上橫桿東端：從外套櫃裡面穿過最北邊那片固定面板鎖 2 支長螺絲，頂上再鎖一片 L 形平鐵片（一邊在橫桿上、一邊在外套櫃頂板上）。隔屏背板的東端也從外套櫃側板裡面鎖過來。',
+    ],
+    notes: [
+      '這裡畫的是跟全屋頁同一座櫃子，只是照實際做法補上板子。跟全屋頁不一樣的地方：（1）下段鞋架和離地 64 那片固定層板 108 寬，18 mm 板跨不過去（超過約 90 cm 會下垂），所以加一片立板（對齊門縫），鞋架層板分成左右兩片；（2）最左邊 15 cm 固定面板後面加一支 10 cm 深的立料（不是整片立板，裡面空間不隔開），左邊那扇門的鉸鏈鎖在這支上；（3）矮櫃做成兩個箱體併在一起，中間是兩片側板，四扇門的鉸鏈都鎖得到；（4）帽架上緣對齊 183 那條門縫。外面看起來都一樣。',
+      '外套櫃側板 222 長（3～225），一片 244 的板裁得出來，不用分段。最長的橫板是柚木椅面 138。隔屏最長的是木柱 168 和 121 的板。',
+      '衣櫃裡的中隔板和下段鞋架的立板都對齊兩扇門的門縫（離櫃子北側 63.5 cm），開門時門縫後面就是隔板，不會看到板子擋在門洞中間。',
+      '靠隔屏的兩扇左門（衣櫃左門、上櫃左門）一定要用 95° 鉸鏈或加限位，這頁就是畫開到 95°：門邊離上橫桿約 4.7 cm，把手離木柱約 5.3 cm。用一般 110° 的鉸鏈會撞到木柱和上橫桿（開到 100° 時門邊離上橫桿只剩約 0.4 cm）。其他門照一般開到約 100°～110°。',
+      '衣櫃門從離地 64 開始，會掃過隔屏花槽靠衣櫃那 48 cm 的上方：那一段只能種 62 cm 以下的矮植物。',
+      '玄關隔屏跟外套櫃做成一個 L，這頁一起畫。隔屏東端頂在外套櫃正面最北邊（28 寬、58 高），北側面跟外套櫃北側面切齊，上橫桿鎖在外套櫃上。下面兩層鞋板（離地 3 和 21.6）跟外套櫃的鞋架在轉角對接，用木榫或連接螺絲接起來，所以外套櫃鞋架正面不能加門或擋板。先裝外套櫃，再裝隔屏。',
+      '隔屏跟全屋頁不一樣的地方（外面看起來一樣）：（1）全屋頁的兩片門只是一片面板，這裡補上門要掛的板子：西端一片側板、中間一片立板。兩扇門都掛左邊、往走道那邊開，因為東端要跟外套櫃連通、沒有側板可以掛，門如果朝外套櫃開也會擋住外套櫃的鞋架。（2）鞋櫃層板 119 長，18 mm 板跨不過去，中間立板把它分成兩格各 58.7，中層層板分成左右兩片。（3）朝客廳那面加一片 18 mm 背板（到離地 54），直條貼在上面，層板從背後鎖，整座才不會歪。（4）木柱下面加一支柚木下橫桿（離地 54～58，在花槽後緣），木柱插在橫桿上；全屋頁的木柱是直接立在花槽裡。（5）花槽裡加接水盤和可拆內盒。（6）鞋子畫 8 雙（全屋頁 6 雙）。',
+      '隔屏鞋櫃門開到底：兩扇都伸出隔屏正面約 56 cm；左門會超出隔屏西端約 13 cm 到走道上，開著時走過要留意。兩扇門連直條 3 cm 厚又緊鄰，右門鉸鏈那一邊最靠邊的一條直條要內縮一點或把門縫加大到約 0.5 cm，請廠商裝好鉸鏈實際試開，確定只開右門時不會磨到左門。要加第 3 個鉸鏈的話，中間那個要避開離地 21.6 的層板。',
+      '花槽只有 16 深（離地 42～58，因為衣櫃門從 64 開始要掃過上面），內盒土深約 11 cm：虎尾蘭、白鶴芋選 5 吋左右的小盆。接水盤不開排水孔，水多了從內盒旁邊看得到，用海綿吸掉；澆水少量多次。木頭不能直接碰土和水。',
+      '隔屏西端沒有落地的柱子：上橫桿靠東端鎖在外套櫃和 17 支木柱撐住。粗估用 10 公斤的力推西端頂部會晃約 1 cm，平常不會有感覺，但不要靠在上面或掛重物。想更穩的話有兩個做法，都會改外觀，要屋主決定：把最西邊那支圓木柱換成 4 × 5 的方柱（從花槽裡面往上到橫桿），或上橫桿加一支細鐵件接天花板。',
+      '風水：朝客廳那面封到地，從客廳看不到鞋子；矮櫃和隔屏鞋櫃的鞋子都在門後面。外套櫃下段鞋架朝玄關是開放的，如果長輩希望連玄關也看不到鞋子，可以改放收納籃，或跟廠商討論加門（要避開隔屏那 28 cm）。',
+      '矮櫃沒有底板、門片離地約 1 cm，地面要平。兩個箱體靠上面前後的拉條和柚木椅面固定，背後要鎖牆。',
+      '外套櫃北側靠著東牆那根白色凸條（約 9 寬、凸出 4 cm），高櫃要鎖牆防傾倒。安全帽格和靠背墊都在窗台（90）以下。',
+      '尺寸照平面圖換算，下單前要到現場量。',
+    ],
+  },
+  divider: {
+    title: '隔間櫃・階梯書架 4-3-2（系統櫃）', short: '隔間櫃', match: /^系統櫃・隔間（4-3-2 階梯）$/,
+    sub: '辦公室和客廳中間的隔間櫃（沒有餐桌的版本）。靠西牆那端是 212 高的柚木開放書架，往東一階一階降到 80 高的檯面。下櫃朝客廳開門（柚木直條門 6 扇），朝辦公室是整面奶油白背板。拆成 4 個下櫃箱體、檯面兩片和書架板件，到現場組裝。',
+    facts: [['長', '284'], ['高', '212 / 80'], ['深', '35']],
+    build: dividerDetail,
+    hardware: [
+      '板材：下櫃箱體 18 mm（奶油白），箱體自己的背板 8 mm；朝辦公室那面外面再貼一片 18 mm 奶油白見光背板。門片 18 mm，正面貼柚木直條（約 1.9 寬 × 1.2 厚、間隔 1.1），連直條共 3 cm 厚。',
+      '書架用柚木色 25 mm 厚板，深 35。立板和層板用三合一＋木榫鎖死；立板底部從下櫃頂板下面往上鎖長螺絲，穿過檯面鎖進立板。',
+      'HINGES',
+      '門沒有把手，用反彈器。每扇約 38～43 寬 × 69 高，連直條約 5 公斤，各 2 個鉸鏈，要用厚門專用的鉸鏈（門厚 3 cm）。門 2 和門 3 用 90° 的鉸鏈。',
+      '下櫃每格一片活動層板，用層板粒，3.2 cm 一段可調。',
+      '檯面：柚木 3 cm 厚、36 深，分兩片（154.3 和 130.3），接縫底下用檯面連接螺栓拉緊。跟電視牆懸空矮櫃的檯面用同一種料。',
+      '底座：8 cm 高黑色內縮踢腳，做成框架（長料分兩段）或用調整腳加踢腳板，地面不平靠這裡調水平。',
+      '固定：書架最西邊的立板鎖進西牆（4 支，牆要是磚牆或 RC）；轉角格的奶油白背板鎖在電視牆高櫃的側板上（8 支短螺絲，中間約 0.8 cm 的縫先墊實）。4 個下櫃箱體互相用連接螺絲鎖在一起，再鎖在底座上。',
+    ],
+    notes: [
+      '這裡畫的是跟全屋頁同一座櫃子，只是照實際做法補上板子。跟全屋頁不一樣的地方（外面看起來一樣）：（1）全屋頁的下櫃是一整塊，這裡拆成 4 個箱體（寬 36／79.3／81.1／85.9），後三個中間各一片立板，所以沒有一片層板超過 42 cm。（2）全屋頁的直條正面是一整片，這裡分成 6 扇門，門縫藏在直條的縫裡；每扇門自己排直條（13～14 條，中心距 2.9～3.05，全屋頁是 3.0），東邊三扇比西邊三扇寬約 2～5 cm。（3）書架板厚全屋頁畫 2.6，這裡用現成的 25 mm 厚板，每格淨寬 36.5（全屋頁 36.4）；格子的中心距 39 和層板上緣高度 113／146／179／212 都不變。（4）朝辦公室的奶油白背板和轉角格的背板，全屋頁畫 1.6 厚，這裡是 18 mm 板。（5）檯面全屋頁是一片 285 長，這裡分兩片，西端切齊牆面。（6）最東端的柚木側板全屋頁凸出櫃尾 0.5，這裡切齊 284，只有檯面凸出 0.5。（7）轉角下櫃（電視牆高櫃後面那 36 cm）正面補一片固定面板；全屋頁那裡沒有畫板子。（8）黑色踢腳全屋頁是一整塊，這裡是框架。',
+      '整座 284 比板材 244 長，所以長的東西都分段：下櫃 4 個箱體；見光背板 115.3＋167；檯面 154.3＋130.3；踢腳兩段。最長的一片板是 167，書架立板最長 129.5。背板的接縫從辦公室看得到一條直縫（離西牆 115 cm，對齊 179 那一階盡頭的立板）；檯面的接縫壓在最後一支立板下面，只在前後緣各露出一小段。',
+      '檯面想要整片沒有接縫的話，要改用 300 長的柚木實木拼板（集成材）整片做：顏色和木紋跟系統板的柚木色會有一點差，價錢也比較高。要屋主決定；現在畫的是兩片。',
+      '書架的重量怎麼往下傳：5 支立板都站在檯面上，每一支的正下方都有下櫃的側板或中立板，一路到踢腳框和地板。下櫃的隔間位置是照立板排的，所以 6 扇門的寬度不完全一樣（41.2／38.1／38.1／43／43／43）。',
+      '防傾倒：書架 212 高、只有 35 深，兩面開放沒有背板。往客廳或辦公室倒的方向，靠西端鎖牆和鎖電視牆高櫃；左右搖晃的方向，靠轉角格那片 18 mm 背板和鎖死的層板。所以電視牆高櫃要先裝好、鎖牆，再裝隔間櫃。離牆最遠的那一階（146 高）只靠層板和檯面連回去，用力推會有一點晃：不要讓小孩攀爬，也請廠商確認立板和檯面之間要不要加隱藏鐵件。',
+      '櫃尾（東端）沒有靠牆，只有 80 高，靠西端的固定和整座的重量站著。擔心被撞歪的話，可以在踢腳框裡面用 2 個 L 形鐵片鎖地板，但要在地板上鑽孔：要屋主決定。',
+      '門打開會伸出正面約 39 cm。全屋頁上門前面是空的：地毯離正面 75 cm，三人座沙發在櫃尾的東邊。門 1 緊靠電視牆高櫃（高櫃比櫃面凸出 82.5），所以鉸鏈一定要在右邊。',
+      '門連直條 3 cm 厚，比一般門厚：門 2 和門 3 的鉸鏈在同一條門縫的兩邊，兩扇都開超過 90° 會互相碰到，這兩扇用 90° 鉸鏈（這頁就是畫開到 90°）。其他門鉸鏈那一邊最靠邊的一條直條要內縮一點，或把門縫加大到約 0.5 cm，請廠商裝好鉸鏈實際試開，確定開門不會磨到隔壁那扇。',
+      '轉角下櫃（西牆起 36 cm、電視牆高櫃後面）現在是封死的空箱。要不要利用要屋主決定：可以在辦公室那面的背板上開一扇奶油白的門（約 36 × 69，反彈器），裡面就多一格收納，但辦公室那面會多一圈門縫，不再是整片素面。',
+      '下櫃的活動層板不要調到鉸鏈的高度（離地約 17 和 68），會卡到鉸鏈座。',
+      '安裝順序：電視牆高櫃 → 踢腳框調水平 → 4 個箱體併好互鎖 → 見光背板和東端柚木側板 → 檯面 → 書架（從靠牆那排往外裝）→ 門片。',
+      '尺寸照平面圖換算，下單前要到現場量；西牆如果不垂直，靠牆那片立板要現場修邊。',
     ],
   },
 };
@@ -3583,7 +4099,7 @@ function initDetail() {
   (function tick() {
     requestAnimationFrame(tick);
     if (!DV.open) return;
-    for (const d of DV.doors) { d.angle += (d.target - d.angle) * .16; if (Math.abs(d.target - d.angle) < .002) d.angle = d.target; if (d.slide) d.pv.position.z = d.z0 + d.angle / DT.open * d.slide; else d.pv.rotation.y = -d.s * d.angle; }
+    for (const d of DV.doors) { d.angle += (d.target - d.angle) * .16; if (Math.abs(d.target - d.angle) < .002) d.angle = d.target; if (d.slide) d.pv.position.z = d.z0 + d.angle / DT.open * d.slide; else d.pv.rotation.y = -d.s * Math.min(d.angle, d.max || 9); }
     if (DV.fly) { DV.camera.position.lerp(DV.fly.p, .12); DV.controls.target.lerp(DV.fly.t, .12); if (DV.camera.position.distanceTo(DV.fly.p) < .5) DV.fly = null; }
     DV.controls.update(); r.render(DV.scene, DV.camera);
   })();
@@ -3622,7 +4138,7 @@ function dFocus(key, btn) {
   const [x0, y0, z0, x1, y1, z1] = p.box, box = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1)).expandByScalar(1);
   DV.hl = new THREE.Box3Helper(box, 0xb5532f); DV.hl.material.depthTest = false; DV.hl.renderOrder = 18; DV.scene.add(DV.hl);
   const c = box.getCenter(new THREE.Vector3()), sz = Math.max(x1 - x0, (y1 - y0) * 1.4);
-  DV.fly = { p: new THREE.Vector3(c.x + sz * .25, c.y + sz * .15, z1 + 60 + sz * 1.1), t: c };
+  DV.fly = { p: p.cam ? new THREE.Vector3(...p.cam) : new THREE.Vector3(c.x + sz * .25, c.y + sz * .15, z1 + 60 + sz * 1.1), t: c };
 }
 function openDetail(key) {
   const def = DETAILS[key]; initDetail();
@@ -3634,15 +4150,16 @@ function openDetail(key) {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, 420), mat(tones.floor, { roughness: .85 })); floor.rotation.x = -Math.PI / 2; floor.position.set(cx, 0, 210 + (m.wallZ ?? -17.6)); floor.receiveShadow = true;
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, 300), mat('#ece8df', { roughness: .9 })); wall.position.set(cx, 150, m.wallZ ?? -17.6); wall.receiveShadow = true;
   root.add(floor, wall);
+  wall.visible = !m.noBackWall;
   DV.dims = dDims(m.dims); DV.dims.visible = document.getElementById('dDims').checked; root.add(DV.dims);
   DV.stuff = m.stuff; m.stuff.visible = document.getElementById('dStuff').checked;
   DV.scene.add(root); Object.assign(DV, { doors: m.doors, parts: m.parts, center: m.center, span: m.span });
   dGhost(document.getElementById('dGhost').checked);
   const hinges = m.doors.reduce((n, d) => n + d.hinges, 0), fixed = m.doors.filter(d => d.fixed);
   document.getElementById('dPanel').innerHTML = `<header><div class="eyebrow">細節 · #${key}</div><h1>${esc(def.title)}</h1><p class="sub">${esc(def.sub)}</p>
-    <dl class="facts">${def.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)} cm</dd>`).join('')}<dt>門片／抽屜</dt><dd>${m.doors.length}</dd><dt>鉸鍊</dt><dd>${hinges} 個</dd></dl></header>
+    <dl class="facts">${def.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)} cm</dd>`).join('')}<dt>門片／抽屜</dt><dd>${m.doors.length}</dd><dt>鉸鏈</dt><dd>${hinges} 個</dd></dl></header>
     <section><h2>組成（點一下看那一段，門會打開）</h2><ul class="dparts">${m.parts.map(p => `<li><button type="button" data-dpart="${p.key}" aria-pressed="false"><b>${esc(p.name)}<em>${esc(p.dim)}</em></b><span>${esc(p.text)}</span></button></li>`).join('')}</ul></section>
-    <section><h2>五金與做法</h2><ul class="dlist">${def.hardware.map(t => `<li>${esc(t === 'HINGES' ? `西德緩衝鉸鍊，開到約 110°：門高 100 以下 2 個、160 以下 3 個、更高 4 個，共 ${hinges} 個。` : t)}</li>`).join('')}</ul></section>
+    <section><h2>五金與做法</h2><ul class="dlist">${def.hardware.map(t => `<li>${esc(t === 'HINGES' ? `西德緩衝鉸鏈，開到約 110°：門高 100 以下 2 個、160 以下 3 個、更高 4 個，共 ${hinges} 個。` : t)}</li>`).join('')}</ul></section>
     <section><h2>施工要注意</h2><ul class="dlist warn">${[...(fixed.length ? [`鋼琴塞進隔間櫃（全屋頁的選項）時：${fixed.map(d => d.label).join('、')}固定不開。`] : []), ...def.notes].map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>`;
   document.getElementById('detail').hidden = false; DV.open = key;
   document.title = `${def.short}・一樓改造`;
