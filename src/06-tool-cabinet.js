@@ -112,6 +112,7 @@ function d3TallWood(g) {
       B(g, w, TALL2.drawer - 0.8, 1.8, p, x, 0.5, f - 0.9, 0.3);
       B(g, w, low - TALL2.drawer - 0.6, 1.8, p, x, TALL2.drawer + 0.3, f - 0.9, 0.3);
     }
+    B(g, 12, 0.8, 0.8, D3.oak(), x, low - 6.15, f + 0.3); // teak pulls
   }
   B(g, W - 3.6, H - low - 4.3, D - 2, D3.gap(), 0, low + 2.5, -1);
   for (const [y0, y1] of [

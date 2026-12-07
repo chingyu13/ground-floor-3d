@@ -39,7 +39,7 @@ function toolWallDetail() {
     const dr = dDrawer(g, doors, gx0 - T, gx1 + 0.9, dy, low, zf, 50, '高櫃抽屜（小東西）', {
         part: 'A',
         inner: [gx0, xd - T / 2],
-        push: true,
+        pull: D3.oak(),
       }),
       box = new THREE.Group();
     box.userData.stuff = true;
@@ -78,6 +78,7 @@ function toolWallDetail() {
   // one fixed board from the floor to the cross board: it is the leg under the front of this bay; a routed groove imitates the joint
   dBoard(g, a - xd - 2.7, low, DR, p, (xd + a) / 2, 0, zf + DR / 2);
   B(g, a - xd - 2.7, 0.3, 0.2, D3.dark(), (xd + a) / 2, TALL2.drawer - 0.15, zf + DR + 0.05);
+  B(g, 12, 0.8, 0.8, D3.oak(), (xd + a) / 2, low - 6.15, zf + DR + 0.4); // same teak pull on the fixed panel
   // B, C: upper box 108.5..250
   dBoard(g, T, H - up, CD, p, -a + T / 2, up, zc);
   dBoard(g, T, H - up, CD, p, a - T / 2, up, zc);
