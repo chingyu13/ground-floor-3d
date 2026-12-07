@@ -252,7 +252,7 @@ function initDetail() {
     )[0];
     return h && h.object.userData.door;
   };
-  // pieces the family already owns (userData.owned = name): hover shows the name, double-click or right-click hides them
+  // pieces the family already owns (userData.owned = name): hover shows the name
   const shown = o => {
     for (; o; o = o.parent) if (!o.visible) return false;
     return true;
@@ -265,21 +265,7 @@ function initDetail() {
     for (let o = h && h.object; o; o = o.parent) if (o.userData.owned) return o;
     return null;
   };
-  const tip = document.getElementById('dTip'),
-    restore = document.getElementById('dRestore');
-  const hideOwned = e => {
-    const o = ownedAt(e);
-    if (!o) return;
-    o.visible = false;
-    tip.hidden = true;
-    restore.hidden = false;
-  };
-  restore.addEventListener('click', () => {
-    DV.root.traverse(o => {
-      if (o.userData.owned) o.visible = true;
-    });
-    restore.hidden = true;
-  });
+  const tip = document.getElementById('dTip');
   r.domElement.addEventListener('pointerdown', e => {
     down = [e.clientX, e.clientY];
   });
@@ -288,16 +274,15 @@ function initDetail() {
       b = st.getBoundingClientRect();
     tip.hidden = !o;
     if (o) {
-      tip.textContent = o.userData.owned + '・點兩下或右鍵隱藏';
+      tip.textContent = o.userData.owned;
       tip.style.left = e.clientX - b.left + 14 + 'px';
       tip.style.top = e.clientY - b.top + 14 + 'px';
     }
-    r.domElement.style.cursor = (DV.doors && leafAt(e)) || o ? 'pointer' : '';
+    r.domElement.style.cursor = DV.doors && leafAt(e) ? 'pointer' : '';
   });
   r.domElement.addEventListener('pointerleave', () => {
     tip.hidden = true;
   });
-  r.domElement.addEventListener('dblclick', hideOwned);
   r.domElement.addEventListener('pointerup', e => {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4 || e.button !== 0) return;
     const d = leafAt(e);
@@ -308,10 +293,7 @@ function initDetail() {
     }
     d.target = d.target ? 0 : DT.open;
   });
-  r.domElement.addEventListener('contextmenu', e => {
-    e.preventDefault();
-    hideOwned(e);
-  });
+  r.domElement.addEventListener('contextmenu', e => e.preventDefault());
   (function tick() {
     requestAnimationFrame(tick);
     if (!DV.open) return;
@@ -361,7 +343,6 @@ function dStuffShow(on) {
   DV.root.traverse(o => {
     if (o.userData.stuff) o.visible = on;
   });
-  document.getElementById('dRestore').hidden = true;
 }
 let dToastT = 0;
 function dToast(t) {
@@ -434,7 +415,6 @@ function openDetail(key) {
   }
   const m = def.build(),
     root = (DV.root = new THREE.Group());
-  document.getElementById('dRestore').hidden = true;
   root.add(m.group, m.stuff);
   m.group.traverse(o => {
     if (o.isMesh) o.castShadow = o.receiveShadow = true;
