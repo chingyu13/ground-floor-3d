@@ -3246,7 +3246,6 @@ function d3TallWood(g) {
       B(g, w, TALL2.drawer - 0.8, 1.8, p, x, 0.5, f - 0.9, 0.3);
       B(g, w, low - TALL2.drawer - 0.6, 1.8, p, x, TALL2.drawer + 0.3, f - 0.9, 0.3);
     }
-    B(g, 12, 0.8, 0.8, D3.dark(), x, low - 7, f + 0.3);
   }
   B(g, W - 3.6, H - low - 4.3, D - 2, D3.gap(), 0, low + 2.5, -1);
   for (const [y0, y1] of [
@@ -8227,8 +8226,19 @@ function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
     pv.add(cup); // 35 mm cup in the door
     B(g, 1, 4, 6, metalM(), hx + s * (T + 0.5), y0 + y - 2, zf - 3.5); // mounting plate on the side
   }
-  B(g, 1.4, 1.4, 3.5, mat('#8f9396', { roughness: 0.4 }), hx + s * (w - 2.5), y1 - T - 1.6, zf - 1.75); // push latch at the free edge
-  const rec = { pv, leaf, s, angle: 0, target: 0, fixed: !!opt.fixed, label, hinges: n, part: opt.part, max: opt.max }; // max: a hinge that stops earlier than DT.open (radians)
+  // push latches at the free edge (two on a tall door): body under/on a board, plunger, steel plate on the door
+  const lys = opt.handle ? [] : opt.latchY || (h > 120 ? [y1 - T - 1.6, y0 + T + 0.2] : [y1 - T - 1.6]);
+  const latches = lys.map(ly => {
+    const lx = hx + s * (w - 2.5),
+      body = B(g, 1.4, 1.4, 5, mat('#8f9396', { roughness: 0.4 }), lx, ly, zf - 3.2);
+    body.userData.latch = label;
+    return [
+      body,
+      B(g, 0.6, 0.6, 0.7, mat('#3a3d40'), lx, ly + 0.1, zf - 0.35),
+      B(pv, 1.8, 0.8, 0.1, metalM(), s * (w - 2.5), ly - 0.1 - (y0 + gap / 2), -0.1),
+    ];
+  });
+  const rec = { pv, leaf, s, angle: 0, target: 0, fixed: !!opt.fixed, label, hinges: n, part: opt.part, max: opt.max, latches, y0, y1 }; // max: a hinge that stops earlier than DT.open (radians)
   leaf.userData.door = rec;
   list.push(rec);
   return rec;
@@ -8247,6 +8257,36 @@ function stuffFiles(g, x0, x1, y, z, h, seed) {
   for (let x = x0; x < x1 - 7; x += 8.4) B(g, 7.5, h - r() * 3, 24, cols[(r() * 6) | 0], x + 3.75, y, z);
 }
 
+// move every push latch onto the nearest horizontal board (under it or on it) so none floats
+function dLatchSnap(root, doors, stuff) {
+  root.updateMatrixWorld(true);
+  const skip = new Set(),
+    boards = [],
+    v = new THREE.Vector3();
+  stuff.traverse(m => skip.add(m));
+  for (const d of doors) d.pv.traverse(m => skip.add(m));
+  root.traverse(m => {
+    if (!m.isMesh || m.isInstancedMesh || skip.has(m) || m.userData.latch) return;
+    for (let o = m; o; o = o.parent) if (o.userData.stuff) return;
+    const c = new THREE.Box3().setFromObject(m);
+    c.getSize(v);
+    if (v.y <= 5 && v.x > 6 && v.z > 6) boards.push(c);
+  });
+  for (const d of doors)
+    for (const parts of d.latches || []) {
+      const a = new THREE.Box3().setFromObject(parts[0]);
+      let best = null;
+      for (const c of boards) {
+        if (Math.min(a.max.x, c.max.x) - Math.max(a.min.x, c.min.x) < 0.5 || Math.min(a.max.z, c.max.z) - Math.max(a.min.z, c.min.z) < 1)
+          continue;
+        for (const dy of [c.min.y - a.max.y, c.max.y - a.min.y])
+          if (a.min.y + dy > d.y0 + 0.3 && a.max.y + dy < d.y1 + 0.6 && (best === null || Math.abs(dy) < Math.abs(best))) best = dy;
+      }
+      if (best === null) console.warn('latch has no board', d.label);
+      else for (const m of parts) m.position.y += best;
+    }
+}
+
 // Drawer: slides out instead of swinging
 function dDrawer(g, list, x0, x1, y0, y1, zf, depth, label, opt = {}) {
   const { gap, DR, T } = DT,
@@ -8262,7 +8302,7 @@ function dDrawer(g, list, x0, x1, y0, y1, zf, depth, label, opt = {}) {
   B(pv, bw - 2 * T, h - 3, T, D3.paint(), bx, 1, -depth + T / 2);
   for (const s of [-1, 1]) B(pv, T, h - 3, depth - T, D3.paint(), bx + s * (bw / 2 - T / 2), 1, -depth / 2);
   B(pv, bw - 2 * T, 1.2, depth - T - 0.1, D3.paint(), bx, 1, -(depth - T) / 2 + 0.05);
-  B(pv, 12, 0.8, 0.8, D3.dark(), 0, h - 6, DR + 0.4);
+  if (!opt.push) B(pv, 12, 0.8, 0.8, D3.dark(), 0, h - 6, DR + 0.4); // push: push-to-open slides, no pull
   // three-section ball-bearing slides, 45 mm high: cabinet member, middle member (travels half way), drawer member
   const mid = [],
     rh = Math.min(4.5, h - 3.6),
@@ -8490,7 +8530,11 @@ function toolWallDetail() {
     const dy = TALL2.drawer;
     dBoard(g, w, T, CD, p, m, dy - 2.6, zc);
     dDoor(g, doors, -a, xd, 0, dy, zf, 'L', '高櫃下左（施工圖）', { part: 'A' });
-    const dr = dDrawer(g, doors, gx0 - T, gx1 + 0.9, dy, low, zf, 50, '高櫃抽屜（小東西）', { part: 'A', inner: [gx0, xd - T / 2] }),
+    const dr = dDrawer(g, doors, gx0 - T, gx1 + 0.9, dy, low, zf, 50, '高櫃抽屜（小東西）', {
+        part: 'A',
+        inner: [gx0, xd - T / 2],
+        push: true,
+      }),
       box = new THREE.Group();
     box.userData.stuff = true;
     dr.pv.add(box); // contents slide with the drawer
@@ -8528,7 +8572,6 @@ function toolWallDetail() {
   // one fixed board from the floor to the cross board: it is the leg under the front of this bay; a routed groove imitates the joint
   dBoard(g, a - xd - 2.7, low, DR, p, (xd + a) / 2, 0, zf + DR / 2);
   B(g, a - xd - 2.7, 0.3, 0.2, D3.dark(), (xd + a) / 2, TALL2.drawer - 0.15, zf + DR + 0.05);
-  B(g, 12, 0.8, 0.8, D3.dark(), (xd + a) / 2, low - 7, zf + DR + 0.4);
   // B, C: upper box 108.5..250
   dBoard(g, T, H - up, CD, p, -a + T / 2, up, zc);
   dBoard(g, T, H - up, CD, p, a - T / 2, up, zc);
@@ -8851,8 +8894,8 @@ function coatDetail() {
     [lo, hat, 'B', '衣櫃'],
     [hat, H, 'C', '上櫃'],
   ]) {
-    const dl = dDoor(g, doors, fx, dj, y0, y1, zf, 'L', `${n}左門`, { part, max: 1.658 }),
-      dr = dDoor(g, doors, dj, t, y0, y1, zf, 'R', `${n}右門`, { part, max: part === 'B' ? Math.PI / 2 : undefined }); // 90° stop: clears the drawer over the helmets
+    const dl = dDoor(g, doors, fx, dj, y0, y1, zf, 'L', `${n}左門`, { part, max: 1.658, handle: part === 'B' }),
+      dr = dDoor(g, doors, dj, t, y0, y1, zf, 'R', `${n}右門`, { part, max: part === 'B' ? Math.PI / 2 : undefined, handle: part === 'B' }); // 90° stop: clears the drawer over the helmets
     // the two left doors stop at 95°
     if (part === 'B') for (const d of [dl, dr]) TB(d.pv, 1.4, 46, 1.6, oak, d.s * (dj - fx - DT.gap - 4), 100 - lo, DR + 0.8); // teak pulls on the two tall doors
   }
@@ -9510,7 +9553,7 @@ const DETAILS = {
       '活動層板的位置都畫了層板粒和一排孔（5 mm 孔、間距 3.2 cm，圖上只畫層板上下各 4 個）；實際請廠商整排鑽，之後才能調高度。',
       '洞洞板上掛的工具都畫了掛鉤，掛鉤是買洞洞板時配的現成品，不是廠商做的。',
       '工具牆右門（靠高櫃那扇）和高櫃上面左邊的兩扇門，鉸鏈在同一個角落，都用 90° 限位鉸鏈（這頁就是畫開到 90°）：工具牆的門連直條 3.3 cm 厚，開超過 90° 會斜到高櫃前面，擋到高櫃的門和抽屜。兩扇都開到底時門面幾乎貼在一起，門上有掛東西的話不要同時全開。',
-      '高櫃抽屜用三節式鋼珠滑軌（側裝，高 45 mm，每邊留 1.3 cm），深 50（櫃深 85，抽屜後面空著）。面板上一支小把手，右邊假抽屜裝一樣的把手。',
+      '高櫃抽屜用三節式鋼珠滑軌（側裝，高 45 mm，每邊留 1.3 cm），深 50（櫃深 85，抽屜後面空著）。沒有把手，用反彈式滑軌（按一下彈出）；右邊固定板也不裝把手。',
       '高櫃和重機器下櫃的活動層板都用層板粒，3.2 cm 一段可調。重機器下櫃的層板用 25 mm 厚板。',
       '工具牆的門：一組對開 2 片，各 88 × 162，門板 18 mm 正面貼柚木直條（每片 22 條，約 3 寬 × 1.2 厚）。門片 88 寬比一般系統櫃門（60 以內）寬很多、連格柵約 20 公斤：每片至少 5 個鉸鏈，請廠商確認不會下垂，不行就改 4 片。門打開會伸出檯面外約 65 cm；檯面靠門那 23 cm 要留空，門才開得了。門上掛的東西（已定案）：右邊那片（靠高櫃）掛一片 62 × 94 的黑色鐵網夾照片，幾乎不凸出；左邊那片（靠大門）鎖 2 個黑色鐵網層架（長 56／44 × 深 10，凸出門面約 11 cm）放玩偶。每件都鎖在單一片門內，不跨門縫。',
       '門上的鐵網用黑色掛鉤掛：掛鉤鎖進格柵木條（螺絲不穿過 18 mm 門板）。照片鐵網上緣 4 個、下緣 2 個；每個鐵網層架上緣 3 個、下緣 2 個，共 16 個。下緣那幾個是防止開關門時鐵網晃動。',
@@ -9934,6 +9977,7 @@ function openDetail(key) {
   root.add(DV.dims);
   DV.stuff = m.stuff;
   DV.scene.add(root);
+  dLatchSnap(root, m.doors, m.stuff);
   dStuffShow(document.getElementById('dStuff').checked);
   Object.assign(DV, { doors: m.doors, parts: m.parts, center: m.center, span: m.span });
   dGhost(document.getElementById('dGhost').checked);
@@ -9943,7 +9987,7 @@ function openDetail(key) {
     `<header><div class="eyebrow">細節 · #${key}</div><h1>${esc(def.title)}</h1><p class="sub">${esc(def.sub)}</p>
     <dl class="facts">${def.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)} cm</dd>`).join('')}<dt>門片／抽屜</dt><dd>${m.doors.length}</dd><dt>鉸鏈</dt><dd>${hinges} 個</dd></dl></header>
     <section><h2>組成（點一下看那一段，門會打開）</h2><ul class="dparts">${m.parts.map(p => `<li><button type="button" data-dpart="${p.key}" aria-pressed="false"><b>${esc(p.name)}<em>${esc(p.dim)}</em></b><span>${esc(p.text)}</span></button></li>`).join('')}</ul></section>
-    <section><h2>五金與做法</h2><ul class="dlist">${def.hardware.map(t => `<li>${esc(t === 'HINGES' ? `西德緩衝鉸鏈，開到約 110°：門高 100 以下 2 個、160 以下 3 個、更高 4 個，共 ${hinges} 個。` : t)}</li>`).join('')}</ul></section>
+    <section><h2>五金與做法</h2><ul class="dlist">${def.hardware.map(t => `<li>${esc(t === 'HINGES' ? `西德鉸鏈，開到約 110°：門高 100 以下 2 個、160 以下 3 個、更高 4 個，共 ${hinges} 個。用反彈器的門要配反彈器專用的無緩衝鉸鏈（緩衝鉸鏈會把門吸住、彈不開）；有把手的門用緩衝鉸鏈。反彈器圖上都有畫：裝在門開口那一側、鎖在櫃內的橫板上，門背面對應位置貼一片鐵片；門高超過 120 的上下各一顆。` : t)}</li>`).join('')}</ul></section>
     <section><h2>施工要注意</h2><ul class="dlist warn">${[...(fixed.length ? [`鋼琴塞進隔間櫃（全屋頁的選項）時：${fixed.map(d => d.label).join('、')}固定不開。`] : []), ...def.notes].map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>`;
   document.getElementById('detail').hidden = false;
   DV.open = key;

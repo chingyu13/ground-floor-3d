@@ -20,7 +20,7 @@ const DETAILS = {
       '活動層板的位置都畫了層板粒和一排孔（5 mm 孔、間距 3.2 cm，圖上只畫層板上下各 4 個）；實際請廠商整排鑽，之後才能調高度。',
       '洞洞板上掛的工具都畫了掛鉤，掛鉤是買洞洞板時配的現成品，不是廠商做的。',
       '工具牆右門（靠高櫃那扇）和高櫃上面左邊的兩扇門，鉸鏈在同一個角落，都用 90° 限位鉸鏈（這頁就是畫開到 90°）：工具牆的門連直條 3.3 cm 厚，開超過 90° 會斜到高櫃前面，擋到高櫃的門和抽屜。兩扇都開到底時門面幾乎貼在一起，門上有掛東西的話不要同時全開。',
-      '高櫃抽屜用三節式鋼珠滑軌（側裝，高 45 mm，每邊留 1.3 cm），深 50（櫃深 85，抽屜後面空著）。面板上一支小把手，右邊假抽屜裝一樣的把手。',
+      '高櫃抽屜用三節式鋼珠滑軌（側裝，高 45 mm，每邊留 1.3 cm），深 50（櫃深 85，抽屜後面空著）。沒有把手，用反彈式滑軌（按一下彈出）；右邊固定板也不裝把手。',
       '高櫃和重機器下櫃的活動層板都用層板粒，3.2 cm 一段可調。重機器下櫃的層板用 25 mm 厚板。',
       '工具牆的門：一組對開 2 片，各 88 × 162，門板 18 mm 正面貼柚木直條（每片 22 條，約 3 寬 × 1.2 厚）。門片 88 寬比一般系統櫃門（60 以內）寬很多、連格柵約 20 公斤：每片至少 5 個鉸鏈，請廠商確認不會下垂，不行就改 4 片。門打開會伸出檯面外約 65 cm；檯面靠門那 23 cm 要留空，門才開得了。門上掛的東西（已定案）：右邊那片（靠高櫃）掛一片 62 × 94 的黑色鐵網夾照片，幾乎不凸出；左邊那片（靠大門）鎖 2 個黑色鐵網層架（長 56／44 × 深 10，凸出門面約 11 cm）放玩偶。每件都鎖在單一片門內，不跨門縫。',
       '門上的鐵網用黑色掛鉤掛：掛鉤鎖進格柵木條（螺絲不穿過 18 mm 門板）。照片鐵網上緣 4 個、下緣 2 個；每個鐵網層架上緣 3 個、下緣 2 個，共 16 個。下緣那幾個是防止開關門時鐵網晃動。',
@@ -444,6 +444,7 @@ function openDetail(key) {
   root.add(DV.dims);
   DV.stuff = m.stuff;
   DV.scene.add(root);
+  dLatchSnap(root, m.doors, m.stuff);
   dStuffShow(document.getElementById('dStuff').checked);
   Object.assign(DV, { doors: m.doors, parts: m.parts, center: m.center, span: m.span });
   dGhost(document.getElementById('dGhost').checked);
@@ -453,7 +454,7 @@ function openDetail(key) {
     `<header><div class="eyebrow">細節 · #${key}</div><h1>${esc(def.title)}</h1><p class="sub">${esc(def.sub)}</p>
     <dl class="facts">${def.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)} cm</dd>`).join('')}<dt>門片／抽屜</dt><dd>${m.doors.length}</dd><dt>鉸鏈</dt><dd>${hinges} 個</dd></dl></header>
     <section><h2>組成（點一下看那一段，門會打開）</h2><ul class="dparts">${m.parts.map(p => `<li><button type="button" data-dpart="${p.key}" aria-pressed="false"><b>${esc(p.name)}<em>${esc(p.dim)}</em></b><span>${esc(p.text)}</span></button></li>`).join('')}</ul></section>
-    <section><h2>五金與做法</h2><ul class="dlist">${def.hardware.map(t => `<li>${esc(t === 'HINGES' ? `西德緩衝鉸鏈，開到約 110°：門高 100 以下 2 個、160 以下 3 個、更高 4 個，共 ${hinges} 個。` : t)}</li>`).join('')}</ul></section>
+    <section><h2>五金與做法</h2><ul class="dlist">${def.hardware.map(t => `<li>${esc(t === 'HINGES' ? `西德鉸鏈，開到約 110°：門高 100 以下 2 個、160 以下 3 個、更高 4 個，共 ${hinges} 個。用反彈器的門要配反彈器專用的無緩衝鉸鏈（緩衝鉸鏈會把門吸住、彈不開）；有把手的門用緩衝鉸鏈。反彈器圖上都有畫：裝在門開口那一側、鎖在櫃內的橫板上，門背面對應位置貼一片鐵片；門高超過 120 的上下各一顆。` : t)}</li>`).join('')}</ul></section>
     <section><h2>施工要注意</h2><ul class="dlist warn">${[...(fixed.length ? [`鋼琴塞進隔間櫃（全屋頁的選項）時：${fixed.map(d => d.label).join('、')}固定不開。`] : []), ...def.notes].map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>`;
   document.getElementById('detail').hidden = false;
   DV.open = key;

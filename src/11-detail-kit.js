@@ -84,8 +84,19 @@ function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
     pv.add(cup); // 35 mm cup in the door
     B(g, 1, 4, 6, metalM(), hx + s * (T + 0.5), y0 + y - 2, zf - 3.5); // mounting plate on the side
   }
-  B(g, 1.4, 1.4, 3.5, mat('#8f9396', { roughness: 0.4 }), hx + s * (w - 2.5), y1 - T - 1.6, zf - 1.75); // push latch at the free edge
-  const rec = { pv, leaf, s, angle: 0, target: 0, fixed: !!opt.fixed, label, hinges: n, part: opt.part, max: opt.max }; // max: a hinge that stops earlier than DT.open (radians)
+  // push latches at the free edge (two on a tall door): body under/on a board, plunger, steel plate on the door
+  const lys = opt.handle ? [] : opt.latchY || (h > 120 ? [y1 - T - 1.6, y0 + T + 0.2] : [y1 - T - 1.6]);
+  const latches = lys.map(ly => {
+    const lx = hx + s * (w - 2.5),
+      body = B(g, 1.4, 1.4, 5, mat('#8f9396', { roughness: 0.4 }), lx, ly, zf - 3.2);
+    body.userData.latch = label;
+    return [
+      body,
+      B(g, 0.6, 0.6, 0.7, mat('#3a3d40'), lx, ly + 0.1, zf - 0.35),
+      B(pv, 1.8, 0.8, 0.1, metalM(), s * (w - 2.5), ly - 0.1 - (y0 + gap / 2), -0.1),
+    ];
+  });
+  const rec = { pv, leaf, s, angle: 0, target: 0, fixed: !!opt.fixed, label, hinges: n, part: opt.part, max: opt.max, latches, y0, y1 }; // max: a hinge that stops earlier than DT.open (radians)
   leaf.userData.door = rec;
   list.push(rec);
   return rec;
@@ -104,6 +115,36 @@ function stuffFiles(g, x0, x1, y, z, h, seed) {
   for (let x = x0; x < x1 - 7; x += 8.4) B(g, 7.5, h - r() * 3, 24, cols[(r() * 6) | 0], x + 3.75, y, z);
 }
 
+// move every push latch onto the nearest horizontal board (under it or on it) so none floats
+function dLatchSnap(root, doors, stuff) {
+  root.updateMatrixWorld(true);
+  const skip = new Set(),
+    boards = [],
+    v = new THREE.Vector3();
+  stuff.traverse(m => skip.add(m));
+  for (const d of doors) d.pv.traverse(m => skip.add(m));
+  root.traverse(m => {
+    if (!m.isMesh || m.isInstancedMesh || skip.has(m) || m.userData.latch) return;
+    for (let o = m; o; o = o.parent) if (o.userData.stuff) return;
+    const c = new THREE.Box3().setFromObject(m);
+    c.getSize(v);
+    if (v.y <= 5 && v.x > 6 && v.z > 6) boards.push(c);
+  });
+  for (const d of doors)
+    for (const parts of d.latches || []) {
+      const a = new THREE.Box3().setFromObject(parts[0]);
+      let best = null;
+      for (const c of boards) {
+        if (Math.min(a.max.x, c.max.x) - Math.max(a.min.x, c.min.x) < 0.5 || Math.min(a.max.z, c.max.z) - Math.max(a.min.z, c.min.z) < 1)
+          continue;
+        for (const dy of [c.min.y - a.max.y, c.max.y - a.min.y])
+          if (a.min.y + dy > d.y0 + 0.3 && a.max.y + dy < d.y1 + 0.6 && (best === null || Math.abs(dy) < Math.abs(best))) best = dy;
+      }
+      if (best === null) console.warn('latch has no board', d.label);
+      else for (const m of parts) m.position.y += best;
+    }
+}
+
 // Drawer: slides out instead of swinging
 function dDrawer(g, list, x0, x1, y0, y1, zf, depth, label, opt = {}) {
   const { gap, DR, T } = DT,
@@ -119,7 +160,7 @@ function dDrawer(g, list, x0, x1, y0, y1, zf, depth, label, opt = {}) {
   B(pv, bw - 2 * T, h - 3, T, D3.paint(), bx, 1, -depth + T / 2);
   for (const s of [-1, 1]) B(pv, T, h - 3, depth - T, D3.paint(), bx + s * (bw / 2 - T / 2), 1, -depth / 2);
   B(pv, bw - 2 * T, 1.2, depth - T - 0.1, D3.paint(), bx, 1, -(depth - T) / 2 + 0.05);
-  B(pv, 12, 0.8, 0.8, D3.dark(), 0, h - 6, DR + 0.4);
+  if (!opt.push) B(pv, 12, 0.8, 0.8, D3.dark(), 0, h - 6, DR + 0.4); // push: push-to-open slides, no pull
   // three-section ball-bearing slides, 45 mm high: cabinet member, middle member (travels half way), drawer member
   const mid = [],
     rh = Math.min(4.5, h - 3.6),
