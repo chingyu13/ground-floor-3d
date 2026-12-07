@@ -8352,7 +8352,7 @@ function tvWallDetail() {
   for (let i = 0; i < 4; i++) {
     const y = lo + i * TVL.pitch;
     TB(g, t0 - 2 - c0, 2, D - 1.5, oak, (c0 + t0 - 2) / 2, y, 0.75);
-    B(g, t0 - 8 - c0, 0.6, 1, D3.led(), (c0 + t0 - 2) / 2, y + TVL.pitch - 0.6, zf - 3);
+    B(stuff, t0 - 8 - c0, 0.6, 1, D3.led(), (c0 + t0 - 2) / 2, y + TVL.pitch - 0.6, zf - 3); // owner's battery strip
     d3Deco(stuff, c0 + 3, t0 - 3, y + 2, -1, TVL.pitch - 2, [23, 42, 57, 34][i]);
   }
   // D: top box 212..255 over A and C
@@ -8373,7 +8373,7 @@ function tvWallDetail() {
   ])
     dDoor(g, doors, x0, x1, 18, 45, zf, s, n, { part: 'E' });
   TB(g, c0 - a, 3, D, oak, mE, 45, 0);
-  B(g, c0 - a - 14, 0.8, 1.6, D3.led(), mE, 17, zf - 8);
+  B(stuff, c0 - a - 14, 0.8, 1.6, D3.led(), mE, 17, zf - 8); // owner's battery strip
   for (const x of [a + 6, c0 - 6]) B(g, 5, 5, 4, metalM(), x, 45 - DT.T - 5, E.zb + 2); // hanging brackets into the wall
   for (const x of [k.tv - 30, k.tv + 30]) {
     const c = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 3.4, 20), holeM());
@@ -8417,13 +8417,21 @@ function tvWallDetail() {
   plant(pl, 28, 28, 42, '#efece6', 3);
   stuff.add(pl);
 
+  const sh = [49, lo - T, lo + 33, lo + 66, lo + 99],
+    f1 = v => +v.toFixed(1),
+    net = [...[A.y0, ...sh.map(y => y + T)].map((y, i) => [y, [...sh, A.y1][i]]), [Dx.y0, Dx.y1]]; // bays bottom to top, then the top box
   const parts = [
     {
       key: 'A',
       name: '高櫃主體',
       dim: '82.5 × 204 × 35',
       box: [t0, 8, zb, b, hi, D / 2],
-      text: `中立板（在兩扇門的門縫後面）從櫃底做到 123，撐住 90 和 123 兩片固定層板；文件放這兩層（90～156）。下段每邊一片活動層板：收納箱、衛生紙存貨。上面兩片活動層板全寬、不加中立板，只放輕的東西（收納籃、藥箱、換季小物）。${piano ? '鋼琴塞進隔間櫃時，右下那扇門固定不開：下段中立板挖開口（前留 8、後留 6.5 放層板粒），從左下那扇伸手拿。' : ''}`,
+      text: `中立板（在兩扇門的門縫後面）從櫃底做到 123，撐住 90 和 123 兩片固定層板；文件放這兩層（90～156）。下段每邊一片活動層板：收納箱、衛生紙存貨。上面兩片活動層板全寬、不加中立板，只放輕的東西（收納籃、藥箱、換季小物）。每格淨高由下往上 ${net
+        .slice(0, 6)
+        .map(([y0, y1]) => f1(y1 - y0))
+        .join(
+          '／',
+        )}；活動層板 3.2 cm 一段可調。${piano ? '鋼琴塞進隔間櫃時，右下那扇門固定不開：下段中立板挖開口（前留 8、後留 6.5 放層板粒），從左下那扇伸手拿。' : ''}`,
     },
     {
       key: 'B',
@@ -8437,14 +8445,14 @@ function tvWallDetail() {
       name: '柚木展示格',
       dim: '38 × 132，四格各 33',
       box: [c0, lo, zb, t0, hi, D / 2],
-      text: '開放格，放獎牌、相框、小擺飾。每格上緣業主自己貼燈條。朝電視那側不加側板。',
+      text: '開放格，放獎牌、相框、小擺飾，每格淨高 31（層板 2 cm）。每格上緣業主自己貼燈條。朝電視那側不加側板。',
     },
     {
       key: 'D',
       name: '頂箱',
       dim: '120.5 × 43 × 35',
       box: [c0, hi, zb, b, H, D / 2],
-      text: '少用的東西：換季物品、備品。另外做一個箱子疊上去，接縫藏在門縫線上。',
+      text: `少用的東西：換季物品、備品，淨高 ${f1(Dx.y1 - Dx.y0)}。另外做一個箱子疊上去，接縫藏在門縫線上。`,
     },
     {
       key: 'E',
@@ -8468,6 +8476,13 @@ function tvWallDetail() {
     [[a, 18, zf + 2], [a, 45, zf + 2], [-14, 0, 0], '27'],
     [[a, 45, zf + 2], [a, 48, zf + 2], [-30, 0, 0], '檯面 3'],
     [[b, H, zb], [b, H, D / 2], [8, 8, 0], '深 35'],
+    ...net.map(([y0, y1]) => [[A.x0 + 2, y0, zf], [A.x0 + 2, y1, zf], [5, 0, 0], `淨 ${f1(y1 - y0)}`]), // clear height of each bay
+    ...[0, 1, 2, 3].map(i => [
+      [c0 + 3, lo + i * TVL.pitch + 2, zf],
+      [c0 + 3, lo + (i + 1) * TVL.pitch, zf],
+      [5, 0, 0],
+      `淨 ${TVL.pitch - 2}`,
+    ]),
   ];
   return { group: g, stuff, doors, parts, dims, center: [(a + b) / 2, 125, 0], span: b - a };
 }
