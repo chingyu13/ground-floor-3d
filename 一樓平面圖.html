@@ -7005,11 +7005,11 @@ function buildVersion(v) {
       ],
       [
         '系統櫃・隔間（4-3-2，下方ㄇ字塞鋼琴）',
-        '284 × 45 cm（整排同深，客廳那面位置不變）・開口寬 161 × 高 133・上面三格各約 26',
+        '284 × 35 cm（同其他隔間櫃）・開口寬 161 × 高 133・上面三格各約 26・鋼琴往客廳凸出約 36',
         -54,
         -49,
         0,
-        b => d3Divider(b, [4, 3, 2], { x: [-107, 54], deep: 45, piano: 131, L: 284, cw: 39 }),
+        b => d3Divider(b, [4, 3, 2], { x: [-107, 54], deep: 35, piano: 131, L: 284, cw: 39 }),
       ],
       [
         '系統櫃・隔間（4-3-2，東端縮短）',
@@ -7337,13 +7337,12 @@ function buildVersion(v) {
       Math.PI,
       up(134, d3Crane),
     );
-    pm(at('鋼琴（推進隔間櫃下方開口）', '155 × 66 × 131 cm（實測）・琴身退到電視牆高櫃後面，琴鍵凸出', -80.5, -40, 0, d3PianoPlain), [
+    pm(at('鋼琴（推進隔間櫃下方開口）', '155 × 66 × 131 cm（實測）・背靠隔間櫃辦公室那面，往客廳凸出', -80.5, -30, 0, d3PianoPlain), [
       'divider',
     ]).userData.piano = 'divider';
     for (const c of g.children)
       if (/^(升降桌|辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name || '')) {
         c.position.z -= 3;
-        c.userData.pianoDz = { ...(c.userData.pianoDz || {}), divider: -10 };
         if (/^(辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name) && c.position.x > -70 && !c.userData.pm)
           c.userData.pianoDx = { east: -10, study: 46, back: 24 };
         if (c.position.x < -70 && !c.userData.pm && /^(升降桌（白色）|辦公椅|電腦螢幕|活動抽屜櫃)$/.test(c.userData.name)) {
