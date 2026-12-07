@@ -21,7 +21,7 @@ function toolWallDetail() {
   dBoard(g, T, up, CD, p, -a + T / 2, 0, zc);
   dBoard(g, T, low, CD, p, xd, 0, zc);
   dBoard(g, W - T, 2.5, CD, p, (-a + T + a) / 2, low, zc);
-  dLBracket(g, a - 3, low, zb, 45, 25, 5); // wall bracket under the open north end
+  for (const x of [a - 9, a - 30]) dLBracket(g, x, low, zb, 45, 25, 5); // two wall brackets under the open north end, set in from the edge
   for (const x of [-a + 12, a - 12]) dLBracket(g, x, H + 0.4, zb, 6, 6, 3); // anti-tip brackets on top
   {
     const m = (gx0 + gx1) / 2,
@@ -36,13 +36,16 @@ function toolWallDetail() {
     const dy = TALL2.drawer;
     dBoard(g, w, T, CD, p, m, dy - 2.6, zc);
     dDoor(g, doors, -a, xd, 0, dy, zf, 'L', '高櫃下左（施工圖）', { part: 'A' });
-    dDrawer(g, doors, gx0 - T, gx1 + 0.9, dy, low, zf, 50, '高櫃抽屜（小東西）', { part: 'A', inner: [gx0, xd - T / 2] });
+    const dr = dDrawer(g, doors, gx0 - T, gx1 + 0.9, dy, low, zf, 50, '高櫃抽屜（小東西）', { part: 'A', inner: [gx0, xd - T / 2] }),
+      box = new THREE.Group();
+    box.userData.stuff = true;
+    dr.pv.add(box); // contents slide with the drawer
     for (const [x, c] of [
       [-9, '#c8423a'],
       [1, '#2f5fa8'],
       [10, '#e0b021'],
     ])
-      B(stuff, 8, 6, 14, c, m + x, dy + 2, zf - 14, 0.6);
+      B(box, 8, 6, 14, c, x, 2.4, -14, 0.6);
     for (let x = gx0 + 0.4; ;) {
       const th = Math.min(2 + Math.round(r() * 8) / 2, 6);
       if (x + th > gx1 - 0.3) break;
@@ -124,7 +127,7 @@ function toolWallDetail() {
     [up, mid, 'B', '圖'],
     [mid, H, 'C', '頂'],
   ]) {
-    dDoor(g, doors, -a, xd, y0, y1, zf, 'L', `高櫃${t}左`, { part });
+    dDoor(g, doors, -a, xd, y0, y1, zf, 'L', `高櫃${t}左`, { part, max: Math.PI / 2 }); // 90° stop: the tool wall's door opens in the same corner
     dDoor(g, doors, xd, a, y0, y1, zf, 'R', `高櫃${t}右`, { part });
   }
 
@@ -237,7 +240,10 @@ function toolWallDetail() {
       [px0, pm, 'L', '左'],
       [pm, px1, 'R', '右'],
     ]) {
-      const d = dDoor(g, doors, x0, x1, PEG.y0, PEG.y1, pzf, sd, `工具牆格柵門${t}`, { part: 'F' });
+      const d = dDoor(g, doors, x0, x1, PEG.y0, PEG.y1, pzf, sd, `工具牆格柵門${t}`, {
+        part: 'F',
+        max: sd === 'R' ? Math.PI / 2 : undefined,
+      });
       d.leaf.material = mat('#8b7256');
       for (let i = 0; i < n; i++) TB(d.pv, bw - 0.9, h, 1.2, oak, d.s * bw * (i + 0.5), 0, DR + 0.6);
       const on = new THREE.Group();

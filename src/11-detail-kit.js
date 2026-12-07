@@ -120,8 +120,33 @@ function dDrawer(g, list, x0, x1, y0, y1, zf, depth, label, opt = {}) {
   for (const s of [-1, 1]) B(pv, T, h - 3, depth - T, D3.paint(), bx + s * (bw / 2 - T / 2), 1, -depth / 2);
   B(pv, bw - 2 * T, 1.2, depth - T - 0.1, D3.paint(), bx, 1, -(depth - T) / 2 + 0.05);
   B(pv, 12, 0.8, 0.8, D3.dark(), 0, h - 6, DR + 0.4);
-  if (opt.inner) for (const x of [opt.inner[0] + 0.7, opt.inner[1] - 0.7]) B(g, 1.2, 3.5, depth, metalM(), x, y0 + 4, zf - depth / 2);
-  const rec = { pv, leaf, s: 0, angle: 0, target: 0, slide: depth * 0.8, z0: zf, fixed: !!opt.fixed, label, hinges: 0, part: opt.part };
+  // three-section ball-bearing slides, 45 mm high: cabinet member, middle member (travels half way), drawer member
+  const mid = [],
+    rh = Math.min(4.5, h - 3.6),
+    ry = y0 + gap / 2 + 1.4,
+    zc = zf - depth / 2 - 0.3,
+    dark = mat('#7d8286', { metalness: 0.5, roughness: 0.4 });
+  for (const s of [-1, 1]) {
+    const face = s < 0 ? ix0 : ix1;
+    B(g, 0.45, rh, depth - 1, metalM(), face - s * 0.23, ry, zc);
+    mid.push(B(g, 0.45, rh - 1, depth - 1, dark, face - s * 0.7, ry + 0.5, zc));
+    B(pv, 0.45, rh - 2, depth - 1, metalM(), bx + s * (bw / 2 + 0.23), 2.4, -depth / 2 - 0.3);
+  }
+  const rec = {
+    pv,
+    leaf,
+    s: 0,
+    angle: 0,
+    target: 0,
+    slide: depth * 0.8,
+    z0: zf,
+    fixed: !!opt.fixed,
+    label,
+    hinges: 0,
+    part: opt.part,
+    mid,
+    midZ: zc,
+  };
   leaf.userData.door = rec;
   list.push(rec);
   return rec;

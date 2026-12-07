@@ -8266,8 +8266,33 @@ function dDrawer(g, list, x0, x1, y0, y1, zf, depth, label, opt = {}) {
   for (const s of [-1, 1]) B(pv, T, h - 3, depth - T, D3.paint(), bx + s * (bw / 2 - T / 2), 1, -depth / 2);
   B(pv, bw - 2 * T, 1.2, depth - T - 0.1, D3.paint(), bx, 1, -(depth - T) / 2 + 0.05);
   B(pv, 12, 0.8, 0.8, D3.dark(), 0, h - 6, DR + 0.4);
-  if (opt.inner) for (const x of [opt.inner[0] + 0.7, opt.inner[1] - 0.7]) B(g, 1.2, 3.5, depth, metalM(), x, y0 + 4, zf - depth / 2);
-  const rec = { pv, leaf, s: 0, angle: 0, target: 0, slide: depth * 0.8, z0: zf, fixed: !!opt.fixed, label, hinges: 0, part: opt.part };
+  // three-section ball-bearing slides, 45 mm high: cabinet member, middle member (travels half way), drawer member
+  const mid = [],
+    rh = Math.min(4.5, h - 3.6),
+    ry = y0 + gap / 2 + 1.4,
+    zc = zf - depth / 2 - 0.3,
+    dark = mat('#7d8286', { metalness: 0.5, roughness: 0.4 });
+  for (const s of [-1, 1]) {
+    const face = s < 0 ? ix0 : ix1;
+    B(g, 0.45, rh, depth - 1, metalM(), face - s * 0.23, ry, zc);
+    mid.push(B(g, 0.45, rh - 1, depth - 1, dark, face - s * 0.7, ry + 0.5, zc));
+    B(pv, 0.45, rh - 2, depth - 1, metalM(), bx + s * (bw / 2 + 0.23), 2.4, -depth / 2 - 0.3);
+  }
+  const rec = {
+    pv,
+    leaf,
+    s: 0,
+    angle: 0,
+    target: 0,
+    slide: depth * 0.8,
+    z0: zf,
+    fixed: !!opt.fixed,
+    label,
+    hinges: 0,
+    part: opt.part,
+    mid,
+    midZ: zc,
+  };
   leaf.userData.door = rec;
   list.push(rec);
   return rec;
@@ -8453,7 +8478,7 @@ function toolWallDetail() {
   dBoard(g, T, up, CD, p, -a + T / 2, 0, zc);
   dBoard(g, T, low, CD, p, xd, 0, zc);
   dBoard(g, W - T, 2.5, CD, p, (-a + T + a) / 2, low, zc);
-  dLBracket(g, a - 3, low, zb, 45, 25, 5); // wall bracket under the open north end
+  for (const x of [a - 9, a - 30]) dLBracket(g, x, low, zb, 45, 25, 5); // two wall brackets under the open north end, set in from the edge
   for (const x of [-a + 12, a - 12]) dLBracket(g, x, H + 0.4, zb, 6, 6, 3); // anti-tip brackets on top
   {
     const m = (gx0 + gx1) / 2,
@@ -8468,13 +8493,16 @@ function toolWallDetail() {
     const dy = TALL2.drawer;
     dBoard(g, w, T, CD, p, m, dy - 2.6, zc);
     dDoor(g, doors, -a, xd, 0, dy, zf, 'L', '高櫃下左（施工圖）', { part: 'A' });
-    dDrawer(g, doors, gx0 - T, gx1 + 0.9, dy, low, zf, 50, '高櫃抽屜（小東西）', { part: 'A', inner: [gx0, xd - T / 2] });
+    const dr = dDrawer(g, doors, gx0 - T, gx1 + 0.9, dy, low, zf, 50, '高櫃抽屜（小東西）', { part: 'A', inner: [gx0, xd - T / 2] }),
+      box = new THREE.Group();
+    box.userData.stuff = true;
+    dr.pv.add(box); // contents slide with the drawer
     for (const [x, c] of [
       [-9, '#c8423a'],
       [1, '#2f5fa8'],
       [10, '#e0b021'],
     ])
-      B(stuff, 8, 6, 14, c, m + x, dy + 2, zf - 14, 0.6);
+      B(box, 8, 6, 14, c, x, 2.4, -14, 0.6);
     for (let x = gx0 + 0.4; ;) {
       const th = Math.min(2 + Math.round(r() * 8) / 2, 6);
       if (x + th > gx1 - 0.3) break;
@@ -8556,7 +8584,7 @@ function toolWallDetail() {
     [up, mid, 'B', '圖'],
     [mid, H, 'C', '頂'],
   ]) {
-    dDoor(g, doors, -a, xd, y0, y1, zf, 'L', `高櫃${t}左`, { part });
+    dDoor(g, doors, -a, xd, y0, y1, zf, 'L', `高櫃${t}左`, { part, max: Math.PI / 2 }); // 90° stop: the tool wall's door opens in the same corner
     dDoor(g, doors, xd, a, y0, y1, zf, 'R', `高櫃${t}右`, { part });
   }
 
@@ -8669,7 +8697,10 @@ function toolWallDetail() {
       [px0, pm, 'L', '左'],
       [pm, px1, 'R', '右'],
     ]) {
-      const d = dDoor(g, doors, x0, x1, PEG.y0, PEG.y1, pzf, sd, `工具牆格柵門${t}`, { part: 'F' });
+      const d = dDoor(g, doors, x0, x1, PEG.y0, PEG.y1, pzf, sd, `工具牆格柵門${t}`, {
+        part: 'F',
+        max: sd === 'R' ? Math.PI / 2 : undefined,
+      });
       d.leaf.material = mat('#8b7256');
       for (let i = 0; i < n; i++) TB(d.pv, bw - 0.9, h, 1.2, oak, d.s * bw * (i + 0.5), 0, DR + 0.6);
       const on = new THREE.Group();
@@ -9478,10 +9509,11 @@ const DETAILS = {
       'HINGES',
       '高櫃下段左格：85 深的櫃子放 42 深的圖本，後面會空出約 38 cm，要先拿開圖本才拿得到，只適合放很少用的東西。想把深度用滿，可以把下層改成一個重型全拉式拉籃（滑軌 80 cm、承重 60 公斤以上），圖本封面朝門一本一本往後排，約可放 18 本；要加錢，請屋主決定。',
       '系統櫃廠商不提供的東西：舊實木鞋櫃（業主既有）、工具牆門上的鐵網、照片和玩偶、柚木層板上的擺設、櫃子裡放的工具。細節頁取消「放的東西」後剩下的才是廠商要做的。',
-      '放實木鞋櫃那一格朝客廳的一面沒有側板（櫃子要從那邊推進去、門朝客廳開），上面橫板和上櫃的重量靠四個地方：中間立板、正面那片落地的固定板、後面牆上的 L 型鐵件（鐵件 5 寬，貼牆 25、托板 45，膨脹螺絲鎖實牆）、上櫃背板和頂上兩個防傾 L 鐵片鎖牆。圖上有畫出鐵件和螺絲位置。這是設計上的判斷，沒有做結構計算，請廠商確認。',
+      '放實木鞋櫃那一格朝客廳的一面沒有側板（櫃子要從那邊推進去、門朝客廳開），上面橫板和上櫃的重量靠四個地方：中間立板、正面那片落地的固定板、後面牆上的兩支 L 型鐵件（各 5 寬，貼牆 25、托板 45，膨脹螺絲鎖實牆；離開口邊緣 9 和 30 cm，從客廳看不到）、上櫃背板和頂上兩個防傾 L 鐵片鎖牆。圖上有畫出鐵件和螺絲位置。這是設計上的判斷，沒有做結構計算，請廠商確認。',
       '活動層板的位置都畫了層板粒和一排孔（5 mm 孔、間距 3.2 cm，圖上只畫層板上下各 4 個）；實際請廠商整排鑽，之後才能調高度。',
       '洞洞板上掛的工具都畫了掛鉤，掛鉤是買洞洞板時配的現成品，不是廠商做的。',
-      '高櫃抽屜用三節式滑軌，深 50（櫃深 85，抽屜後面空著）。面板上一支小把手，右邊假抽屜裝一樣的把手。',
+      '工具牆右門（靠高櫃那扇）和高櫃上面左邊的兩扇門，鉸鏈在同一個角落，都用 90° 限位鉸鏈（這頁就是畫開到 90°）：工具牆的門連直條 3.3 cm 厚，開超過 90° 會斜到高櫃前面，擋到高櫃的門和抽屜。兩扇都開到底時門面幾乎貼在一起，門上有掛東西的話不要同時全開。',
+      '高櫃抽屜用三節式鋼珠滑軌（側裝，高 45 mm，每邊留 1.3 cm），深 50（櫃深 85，抽屜後面空著）。面板上一支小把手，右邊假抽屜裝一樣的把手。',
       '高櫃和重機器下櫃的活動層板都用層板粒，3.2 cm 一段可調。重機器下櫃的層板用 25 mm 厚板。',
       '工具牆的門：一組對開 2 片，各 88 × 162，門板 18 mm 正面貼柚木直條（每片 22 條，約 3 寬 × 1.2 厚）。門片 88 寬比一般系統櫃門（60 以內）寬很多、連格柵約 20 公斤：每片至少 5 個鉸鏈，請廠商確認不會下垂，不行就改 4 片。門打開會伸出檯面外約 65 cm；檯面靠門那 23 cm 要留空，門才開得了。門上掛的東西（已定案）：右邊那片（靠高櫃）掛一片 62 × 94 的黑色鐵網夾照片，幾乎不凸出；左邊那片（靠大門）鎖 2 個黑色鐵網層架（長 56／44 × 深 10，凸出門面約 11 cm）放玩偶。每件都鎖在單一片門內，不跨門縫。',
       '門上的鐵網用黑色掛鉤掛：掛鉤鎖進格柵木條（螺絲不穿過 18 mm 門板）。照片鐵網上緣 4 個、下緣 2 個；每個鐵網層架上緣 3 個、下緣 2 個，共 16 個。下緣那幾個是防止開關門時鐵網晃動。',
@@ -9548,7 +9580,7 @@ const DETAILS = {
       '掛衣桿：橢圓或圓鋁管兩支（約 60 和 45 長），兩頭用桿座鎖在立板上，中心離地 175，離上面帽架約 6 cm。',
       '鞋架和帽架是柚木色層板，固定（鎖死），不用層板粒。',
       '矮櫃：全部用系統櫃板材，每格一片活動層板（層板粒，3.2 cm 一段可調）；跟對面重機器下櫃同一種。',
-      '安全帽格上的薄抽屜用三節式滑軌，深 40；面板一支小把手。衣櫃右門（靠安全帽格那扇）用 90° 限位鉸鏈：開超過 90° 門板會斜到安全帽格前面，抽屜拉出來時會碰到。',
+      '安全帽格上的薄抽屜用三節式鋼珠滑軌（側裝，每邊留 1.3 cm），深 40；面板一支小把手。衣櫃右門（靠安全帽格那扇）用 90° 限位鉸鏈：開超過 90° 門板會斜到安全帽格前面，抽屜拉出來時會碰到。',
       '柚木椅面一片 138 × 60 × 4，從下面的拉條往上鎖。坐墊用魔鬼氈固定，可以拆下來洗；靠背墊背後一片薄板鎖在牆上。',
       '系統櫃廠商不提供的東西：坐墊、靠背墊（另外訂做）、兩幅掛畫（家裡原有的鶴衝天和山水布）、花槽裡的植物。細節頁取消「放的東西」後剩下的才是廠商要做的。',
       '朝客廳那面：鶴衝天用掛畫鉤鎖在側板上（側板 18 mm＋封板 12 mm，螺絲用 25 mm 以內，不要穿進衣櫃）。',
@@ -9765,8 +9797,10 @@ function initDetail() {
     for (const d of DV.doors) {
       d.angle += (d.target - d.angle) * 0.16;
       if (Math.abs(d.target - d.angle) < 0.002) d.angle = d.target;
-      if (d.slide) d.pv.position.z = d.z0 + (d.angle / DT.open) * d.slide;
-      else d.pv.rotation.y = -d.s * Math.min(d.angle, d.max || 9);
+      if (d.slide) {
+        d.pv.position.z = d.z0 + (d.angle / DT.open) * d.slide;
+        for (const m of d.mid || []) m.position.z = d.midZ + ((d.angle / DT.open) * d.slide) / 2;
+      } else d.pv.rotation.y = -d.s * Math.min(d.angle, d.max || 9);
     }
     if (DV.fly) {
       DV.camera.position.lerp(DV.fly.p, 0.12);
