@@ -191,7 +191,7 @@ function d3TvWall(g, k = 'orig') {
   }
 }
 // Divider between office and living room
-const DIV_CHAIR = { w: 53, cw: 46, ch: 72, ct: 12 }; // end bay for folding chairs: door width; assumed chair width, folded height and thickness
+const DIV_CHAIR = { w: 53, cw: 46, ch: 72, ct: 12 }; // end bay for folding chairs: length; assumed chair width, folded height and thickness
 function d3Divider(g, steps = [3, 2, 1], O) {
   const D = (O && O.deep) || 35;
   {
@@ -226,13 +226,7 @@ function d3Divider(g, steps = [3, 2, 1], O) {
   for (const [s0, s1] of segs) {
     const m = (s0 + s1) / 2,
       len = s1 - s0;
-    const last = s1 === L / 2,
-      p1 = last ? s1 - DIV_CHAIR.w : s1; // the chair bay at the free end stands on the floor, no plinth
-    B(g, p1 - s0 - 3, 8, D - 6, D3.dark(), (s0 + 3 + p1) / 2, 0, 0);
-    if (last) {
-      B(g, DIV_CHAIR.w, 8, D - 3, D3.gap(), (p1 + s1) / 2, 0, 0);
-      B(g, DIV_CHAIR.w, 8, 1.6, D3.paint(), (p1 + s1) / 2, 0, -f + 0.8);
-    }
+    B(g, len - (s1 === L / 2 ? 6 : 3), 8, D - 6, D3.dark(), m - (s1 === L / 2 ? 0 : 1.5), 0, 0);
     B(g, len, C - 11, D - 3, D3.gap(), m, 8, 0);
     B(g, len, C - 11, 1.6, D3.paint(), m, 8, -f + 0.8);
     TB(g, len + (s1 === L / 2 ? 1 : 0), 3, D + 1, oak, m, C - 3, 0);
@@ -240,14 +234,10 @@ function d3Divider(g, steps = [3, 2, 1], O) {
       n = Math.round((s1 - r0) / 3);
     if (n > 0) {
       const bw = (s1 - r0) / n;
-      for (let k = 0; k < n; k++) {
-        const x = r0 + bw * (k + 0.5),
-          y = last && x > p1 ? 1 : 8.5;
-        TB(g, bw - 1.1, C - 3.5 - y, 1.6, oak, x, y, f - 0.9);
-      }
+      for (let k = 0; k < n; k++) TB(g, bw - 1.1, C - 12, 1.6, oak, r0 + bw * (k + 0.5), 8.5, f - 0.9);
     }
   } // ribbed oak front, opens to the living room
-  TB(g, 1.6, C - 3, D - 1, oak, L / 2 - 0.3, 0, 0);
+  TB(g, 1.6, C - 11, D - 1, oak, L / 2 - 0.3, 8, 0);
   if (open) {
     const w = open[1] - open[0],
       m = (open[0] + open[1]) / 2,

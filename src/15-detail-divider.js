@@ -38,16 +38,16 @@ function dividerDetail() {
   for (const z of [f - 3 - T / 2, -f + 3 + T / 2])
     for (const [x0, x1] of [
       [a + 3, s2],
-      [s2, s5],
+      [s2, e - 3],
     ])
       B(g, x1 - x0, 8, T, dark, (x0 + x1) / 2, 0, z);
-  for (const x of [a + 3 + T / 2, c, s2, s4, s5 - T / 2]) B(g, T, 8, D - 6 - 2 * T, dark, x, 0, 0);
+  for (const x of [a + 3 + T / 2, c, s2, s4, e - 3 - T / 2]) B(g, T, 8, D - 6 - 2 * T, dark, x, 0, 0);
   // base 8..77: K1 the closed corner behind the TV cupboard
   dCarcass(g, a, c, 8, yc, zb, zf);
   const K2 = dCarcass(g, c, s2, 8, yc, zb, zf),
     K3 = dCarcass(g, s2, s4, 8, yc, zb, zf),
-    K4 = dCarcass(g, s4, s5, 8, yc, zb, zf),
-    K5 = dCarcass(g, s5, end, 0, yc, zb, zf); // chair bay: stands on the floor, no plinth, no shelf
+    K4 = dCarcass(g, s4, s5, 8, yc, zb, zf);
+  for (const y of [8, yc - T]) dBoard(g, end - s5, T, zf - zb, p, (s5 + end) / 2, y, (zb + zf) / 2); // chair bay: bottom and top; its sides are the office back and the fixed front
   dPartition(g, K2, s1 - T / 2);
   dPartition(g, K3, s3 + T / 2);
   const bays = [
@@ -64,8 +64,16 @@ function dividerDetail() {
     [s2, end],
   ])
     dBoard(g, x1 - x0, yc - 8, T, p, (x0 + x1) / 2, 8, -f + T / 2); // finished back toward the office, two pieces
-  dBoard(g, end - s5, 8, T, p, (s5 + end) / 2, 0, -f + T / 2); // back of the chair bay below the plinth line
-  TB(g, T, yc, D - 1, oak, e - T / 2, 0, 0); // teak end panel, to the floor
+  {
+    const q = new THREE.Group();
+    q.position.set(end, 0, 0);
+    q.rotation.y = Math.PI / 2;
+    g.add(q);
+    const d = dDoor(q, doors, -f + 0.5, f, 8, yc, 0, 'R', '東端側門（摺疊椅）', { part: 'B', latchIn: 8 });
+    const w = 2 * f - 0.5 - DT.gap,
+      skin = TB(d.pv, w + 0.1, yc - 8 - DT.gap + 0.1, DR + 0.1, oak, -w / 2, -0.05, DR / 2); // teak face like the old end panel
+    skin.userData.door = d;
+  } // the teak end panel is a door: hinged on the office back panel, the chairs go in from the east end
   // six doors: 1 and 2 hinge on the right
   const gapM = D3.gap();
   [
@@ -76,15 +84,21 @@ function dividerDetail() {
     [s4, s5, 'L'],
     [s5, end, 'L'],
   ].forEach(([x0, x1, sd], i) => {
-    const y0 = i === 5 ? 1 : 8,
-      d = dDoor(g, doors, x0, x1, y0, yc, zf, sd, `下櫃門 ${i + 1}`, {
-        part: i < 3 ? 'A' : 'B',
-        max: i === 1 || i === 2 ? Math.PI / 2 : undefined,
-        hinges: i === 5 ? 3 : 0,
-      });
+    const fx = i === 5, // the chair bay's front is a fixed panel that looks like a door
+      d = fx
+        ? { s: 1, pv: new THREE.Group() }
+        : dDoor(g, doors, x0, x1, 8, yc, zf, sd, `下櫃門 ${i + 1}`, {
+            part: i < 3 ? 'A' : 'B',
+            max: i === 1 || i === 2 ? Math.PI / 2 : undefined,
+          });
     const w = x1 - x0 - DT.gap,
-      h = yc - y0 - DT.gap,
-      n = Math.round(w / 3),
+      h = yc - 8 - DT.gap;
+    if (fx) {
+      d.pv.position.set(x0 + DT.gap / 2, 8 + DT.gap / 2, zf);
+      g.add(d.pv);
+      dBoard(d.pv, w, h, DR, p, w / 2, 0, DR / 2);
+    }
+    const n = Math.round(w / 3),
       bw = w / n;
     B(d.pv, w, h, 0.15, gapM, (d.s * w) / 2, 0, DR + 0.075);
     for (let k = 0; k < n; k++) TB(d.pv, bw - 1.1, h, RT, oak, d.s * bw * (k + 0.5), 0, DR + RT / 2);
@@ -178,7 +192,7 @@ function dividerDetail() {
     const q = new THREE.Group(),
       { cw: w, ch: h } = DIV_CHAIR,
       wood = mat('#d9b98a', { roughness: 0.6 });
-    q.position.set((s5 + end) / 2, T, zb + 7 + k * 13);
+    q.position.set((s5 + end) / 2, 8 + T, (zb + zf) / 2 - 6.5 + k * 13);
     for (const s of [-1, 1]) {
       B(q, 3, h, 2.2, wood, s * (w / 2 - 1.5), 0, 1.6);
       B(q, 3, h - 14, 2.2, wood, s * (w / 2 - 5), 0, -1.6);
@@ -216,9 +230,9 @@ function dividerDetail() {
     {
       key: 'B',
       name: '下櫃・檯面下面三格（門 4～6）',
-      dim: `門 ${n1(dw)}／${n1(dw)} × 79，門 6 ${n1(end - s5)} × 86`,
+      dim: `門 ${n1(dw)}／${n1(dw)} × 79，固定板 ${n1(end - s5)} × 79，側門 34.5 × 79`,
       box: [s3, 8, -f, e, yc, f],
-      text: `門 4、5 各一片活動層板，內寬約 ${n1(dw - 2.7)}。門 6 是放摺疊椅的格子（暫定，椅子還沒決定）：寬 ${DIV_CHAIR.w}、不做踢腳、箱體和門直接到地，裡面沒有層板，內寬約 ${n1(end - s5 - 2 * T)}、內深 29、內高約 ${n1(yc - 2 * T)}；圖上照摺起來高 ${DIV_CHAIR.ch} 的那張畫，寬 ${DIV_CHAIR.cw}、厚 ${DIV_CHAIR.ct} 是假設的，前後放兩張。鉸鏈都在左邊。最東端是一片柚木見光側板（18 mm），這片也到地。`,
+      text: `門 4、5 各一片活動層板，內寬約 ${n1(dw - 2.7)}，鉸鏈在左邊。最後一段（${DIV_CHAIR.w} 長）是放摺疊椅的格子（暫定，椅子還沒決定）：從東端開，原本的柚木見光側板改成一扇側門（34.5 × 79，鉸鏈在辦公室那一邊，反彈器）；朝客廳那面是一片固定的直條板，看起來跟其他門一樣，下面的黑色踢腳整排連續。裡面沒有層板，內長 ${n1(end - s5)}、內寬約 ${n1(zf - zb)}、內高約 ${n1(yc - 8 - 2 * T)}；圖上照摺起來高 ${DIV_CHAIR.ch} 的那張畫，寬 ${DIV_CHAIR.cw}、厚 ${DIV_CHAIR.ct} 是假設的，並排放兩張。`,
     },
     {
       key: 'C',
@@ -274,7 +288,12 @@ function dividerDetail() {
     [[xs, 0, zd], [xs, top(2), zd], [e - xs + 50, 0, 0], `${top(2)}`],
     [[px(1) + t, 0, zd], [px(1) + t, top(3), zd], [e - px(1) - t + 68, 0, 0], `${top(3)}`],
     [[px(0) + t, 0, zd], [px(0) + t, H, zd], [e - px(0) - t + 86, 0, 0], `總高 ${H}`],
-    ...[c, s1, s2, s3, s4, s5].map((x, i, q) => [[x, 0, f], [q[i + 1] || end, 0, f], [0, 0, 14], `門 ${n1((q[i + 1] || end) - x)}`]),
+    ...[c, s1, s2, s3, s4, s5].map((x, i, q) => [
+      [x, 0, f],
+      [q[i + 1] || end, 0, f],
+      [0, 0, 14],
+      `${i === 5 ? '固定板' : '門'} ${n1((q[i + 1] || end) - x)}`,
+    ]),
     [[e, C, -f], [e, C, f], [8, 6, 0], `深 ${D}`],
   ];
   return { group: g, stuff, doors, parts, dims, center: [0, 106, 0], span: L, wallZ: -210, noBackWall: true }; // free-standing: no wall behind it, the floor runs 210 to both sides

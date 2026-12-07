@@ -87,13 +87,14 @@ function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
   // push latches at the free edge (two on a tall door): body under/on a board, plunger, steel plate on the door
   const lys = opt.handle ? [] : opt.latchY || (h > 120 ? [y1 - T - 1.6, y0 + T + 0.2] : [y1 - T - 1.6]);
   const latches = lys.map(ly => {
-    const lx = hx + s * (w - 2.5),
+    const li = opt.latchIn || 2.5,
+      lx = hx + s * (w - li),
       body = B(g, 1.4, 1.4, 5, mat('#8f9396', { roughness: 0.4 }), lx, ly, zf - 3.2);
     body.userData.latch = label;
     return [
       body,
       B(g, 0.6, 0.6, 0.7, mat('#3a3d40'), lx, ly + 0.1, zf - 0.35),
-      B(pv, 1.8, 0.8, 0.1, metalM(), s * (w - 2.5), ly - 0.1 - (y0 + gap / 2), -0.1),
+      B(pv, 1.8, 0.8, 0.1, metalM(), s * (w - li), ly - 0.1 - (y0 + gap / 2), -0.1),
     ];
   });
   const rec = { pv, leaf, s, angle: 0, target: 0, fixed: !!opt.fixed, label, hinges: n, part: opt.part, max: opt.max, latches, y0, y1 }; // max: a hinge that stops earlier than DT.open (radians)
