@@ -275,7 +275,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-piano="lsofa" aria-pressed="false">改用黑沙發五人座</button>
         <button type="button" data-piano="wsofa" aria-pressed="false">改用灰褐色 L 型沙發</button>
         <button type="button" data-piano="divider" aria-pressed="false">鋼琴塞進隔間櫃（黑沙發五人座）</button>
+        <button type="button" data-piano="front" aria-pressed="false">B：鋼琴靠隔間櫃（客廳那面）</button>
         <button type="button" data-piano="east" aria-pressed="false">C：鋼琴在東牆兩窗中間</button>
+        <button type="button" data-piano="study" aria-pressed="false">D：鋼琴放辦公室西牆</button>
+        <button type="button" data-piano="back" aria-pressed="false">E：鋼琴背靠隔間櫃（辦公室那面）</button>
         <button type="button" data-piano="no" aria-pressed="false">都不放</button>
       </div>
     </section>
@@ -7219,6 +7222,36 @@ function buildVersion(v) {
     pm(at('鋼琴（東牆兩窗中間）', '152 × 60 × 125 cm・背靠東牆・椅子收在琴鍵下', 163, -2.5, -Math.PI / 2, d3PianoPlain), [
       'east',
     ]).userData.piano = 'east'; // in the wall between the two east windows
+    pm(at('鋼琴（辦公室西牆）', '152 × 60 × 125 cm・背靠西牆・在辦公櫃和辦公桌中間・不彈，留著', -164, -221, Math.PI / 2, d3PianoPlain), [
+      'study',
+    ]).userData.piano = 'study';
+    pm(at('鋼琴（背靠隔間櫃辦公室那面）', '152 × 60 × 125 cm・背靠隔間櫃西段・不彈，留著', -117.5, -100, Math.PI, d3PianoPlain), [
+      'back',
+    ]).userData.piano = 'back';
+    pm(at('鋼琴（靠隔間櫃客廳那面）', '152 × 60 × 125 cm・背靠隔間櫃、琴鍵朝客廳', -34.2, 0, 0, d3PianoPlain), ['front']).userData.piano =
+      'front';
+    pm(
+      at('升降桌（白色・靠西牆）', '120 × 70 cm・高度可調・鋼琴背靠隔間櫃時', -161, -237, -Math.PI / 2, b => standDesk(b, 120, 70, 74)),
+      ['back'],
+    );
+    pm(
+      at('辦公椅', '74 × 65 × 118 cm', -91, -237, -Math.PI / 2, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b')),
+      ['back'],
+    );
+    pm(
+      at(
+        '電腦螢幕',
+        '56 cm 螢幕',
+        -171,
+        -237,
+        Math.PI / 2,
+        up(74, q => {
+          q.scale.setScalar(0.85);
+          deskSetup(q, 98, 24, 63);
+        }),
+      ),
+      ['back'],
+    );
     // the family's own two black leather sofas in an L
     pm(
       at('黑色皮沙發（沿用・三人座）', '203 × 106 × 103 cm（寬為實測）', 143, 155, -Math.PI / 2, b =>
@@ -7227,13 +7260,13 @@ function buildVersion(v) {
           ['#e2dccd', 0.5],
         ]),
       ),
-      ['lsofa', 'east', 'divider'],
+      ['lsofa', 'east', 'divider', 'study', 'back', 'front'],
     ).userData.piano = 'lsofa';
     pm(
       at('黑色皮沙發（沿用・二人座）', '157 × 98 × 99 cm（寬為實測）', 42, 336.8, Math.PI, b =>
         leatherSofa(b, 157, 98, 99, [['#b5674a', 0.45]]),
       ),
-      ['lsofa', 'east', 'divider'],
+      ['lsofa', 'east', 'divider', 'study', 'back', 'front'],
     );
     {
       const o = g.children.find(c => c.userData.name === '黑色皮沙發（沿用・三人座）');
@@ -7246,19 +7279,27 @@ function buildVersion(v) {
     {
       const o = g.children.find(c => c.userData.name === '升降茶几' && !c.userData.startHidden);
       if (o) {
-        o.userData.pianoDz.lsofa = o.userData.pianoDz.divider = -12;
+        o.userData.pianoDz.lsofa =
+          o.userData.pianoDz.divider =
+          o.userData.pianoDz.study =
+          o.userData.pianoDz.back =
+          o.userData.pianoDz.front =
+            -12;
         o.userData.pianoDz.east = 10;
-        o.userData.pianoDx = { lsofa: -10, east: -10, divider: -10 };
+        o.userData.pianoDx = { lsofa: -10, east: -10, divider: -10, study: -10, back: -10, front: -10 };
       }
       const q = g.children.find(c => c.userData.name === '植物（大盆栽）' && !c.userData.startHidden);
       if (q)
-        pm(q, ['screen', 'wall', 'no', 'lsofa', 'wsofa', 'divider']).userData.pianoDz = {
+        pm(q, ['screen', 'wall', 'no', 'lsofa', 'wsofa', 'divider', 'study', 'back', 'front']).userData.pianoDz = {
           wall: 0,
           screen: 0,
           no: 0,
           lsofa: -10,
           wsofa: -10,
           divider: -10,
+          study: -10,
+          back: -10,
+          front: -10,
         };
     } // the big plant steps back off the sofa's north arm
     // on the coat cabinet's entry side
@@ -7294,16 +7335,25 @@ function buildVersion(v) {
       if (/^(升降桌|辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name || '')) {
         c.position.z -= 3;
         c.userData.pianoDz = { ...(c.userData.pianoDz || {}), divider: -10 };
-        if (/^(辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name) && c.position.x > -70) c.userData.pianoDx = { east: -10 };
+        if (/^(辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name) && c.position.x > -70 && !c.userData.pm)
+          c.userData.pianoDx = { east: -10, study: 40, back: 24 };
+        if (c.position.x < -70 && !c.userData.pm && /^(升降桌（白色）|辦公椅|電腦螢幕|活動抽屜櫃)$/.test(c.userData.name)) {
+          c.userData.pianoDx = { study: 50 };
+          pm(c, ['screen', 'wall', 'no', 'lsofa', 'wsofa', 'divider', 'east', 'study', 'front']);
+        } // the west desk: 50 east of the piano (D), turned to the west wall (E)
       } // the divider is 35 deep; mom's things follow her 140 desk
     pm(
       g.children.find(c => c.userData.name === '升降桌（白色・媽媽的位置，斜對大門）'),
-      ['screen', 'wall', 'no', 'lsofa', 'wsofa', 'divider'],
+      ['screen', 'wall', 'no', 'lsofa', 'wsofa', 'divider', 'front'],
     );
     pm(
       g.children.find(c => c.userData.name === '升降桌（白色・媽媽的位置，140 cm）'),
-      ['east'],
-    );
+      ['east', 'study', 'back'],
+    ).userData.pianoDx = { study: 50, back: 34 };
+    {
+      const o = g.children.find(c => c.userData.name === '心經書法');
+      if (o) pm(o, ['study', 'back']).userData.pianoDz = { study: -36.5, back: -43.5 };
+    } // over the piano (D) or the west-wall desk (E)
     for (const c of g.children) {
       if (/^系統櫃・隔間（/.test(c.userData.name || ''))
         pm(
@@ -7312,7 +7362,7 @@ function buildVersion(v) {
             ? ['divider']
             : /東端縮短/.test(c.userData.name)
               ? ['east']
-              : ['screen', 'wall', 'no', 'lsofa', 'wsofa'],
+              : ['screen', 'wall', 'no', 'lsofa', 'wsofa', 'study', 'back', 'front'],
         );
     } // the step choice applies when the piano is not in the divider
     pm(
@@ -7321,7 +7371,7 @@ function buildVersion(v) {
     );
     for (const [n, modes] of [
       ['單椅', ['wall', 'no']],
-      ['立燈', ['wall', 'no', 'lsofa', 'divider', 'east']],
+      ['立燈', ['wall', 'no', 'lsofa', 'divider', 'east', 'study', 'back', 'front']],
     ])
       pm(
         g.children.find(c => c.userData.name === n && !c.userData.startHidden),
