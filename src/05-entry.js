@@ -153,6 +153,10 @@ function d3Entry(g, NI = COAT.NI) {
     B(g, iw, TH - 44, 1.5, p, xm, 44, back + 0.8);
     TB(g, TW, 4, D, oak, t + TW / 2, 40, 0);
     B(g, TW, 1.8, D, p, t + TW / 2, TH - 1.8, 0); // white top (owner's call), 18 mm like the sides
+    // thin drawer over the helmets: wallet and keys
+    B(g, iw, 1.8, D - 2, p, xm, 75.8, -1);
+    B(g, iw - 0.5, 8.3, 1.8, p, xm, 77.75, D / 2 - 0.9, 0.2);
+    B(g, 12, 0.8, 0.8, D3.dark(), xm, 80, D / 2 + 0.3);
     fullHelmet(xm, 44, 13.5, '#1f2226', 1);
     fullHelmet(xm, 44, -14.5, '#f2f2ef', 1);
     fullHelmet(t - 20, 192, -12, '#2c4a7a', 0);
@@ -166,10 +170,7 @@ function d3Entry(g, NI = COAT.NI) {
     c = (tb + b) / 2,
     one = L < 80,
     h0 = 40,
-    f = z + d / 2,
-    rail = mat('#6d7276', { roughness: 0.4 }),
-    slot = mat('#2c2f31'),
-    steel = mat('#9aa0a4', { roughness: 0.4, metalness: 0.1 });
+    f = z + d / 2;
   const cl = (t + b) / 2;
   for (const xx of [cl, b - 0.9]) B(g, 1.8, h0, d - 1.8, p, xx, 0, z - 0.9);
   B(g, b - t - 1.8, h0, 1, p, (t + b - 1.8) / 2, 0, back + 0.5);
@@ -180,16 +181,10 @@ function d3Entry(g, NI = COAT.NI) {
     [cl + 0.9, b - 1.8, null],
   ]; // a short bench is one bay // shown
   for (const [x0, x1, sh] of bays) {
-    for (const xx of [x0 + 1.2, x1 - 1.2])
-      for (const zz of [back + 3, f - 6]) {
-        B(g, 1.2, h0 - 2, 1.2, rail, xx, 1, zz);
-        if (zz > 0) for (let y = 6; y < h0 - 4; y += 5) B(g, 0.3, 2, 0.2, slot, xx, y, zz + 0.65);
-      }
     if (sh) {
       const cx = (x0 + x1) / 2,
         sw = x1 - x0 - 3.6;
-      B(g, sw, 1.2, d - 10, steel, cx, sh, z - 1.5);
-      for (const zz of [f - 6.5, back + 4]) B(g, sw, 3, 0.4, steel, cx, sh - 1.8, zz);
+      B(g, sw + 3.2, 1.8, d - 8, p, cx, sh - 0.6, z - 1.5); // loose board shelf on pins
       const sc = ['#efece4', '#2d2b2a', '#7a4a2e', '#5f6f7a', '#b5674a', '#8a9680'];
       for (const [y, r] of [
         [0, 0],

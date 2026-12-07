@@ -71,7 +71,7 @@ function coatDetail() {
     [hat, H, 'C', '上櫃'],
   ]) {
     const dl = dDoor(g, doors, fx, dj, y0, y1, zf, 'L', `${n}左門`, { part, max: 1.658 }),
-      dr = dDoor(g, doors, dj, t, y0, y1, zf, 'R', `${n}右門`, { part });
+      dr = dDoor(g, doors, dj, t, y0, y1, zf, 'R', `${n}右門`, { part, max: part === 'B' ? Math.PI / 2 : undefined }); // 90° stop: clears the drawer over the helmets
     // the two left doors stop at 95°
     if (part === 'B') for (const d of [dl, dr]) TB(d.pv, 1.4, 46, 1.6, oak, d.s * (dj - fx - DT.gap - 4), 100 - lo, DR + 0.8); // teak pulls on the two tall doors
   }
@@ -94,21 +94,12 @@ function coatDetail() {
   for (const x of [t + T / 2, tb - T / 2]) dBoard(g, T, TH - T - 44, D, p, x, 44, 0);
   dBoard(g, TW - 2 * T, TH - T - 44, BK, p, t + TW / 2, 44, zb + BK / 2);
   dBoard(g, TW, T, D, p, t + TW / 2, TH - T, 0);
-  const post = mat('#6d7276', { roughness: 0.4 }),
-    slot = mat('#2c2f31'),
-    steel = mat('#9aa0a4', { roughness: 0.4, metalness: 0.1 });
   const shoeCols = ['#efece4', '#2d2b2a', '#7a4a2e', '#5f6f7a', '#b5674a', '#8a9680', '#c9b38c'];
   for (const [x0, x1, sh] of lowBays) {
-    for (const x of [x0 + 3.5, x1 - 3.5])
-      for (const z of [zb + 3, zf - 4]) {
-        B(g, 1.2, 37, 1.2, post, x, 0.6, z);
-        if (z > 0) for (let y = 6; y < 34; y += 5) B(g, 0.3, 2, 0.2, slot, x, y, z + 0.65);
-      }
     if (sh) {
       const cx = (x0 + x1) / 2,
         sw = x1 - x0 - 8.4;
-      B(g, sw, 1.2, 49.6, steel, cx, sh, -1.4);
-      for (const z of [23, -25.8]) B(g, sw, 3, 0.4, steel, cx, sh - 3, z);
+      dBoard(g, sw + 8, T, 50, p, cx, sh + 1.2 - T, -1.4); // loose board shelf on pins
       for (const [y, r] of [
         [0, 0],
         [sh + 1.2, 1],
@@ -318,6 +309,17 @@ function coatDetail() {
     q.scale.set(1, 1.2, 1.12);
     B(stuff, 14, 1, 4, mat('#2b2b2b'), x, y + 0.2, zz + 14);
   };
+  {
+    // thin drawer over the helmets: wallet and keys ride in it
+    dBoard(g, TW - 2 * T, T, D - BK, p, t + TW / 2, 75.8, BK / 2);
+    const dr = dDrawer(g, doors, t + T, tb - T, 77.6, TH - T, zf, 40, '安全帽格上的薄抽屜（錢包、鑰匙）', {
+      part: 'D',
+      inner: [t + T, tb - T],
+    });
+    B(dr.pv, 11, 2, 9, mat('#5a3a26', { roughness: 0.7 }), -7, 2.3, -12, 0.6);
+    B(dr.pv, 6, 1, 4, mat('#b9bcc0', { roughness: 0.3, metalness: 0.4 }), 6, 2.3, -10, 0.3);
+    B(dr.pv, 3, 1.2, 5, '#c8423a', 9, 2.3, -16, 0.4);
+  }
   fullHelmet(t + TW / 2, 44, 13.5, '#1f2226', 1);
   fullHelmet(t + TW / 2, 44, -14.8, '#f2f2ef', 1); // helmet cell: two full-face helmets lying sideways, one behind the other
   stuffBox(stuff, 30, 22, 24, D3.linen(), bays[0][0] + 17.2, hat, -16);
@@ -366,17 +368,17 @@ function coatDetail() {
     },
     {
       key: 'D',
-      name: '安全帽格（開放）',
+      name: '安全帽格（開放）＋薄抽屜',
       dim: '40 × 44（離地 44～88）× 60',
       box: [t, 44, zb, tb, TH, f],
-      text: '在窗台（90）以下，不擋窗戶。開放一格，內寬 36.4、內高 42：2 頂全罩安全帽側放、一前一後。頂板白色，和側板一樣 18 mm。上方外套櫃朝大門那面掛山水布（48 × 54，離地約 126～195）。',
+      text: '在窗台（90）以下，不擋窗戶。開放一格，內寬 36.4、內高約 32：2 頂全罩安全帽側放、一前一後。最上面一個薄抽屜（面板 36 × 8，內高約 5、深 40）放錢包、鑰匙，進門順手放；抽屜底下有一片固定板，安全帽不會頂到。頂板白色，和側板一樣 18 mm。上方外套櫃朝大門那面掛山水布（48 × 54，離地約 126～195）。',
     },
     {
       key: 'E',
       name: '矮櫃一整排（安全帽格和椅子下面）',
       dim: '138 × 40 × 60，門 4 片各 34.5',
       box: [t, 0, zb, b, 40, f],
-      text: '四扇等寬的門兩兩對開，平常關著，鞋子和工具都看不到。門下緣一條黑色橫帶到離地 3，上面兩條透氣縫。沒有踢腳板也沒有底板，重的水電工具貼地推進去。每格四支有孔鐵立柱，鐵層板可拆：放上去是兩層鞋（示意左格，12 雙），拿掉放重物（示意右格：工具箱、油漆桶）。',
+      text: '四扇等寬的門兩兩對開，平常關著，鞋子和工具都看不到。門下緣一條黑色橫帶到離地 3，上面兩條透氣縫。沒有踢腳板也沒有底板，重的水電工具貼地推進去。全部用系統櫃板材，跟對面工具櫃一樣：每格一片活動層板（層板粒，3.2 cm 一段可調），放上去是兩層鞋（示意左格，12 雙），拿掉放重物（示意右格：工具箱、油漆桶）。',
     },
     {
       key: 'F',
