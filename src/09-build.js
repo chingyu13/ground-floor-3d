@@ -1098,7 +1098,7 @@ function buildVersion(v) {
         DIV.L / 2 - 196,
         -49,
         0,
-        b => d3Divider(b, [4, 3, 2], { x: [-DIV.L / 2 + 1.8, 27.25], deep: 35, piano: 131 }),
+        b => d3Divider(b, [4, 3, 2], { x: [-DIV.L / 2 + 1.8, 162 - DIV.L / 2], deep: 35, piano: 131 }),
       ],
       [
         '系統櫃・隔間（4-3-2，下方ㄇ字塞鋼琴）',
