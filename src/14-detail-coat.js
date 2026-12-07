@@ -128,9 +128,9 @@ function coatDetail() {
     for (const y of [31.4, 33.8]) B(d.pv, 14, 0.7, 0.3, D3.dark(), cx, y, DR + 0.05);
   });
   // F: seat pad on the teak top
-  B(g, b - tb - 2, 5, D - 8, D3.linen(), (tb + b) / 2, 44, 3, 2.2);
+  B(stuff, b - tb - 2, 5, D - 8, D3.linen(), (tb + b) / 2, 44, 3, 2.2);
   for (let k = 0; k < 2; k++)
-    B(g, (b - tb - 2) / 2 - 0.6, 36, 10, mat('#c3bbab', { roughness: 0.95 }), tb + 1 + ((b - tb - 2) / 2) * (k + 0.5), 50, zb + 5.4, 3);
+    B(stuff, (b - tb - 2) / 2 - 0.6, 36, 10, mat('#c3bbab', { roughness: 0.95 }), tb + 1 + ((b - tb - 2) / 2) * (k + 0.5), 50, zb + 5.4, 3);
   B(stuff, 36, 26, 10, D3.sage(), (tb + b) / 2, 50, zb + 17.5, 5).rotation.x = -0.16;
   // G: the side that faces the living room
   {
@@ -138,14 +138,14 @@ function coatDetail() {
     c.position.set(a - 1.95, 128, 0);
     c.rotation.y = -Math.PI / 2;
     d3Crane(c);
-    g.add(c);
+    stuff.add(c);
   }
   {
     const c = new THREE.Group();
     c.position.set(t + 1.25, 126, 0);
     c.rotation.y = Math.PI / 2;
     d3ClothScroll(c, 'fuji', 48, 54);
-    g.add(c);
+    stuff.add(c);
   }
 
   // H, I, J: the entry screen
@@ -385,7 +385,7 @@ function coatDetail() {
       name: '穿鞋椅・柚木椅面＋坐墊',
       dim: '椅面 138 × 60 × 4，坐墊 96 × 52 × 5',
       box: [tb, 40, zb, b, 86, f],
-      text: '一片柚木從安全帽格下面連到椅子末端，上緣離地 44。坐墊 5 cm、靠背墊兩塊各 47 × 36 × 10 貼在牆上（上緣 86，在窗台下）。椅面 60 深，扣掉靠背實際坐約 50。',
+      text: '坐墊和靠背墊不是系統櫃廠商做的，要另外訂做或買現成（取消「放的東西」就會隱藏）。一片柚木從安全帽格下面連到椅子末端，上緣離地 44。坐墊 5 cm、靠背墊兩塊各 47 × 36 × 10 貼在牆上（上緣 86，在窗台下）。椅面 60 深，扣掉靠背實際坐約 50。',
     },
     {
       key: 'G',
