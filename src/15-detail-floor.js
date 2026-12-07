@@ -260,6 +260,7 @@ function floorDetail() {
     noBackWall: true,
     noFloor: true,
     dimScale: 3.6,
+    flat: true,
     cams,
   };
 }

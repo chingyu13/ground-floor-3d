@@ -10283,6 +10283,7 @@ function floorDetail() {
     noBackWall: true,
     noFloor: true,
     dimScale: 3.6,
+    flat: true,
     cams,
   };
 }
@@ -10610,7 +10611,7 @@ function initDetail() {
     DV.fly = null;
   });
   sc.add(new THREE.HemisphereLight(0xffffff, 0xb9b2a6, 0.7));
-  const sun = new THREE.DirectionalLight(0xfff6e8, 0.75);
+  const sun = (DV.sun = new THREE.DirectionalLight(0xfff6e8, 0.75));
   sun.position.set(-150, 420, 520);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -10772,6 +10773,7 @@ function dView(name, instant) {
     fit = Math.max((DV.span / 2 + 70) / (t * cam.aspect), 190 / t) * 1.05; // whole cabinet plus its dimension lines in view
   const P = { front: [cx, cy + 10, fit], left: [cx - fit * 0.55, cy + 60, fit * 0.8], right: [cx + fit * 0.55, cy + 60, fit * 0.8] }[name],
     C = DV.cams && DV.cams[name]; // pages with their own cameras (the floor: [position, target])
+  DV.sun.castShadow = !(DV.flat && name === 'top'); // plan views read shadows as objects
   DV.fly = C
     ? { p: new THREE.Vector3(...C[0]), t: new THREE.Vector3(...C[1]) }
     : { p: new THREE.Vector3(...P), t: new THREE.Vector3(cx, cy, cz) };
@@ -10796,6 +10798,7 @@ function dFocus(key, btn) {
     return;
   }
   btn.setAttribute('aria-pressed', 'true');
+  if (DV.flat) DV.sun.castShadow = false; // the floor's parts are seen from above
   const [x0, y0, z0, x1, y1, z1] = p.box,
     box = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1)).expandByScalar(1);
   DV.hl = new THREE.Box3Helper(box, 0xb5532f);
@@ -10847,7 +10850,7 @@ function openDetail(key) {
     ['left', '從左邊看'],
     ['right', '從右邊看'],
   ];
-  Object.assign(DV, { doors: m.doors, parts: m.parts, center: m.center, span: m.span, cams: m.cams, view0: views[0][0] });
+  Object.assign(DV, { doors: m.doors, parts: m.parts, center: m.center, span: m.span, cams: m.cams, flat: !!m.flat, view0: views[0][0] });
   document.getElementById('dViews').innerHTML = views
     .map(([k, t]) => `<button type="button" data-dview="${k}" aria-pressed="false">${t}</button>`)
     .join('');
