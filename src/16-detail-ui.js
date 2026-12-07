@@ -649,6 +649,7 @@ if (!window.THREE || !THREE.OrbitControls) {
       msg.remove();
       showVersion(3);
       routeDetail(); // opened straight at #tv_wall
+      routePlans(); // or at #plans
     })
     .catch(err => {
       msg.textContent = '模型資料載入失敗，請重新整理頁面。';

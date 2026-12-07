@@ -36,7 +36,7 @@ function dCarcass(g, x0, x1, y0, y1, zb, zf, m = D3.paint(), cut = {}) {
 function dShelf(g, inn, y, fixed, x0 = inn.x0, x1 = inn.x1) {
   const d = inn.zf - inn.zb - (fixed ? 0 : 2),
     z = inn.zb + d / 2;
-  dBoard(g, x1 - x0, DT.T, d, D3.paint(), (x0 + x1) / 2, y, z);
+  dBoard(g, x1 - x0, DT.T, d, D3.paint(), (x0 + x1) / 2, y, z).userData.shelf = fixed ? '固' : '活'; // for the 施工圖
   if (!fixed) dPins(g, x0, x1, y, [inn.zb + 4, inn.zb + d - 4]);
 }
 // column of 5 mm shelf-pin holes on a panel face (dir: +1 faces +x), 3.2 cm apart, n above and below y
