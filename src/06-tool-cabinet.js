@@ -794,3 +794,49 @@ function d3PegDecor(g) {
     } // a plush, a frame, a reed diffuser
   });
 }
+// Option: a socket on the heavy run's south end, its cord led inside to the wood cabinet's bay (tall cabinet's frame: +x north, -z the wall)
+const CORD = { y: 40, top: 80, exit: 103, peg: 100, z: -40.5 };
+function d3ToolCord(g, s = g) {
+  const r0 = -TALL2.W / 2 - RUN2.W,
+    xd = TALL2.W / 2 - 1.8 - TALL2.wood - 0.9,
+    { y, top, exit, peg, z } = CORD,
+    wire = mat('#f2f1ec', { roughness: 0.5 }),
+    oak = D3.oak(),
+    V = (...a) => new THREE.Vector3(...a);
+  const seg = (a, b) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, a.distanceTo(b), 8), wire);
+    m.position.copy(a).add(b).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
+    s.add(m);
+  };
+  const path = [
+    V(r0 - 1, y, -4.5),
+    V(r0 + 2.6, y, -4.5),
+    V(r0 + 2.6, y, z),
+    V(r0 + 2.6, top, z),
+    V(xd - 2.5, top, z),
+    V(xd - 2.5, exit, z),
+    V(xd + 1.5, exit, z),
+  ];
+  for (let i = 1; i < path.length; i++) seg(path[i - 1], path[i]); // through holes in the run's sides and partition, a notch in the drawer shelf, a hole in the bay's partition
+  B(s, 3.5, 14, 7, mat('#f4f3ef', { roughness: 0.4 }), r0 - 1.75, y - 7, -4.5, 0.6); // two-way socket box on the outside, 40 above the floor
+  for (const dy of [-3.2, 3.2]) B(s, 0.2, 4, 4, mat('#cfcac0'), r0 - 3.6, y - 2 + dy, -4.5);
+  const px = xd + 0.9;
+  for (const [r, h, x] of [
+    [1.5, 4, px + 2],
+    [2.4, 0.8, px + 4.4],
+  ]) {
+    const c = Cyl(g, r, r, h, oak, 0, 0, 0, 16);
+    c.rotation.z = Math.PI / 2;
+    c.position.set(x, peg, -34); // teak peg with a cap, on the bay's partition, top corner by the wall
+  }
+  for (let k = 0; k < 3; k++) {
+    const t = new THREE.Mesh(new THREE.TorusGeometry(6, 0.35, 6, 36), wire);
+    t.rotation.y = Math.PI / 2;
+    t.position.set(px + 1.4 + k * 0.8, peg - 4.5, -34); // 120 cm of cord coiled on the peg
+    s.add(t);
+  }
+  seg(V(px + 0.6, exit, z), V(px + 1.4, peg + 1.5, -36));
+  seg(V(px + 3, peg - 10.5, -34), V(px + 3, peg - 17, -34));
+  B(s, 2, 4.5, 3.4, mat('#2b2d31', { roughness: 0.5 }), px + 3, peg - 21.5, -34, 0.4); // plug head
+}

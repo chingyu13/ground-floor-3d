@@ -704,7 +704,8 @@ function buildVersion(v) {
   };
   // Wall outlets the owner photographed
   {
-    const OUT = [ // west wall: spacing measured from outlet 6 (12 | 242 | 12 | 123.5 | 12 | 152.5 | 12), outlet 6 kept where it was
+    const OUT = [
+      // west wall: spacing measured from outlet 6 (12 | 242 | 12 | 123.5 | 12 | 152.5 | 12), outlet 6 kept where it was
       ['插座 1（東牆・電子鐘旁，高）', 196, 263, 213, 'E'],
       ['插座 2（東牆・插座 6 正對面，有定時器）', 196, 336, 118.5, 'E', 1],
       opt3 ? ['插座 3（移到電視後面）', -196, 190, 118.5, 'W'] : ['插座 3（西牆・三人座沙發上方）', -196, 82, 118.5, 'W'],
@@ -713,15 +714,22 @@ function buildVersion(v) {
       ['插座 6（西牆・影印機後面）', -196, 336, 118.5, 'W'],
     ];
     for (const [n, x, z, y, side, timer] of OUT)
-      add(n, side === 'W' ? '12 cm 寬・西牆四個的間距是實測（以插座 6 為準）' : '約 12 × 7 cm・位置照照片估計（±10 cm）', x + cx, z + cy, side === 'E' ? -Math.PI / 2 : Math.PI / 2, grp => {
-        B(grp, 12, 7, 0.6, mat('#ece3cf', { roughness: 0.5 }), 0, y - 3.5, 0.3, 0.3);
-        for (const sx of [-2.6, 2.6]) B(grp, 3.4, 3.4, 0.2, mat('#d9cfb9'), sx, y - 1.7, 0.65);
-        if (timer) {
-          B(grp, 8, 12, 4, mat('#eef0f0', { roughness: 0.4 }), 0, y + 7, 2, 0.5);
-          Cyl(grp, 3, 3, 0.4, mat('#3b6aa0'), 0, 0, 0, 20).position.set(0, y + 14, 4.1);
-          grp.children[grp.children.length - 1].rotation.x = Math.PI / 2;
-        }
-      }).userData.outlet = true;
+      add(
+        n,
+        side === 'W' ? '12 cm 寬・西牆四個的間距是實測（以插座 6 為準）' : '約 12 × 7 cm・位置照照片估計（±10 cm）',
+        x + cx,
+        z + cy,
+        side === 'E' ? -Math.PI / 2 : Math.PI / 2,
+        grp => {
+          B(grp, 12, 7, 0.6, mat('#ece3cf', { roughness: 0.5 }), 0, y - 3.5, 0.3, 0.3);
+          for (const sx of [-2.6, 2.6]) B(grp, 3.4, 3.4, 0.2, mat('#d9cfb9'), sx, y - 1.7, 0.65);
+          if (timer) {
+            B(grp, 8, 12, 4, mat('#eef0f0', { roughness: 0.4 }), 0, y + 7, 2, 0.5);
+            Cyl(grp, 3, 3, 0.4, mat('#3b6aa0'), 0, 0, 0, 20).position.set(0, y + 14, 4.1);
+            grp.children[grp.children.length - 1].rotation.x = Math.PI / 2;
+          }
+        },
+      ).userData.outlet = true;
   }
   // the white post where the living room's plastered east wall meets the garage's
   add('牆面交界突起（白色凸條）', '約 9 寬 × 凸出 4 cm・地面到大樑下', cx, cy, 0, grp =>
@@ -1400,6 +1408,14 @@ function buildVersion(v) {
     st.userData.floorLine = 'straight';
     B(st, 306.3, 0.8, 1.8, '#6b5136', 42.85, 0, 448);
     B(st, 50, 0.3, 31, '#d8cbb4', 171, 0.1, 463.5);
+    {
+      const cg = new THREE.Group();
+      cg.position.set(-153.5, 0, 495.9);
+      cg.rotation.y = Math.PI / 2;
+      d3ToolCord(cg);
+      cg.userData.cord = true;
+      g.add(cg);
+    } // option: socket on the tool run's south end, cord coiled in the wood cabinet's bay
     g.add(st); // the pad under the coat cabinet continues the wood so the cabinet stands level
     // the shell follows: off-white walls and skirting, arch casing in the same oak
     const paint3 = smat(

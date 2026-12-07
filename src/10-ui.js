@@ -249,6 +249,7 @@ function undo(redo) {
   (redo ? world.history || (world.history = []) : world.future || (world.future = [])).push(step);
   select(null);
   if (step.tf) applySnap(step.tf[redo ? 1 : 0]);
+  if (step.cord) setCord(step.cord[redo ? 1 : 0]);
   if (step.floor) {
     setFloor(step.floor[redo ? 1 : 0]);
     renderRooms();
@@ -518,8 +519,15 @@ function setFloor(line) {
   for (const o of world.group.children) if (o.userData.floorLine) o.visible = o.userData.floorLine === line;
   for (const b of document.querySelectorAll('[data-floor]')) b.setAttribute('aria-pressed', b.dataset.floor === line);
 }
+function setCord(on) {
+  // option 3: the socket and cord on the tool cabinet
+  world.cord = on;
+  for (const o of world.group.children) if (o.userData.cord) o.visible = on;
+  for (const b of document.querySelectorAll('[data-cord]')) b.setAttribute('aria-pressed', (b.dataset.cord === 'on') === on);
+}
 function syncScreens() {
   if (world.group.children.some(o => o.userData.floorLine)) setFloor(world.floorLine || 'straight');
+  if (world.group.children.some(o => o.userData.cord)) setCord(!!world.cord);
   if (current === 3 && !world.toneMats) applyTones();
   syncPiano();
   const st = stepNow();
@@ -535,6 +543,17 @@ function syncScreens() {
   document.getElementById('planSec').hidden = !world.group.children.some(o => o.userData.step);
 }
 document.getElementById('planSec').addEventListener('click', e => {
+  const cd = e.target.closest('[data-cord]');
+  if (cd) {
+    const was = !!world.cord,
+      to = cd.dataset.cord === 'on';
+    if (to !== was) {
+      setCord(to);
+      record({ cord: [was, to] });
+      render();
+    }
+    return;
+  }
   const fl = e.target.closest('[data-floor]');
   if (fl) {
     const was = world.floorLine,
