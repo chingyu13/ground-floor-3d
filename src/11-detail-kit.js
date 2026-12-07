@@ -72,8 +72,14 @@ function dLBracket(g, x, y, z, len = 30, drop = 20, w = 4) {
   for (const dz of [len * 0.25, len * 0.6, len * 0.9]) Cyl(g, 0.45, 0.45, 0.2, sc, x, y - 0.6, z + dz, 10);
   for (const dy of [drop * 0.3, drop * 0.75]) Cyl(g, 0.45, 0.45, 0.2, sc, x, y - dy, z + 0.5, 10).rotation.x = Math.PI / 2;
 }
-function dPartition(g, inn, x, y0 = inn.y0, y1 = inn.y1) {
-  dBoard(g, DT.T, y1 - y0, inn.zf - inn.zb, D3.paint(), x, y0, (inn.zb + inn.zf) / 2);
+function dPartition(g, inn, x, y0 = inn.y0, y1 = inn.y1, h = null) {
+  const { zb, zf } = inn,
+    m = D3.paint();
+  if (!h) return dBoard(g, DT.T, y1 - y0, zf - zb, m, x, y0, (zb + zf) / 2);
+  dBoard(g, DT.T, h[0] - y0, zf - zb, m, x, y0, (zb + zf) / 2); // h = [y0, y1, z0, z1]: reach-through opening
+  dBoard(g, DT.T, y1 - h[1], zf - zb, m, x, h[1], (zb + zf) / 2);
+  dBoard(g, DT.T, h[1] - h[0], h[2] - zb, m, x, h[0], (zb + h[2]) / 2);
+  dBoard(g, DT.T, h[1] - h[0], zf - h[3], m, x, h[0], (h[3] + zf) / 2);
 }
 // one door on cup hinges
 function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {

@@ -21,9 +21,19 @@ function tvWallDetail() {
 
   // A: tall cupboard body
   const A = dCarcass(g, t0, b, 8, hi, zb, zf);
-  dShelf(g, A, lo - DT.T, true);
-  dShelf(g, A, 49, false);
-  for (const y of [lo + 33, lo + 66, lo + 99]) dShelf(g, A, y, false);
+  const T = DT.T,
+    pL = mA - T / 2,
+    pR = mA + T / 2;
+  dShelf(g, A, lo - T, true);
+  dPartition(g, A, mA, A.y0, lo - T, piano ? [A.y0 + 4, lo - T - 4, A.zb + 6.5, A.zf - 8] : null); // centre panel under the files
+  dPartition(g, A, mA, lo, lo + 33);
+  for (const [x0, x1] of [
+    [A.x0, pL],
+    [pR, A.x1],
+  ])
+    dShelf(g, A, 49, false, x0, x1);
+  dShelf(g, A, lo + 33, true);
+  for (const y of [lo + 66, lo + 99]) dShelf(g, A, y, false);
   dDoor(g, doors, t0, mA, 8, lo, zf, 'L', '高櫃左下', { part: 'A' });
   dDoor(g, doors, mA, b, 8, lo, zf, 'R', '高櫃右下', { part: 'A', fixed: piano });
   dDoor(g, doors, t0, mA, lo, hi, zf, 'L', '高櫃左上', { part: 'A' });
@@ -76,15 +86,20 @@ function tvWallDetail() {
   B(g, 92, 6, 9, D3.ink(), tv, 48, -4, 2);
 
   // what goes inside
-  stuffBox(stuff, 36, 28, 28, D3.linen(), t0 + 20, A.y0, -2);
-  stuffBox(stuff, 36, 28, 28, '#cfc7b6', b - 20, A.y0, -2);
-  for (let i = 0; i < 4; i++) stuffBox(stuff, 17, 11, 24, '#f2efe8', t0 + 12 + i * 18, 49 + DT.T, -2);
-  stuffFiles(stuff, A.x0 + 1, A.x1, lo, -1, 30, 7);
-  stuffBox(stuff, 37, 22, 28, D3.sage(), t0 + 21, lo + 33 + DT.T, -2);
-  stuffBox(stuff, 37, 22, 28, D3.linen(), b - 21, lo + 33 + DT.T, -2);
-  stuffBox(stuff, 30, 18, 24, '#e8e2d4', t0 + 18, lo + 66 + DT.T, -2);
-  stuffBox(stuff, 26, 14, 20, '#b5674a', b - 16, lo + 66 + DT.T, -2);
-  stuffFiles(stuff, A.x0 + 1, A.x1, lo + 99 + DT.T, -1, 28, 11);
+  stuffBox(stuff, 36, 28, 24, D3.linen(), t0 + 20, A.y0, -3);
+  stuffBox(stuff, 36, 28, 24, '#cfc7b6', b - 20, A.y0, -3);
+  for (const x of [t0 + 12, t0 + 30, b - 30, b - 12]) stuffBox(stuff, 17, 11, 24, '#f2efe8', x, 49 + T, -2);
+  for (const [x0, x1, y, h, n] of [
+    [A.x0 + 1, pL, lo, 30, 7],
+    [pR + 1, A.x1, lo, 30, 8],
+    [A.x0 + 1, pL, lo + 33 + T, 28, 11],
+    [pR + 1, A.x1, lo + 33 + T, 28, 12],
+  ])
+    stuffFiles(stuff, x0, x1, y, -1, h, n); // files only on the two rows the centre panel carries
+  stuffBox(stuff, 30, 18, 24, '#e8e2d4', t0 + 18, lo + 66 + T, -2);
+  stuffBox(stuff, 26, 14, 20, '#b5674a', b - 16, lo + 66 + T, -2);
+  stuffBox(stuff, 37, 22, 24, D3.sage(), t0 + 21, lo + 99 + T, -3);
+  stuffBox(stuff, 37, 22, 24, D3.linen(), b - 21, lo + 99 + T, -3);
   for (const x of [c0 + 20, t0 + 22, b - 22]) stuffBox(stuff, 34, 26, 28, '#d8d2c4', x, Dx.y0, -2);
   stuffBox(stuff, 22, 4, 16, '#f4f4f2', (c0 + t0) / 2, 49 + DT.T, -2);
   for (const s of [-1, 1]) B(stuff, 0.8, 12, 0.8, '#f4f4f2', (c0 + t0) / 2 + s * 8, 53, -9); // router
@@ -106,7 +121,7 @@ function tvWallDetail() {
       name: '高櫃主體',
       dim: '82.5 × 204 × 35',
       box: [t0, 8, zb, b, hi, D / 2],
-      text: `下層一片活動層板：收納箱、衛生紙存貨。上層三片活動層板，高度跟展示格對齊：文件盒、收納籃、藥箱。兩扇門對開，中間沒有隔板。${piano ? '鋼琴塞進隔間櫃時，右下那扇門固定不開，從左下那扇伸手拿。' : ''}`,
+      text: `中立板（在兩扇門的門縫後面）從櫃底做到 123，撐住 90 和 123 兩片固定層板；文件放這兩層（90～156）。下段每邊一片活動層板：收納箱、衛生紙存貨。上面兩片活動層板全寬、不加中立板，只放輕的東西（收納籃、藥箱、換季小物）。${piano ? '鋼琴塞進隔間櫃時，右下那扇門固定不開：下段中立板挖開口（前留 8、後留 6.5 放層板粒），從左下那扇伸手拿。' : ''}`,
     },
     {
       key: 'B',
@@ -120,7 +135,7 @@ function tvWallDetail() {
       name: '柚木展示格',
       dim: '38 × 132，四格各 33',
       box: [c0, lo, zb, t0, hi, D / 2],
-      text: '開放格，放獎牌、相框、小擺飾。每格上緣藏 LED 燈條。朝電視那側不加側板。',
+      text: '開放格，放獎牌、相框、小擺飾。每格上緣業主自己貼燈條。朝電視那側不加側板。',
     },
     {
       key: 'D',
