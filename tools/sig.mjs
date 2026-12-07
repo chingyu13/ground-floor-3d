@@ -37,7 +37,7 @@ const rec = async key => { const s = await snap(); R.states[key] = s.vis; for (c
 await rec('3 start');
 const attrs = async a => pg.$$eval(`[data-${a}]`, els => els.map(e => e.dataset[Object.keys(e.dataset)[0]]));
 for (const p of await attrs('piano')) for (const s of await attrs('step')) { await click(`[data-piano="${p}"]`); if (await click(`[data-step="${s}"]`)) await rec(`piano ${p} step ${s}`); }
-await click('[data-piano="lsofa"]'); await click('[data-step="4-3-2"]'); await rec('3 back');
+await click('[data-piano="no"]'); await click('[data-sofa="black"]'); await click('[data-step="4-3-2"]'); await rec('3 back');
 for (const o of await attrs('office')) { await click(`[data-office="${o}"]`); await rec(`office ${o}`); }
 await click('[data-office="10b"]');
 for (const f of await attrs('floor')) { await click(`[data-floor="${f}"]`); await rec(`floor ${f}`); }

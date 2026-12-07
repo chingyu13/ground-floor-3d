@@ -397,18 +397,19 @@ const ICON_CHEV =
   '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 let hiddenOpen = false; // the hidden list starts as a small tab
 const openGroups = new Set(); // groups in the hidden list start folded
-const pianoNow = () => {
-  const on = world.group.children.filter(o => o.userData.piano && o.userData.state !== 'hidden'),
-    p = on.find(o => o.userData.pm && o.userData.pm.length === 1) || on[0]; // a piece shared by several modes (the black sofa) names a mode only alone
-  return p ? p.userData.piano : 'no';
+const shownTag = (tag, none) => {
+  const o = world.group.children.find(o => o.userData[tag] && o.userData.state !== 'hidden');
+  return o ? o.userData[tag] : none;
 };
-const pianoSteps = mode =>
+const pianoNow = () => shownTag('piano', 'no'),
+  sofaNow = () => shownTag('sofa', DEF3.sofa);
+const pianoSteps = (piano, sofa) =>
   world.group.children
-    .filter(o => o.userData.pm)
+    .filter(o => o.userData.pm || o.userData.sm)
     .map(o => [
       o,
       o.userData.state || 'normal',
-      o.userData.pm.includes(mode) && (!o.userData.step || o.userData.step === (stepNow() || world.step || DEF3.step))
+      planFits(o.userData, piano, sofa) && (!o.userData.step || o.userData.step === (stepNow() || world.step || DEF3.step))
         ? 'normal'
         : 'hidden',
     ])
@@ -423,21 +424,24 @@ function runSteps(steps, redo = true) {
 }
 function syncPiano() {
   // furniture follows the piano's own state
-  if (!world.group.children.some(o => o.userData.piano)) return;
+  if (!world.group.children.some(o => o.userData.piano || o.userData.sofa)) return;
   const m = pianoNow(),
-    was = world.pianoAt || 'no';
-  if (m !== was) {
+    s = sofaNow(),
+    keys = [m, s, m + '+' + s],
+    old = world.planKeys || ['no', DEF3.sofa, 'no+' + DEF3.sofa],
+    sum = (t, ks) => ks.reduce((a, k) => a + (t[k] || 0), 0); // offsets keyed by piano, sofa or 'piano+sofa'
+  if (keys.join() !== old.join()) {
+    world.planKeys = keys;
     world.pianoAt = m;
     for (const o of world.group.children) {
-      const z = o.userData.pianoDz,
-        x = o.userData.pianoDx;
-      if (z) o.position.z += (z[m] || 0) - (z[was] || 0);
-      if (x) o.position.x += (x[m] || 0) - (x[was] || 0);
-      const r = o.userData.pianoRy;
-      if (r) o.rotation.y += (r[m] || 0) - (r[was] || 0);
+      const u = o.userData;
+      if (u.pianoDz) o.position.z += sum(u.pianoDz, keys) - sum(u.pianoDz, old);
+      if (u.pianoDx) o.position.x += sum(u.pianoDx, keys) - sum(u.pianoDx, old);
+      if (u.pianoRy) o.rotation.y += sum(u.pianoRy, keys) - sum(u.pianoRy, old);
     }
   }
   for (const b of document.querySelectorAll('[data-piano]')) b.setAttribute('aria-pressed', b.dataset.piano === m);
+  for (const b of document.querySelectorAll('[data-sofa]')) b.setAttribute('aria-pressed', b.dataset.sofa === s);
 }
 const officeNow = () => {
   const o = world.group.children.find(o => o.userData.office && o.userData.state !== 'hidden');
@@ -569,17 +573,25 @@ document.getElementById('planSec').addEventListener('click', e => {
     }
     return;
   }
-  const k = e.target.closest('[data-piano]'),
+  const kp = e.target.closest('[data-piano]'),
+    ks = e.target.closest('[data-sofa]'),
+    k = kp || ks,
     d = e.target.closest('[data-step]'),
     oc = e.target.closest('[data-office]');
   if (!k && !d && !oc) return;
+  let pp = kp ? kp.dataset.piano : pianoNow(),
+    ss = ks ? ks.dataset.sofa : sofaNow();
+  if (!sofaOk(pp, ss)) {
+    if (kp) ss = SOFAS.find(q => sofaOk(pp, q));
+    else pp = 'no';
+  } // a piano place and a sofa that collide: the other choice gives way
   if (d && !k && !oc && pianoNow() === 'divider') return;
   const flip = (tag, key) =>
     world.group.children
       .filter(o => o.userData[tag])
       .map(o => [o, o.userData.state || 'normal', o.userData[tag] === key ? 'normal' : 'hidden'])
       .filter(([, p, q]) => p !== q);
-  const steps = k ? pianoSteps(k.dataset.piano) : oc ? flip('office', oc.dataset.office) : flip('step', d.dataset.step);
+  const steps = k ? pianoSteps(pp, ss) : oc ? flip('office', oc.dataset.office) : flip('step', d.dataset.step);
   if (!steps.length) return;
   select(null);
   runSteps(steps);

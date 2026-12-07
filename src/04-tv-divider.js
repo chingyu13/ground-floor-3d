@@ -107,7 +107,7 @@ const TVW = { orig: { tall: 105, a: -199.5, tv: -19.5 }, mid: { tall: 82.5, a: -
 // horizontal lines shared with the divider beside it
 const TVL = { low: 90, top: 222, pitch: 33, H: 253 }; // back to 90 on 2026-12-07: no dining table
 // where the lit display column starts
-function d3TvWall(g, k = 'orig') {
+function d3TvWall(g, k = 'orig', notch) {
   const H = TVL.H,
     D = 35,
     oak = D3.oak(),
@@ -116,7 +116,26 @@ function d3TvWall(g, k = 'orig') {
     t0 = b - TVW[k].tall, // 255: the band over the open cells is one cell high
     c0 = t0 - 38,
     a = TVW[k].a;
-  d3Tall(g, t0, b, H, D, 2, [TVL.low, TVL.top]);
+  if (notch) {
+    const s = b - notch.w,
+      h = notch.h,
+      m = (t0 + s) / 2; // the piano's west end goes into the tall cupboard's lower north part
+    B(g, s - t0, 8, D - 6, D3.dark(), m, 0, -3);
+    B(g, s - t0, h - 8, D - 2, D3.gap(), m, 8, -1);
+    d3Doors(g, t0, s, 8, h, f, 1); // a fixed panel, too narrow for a door
+    B(g, b - t0, H - h, D - 2, D3.gap(), (t0 + b) / 2, h, -1);
+    d3Doors(g, t0, b, h, TVL.top, f, 2);
+    d3Doors(g, t0, b, TVL.top, H, f, 2);
+    B(g, b - s, 1.8, D, D3.paint(), (s + b) / 2, h - 1.8, 0);
+    for (const [x, y0] of [
+      [s + 0.9, 0],
+      [b - 0.9, 0],
+    ])
+      B(g, 1.8, h - 1.8, D, D3.paint(), x, y0, 0); // the opening's two legs stand on the floor
+    B(g, b - t0, 1.2, D, D3.paint(), (t0 + b) / 2, H - 0.9, 0);
+    B(g, 1.2, H - 8, D, D3.paint(), t0 - 0.1, 8, 0);
+    B(g, 1.2, H - h, D, D3.paint(), b + 0.1, h, 0);
+  } else d3Tall(g, t0, b, H, D, 2, [TVL.low, TVL.top]);
   const x = (c0 + t0) / 2,
     w = t0 - c0,
     lo = TVL.low,
