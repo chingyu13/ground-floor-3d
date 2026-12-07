@@ -79,6 +79,12 @@ function init() {
     closeCtx();
   });
   renderer.domElement.addEventListener('pointerup', pick);
+  renderer.domElement.addEventListener('pointermove', e => {
+    if (meas.on && meas.pts.length === 1 && e.buttons === 0) {
+      const q = measurePoint(e);
+      if (q) drawMeasure([meas.pts[0], q]);
+    }
+  });
   renderer.domElement.addEventListener('dblclick', e => {
     const it = itemAt(e),
       k = it && detailOf(it.userData.name);
@@ -108,6 +114,10 @@ let pickedItem = null,
   selSet = [];
 function pick(e) {
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 4 || downOnGizmo) return;
+  if (meas.on) {
+    if (e.button === 0) measureClick(e);
+    return;
+  }
   const item = itemAt(e);
   if (e.button === 2) {
     if (item) openCtx(e, item);
@@ -315,6 +325,7 @@ ctxEl.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    if (meas.on) return setMeasure(false);
     closeCtx();
     select(null);
     return;
@@ -680,7 +691,121 @@ function resize() {
 }
 function render() {
   renderer.render(scene, camera);
+  placeMeasureLabel();
 }
+// Measuring tape: two clicks on any surface; near a corner of a piece the point snaps to it
+var meas = { on: false, pts: [], obj: null, at: null }; // var: render() can run before this line
+function shownChain(o) {
+  for (let q = o; q; q = q.parent) if (!q.visible) return false;
+  return true;
+}
+function measurePoint(e) {
+  const r = renderer.domElement.getBoundingClientRect(),
+    sx = e.clientX - r.left,
+    sy = e.clientY - r.top;
+  ndc.set((sx / r.width) * 2 - 1, (-sy / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects(world.group.children, true).filter(h => h.object.isMesh && shownChain(h.object));
+  const hit = hits.find(h => !(h.object.userData.pick && h.object.userData.pick.userData.state === 'faded')) || hits[0];
+  let p = null;
+  if (hit) {
+    p = hit.point.clone();
+    const pos = hit.object.geometry && hit.object.geometry.attributes.position;
+    if (pos && pos.count < 3000) {
+      let best = 12; // px
+      const v = new THREE.Vector3(),
+        s = new THREE.Vector3();
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(hit.object.matrixWorld);
+        s.copy(v).project(camera);
+        const d = Math.hypot(((s.x + 1) / 2) * r.width - sx, ((1 - s.y) / 2) * r.height - sy);
+        if (d < best) {
+          best = d;
+          p = v.clone();
+        }
+      }
+    }
+  } else {
+    const t = -ray.ray.origin.y / ray.ray.direction.y; // the floor
+    if (t > 0) p = ray.ray.origin.clone().addScaledVector(ray.ray.direction, t);
+  }
+  return p && world.group.worldToLocal(p);
+}
+function drawMeasure(pts) {
+  if (meas.obj) scene.remove(meas.obj);
+  meas.obj = null;
+  meas.at = null;
+  const lab = document.getElementById('mLabel');
+  if (!pts.length) {
+    lab.hidden = true;
+    return render();
+  }
+  const w = pts.map(p => world.group.localToWorld(p.clone())),
+    g = new THREE.Group(),
+    m = new THREE.MeshBasicMaterial({ color: 0xc2412d, depthTest: false });
+  for (const p of w) {
+    const d = new THREE.Mesh(new THREE.SphereGeometry(2.2, 12, 8), m);
+    d.position.copy(p);
+    d.renderOrder = 999;
+    g.add(d);
+  }
+  if (w.length === 2) {
+    const ln = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(w),
+      new THREE.LineBasicMaterial({ color: 0xc2412d, depthTest: false }),
+    );
+    ln.renderOrder = 999;
+    g.add(ln);
+    const [a, b] = pts,
+      f = v => (Math.round(Math.abs(v) * 10) / 10).toString(),
+      parts = [
+        ['水平', Math.abs(b.y - a.y) >= 0.5 ? Math.hypot(b.x - a.x, b.z - a.z) : 0],
+        ['東西', b.x - a.x],
+        ['南北', b.z - a.z],
+        ['高低', b.y - a.y],
+      ].filter(([, v]) => Math.abs(v) >= 0.5);
+    lab.innerHTML =
+      `${f(a.distanceTo(b))} cm` +
+      (parts.length > 1 || (parts[0] && parts[0][0] === '水平')
+        ? `<small>${parts.map(([k, v]) => k + ' ' + f(v)).join('・')}</small>`
+        : '');
+    meas.at = w[0].clone().add(w[1]).multiplyScalar(0.5);
+  }
+  meas.obj = g;
+  scene.add(g);
+  render();
+}
+function placeMeasureLabel() {
+  const lab = document.getElementById('mLabel');
+  if (!lab) return;
+  if (!meas.at) return void (lab.hidden = true);
+  const s = meas.at.clone().project(camera);
+  lab.hidden = s.z > 1;
+  lab.style.left = ((s.x + 1) / 2) * renderer.domElement.clientWidth + 'px';
+  lab.style.top = ((1 - s.y) / 2) * renderer.domElement.clientHeight + 'px';
+}
+function measureTip() {
+  const t = document.getElementById('mTip');
+  t.hidden = !meas.on;
+  t.textContent = ['點第一個點（靠近角落會自動對齊）・Esc 結束', '再點第二個點', '再點一下量下一段・Esc 結束'][meas.pts.length];
+}
+function measureClick(e) {
+  const p = measurePoint(e);
+  if (!p) return;
+  meas.pts = meas.pts.length === 1 ? [meas.pts[0], p] : [p];
+  drawMeasure(meas.pts);
+  measureTip();
+}
+function setMeasure(on) {
+  meas.on = on;
+  meas.pts = [];
+  if (on) select(null);
+  drawMeasure([]);
+  document.getElementById('measureBtn').setAttribute('aria-pressed', on);
+  renderer.domElement.style.cursor = on ? 'crosshair' : '';
+  measureTip();
+}
+document.getElementById('measureBtn').addEventListener('click', () => setMeasure(!meas.on));
 
 const worlds = [];
 function showVersion(v) {
@@ -690,6 +815,7 @@ function showVersion(v) {
   const first = !world;
   if (world) {
     select(null);
+    if (meas.on) setMeasure(false);
     scene.remove(world.group);
   }
   const fresh = !worlds[v];
