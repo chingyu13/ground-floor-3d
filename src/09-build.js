@@ -8,7 +8,8 @@ const choiceGroup = o => (o.userData.step ? STEP_GROUP : o.userData.pm ? PIANO_G
 function floorEdge3(r, mode) {
   // mode: 'rounded' (default), 'straight', 'curve'
   const X = 42,
-    Z1 = 642,
+    Z1 = 540.3 + COAT.b, // the bench's south end
+    XB = 166 - COAT.D / 2, // the bench's front
     Z0 = 448,
     R = 40,
     out = [],
@@ -29,15 +30,16 @@ function floorEdge3(r, mode) {
     return out;
   }
   if (mode === 'curve') {
-    // one soft S: flat at the bench's end on the east
+    // one soft S: straight along the bench's end, then the curve starts at its front corner
     const XC = -105,
-      k = (201 - XC) * 0.575,
+      k = (XB - XC) * 0.575,
       c = new THREE.CubicBezierCurve(
-        new THREE.Vector2(201, Z1),
-        new THREE.Vector2(201 - k, Z1),
+        new THREE.Vector2(XB, Z1),
+        new THREE.Vector2(XB - k, Z1),
         new THREE.Vector2(XC + k, Z0),
         new THREE.Vector2(XC, Z0),
       );
+    line(201, Z1, XB, Z1);
     for (const v of c.getPoints(96)) P2(v.x, v.y);
     line(XC, Z0, -201, Z0);
     P2(-201, Z0);
