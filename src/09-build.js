@@ -11,9 +11,9 @@ const PIANOS = ['screen', 'divider', 'front', 'east', 'study', 'back', 'north', 
   planFits = (u, p, s) => (!u.pm || u.pm.includes(p)) && (!u.sm || u.sm.includes(s)); // pm: piano places, sm: sofas
 // Option 3's wood floor toward the garage
 function floorEdge3(r, mode) {
-  // mode: 'rounded' (default), 'straight', 'curve'
+  // mode: 'rounded' (default), 'straight', 'curve', 'curve2' (the S ends at the tall coat cabinet's south end)
   const X = 42,
-    Z1 = 540.3 + COAT.b, // the bench's south end
+    Z1b = 540.3 + COAT.b, // the bench's south end
     XB = 166 - COAT.D / 2, // the bench's front
     Z0 = 448,
     R = 60, // corner radius of the rounded line (at most about 90: the run between the corners is 184)
@@ -34,9 +34,10 @@ function floorEdge3(r, mode) {
     P2(-201, Z0);
     return out;
   }
-  if (mode === 'curve') {
-    // one soft S: straight along the bench's end, then the curve starts at its front corner
-    const XC = -105,
+  if (mode === 'curve' || mode === 'curve2') {
+    // one soft S: straight along the bench's (or tall cabinet's) south end, then the curve starts at its front corner
+    const Z1 = mode === 'curve2' ? 540.3 + COAT.t : Z1b,
+      XC = -105,
       k = (XB - XC) * 0.575,
       c = new THREE.CubicBezierCurve(
         new THREE.Vector2(XB, Z1),
@@ -50,6 +51,7 @@ function floorEdge3(r, mode) {
     P2(-201, Z0);
     return out;
   }
+  const Z1 = Z1b;
   line(201, Z1, X + R, Z1);
   arc(X + R, Z1 - R, Math.PI / 2, Math.PI);
   line(X, Z1 - R, X, Z0 + R);
@@ -84,7 +86,7 @@ function buildVersion(v) {
         straightPts.set(
           r,
           Object.fromEntries(
-            ['straight', 'curve'].map(k => [k, [...pts.slice(0, 3), ...floorEdge3(r, k).map(v => [v.x, v.y]), ...pts.slice(12)]]),
+            ['straight', 'curve', 'curve2'].map(k => [k, [...pts.slice(0, 3), ...floorEdge3(r, k).map(v => [v.x, v.y]), ...pts.slice(12)]]),
           ),
         );
       pts = [...pts.slice(0, 3), [r[4] - 1, r[5] + 148], ...edge.map(v => [v.x, v.y]), ...pts.slice(12)];
@@ -1519,13 +1521,13 @@ function buildVersion(v) {
     g.add(tr); // slim bronze strip along the curve
     tr.userData.floorLine = 'rounded';
     {
-      const w3 = mine.find(r => r.straight),
-        sc = w3 && new THREE.CatmullRomCurve3(w3.straight.curve.slice(3, -5).map(p => new THREE.Vector3(p[0] - cx, 0, p[1] - cy)));
-      if (sc) {
-        const t2 = new THREE.Mesh(new THREE.TubeGeometry(sc, 200, 0.9, 6), tr.material);
+      const w3 = mine.find(r => r.straight);
+      for (const k of w3 ? ['curve', 'curve2'] : []) {
+        const sc = new THREE.CatmullRomCurve3(w3.straight[k].slice(3, -5).map(p => new THREE.Vector3(p[0] - cx, 0, p[1] - cy))),
+          t2 = new THREE.Mesh(new THREE.TubeGeometry(sc, 200, 0.9, 6), tr.material);
         t2.scale.y = 0.45;
         t2.position.y = 0.35;
-        t2.userData.floorLine = 'curve';
+        t2.userData.floorLine = k;
         g.add(t2);
       }
     }
@@ -1582,7 +1584,12 @@ function buildVersion(v) {
     2 /
     1e4;
   const wood3 = mine.find(r => r.straight),
-    woodA = wood3 && { rounded: polyArea(wood3.pts), straight: polyArea(wood3.straight.straight), curve: polyArea(wood3.straight.curve) };
+    woodA = wood3 && {
+      rounded: polyArea(wood3.pts),
+      straight: polyArea(wood3.straight.straight),
+      curve: polyArea(wood3.straight.curve),
+      curve2: polyArea(wood3.straight.curve2),
+    };
   const roomsInfo = mine
     .map(r => {
       const info = { ...ROOM_BY_FLOOR[r.floor], floor: r.floor, area: polyArea(r.pts) };
