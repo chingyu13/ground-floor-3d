@@ -111,7 +111,11 @@ function dividerDetail() {
     for (const dx of [-9, 9]) B(g, 1.6, 1.6, 0.3, metalM(), (a + t + c) / 2 + dx, y, f - T - 0.15);
   }
   // around it: the west wall
-  dBoard(g, 35, TVL.H, 14, p, a + 18, 0, f + 0.8 + 7);
+  {
+    const q = B(g, 35, TVL.H, 14, mat('#b9b4a8', { transparent: true, opacity: 0.35, depthWrite: false }), a + 18, 0, f + 0.8 + 7);
+    q.castShadow = false;
+    q.userData.owned = '電視牆高櫃的一角（另一座櫃子，不屬於隔間櫃，見 #tv_wall）';
+  } // neighbour shown as a ghost: it is why the corner box has a fixed front and door 1 hinges on the right
   {
     const w = new THREE.Mesh(new THREE.PlaneGeometry(420, 290), mat('#ece8df', { roughness: 0.9 }));
     w.rotation.y = Math.PI / 2;
