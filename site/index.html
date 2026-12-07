@@ -215,6 +215,23 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 #plans .dd { text-anchor: start; }
 #plans .foot { fill: rgba(194, 65, 45, 0.12); stroke: #c2412d; stroke-width: 1.2; }
 #plans .footx { stroke: #c2412d; stroke-width: 0.5; }
+#plans svg.xray .part, #plans svg.xray .teak, #plans svg.xray .leaf, #plans svg.xray .cyl { fill: none; }
+#plans .outl { fill: #2f6f9f; stroke: #fff; stroke-width: 1; }
+#plans .outn { fill: #2f6f9f; font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.pltext { align-self: stretch; flex: 1 1 100%; font-size: 8pt; line-height: 1.4; text-align: left; overflow: hidden; }
+.pltext.half { flex: 1 1 150mm; max-width: 215mm; }
+.pltext.cols { column-count: 3; column-gap: 9mm; font-size: 8pt; line-height: 1.45; }
+.pltext h3 { font-size: 10pt; margin: 2mm 0 1mm; break-after: avoid; }
+.pltext h4 { font-size: 9.5pt; margin: 2mm 0 0.5mm; }
+.pltext ul, .pltext ol { margin: 0; padding-left: 5mm; }
+.pltext li { margin-bottom: 0.8mm; }
+.pltext p { margin: 0 0 1mm; }
+.pltext small { display: block; color: #555; }
+.pltab { border-collapse: collapse; width: 100%; }
+.pltab th, .pltab td { border: 1px solid #777; padding: 0.6mm 2mm; text-align: center; vertical-align: top; }
+.pltab th { background: #f1efe9; font-weight: 600; white-space: nowrap; }
+.pltab td.l, .pltab tr td:nth-child(n+2) { text-align: left; }
+.pltext .tbd { color: #c2412d; font-weight: 600; }
 #plans .numc { fill: #fff; stroke: #c2412d; stroke-width: 1.2; }
 #plans .num { fill: #c2412d; font-weight: 700; }
 @media print {
@@ -11125,6 +11142,7 @@ function plShapes(m, mode, view = 'front') {
     b.setFromObject(o);
     b.getSize(v);
     if (Math.max(v.x, v.y) < 5) return; // hinges, latches, pins
+    if (view !== 'front') for (let q = o; q; q = q.parent) if (q.userData.stuff) return; // side views: no display items
     const c = o.material.color || new THREE.Color(1, 1, 1),
       teak = c.r > c.g * 1.15 && c.g > c.b * 1.1;
     out.push({ ...pj(b), y0: b.min.y, y1: b.max.y, o, teak, cyl: /Cylinder/.test(o.geometry.type), door: doorOf.get(o) });
@@ -11216,6 +11234,7 @@ function plElevation(m, mode, view = 'front', crop) {
   const xs = [x0, x1],
     ys = [y0, y1],
     inside = (a, b) => !crop || (a >= crop[0] - 1 && b <= crop[1] + 1);
+  if (mode === 'door' && view !== 'front' && !crop) for (const r of sh) if (r.y1 - r.y0 > 60 && r.x1 - r.x0 > 20) xs.push(r.x0, r.x1); // depth steps
   if (mode === 'door') {
     for (const d of m.doors) {
       if (plFacing(d) !== view) continue;
@@ -11319,7 +11338,7 @@ function plFoot(key) {
     if (o.visible && o.userData.state !== 'hidden' && DETAILS[key].match.test(o.userData.name || '')) b.expandByObject(o);
   return b.isEmpty() ? null : b;
 }
-function plPlan(img, keys, crop, scale) {
+function plPlan(img, keys, crop, scale, outs = []) {
   const [x0, x1, z0, z1] = crop || [img.x0, img.x1, img.z0, img.z1];
   let s = `<image href="${img.url}" x="${plR(img.x0)}" y="${plR(img.z0)}" width="${plR(img.x1 - img.x0)}" height="${plR(img.z1 - img.z0)}" class="pimg"/>`;
   keys.forEach(k => {
@@ -11333,10 +11352,30 @@ function plPlan(img, keys, crop, scale) {
     s += `<circle cx="${plR((b.min.x + b.max.x) / 2)}" cy="${plR((b.min.z + b.max.z) / 2)}" r="9" class="numc"/>`;
     s += plText((b.min.x + b.max.x) / 2, (b.min.z + b.max.z) / 2 + 4, n, 'num', 12);
   });
+  outs.forEach(o => {
+    const p = o.position,
+      n = (o.userData.name.match(/插座 (\d)/) || [])[1],
+      dx = p.x < 0 ? 16 : -16;
+    s += `<rect x="${plR(p.x - 5)}" y="${plR(p.z - 6)}" width="10" height="12" class="outl"/>` + plText(p.x + dx, p.z + 6, n, 'outn', 18);
+  });
   const W = x1 - x0,
     H = z1 - z0;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${plR(x0)} ${plR(z0)} ${plR(W)} ${plR(H)}" class="plan" style="width:${plR((W / scale) * 10)}mm;height:${plR((H / scale) * 10)}mm">${s}</svg>`;
 }
+const PL_OUTLETS = [
+  ['1', '東牆，電子鐘旁', '約 210', '不受影響'],
+  ['2', '東牆，插座 6 正對面（有定時器）', '115', '不受影響'],
+  ['3', '西牆', '115', '原位置會被電視牆的柚木展示格蓋住：水電移到電視後面（往南約 1.1 m），圖上畫的是移過去以後的位置'],
+  ['4', '西牆', '115', '會被隔間櫃西端蓋住：待定（建議水電往北移約 30 cm，或隔間櫃背板開孔）'],
+  ['5', '西牆', '115', '不受影響'],
+  ['6', '西牆', '115', '不受影響（電視牆南端外面）'],
+];
+const PL_HOLES = {
+  tool: [
+    '重機器下櫃四扇門上段各一組透氣百葉（位置見門板圖）。',
+    `延長線線孔（選項，簽圖前跟業主確認）：重機器下櫃南端側板離地 ${CORD.y}、離正面約 12；下櫃中立板和北端側板；高櫃南側板靠牆。插座盒和電線業主自備。`,
+  ],
+};
 const PL_NOTES = [
   'D = 深度。固 = 固定層板（鎖死）；活 = 活動層板（層板粒，3.2 cm 一段可調）。抽 H = 抽屜側板高。淨高 = 兩片板之間的空間。',
   '門板圖的虛線：開門方向，尖端那一邊是鉸鏈。灰底是柚木色板件，白底是奶油白櫃體／門片。',
@@ -11351,7 +11390,8 @@ function plSheet(no, total, title, body, scale) {
 }
 function buildPlans() {
   const img = plPlanImage(),
-    sheets = [];
+    sheets = [],
+    models = [];
   const list = PLANS.map((k, i) => {
     const b = plFoot(k);
     return `<li><b>${i + 1}</b> ${esc(DETAILS[k].title)}${b ? `　約 ${plR(Math.max(b.max.x - b.min.x, b.max.z - b.min.z))} × ${plR(Math.min(b.max.x - b.min.x, b.max.z - b.min.z))}` : ''}</li>`;
@@ -11374,18 +11414,74 @@ function buildPlans() {
         crop = j ? [Math.min(...us.map(b => b.x0)) - 1, Math.max(...us.map(b => b.x1)) + 1] : null, // a side view shows only the piece with those doors
         door = plElevation(m, 'door', v, crop),
         inn = plElevation(m, 'in', v, crop),
-        side = j ? '（側面）' : '';
+        side = j ? '（側面）' : '',
+        sec = j ? '' : plElevation(m, 'door', 'right').svg.replace('<svg ', '<svg class="xray" '); // side view, boards drawn see-through
       sheets.push([
+        30,
         `${i + 1}${views.length > 1 ? `-${j + 1}` : ''}　${def.title}${side}`,
         `<figure class="plkey">${key}<figcaption>位置 1/100</figcaption></figure>
        <figure class="plfig">${door.svg}<figcaption>${esc(def.short)}${side}－門板</figcaption></figure>
-       <figure class="plfig">${inn.svg}<figcaption>${esc(def.short)}${side}－內配</figcaption></figure>`,
+       <figure class="plfig">${inn.svg}<figcaption>${esc(def.short)}${side}－內配</figcaption></figure>
+       ${sec ? `<figure class="plfig">${sec}<figcaption>${esc(def.short)}－側視（從右側看，透視）</figcaption></figure>` : ''}`,
       ]);
     });
+    models.push([k, def, m]);
+  });
+  const li = a => a.map(t => `<li>${esc(t)}</li>`).join(''),
+    row = ([k, v, h]) =>
+      `<tr><th>${esc(k)}</th><td>${v ? esc(v) : '<b class="tbd">待定：＿＿＿＿＿＿</b>'}</td><td>${esc(h || '')}</td></tr>`,
+    count = m => {
+      const hinged = m.doors.filter(d => !d.slide && !d.fixed);
+      return [
+        ['門片', `${hinged.length} 扇`],
+        ['抽屜', `${m.doors.filter(d => d.slide).length} 個`],
+        ['鉸鏈', `${m.doors.reduce((n, d) => n + (d.hinges || 0), 0)} 個`],
+        ['反彈器', `${m.doors.reduce((n, d) => n + (d.latches ? d.latches.length : 0), 0)} 個`],
+      ];
+    };
+  // 規格表: what the quote and the signed drawing must name
+  sheets.push([
+    '—',
+    '規格表 1（板材、五金、尺寸和數量）',
+    `<div class="pltext"><h3>共同規格（四座都一樣）</h3><table class="pltab">${COMMON_SPEC.map(row).join('')}</table>
+     <h3>各座尺寸、數量和個別規格</h3><table class="pltab"><tr><th></th>${models.map(([, d], i) => `<th>${i + 1}　${esc(d.short)}</th>`).join('')}</tr>
+     ${[...new Set(models.flatMap(([, d, m]) => (m.facts || d.facts).map(x => x[0])))].map(f => `<tr><th>${esc(f)}</th>${models.map(([, d, m]) => `<td>${esc(((m.facts || d.facts).find(x => x[0] === f) || [])[1] || '—')}</td>`).join('')}</tr>`).join('')}
+     ${[0, 1, 2, 3].map(q => `<tr><th>${count(models[0][2])[q][0]}</th>${models.map(([, , m]) => `<td>${count(m)[q][1]}</td>`).join('')}</tr>`).join('')}
+     </table>
+     </div>`,
+  ]);
+  sheets.push([
+    '—',
+    '規格表 2（各座個別規格、報價單要記載）',
+    `<div class="pltext"><h3>各座個別規格</h3><table class="pltab"><tr><th></th>${models.map(([, d], i) => `<th>${i + 1}　${esc(d.short)}</th>`).join('')}</tr><tr><th>個別規格</th>${models.map(([, d]) => `<td class="l">${(d.spec || []).map(([k, v, h]) => `<p><b>${esc(k)}</b>　${v ? esc(v) : '<b class="tbd">待定</b>'}${h ? `<small>${esc(h)}</small>` : ''}</p>`).join('')}</td>`).join('')}</tr></table>
+     <h3>報價單要記載</h3><ol>${li(QUOTE_NOTES)}</ol></div>`,
+  ]);
+  // 插座和開孔: wall outlets against the cabinets, and every hole the maker has to cut
+  const outs = world.group.children.filter(o => o.userData.outlet && o.visible),
+    holes = /線孔|散熱|插座|穿線|透氣/;
+  sheets.push([
+    '50（平面）',
+    '插座位置和開孔（線孔、散熱孔）',
+    `<figure class="plfig">${plPlan(img, PLANS, null, 50, outs)}<figcaption>藍色方塊＝牆上既有插座（編號見右表）</figcaption></figure>
+     <div class="pltext half"><h3>牆上插座（櫃內沒有插座和開關；移位由水電做，不在系統櫃報價內）</h3>
+     <table class="pltab"><tr><th>#</th><th>位置</th><th>下緣離地</th><th>跟櫃子的關係</th></tr>${PL_OUTLETS.map(r => `<tr>${r.map((c, i) => `<td class="${i === 3 ? 'l' : ''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</table>
+     <h3>櫃子要開的孔</h3>${models.map(([k, d, m], i) => `<h4>${i + 1}　${esc(d.short)}</h4><ul>${li([...new Set([...(PL_HOLES[k] || []), ...m.parts.filter(p => holes.test(p.text)).map(p => `${p.name.split('（')[0]}：${p.text}`), ...[...d.hardware, ...d.notes, ...(m.notes || [])].filter(t => holes.test(t))])].filter((t, q, a) => !a.some((u, r) => r < q && u.endsWith(t)))) || '<li>沒有開孔。</li>'}</ul>`).join('')}
+     <h3>燈</h3><ul><li>LED 燈條不含在系統櫃內：業主自己貼電池式燈條，櫃子不用預留線路和開關。</li></ul></div>`,
+  ]);
+  // 做法和注意: the build notes of every detail page
+  models.forEach(([, d, m], i) => {
+    const hinges = m.doors.reduce((n, x) => n + (x.hinges || 0), 0);
+    sheets.push([
+      '—',
+      `${i + 1}　${d.short}－五金做法和施工注意`,
+      `<div class="pltext cols"><h3>${esc(d.title)}</h3><p>${esc(d.sub)}</p><h3>組成</h3><ul>${m.parts.map(p => `<li><b>${esc(p.name)}</b>（${esc(p.dim)}）　${esc(p.text)}</li>`).join('')}</ul>
+       <h3>${esc(d.how || '五金與做法')}</h3><ul>${li(d.hardware.map(t => (t === 'HINGES' ? `鉸鏈共 ${hinges} 個：門高 100 以下 2 個、160 以下 3 個、更高 4 個。用反彈器的門配反彈器專用的無緩衝鉸鏈，有把手的門用緩衝鉸鏈。` : t)))}</ul>
+       <h3>施工要注意</h3><ul>${li([...(m.notes || []), ...d.notes])}</ul></div>`,
+    ]);
   });
   return (
     html.replace('1 / …', `1 / ${sheets.length + 1}`) +
-    sheets.map(([t, body], i) => plSheet(i + 2, sheets.length + 1, t, body, 30)).join('')
+    sheets.map(([sc, t, body], i) => plSheet(i + 2, sheets.length + 1, t, body, sc)).join('')
   );
 }
 function openPlans() {

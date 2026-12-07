@@ -215,6 +215,23 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 #plans .dd { text-anchor: start; }
 #plans .foot { fill: rgba(194, 65, 45, 0.12); stroke: #c2412d; stroke-width: 1.2; }
 #plans .footx { stroke: #c2412d; stroke-width: 0.5; }
+#plans svg.xray .part, #plans svg.xray .teak, #plans svg.xray .leaf, #plans svg.xray .cyl { fill: none; }
+#plans .outl { fill: #2f6f9f; stroke: #fff; stroke-width: 1; }
+#plans .outn { fill: #2f6f9f; font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.pltext { align-self: stretch; flex: 1 1 100%; font-size: 8pt; line-height: 1.4; text-align: left; overflow: hidden; }
+.pltext.half { flex: 1 1 150mm; max-width: 215mm; }
+.pltext.cols { column-count: 3; column-gap: 9mm; font-size: 8pt; line-height: 1.45; }
+.pltext h3 { font-size: 10pt; margin: 2mm 0 1mm; break-after: avoid; }
+.pltext h4 { font-size: 9.5pt; margin: 2mm 0 0.5mm; }
+.pltext ul, .pltext ol { margin: 0; padding-left: 5mm; }
+.pltext li { margin-bottom: 0.8mm; }
+.pltext p { margin: 0 0 1mm; }
+.pltext small { display: block; color: #555; }
+.pltab { border-collapse: collapse; width: 100%; }
+.pltab th, .pltab td { border: 1px solid #777; padding: 0.6mm 2mm; text-align: center; vertical-align: top; }
+.pltab th { background: #f1efe9; font-weight: 600; white-space: nowrap; }
+.pltab td.l, .pltab tr td:nth-child(n+2) { text-align: left; }
+.pltext .tbd { color: #c2412d; font-weight: 600; }
 #plans .numc { fill: #fff; stroke: #c2412d; stroke-width: 1.2; }
 #plans .num { fill: #c2412d; font-weight: 700; }
 @media print {
