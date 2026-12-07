@@ -2512,7 +2512,7 @@ function d3Divider(g, steps = [3, 2, 1], O) {
       for (let k = 0; k < n; k++) TB(g, bw - 1.1, C - 12, 1.6, oak, r0 + bw * (k + 0.5), 8.5, f - 0.9);
     }
   } // ribbed oak front, opens to the living room
-  TB(g, 1.6, C - 11, D - 1, oak, L / 2 - 0.3, 8, 0);
+  TB(g, 1.6, C - 4, D - 1, oak, L / 2 - 0.3, 1, 0); // end door of the chair bay, to the floor
   if (open) {
     const w = open[1] - open[0],
       m = (open[0] + open[1]) / 2,
@@ -9239,19 +9239,26 @@ function dividerDetail() {
     s5 = s4 + dw; // door seams: every post has a carcass side or partition right under it
 
   // plinth 0..8, recessed 3 on both faces and both ends
-  for (const z of [f - 3 - T / 2, -f + 3 + T / 2])
+  // at the chair bay: the front strip runs on to the end door, the office side has no recess
+  for (const [z, x9] of [
+    [f - 3 - T / 2, end],
+    [-f + 3 + T / 2, s5],
+  ])
     for (const [x0, x1] of [
       [a + 3, s2],
-      [s2, e - 3],
+      [s2, x9],
     ])
       B(g, x1 - x0, 8, T, dark, (x0 + x1) / 2, 0, z);
-  for (const x of [a + 3 + T / 2, c, s2, s4, e - 3 - T / 2]) B(g, T, 8, D - 6 - 2 * T, dark, x, 0, 0);
+  for (const x of [a + 3 + T / 2, c, s2, s4, s5 - T / 2]) B(g, T, 8, D - 6 - 2 * T, dark, x, 0, 0);
   // base 8..77: K1 the closed corner behind the TV cupboard
   dCarcass(g, a, c, 8, yc, zb, zf);
   const K2 = dCarcass(g, c, s2, 8, yc, zb, zf),
     K3 = dCarcass(g, s2, s4, 8, yc, zb, zf),
     K4 = dCarcass(g, s4, s5, 8, yc, zb, zf);
-  for (const y of [8, yc - T]) dBoard(g, end - s5, T, zf - zb, p, (s5 + end) / 2, y, (zb + zf) / 2); // chair bay: bottom and top; its sides are the office back and the fixed front
+  const zc9 = f - 3 - T; // chair bay floor: from the office back to the front plinth strip
+  dBoard(g, end - s5, T, zf - zb, p, (s5 + end) / 2, yc - T, (zb + zf) / 2);
+  dBoard(g, end - s5, T, zc9 - zb, p, (s5 + end) / 2, 0, (zb + zc9) / 2); // chair bay: top, and a bottom on the floor (no plinth inside)
+  dBoard(g, end - s5, 8, T, p, (s5 + end) / 2, 0, -f + T / 2); // office back runs to the floor here
   dPartition(g, K2, s1 - T / 2);
   dPartition(g, K3, s3 + T / 2);
   const bays = [
@@ -9273,9 +9280,9 @@ function dividerDetail() {
     q.position.set(end, 0, 0);
     q.rotation.y = Math.PI / 2;
     g.add(q);
-    const d = dDoor(q, doors, -f + 0.5, f, 8, yc, 0, 'R', '東端側門（摺疊椅）', { part: 'B', latchIn: 8 });
+    const d = dDoor(q, doors, -f + 0.5, f, 1, yc, 0, 'R', '東端側門（摺疊椅）', { part: 'B', latchIn: 8 });
     const w = 2 * f - 0.5 - DT.gap,
-      skin = TB(d.pv, w + 0.1, yc - 8 - DT.gap + 0.1, DR + 0.1, oak, -w / 2, -0.05, DR / 2); // teak face like the old end panel
+      skin = TB(d.pv, w + 0.1, yc - 1 - DT.gap + 0.1, DR + 0.1, oak, -w / 2, -0.05, DR / 2); // teak face like the old end panel
     skin.userData.door = d;
   } // the teak end panel is a door: hinged on the office back panel, the chairs go in from the east end
   // six doors: 1 and 2 hinge on the right
@@ -9396,8 +9403,8 @@ function dividerDetail() {
     const q = new THREE.Group(),
       { cw: w, ch: h, ct, n } = DIV_CHAIR,
       wood = mat('#f1eee6', { roughness: 0.5 }),
-      pitch = (zf - zb) / n;
-    q.position.set(end - 8 - w / 2, 8 + T, zb + pitch * (k + 0.5)); // clear of the hinge plates
+      pitch = (zc9 - zb) / n;
+    q.position.set(end - 8 - w / 2, T, zb + pitch * (k + 0.5)); // clear of the hinge plates
     for (const sx of [-1, 1]) {
       B(q, 3, h, 2.2, wood, sx * (w / 2 - 1.5), 0, ct / 2 - 1.1);
       B(q, 3, h - 16, 2.2, wood, sx * (w / 2 - 4.6), 0, -ct / 2 + 1.1);
@@ -9435,9 +9442,9 @@ function dividerDetail() {
     {
       key: 'B',
       name: '下櫃・檯面下面三格（門 4～6）',
-      dim: `門 ${n1(dw)}／${n1(dw)} × 79，固定板 ${n1(end - s5)} × 79，側門 34.5 × 79`,
+      dim: `門 ${n1(dw)}／${n1(dw)} × 79，固定板 ${n1(end - s5)} × 79，側門 34.5 × 86`,
       box: [s3, 8, -f, e, yc, f],
-      text: `門 4、5 各一片活動層板，內寬約 ${n1(dw - 2.7)}，鉸鏈在左邊。最後一段（${DIV_CHAIR.w} 長）是放摺疊椅的格子（暫定，椅子還沒決定）：從東端開，原本的柚木見光側板改成一扇側門（34.5 × 79，鉸鏈在辦公室那一邊，反彈器）；朝客廳那面是一片固定的直條板，看起來跟其他門一樣，下面的黑色踢腳整排連續。裡面沒有層板，內長 ${n1(end - s5)}、內寬約 ${n1(zf - zb)}、內高約 ${n1(yc - 8 - 2 * T)}；圖上照白色那張畫（摺起來高 ${DIV_CHAIR.ch}、厚 ${DIV_CHAIR.ct}；寬 ${DIV_CHAIR.cw} 是照商品圖估的），並排放 ${DIV_CHAIR.n} 張，每張約佔 ${n1((zf - zb) / DIV_CHAIR.n)}。6 張要 30 cm，內寬只有 ${n1(zf - zb)}，塞不進去。`,
+      text: `門 4、5 各一片活動層板，內寬約 ${n1(dw - 2.7)}，鉸鏈在左邊。最後一段（${DIV_CHAIR.w} 長）是放摺疊椅的格子（暫定，椅子還沒決定）：從東端開，原本的柚木見光側板改成一扇到地的側門（34.5 × 86，鉸鏈在辦公室那一邊，反彈器）。格子裡面不做踢腳，底板直接在地上，內高約 ${n1(yc - 2 * T)}，摺起來 82 以內的椅子都放得下。朝客廳那面是一片固定的直條板，下面的黑色踢腳照樣整排連續（那一段只是一片飾板）；朝辦公室那面的背板在這 ${DIV_CHAIR.w} cm 直接到地、沒有內縮踢腳。內長 ${n1(end - s5)}，內寬上面 ${n1(zf - zb)}、最下面 8 cm 因為前面的踢腳板是 ${n1(zc9 - zb)}。圖上照白色那張畫（摺起來高 ${DIV_CHAIR.ch}、厚 ${DIV_CHAIR.ct}；寬 ${DIV_CHAIR.cw} 是照商品圖估的），並排放 ${DIV_CHAIR.n} 張。`,
     },
     {
       key: 'C',
@@ -9634,7 +9641,7 @@ const DETAILS = {
       '板材：下櫃箱體 18 mm（奶油白），箱體自己的背板 8 mm；朝辦公室那面外面再貼一片 18 mm 奶油白見光背板。門片 18 mm，正面貼柚木直條（約 1.9 寬 × 1.2 厚、間隔 1.1），連直條共 3 cm 厚。',
       '書架用柚木色 25 mm 厚板，深 35。立板和層板用三合一＋木榫鎖死；立板底部從下櫃頂板下面往上鎖長螺絲，穿過檯面鎖進立板。',
       'HINGES',
-      '門沒有把手，用反彈器。門 1～5 每扇約 38～41 寬 × 79 高，連直條約 6 公斤，各 2 個鉸鏈；東端側門 34.5 × 79，柚木面、沒有直條，2 個鉸鏈，要用厚門專用的鉸鏈（門厚 3 cm）。門 2 和門 3 用 90° 的鉸鏈。',
+      '門沒有把手，用反彈器。門 1～5 每扇約 38～41 寬 × 79 高，連直條約 6 公斤，各 2 個鉸鏈；東端側門 34.5 × 86（到地），柚木面、沒有直條，2 個鉸鏈，要用厚門專用的鉸鏈（門厚 3 cm）。門 2 和門 3 用 90° 的鉸鏈。',
       '下櫃每格一片活動層板，用層板粒，3.2 cm 一段可調。',
       '檯面：柚木 3 cm 厚、36 深，分兩片（154.3 和 130.3），接縫底下用檯面連接螺栓拉緊。跟電視牆懸空矮櫃的檯面用同一種料。',
       '底座：8 cm 高黑色內縮踢腳，做成框架（長料分兩段）或用調整腳加踢腳板，地面不平靠這裡調水平。',
@@ -9646,7 +9653,7 @@ const DETAILS = {
       '檯面想要整片沒有接縫的話，要改用 300 長的柚木實木拼板（集成材）整片做：顏色和木紋跟系統板的柚木色會有一點差，價錢也比較高。要屋主決定；現在畫的是兩片。',
       '書架的重量怎麼往下傳：5 支立板都站在檯面上，每一支的正下方都有下櫃的側板或中立板，一路到踢腳框和地板。下櫃的隔間位置是照立板排的，所以 6 扇門的寬度不完全一樣（41.2／38.1／38.1／43／43／43）。',
       '防傾倒：書架 222 高、只有 35 深，兩面開放沒有背板。往客廳或辦公室倒的方向，靠西端鎖牆和鎖電視牆高櫃；左右搖晃的方向，靠轉角格那片 18 mm 背板和鎖死的層板。所以電視牆高櫃要先裝好、鎖牆，再裝隔間櫃。離牆最遠的那一階（156 高）只靠層板和檯面連回去，用力推會有一點晃：不要讓小孩攀爬，也請廠商確認立板和檯面之間要不要加隱藏鐵件。',
-      '摺疊椅那格是暫定的：椅子還沒決定。現在照白色那張畫（摺起來高 72、厚 5；寬約 41 是照商品圖估的），並排放 5 張，從東端的側門拿。6 張要 30 cm，內寬只有 30.2，沒有餘量；要放 6 張得把朝客廳的固定板做薄（例如 9 mm 板貼直條，多約 0.9 cm），或第 6 張放別的地方。格子內長 53、內寬 30.2、內高 75.4：高度只比椅子多約 3 cm，買定之後要量實際的高、寬和厚再下單。摺起來 90 以上的椅子直放不進去。東端到東牆約 100 cm，側門（34.5 寬）打開和抽椅子都要用到這塊地方，不能放東西。這一格東端沒有側板，靠朝客廳的固定板、朝辦公室的背板、上下兩片板和隔壁箱體鎖在一起；側門的鉸鏈鎖在辦公室那面的 18 mm 背板上。',
+      '摺疊椅那格是暫定的：椅子還沒決定。這一格裡面不做踢腳、底板直接在地上（底下墊片調水平），側門到地，內高 83.4：摺起來 82 以內的椅子都放得下，90 以上的還是不行。現在照白色那張畫（摺起來高 72、厚 5；寬約 41 是照商品圖估的），並排放 5 張，從東端的側門拿。內長 53；內寬上面 30.2，最下面 8 cm 因為朝客廳那片黑色踢腳板只有 28.4，所以還是 5 張。朝客廳的黑色踢腳整排連續；朝辦公室那面的背板在這 53 cm 直接到地。東端到東牆約 100 cm，側門（34.5 寬）打開和抽椅子都要用到這塊地方，不能放東西。這一格東端沒有側板，靠朝客廳的固定板、朝辦公室的背板、上下兩片板和隔壁箱體鎖在一起；側門的鉸鏈鎖在辦公室那面的 18 mm 背板上。',
       '櫃尾（東端）沒有靠牆，只有 90 高，靠西端的固定和整座的重量站著。擔心被撞歪的話，可以在踢腳框裡面用 2 個 L 形鐵片鎖地板，但要在地板上鑽孔：要屋主決定。',
       '門打開會伸出正面約 39 cm。全屋頁上門前面是空的：地毯離正面 75 cm，三人座沙發在櫃尾的東邊。門 1 緊靠電視牆高櫃（高櫃比櫃面凸出 82.5），所以鉸鏈一定要在右邊。',
       '門連直條 3 cm 厚，比一般門厚：門 2 和門 3 的鉸鏈在同一條門縫的兩邊，兩扇都開超過 90° 會互相碰到，這兩扇用 90° 鉸鏈（這頁就是畫開到 90°）。其他門鉸鏈那一邊最靠邊的一條直條要內縮一點，或把門縫加大到約 0.5 cm，請廠商裝好鉸鏈實際試開，確定開門不會磨到隔壁那扇。',

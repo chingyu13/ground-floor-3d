@@ -237,7 +237,7 @@ function d3Divider(g, steps = [3, 2, 1], O) {
       for (let k = 0; k < n; k++) TB(g, bw - 1.1, C - 12, 1.6, oak, r0 + bw * (k + 0.5), 8.5, f - 0.9);
     }
   } // ribbed oak front, opens to the living room
-  TB(g, 1.6, C - 11, D - 1, oak, L / 2 - 0.3, 8, 0);
+  TB(g, 1.6, C - 4, D - 1, oak, L / 2 - 0.3, 1, 0); // end door of the chair bay, to the floor
   if (open) {
     const w = open[1] - open[0],
       m = (open[0] + open[1]) / 2,

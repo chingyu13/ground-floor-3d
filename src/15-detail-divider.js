@@ -35,19 +35,26 @@ function dividerDetail() {
     s5 = s4 + dw; // door seams: every post has a carcass side or partition right under it
 
   // plinth 0..8, recessed 3 on both faces and both ends
-  for (const z of [f - 3 - T / 2, -f + 3 + T / 2])
+  // at the chair bay: the front strip runs on to the end door, the office side has no recess
+  for (const [z, x9] of [
+    [f - 3 - T / 2, end],
+    [-f + 3 + T / 2, s5],
+  ])
     for (const [x0, x1] of [
       [a + 3, s2],
-      [s2, e - 3],
+      [s2, x9],
     ])
       B(g, x1 - x0, 8, T, dark, (x0 + x1) / 2, 0, z);
-  for (const x of [a + 3 + T / 2, c, s2, s4, e - 3 - T / 2]) B(g, T, 8, D - 6 - 2 * T, dark, x, 0, 0);
+  for (const x of [a + 3 + T / 2, c, s2, s4, s5 - T / 2]) B(g, T, 8, D - 6 - 2 * T, dark, x, 0, 0);
   // base 8..77: K1 the closed corner behind the TV cupboard
   dCarcass(g, a, c, 8, yc, zb, zf);
   const K2 = dCarcass(g, c, s2, 8, yc, zb, zf),
     K3 = dCarcass(g, s2, s4, 8, yc, zb, zf),
     K4 = dCarcass(g, s4, s5, 8, yc, zb, zf);
-  for (const y of [8, yc - T]) dBoard(g, end - s5, T, zf - zb, p, (s5 + end) / 2, y, (zb + zf) / 2); // chair bay: bottom and top; its sides are the office back and the fixed front
+  const zc9 = f - 3 - T; // chair bay floor: from the office back to the front plinth strip
+  dBoard(g, end - s5, T, zf - zb, p, (s5 + end) / 2, yc - T, (zb + zf) / 2);
+  dBoard(g, end - s5, T, zc9 - zb, p, (s5 + end) / 2, 0, (zb + zc9) / 2); // chair bay: top, and a bottom on the floor (no plinth inside)
+  dBoard(g, end - s5, 8, T, p, (s5 + end) / 2, 0, -f + T / 2); // office back runs to the floor here
   dPartition(g, K2, s1 - T / 2);
   dPartition(g, K3, s3 + T / 2);
   const bays = [
@@ -69,9 +76,9 @@ function dividerDetail() {
     q.position.set(end, 0, 0);
     q.rotation.y = Math.PI / 2;
     g.add(q);
-    const d = dDoor(q, doors, -f + 0.5, f, 8, yc, 0, 'R', '東端側門（摺疊椅）', { part: 'B', latchIn: 8 });
+    const d = dDoor(q, doors, -f + 0.5, f, 1, yc, 0, 'R', '東端側門（摺疊椅）', { part: 'B', latchIn: 8 });
     const w = 2 * f - 0.5 - DT.gap,
-      skin = TB(d.pv, w + 0.1, yc - 8 - DT.gap + 0.1, DR + 0.1, oak, -w / 2, -0.05, DR / 2); // teak face like the old end panel
+      skin = TB(d.pv, w + 0.1, yc - 1 - DT.gap + 0.1, DR + 0.1, oak, -w / 2, -0.05, DR / 2); // teak face like the old end panel
     skin.userData.door = d;
   } // the teak end panel is a door: hinged on the office back panel, the chairs go in from the east end
   // six doors: 1 and 2 hinge on the right
@@ -192,8 +199,8 @@ function dividerDetail() {
     const q = new THREE.Group(),
       { cw: w, ch: h, ct, n } = DIV_CHAIR,
       wood = mat('#f1eee6', { roughness: 0.5 }),
-      pitch = (zf - zb) / n;
-    q.position.set(end - 8 - w / 2, 8 + T, zb + pitch * (k + 0.5)); // clear of the hinge plates
+      pitch = (zc9 - zb) / n;
+    q.position.set(end - 8 - w / 2, T, zb + pitch * (k + 0.5)); // clear of the hinge plates
     for (const sx of [-1, 1]) {
       B(q, 3, h, 2.2, wood, sx * (w / 2 - 1.5), 0, ct / 2 - 1.1);
       B(q, 3, h - 16, 2.2, wood, sx * (w / 2 - 4.6), 0, -ct / 2 + 1.1);
@@ -231,9 +238,9 @@ function dividerDetail() {
     {
       key: 'B',
       name: '下櫃・檯面下面三格（門 4～6）',
-      dim: `門 ${n1(dw)}／${n1(dw)} × 79，固定板 ${n1(end - s5)} × 79，側門 34.5 × 79`,
+      dim: `門 ${n1(dw)}／${n1(dw)} × 79，固定板 ${n1(end - s5)} × 79，側門 34.5 × 86`,
       box: [s3, 8, -f, e, yc, f],
-      text: `門 4、5 各一片活動層板，內寬約 ${n1(dw - 2.7)}，鉸鏈在左邊。最後一段（${DIV_CHAIR.w} 長）是放摺疊椅的格子（暫定，椅子還沒決定）：從東端開，原本的柚木見光側板改成一扇側門（34.5 × 79，鉸鏈在辦公室那一邊，反彈器）；朝客廳那面是一片固定的直條板，看起來跟其他門一樣，下面的黑色踢腳整排連續。裡面沒有層板，內長 ${n1(end - s5)}、內寬約 ${n1(zf - zb)}、內高約 ${n1(yc - 8 - 2 * T)}；圖上照白色那張畫（摺起來高 ${DIV_CHAIR.ch}、厚 ${DIV_CHAIR.ct}；寬 ${DIV_CHAIR.cw} 是照商品圖估的），並排放 ${DIV_CHAIR.n} 張，每張約佔 ${n1((zf - zb) / DIV_CHAIR.n)}。6 張要 30 cm，內寬只有 ${n1(zf - zb)}，塞不進去。`,
+      text: `門 4、5 各一片活動層板，內寬約 ${n1(dw - 2.7)}，鉸鏈在左邊。最後一段（${DIV_CHAIR.w} 長）是放摺疊椅的格子（暫定，椅子還沒決定）：從東端開，原本的柚木見光側板改成一扇到地的側門（34.5 × 86，鉸鏈在辦公室那一邊，反彈器）。格子裡面不做踢腳，底板直接在地上，內高約 ${n1(yc - 2 * T)}，摺起來 82 以內的椅子都放得下。朝客廳那面是一片固定的直條板，下面的黑色踢腳照樣整排連續（那一段只是一片飾板）；朝辦公室那面的背板在這 ${DIV_CHAIR.w} cm 直接到地、沒有內縮踢腳。內長 ${n1(end - s5)}，內寬上面 ${n1(zf - zb)}、最下面 8 cm 因為前面的踢腳板是 ${n1(zc9 - zb)}。圖上照白色那張畫（摺起來高 ${DIV_CHAIR.ch}、厚 ${DIV_CHAIR.ct}；寬 ${DIV_CHAIR.cw} 是照商品圖估的），並排放 ${DIV_CHAIR.n} 張。`,
     },
     {
       key: 'C',
