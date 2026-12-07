@@ -1309,11 +1309,11 @@ function buildVersion(v) {
     pm(
       at(
         '鋼琴（辦公室西牆）',
-        '155 × 66 × 131 cm（實測）・背靠西牆・在辦公櫃和辦公桌中間・不彈，留著',
+        '155 × 66 × 131 cm（實測）・背靠西牆・南端靠隔間櫃，北邊是影印機・琴椅推到北段・不彈，留著',
         -161,
-        -221,
+        -148,
         Math.PI / 2,
-        d3PianoPlain,
+        b => d3PianoPlain(b, 33),
       ),
       ['study'],
     ).userData.piano = 'study';
@@ -1428,11 +1428,11 @@ function buildVersion(v) {
       if (/^(升降桌|辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name || '')) {
         c.position.z -= 3;
         if (/^(辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name) && c.position.x > -70 && !c.userData.pm)
-          c.userData.pianoDx = { east: -10, study: 46, back: 24 };
+          c.userData.pianoDx = { east: -10, study: 58, back: 24 };
         if (c.position.x < -70 && !c.userData.pm && /^(升降桌（白色）|辦公椅|電腦螢幕|活動抽屜櫃)$/.test(c.userData.name)) {
-          c.userData.pianoDx = { study: 56 };
+          c.userData.pianoDx = { study: 68 };
           pm(c, ['screen', 'wall', 'no', 'lsofa', 'wsofa', 'divider', 'east', 'study', 'front']);
-        } // the west desk: 50 east of the piano (D), turned to the west wall (E)
+        } // the west desk: just clear of the piano (D), turned to the west wall (E)
       } // the divider is 35 deep; mom's things follow her 140 desk
     pm(
       g.children.find(c => c.userData.name === '升降桌（白色・媽媽的位置，斜對大門）'),
@@ -1441,10 +1441,14 @@ function buildVersion(v) {
     pm(
       g.children.find(c => c.userData.name === '升降桌（白色・媽媽的位置，140 cm）'),
       ['east', 'study', 'back'],
-    ).userData.pianoDx = { study: 56, back: 34 };
+    ).userData.pianoDx = { study: 68, back: 34 };
+    {
+      const o = g.children.find(c => c.userData.name === '多功能影印機');
+      if (o) Object.assign(o.userData, { pianoDx: { study: -177 }, pianoDz: { study: 35 }, pianoRy: { study: Math.PI / 2 } });
+    } // D: against the west wall north of the piano, trays facing east
     {
       const o = g.children.find(c => c.userData.name === '心經書法');
-      if (o) pm(o, ['study', 'back']).userData.pianoDz = { study: -36.5, back: -43.5 };
+      if (o) pm(o, ['study', 'back']).userData.pianoDz = { study: 36.5, back: -43.5 };
     } // over the piano (D) or the west-wall desk (E)
     for (const c of g.children) {
       if (/^系統櫃・隔間（/.test(c.userData.name || ''))

@@ -433,6 +433,8 @@ function syncPiano() {
         x = o.userData.pianoDx;
       if (z) o.position.z += (z[m] || 0) - (z[was] || 0);
       if (x) o.position.x += (x[m] || 0) - (x[was] || 0);
+      const r = o.userData.pianoRy;
+      if (r) o.rotation.y += (r[m] || 0) - (r[was] || 0);
     }
   }
   for (const b of document.querySelectorAll('[data-piano]')) b.setAttribute('aria-pressed', b.dataset.piano === m);

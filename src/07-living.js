@@ -1,10 +1,10 @@
-function d3PianoPlain(g) {
-  // the family's upright with its white lace cover
+function d3PianoPlain(g, bx = 0) {
+  // the family's upright with its white lace cover; bx slides the bench along the keys
   lacePiano(g, 155, 66, 131); // measured 2026-12-07
   const ink = D3.ink();
-  B(g, 76, 5, 34, ink, 0, 41, 26.5, 1);
-  B(g, 74, 5, 32, D3.linen(), 0, 46, 26.5, 2);
-  for (const a of [-1, 1]) for (const b of [-1, 1]) B(g, 4, 41, 4, ink, a * 34, 0, 26.5 + b * 13);
+  B(g, 76, 5, 34, ink, bx, 41, 26.5, 1);
+  B(g, 74, 5, 32, D3.linen(), bx, 46, 26.5, 2);
+  for (const a of [-1, 1]) for (const b of [-1, 1]) B(g, 4, 41, 4, ink, bx + a * 34, 0, 26.5 + b * 13);
 }
 function d3PianoBack(g) {
   // free-standing: its raw back faces the entrance
