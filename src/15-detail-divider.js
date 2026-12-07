@@ -188,21 +188,22 @@ function dividerDetail() {
     stuff.add(q);
   }
   Cyl(stuff, 11, 6, 6, mat('#8a9680', { roughness: 0.4 }), 40, C, 0, 24);
-  for (let k = 0; k < 2; k++) {
+  for (let k = 0; k < DIV_CHAIR.n; k++) {
     const q = new THREE.Group(),
-      { cw: w, ch: h } = DIV_CHAIR,
-      wood = mat('#d9b98a', { roughness: 0.6 });
-    q.position.set((s5 + end) / 2, 8 + T, (zb + zf) / 2 - 6.5 + k * 13);
-    for (const s of [-1, 1]) {
-      B(q, 3, h, 2.2, wood, s * (w / 2 - 1.5), 0, 1.6);
-      B(q, 3, h - 14, 2.2, wood, s * (w / 2 - 5), 0, -1.6);
+      { cw: w, ch: h, ct, n } = DIV_CHAIR,
+      wood = mat('#f1eee6', { roughness: 0.5 }),
+      pitch = (zf - zb) / n;
+    q.position.set(end - 8 - w / 2, 8 + T, zb + pitch * (k + 0.5)); // clear of the hinge plates
+    for (const sx of [-1, 1]) {
+      B(q, 3, h, 2.2, wood, sx * (w / 2 - 1.5), 0, ct / 2 - 1.1);
+      B(q, 3, h - 16, 2.2, wood, sx * (w / 2 - 4.6), 0, -ct / 2 + 1.1);
     }
-    B(q, w - 6, 8, 2, wood, 0, h - 10, 1.6);
-    B(q, w - 12, 36, 3.5, '#ece8df', 0, 22, -0.4, 1);
-    for (const y of [8, 30]) B(q, w - 12, 3, 2, wood, 0, y, -2.6 + (y > 20 ? 4.2 : 0));
-    q.userData.owned = '摺疊椅（暫定：摺起來高 72，寬和厚是假設）';
+    B(q, w - 6, 9, 2, wood, 0, h - 10, ct / 2 - 1.1);
+    B(q, w - 13, 34, 3, '#ece2cf', 0, 22, -0.5, 0.8);
+    B(q, w - 12, 3, 2, wood, 0, 8, -ct / 2 + 1.1);
+    q.userData.owned = `摺疊椅（暫定：摺起來高 ${h}、厚 ${ct}；寬 ${w} 是照圖估的）`;
     stuff.add(q);
-  } // two folded chairs, front to back
+  } // folded chairs standing side by side, pulled out through the end door
   // what goes inside the base
   bays.forEach(([x0, x1, inn], i) => {
     const m = (x0 + x1) / 2,
@@ -232,7 +233,7 @@ function dividerDetail() {
       name: '下櫃・檯面下面三格（門 4～6）',
       dim: `門 ${n1(dw)}／${n1(dw)} × 79，固定板 ${n1(end - s5)} × 79，側門 34.5 × 79`,
       box: [s3, 8, -f, e, yc, f],
-      text: `門 4、5 各一片活動層板，內寬約 ${n1(dw - 2.7)}，鉸鏈在左邊。最後一段（${DIV_CHAIR.w} 長）是放摺疊椅的格子（暫定，椅子還沒決定）：從東端開，原本的柚木見光側板改成一扇側門（34.5 × 79，鉸鏈在辦公室那一邊，反彈器）；朝客廳那面是一片固定的直條板，看起來跟其他門一樣，下面的黑色踢腳整排連續。裡面沒有層板，內長 ${n1(end - s5)}、內寬約 ${n1(zf - zb)}、內高約 ${n1(yc - 8 - 2 * T)}；圖上照摺起來高 ${DIV_CHAIR.ch} 的那張畫，寬 ${DIV_CHAIR.cw}、厚 ${DIV_CHAIR.ct} 是假設的，並排放兩張。`,
+      text: `門 4、5 各一片活動層板，內寬約 ${n1(dw - 2.7)}，鉸鏈在左邊。最後一段（${DIV_CHAIR.w} 長）是放摺疊椅的格子（暫定，椅子還沒決定）：從東端開，原本的柚木見光側板改成一扇側門（34.5 × 79，鉸鏈在辦公室那一邊，反彈器）；朝客廳那面是一片固定的直條板，看起來跟其他門一樣，下面的黑色踢腳整排連續。裡面沒有層板，內長 ${n1(end - s5)}、內寬約 ${n1(zf - zb)}、內高約 ${n1(yc - 8 - 2 * T)}；圖上照白色那張畫（摺起來高 ${DIV_CHAIR.ch}、厚 ${DIV_CHAIR.ct}；寬 ${DIV_CHAIR.cw} 是照商品圖估的），並排放 ${DIV_CHAIR.n} 張，每張約佔 ${n1((zf - zb) / DIV_CHAIR.n)}。6 張要 30 cm，內寬只有 ${n1(zf - zb)}，塞不進去。`,
     },
     {
       key: 'C',

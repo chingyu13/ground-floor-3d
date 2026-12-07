@@ -191,7 +191,7 @@ function d3TvWall(g, k = 'orig') {
   }
 }
 // Divider between office and living room
-const DIV_CHAIR = { w: 53, cw: 46, ch: 72, ct: 12 }; // end bay for folding chairs: length; assumed chair width, folded height and thickness
+const DIV_CHAIR = { w: 53, cw: 41, ch: 72, ct: 5, n: 5 }; // end bay for folding chairs: length; assumed chair width, folded height and thickness
 function d3Divider(g, steps = [3, 2, 1], O) {
   const D = (O && O.deep) || 35;
   {
