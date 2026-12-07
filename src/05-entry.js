@@ -179,34 +179,24 @@ function d3Entry(g, NI = COAT.NI) {
   TB(g, L, 4, d, oak, c, h0, z); // the low cupboard runs from the wardrobe's side to the end
   // the bench doors are drawn with the wardrobe doors
   const bays = [
-    [t + 0.2, cl - 0.9, 19],
-    [cl + 0.9, b - 1.8, null],
-  ]; // a short bench is one bay // shown
-  for (const [x0, x1, sh] of bays) {
-    if (sh) {
-      const cx = (x0 + x1) / 2,
-        sw = x1 - x0 - 3.6;
-      B(g, sw + 3.2, 1.8, d - 8, p, cx, sh - 0.6, z - 1.5).userData.floorLine = NOT_C3; // loose board shelf on pins
-      const sc = ['#efece4', '#2d2b2a', '#7a4a2e', '#5f6f7a', '#b5674a', '#8a9680'];
-      for (const [y, r] of [
-        [0, 0],
-        [sh + 1.2, 1],
-      ])
-        for (let k = 0; k < 3; k++)
-          for (const zz of [back + 16, f - 18]) {
-            const col = sc[(k * 2 + r + (zz > 0 ? 1 : 0)) % 6];
-            for (const s2 of [-1, 1]) {
-              const sb = B(g, 8.5, 9, 26, col, x0 + 13 + k * 21 + s2 * 4.6, y, zz, 2.5);
-              if (!k) sb.userData.floorLine = NOT_C3;
-            }
-          }
-    } else {
-      const cx = (x0 + x1) / 2;
-      B(g, 32, 22, 26, mat('#a8452f', { roughness: 0.45 }), cx - 6, 0, z - 8, 1.5);
-      B(g, 22, 2, 4, D3.ink(), cx - 6, 22, z - 8); // metal toolbox, paint can
-      Cyl(g, 8, 8, 15, mat('#c9cdd1', { roughness: 0.35, metalness: 0.3 }), cx + 15, 0, z + 14, 22);
-    }
-  }
+    [t + 0.2, cl - 0.9],
+    [cl + 0.9, b - 1.8],
+  ]; // two boxes, each with a bottom at 3 and one loose shelf
+  const sc = ['#efece4', '#2d2b2a', '#7a4a2e', '#5f6f7a', '#b5674a', '#8a9680'];
+  bays.forEach(([x0, x1], i) => {
+    const cx = (x0 + x1) / 2,
+      tag = o => (i ? o : (o.userData.floorLine = NOT_C3));
+    tag(B(g, x1 - x0, 1.8, d - 4, p, cx, 3, z - 1)); // bottom
+    tag(B(g, x1 - x0 - 0.4, 1.8, d - 8, p, cx, 20.4, z - 1.5)); // loose board shelf on pins
+    for (const [y, r] of [
+      [4.8, 0],
+      [22.2, 1],
+    ])
+      for (let k = 0; k < 3; k++)
+        for (const zz of [back + 16, f - 18])
+          for (const s2 of [-1, 1])
+            tag(B(g, 8.5, 9, 26, sc[(k * 2 + r + i + (zz > 0 ? 1 : 0)) % 6], x0 + 13 + k * 21 + s2 * 4.6, y, zz, 2.5));
+  });
   {
     // 'curve3': no door under the helmet cell, the wardrobe's open teak shoe tiers run on into it
     const oc = new THREE.Group(),
@@ -217,7 +207,14 @@ function d3Entry(g, NI = COAT.NI) {
     B(oc, 1.8, h0, d - 1.8, p, tb - 0.9, 0, z - 0.9); // partition on the floor line
     B(oc, x1 - x0, 3, D - 6, D3.dark(), cx, 0, -3);
     for (const y of [3, 21.6]) TB(oc, x1 - x0, 1.8, D - 4.7, oak, cx, y, 0.15);
-    B(oc, cl - 0.9 - tb - 0.4, 1.8, d - 8, p, (tb + cl - 0.9) / 2, 18.4, z - 1.5); // the remaining door's shelf
+    const xr = (tb + cl - 0.9) / 2;
+    B(oc, cl - 0.9 - tb, 1.8, d - 4, p, xr, 3, z - 1); // the remaining door's bottom and shelf
+    B(oc, cl - 0.9 - tb - 0.4, 1.8, d - 8, p, xr, 20.4, z - 1.5);
+    for (const [y, c1] of [
+      [4.8, '#5f6f7a'],
+      [22.2, '#efece4'],
+    ])
+      for (const zz of [back + 16, f - 18]) for (const s2 of [-1, 1]) B(oc, 8.5, 9, 26, c1, xr + s2 * 4.6, y, zz, 2.5);
     for (const [y, c1] of [
       [4.8, '#2d2b2a'],
       [23.4, '#b5674a'],
