@@ -75,7 +75,7 @@ function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
   pv.position.set(hx, y0 + gap / 2, zf);
   g.add(pv);
   const leaf = B(pv, w, h, DR, D3.paint(), (s * w) / 2, 0, DR / 2, 0.2);
-  const n = h > 160 ? 4 : h > 100 ? 3 : 2,
+  const n = opt.hinges || (h > 160 ? 4 : h > 100 ? 3 : 2),
     ys = Array.from({ length: n }, (_, i) => 9 + (i * (h - 18)) / (n - 1));
   for (const y of ys) {
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 0.5, 18), metalM());

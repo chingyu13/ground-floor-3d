@@ -30,7 +30,7 @@ function dividerDetail() {
     s2 = pc(1),
     s3 = pc(2) - T / 2,
     end = e - T,
-    dw = (end - s3) / 3,
+    dw = (end - s3 - DIV_CHAIR.w) / 2,
     s4 = s3 + dw,
     s5 = s4 + dw; // door seams: every post has a carcass side or partition right under it
 
@@ -38,25 +38,24 @@ function dividerDetail() {
   for (const z of [f - 3 - T / 2, -f + 3 + T / 2])
     for (const [x0, x1] of [
       [a + 3, s2],
-      [s2, e - 3],
+      [s2, s5],
     ])
       B(g, x1 - x0, 8, T, dark, (x0 + x1) / 2, 0, z);
-  for (const x of [a + 3 + T / 2, c, s2, s4, e - 3 - T / 2]) B(g, T, 8, D - 6 - 2 * T, dark, x, 0, 0);
+  for (const x of [a + 3 + T / 2, c, s2, s4, s5 - T / 2]) B(g, T, 8, D - 6 - 2 * T, dark, x, 0, 0);
   // base 8..77: K1 the closed corner behind the TV cupboard
   dCarcass(g, a, c, 8, yc, zb, zf);
   const K2 = dCarcass(g, c, s2, 8, yc, zb, zf),
     K3 = dCarcass(g, s2, s4, 8, yc, zb, zf),
-    K4 = dCarcass(g, s4, end, 8, yc, zb, zf);
+    K4 = dCarcass(g, s4, s5, 8, yc, zb, zf),
+    K5 = dCarcass(g, s5, end, 0, yc, zb, zf); // chair bay: stands on the floor, no plinth, no shelf
   dPartition(g, K2, s1 - T / 2);
   dPartition(g, K3, s3 + T / 2);
-  dPartition(g, K4, s5 + T / 2);
   const bays = [
     [K2.x0, s1 - T, K2],
     [s1, K2.x1, K2],
     [K3.x0, s3, K3],
     [s3 + T, K3.x1, K3],
-    [K4.x0, s5, K4],
-    [s5 + T, K4.x1, K4],
+    [K4.x0, K4.x1, K4],
   ];
   for (const [x0, x1, inn] of bays) dShelf(g, inn, 47, false, x0, x1);
   dBoard(g, c - a, yc - 8, T, p, (a + c) / 2, 8, zf + T / 2); // fixed front of the corner box
@@ -65,7 +64,8 @@ function dividerDetail() {
     [s2, end],
   ])
     dBoard(g, x1 - x0, yc - 8, T, p, (x0 + x1) / 2, 8, -f + T / 2); // finished back toward the office, two pieces
-  TB(g, T, yc - 8, D - 1, oak, e - T / 2, 8, 0); // teak end panel
+  dBoard(g, end - s5, 8, T, p, (s5 + end) / 2, 0, -f + T / 2); // back of the chair bay below the plinth line
+  TB(g, T, yc, D - 1, oak, e - T / 2, 0, 0); // teak end panel, to the floor
   // six doors: 1 and 2 hinge on the right
   const gapM = D3.gap();
   [
@@ -76,12 +76,14 @@ function dividerDetail() {
     [s4, s5, 'L'],
     [s5, end, 'L'],
   ].forEach(([x0, x1, sd], i) => {
-    const d = dDoor(g, doors, x0, x1, 8, yc, zf, sd, `下櫃門 ${i + 1}`, {
-      part: i < 3 ? 'A' : 'B',
-      max: i === 1 || i === 2 ? Math.PI / 2 : undefined,
-    });
+    const y0 = i === 5 ? 1 : 8,
+      d = dDoor(g, doors, x0, x1, y0, yc, zf, sd, `下櫃門 ${i + 1}`, {
+        part: i < 3 ? 'A' : 'B',
+        max: i === 1 || i === 2 ? Math.PI / 2 : undefined,
+        hinges: i === 5 ? 3 : 0,
+      });
     const w = x1 - x0 - DT.gap,
-      h = yc - 8 - DT.gap,
+      h = yc - y0 - DT.gap,
       n = Math.round(w / 3),
       bw = w / n;
     B(d.pv, w, h, 0.15, gapM, (d.s * w) / 2, 0, DR + 0.075);
@@ -172,6 +174,21 @@ function dividerDetail() {
     stuff.add(q);
   }
   Cyl(stuff, 11, 6, 6, mat('#8a9680', { roughness: 0.4 }), 40, C, 0, 24);
+  for (let k = 0; k < 2; k++) {
+    const q = new THREE.Group(),
+      { cw: w, ch: h } = DIV_CHAIR,
+      wood = mat('#d9b98a', { roughness: 0.6 });
+    q.position.set((s5 + end) / 2, T, zb + 7 + k * 13);
+    for (const s of [-1, 1]) {
+      B(q, 3, h, 2.2, wood, s * (w / 2 - 1.5), 0, 1.6);
+      B(q, 3, h - 14, 2.2, wood, s * (w / 2 - 5), 0, -1.6);
+    }
+    B(q, w - 6, 8, 2, wood, 0, h - 10, 1.6);
+    B(q, w - 12, 36, 3.5, '#ece8df', 0, 22, -0.4, 1);
+    for (const y of [8, 30]) B(q, w - 12, 3, 2, wood, 0, y, -2.6 + (y > 20 ? 4.2 : 0));
+    q.userData.owned = '摺疊椅（暫定：摺起來高 72，寬和厚是假設）';
+    stuff.add(q);
+  } // two folded chairs, front to back
   // what goes inside the base
   bays.forEach(([x0, x1, inn], i) => {
     const m = (x0 + x1) / 2,
@@ -199,9 +216,9 @@ function dividerDetail() {
     {
       key: 'B',
       name: '下櫃・檯面下面三格（門 4～6）',
-      dim: `門 ${n1(dw)} × 79 三扇`,
+      dim: `門 ${n1(dw)}／${n1(dw)} × 79，門 6 ${n1(end - s5)} × 86`,
       box: [s3, 8, -f, e, yc, f],
-      text: '三扇等寬，鉸鏈都在左邊。每格一片活動層板，內寬 39～41。最東端是一片柚木見光側板（18 mm），從沙發那邊看到的就是這片。',
+      text: `門 4、5 各一片活動層板，內寬約 ${n1(dw - 2.7)}。門 6 是放摺疊椅的格子（暫定，椅子還沒決定）：寬 ${DIV_CHAIR.w}、不做踢腳、箱體和門直接到地，裡面沒有層板，內寬約 ${n1(end - s5 - 2 * T)}、內深 29、內高約 ${n1(yc - 2 * T)}；圖上照摺起來高 ${DIV_CHAIR.ch} 的那張畫，寬 ${DIV_CHAIR.cw}、厚 ${DIV_CHAIR.ct} 是假設的，前後放兩張。鉸鏈都在左邊。最東端是一片柚木見光側板（18 mm），這片也到地。`,
     },
     {
       key: 'C',
