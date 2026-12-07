@@ -49,8 +49,7 @@ function dividerDetail() {
   // base 8..77: K1 the closed corner behind the TV cupboard
   dCarcass(g, a, c, 8, yc, zb, zf);
   const K2 = dCarcass(g, c, s2, 8, yc, zb, zf),
-    K3 = dCarcass(g, s2, s4, 8, yc, zb, zf),
-    K4 = dCarcass(g, s4, s5, 8, yc, zb, zf);
+    K3 = dCarcass(g, s2, s5, 8, yc, zb, zf); // doors 4 and 5 open one wide bay: no upright between them
   const zc9 = f - 3 - T; // chair bay floor: from the office back to the front plinth strip
   dBoard(g, end - s5, T, zf - zb, p, (s5 + end) / 2, yc - T, (zb + zf) / 2);
   dBoard(g, end - s5, T, zc9 - zb, p, (s5 + end) / 2, 0, (zb + zc9) / 2); // chair bay: top, and a bottom on the floor (no plinth inside)
@@ -62,9 +61,13 @@ function dividerDetail() {
     [s1, K2.x1, K2],
     [K3.x0, s3, K3],
     [s3 + T, K3.x1, K3],
-    [K4.x0, K4.x1, K4],
   ];
-  for (const [x0, x1, inn] of bays) dShelf(g, inn, 47, false, x0, x1);
+  for (const [x0, x1, inn] of bays)
+    if (x1 - x0 < 60) dShelf(g, inn, 47, false, x0, x1);
+    else {
+      dBoard(g, x1 - x0 - 0.4, 2.5, inn.zf - inn.zb - 2, p, (x0 + x1) / 2, 47, inn.zb + (inn.zf - inn.zb - 2) / 2); // long shelf in 25 mm board
+      dPins(g, x0, x1, 47, [inn.zb + 4, inn.zf - 6]);
+    }
   dBoard(g, c - a, yc - 8, T, p, (a + c) / 2, 8, zf + T / 2); // fixed front of the corner box
   for (const [x0, x1] of [
     [a, s2],
@@ -88,7 +91,7 @@ function dividerDetail() {
     [s1, s2, 'R'],
     [s2, s3, 'L'],
     [s3, s4, 'L'],
-    [s4, s5, 'L'],
+    [s4, s5, 'R'],
     [s5, end, 'L'],
   ].forEach(([x0, x1, sd], i) => {
     const fx = i === 5, // the chair bay's front is a fixed panel that looks like a door
@@ -216,7 +219,7 @@ function dividerDetail() {
     const m = (x0 + x1) / 2,
       w = x1 - x0,
       y0 = inn.y0,
-      y1 = 47 + T;
+      y1 = 47 + (w > 60 ? 2.5 : T);
     if (i % 2) {
       stuffFiles(stuff, x0 + 1, x1, y0, -0.5, 28, 31 + i);
       stuffBox(stuff, w - 6, 20, 24, i === 3 ? D3.sage() : D3.linen(), m, y1, -0.5);
@@ -240,7 +243,7 @@ function dividerDetail() {
       name: '下櫃・檯面下面三格（門 4～6）',
       dim: `門 ${n1(dw)}／${n1(dw)} × 79，固定板 ${n1(end - s5)} × 79，側門 34.5 × 86`,
       box: [s3, 8, -f, e, yc, f],
-      text: `門 4、5 各一片活動層板，內寬約 ${n1(dw - 2.7)}，鉸鏈在左邊。最後一段（${DIV_CHAIR.w} 長）是放摺疊椅的格子（暫定，椅子還沒決定）：從東端開，原本的柚木見光側板改成一扇到地的側門（34.5 × 86，鉸鏈在辦公室那一邊，反彈器）。格子裡面不做踢腳，底板直接在地上，內高約 ${n1(yc - 2 * T)}，摺起來 82 以內的椅子都放得下。朝客廳那面是一片固定的直條板，下面的黑色踢腳照樣整排連續（那一段只是一片飾板）；朝辦公室那面的背板在這 ${DIV_CHAIR.w} cm 直接到地、沒有內縮踢腳。內長 ${n1(end - s5)}，內寬上面 ${n1(zf - zb)}、最下面 8 cm 因為前面的踢腳板是 ${n1(zc9 - zb)}。圖上照白色那張畫（摺起來高 ${DIV_CHAIR.ch}、厚 ${DIV_CHAIR.ct}；寬 ${DIV_CHAIR.cw} 是照商品圖估的），並排放 ${DIV_CHAIR.n} 張。`,
+      text: `門 4、5 是一組對開門（門 4 鉸鏈在左、門 5 在右，從中間開），打開是同一格，中間沒有立板，內寬約 ${n1(s5 - s3 - 2 * T)}，放得下比較寬的東西；一片活動層板，因為跨距 72，用 25 mm 厚板。最後一段（${DIV_CHAIR.w} 長）是放摺疊椅的格子（暫定，椅子還沒決定）：從東端開，原本的柚木見光側板改成一扇到地的側門（34.5 × 86，鉸鏈在辦公室那一邊，反彈器）。格子裡面不做踢腳，底板直接在地上，內高約 ${n1(yc - 2 * T)}，摺起來 82 以內的椅子都放得下。朝客廳那面是一片固定的直條板，下面的黑色踢腳照樣整排連續（那一段只是一片飾板）；朝辦公室那面的背板在這 ${DIV_CHAIR.w} cm 直接到地、沒有內縮踢腳。內長 ${n1(end - s5)}，內寬上面 ${n1(zf - zb)}、最下面 8 cm 因為前面的踢腳板是 ${n1(zc9 - zb)}。圖上照白色那張畫（摺起來高 ${DIV_CHAIR.ch}、厚 ${DIV_CHAIR.ct}；寬 ${DIV_CHAIR.cw} 是照商品圖估的），並排放 ${DIV_CHAIR.n} 張。`,
     },
     {
       key: 'C',
