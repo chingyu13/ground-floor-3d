@@ -109,8 +109,14 @@ function d3Entry(g, NI = COAT.NI) {
         c = mat(coats[(k + s * 3) % 8], { roughness: 0.95 });
       B(g, 4.2, h, 44, c, x0 + 5 + k * 6, 171 - h, 0, 2);
     } // coats end above the 58 shelf
-    if (s === 0) B(g, 40, 24, 34, D3.linen(), x0 + 25, 183, -2, 1); // the south half of the top cupboard holds three helmets
   }
+  for (const [x0, x1] of [
+    [a + 1.7, m - 0.9],
+    [m + 0.9, t - 1.7],
+  ])
+    B(g, x1 - x0 - 0.4, 1.8, 46, p, (x0 + x1) / 2, 214.8, -5.4); // top box: one loose shelf per bay
+  B(g, 30, 22, 24, D3.linen(), a + 18.9, 183, -16, 1); // top box: hats box, helmets and a bag, as in the detail page
+  B(g, 13, 20, 26, mat('#c9b38c', { roughness: 0.9 }), m + 8.4, 183, 0, 3);
   // helmet column (35 wide, over the first low door; no north side of its own
   const fullHelmet = (x, y, zz, c, dir) => {
     const q = new THREE.Group();
@@ -161,9 +167,8 @@ function d3Entry(g, NI = COAT.NI) {
     B(g, 12, 0.8, 0.8, D3.dark(), xm, 80, D / 2 + 0.3);
     fullHelmet(xm, 44, 13.5, '#1f2226', 1);
     fullHelmet(xm, 44, -14.5, '#f2f2ef', 1);
-    fullHelmet(t - 20, 192, -12, '#2c4a7a', 0);
-    openHelmet(t - 48, 192, 8, '#b03a2e');
-    openHelmet(t - 48, 192, -16, '#c9cdd1');
+    fullHelmet(t - 16.9, 183, 8, '#2c4a7a', 0);
+    openHelmet(a + 35.7, 183, 11, '#c9cdd1');
   } // wardrobe top cupboard, south half
   // bench, as deep as the coat cabinet
   const w = e - tb,

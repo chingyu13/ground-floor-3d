@@ -62,6 +62,10 @@ function coatDetail() {
     [m + T / 2, xs],
   ];
   for (const [x0, x1] of bays) {
+    dBoard(g, x1 - x0 - 0.4, T, 46, p, (x0 + x1) / 2, 214.8, -6); // top box: one loose shelf per bay, behind the fixed front's stile
+    dPins(g, x0, x1, 214.8, [-24, 12]);
+  }
+  for (const [x0, x1] of bays) {
     const r = Cyl(g, 1.3, 1.3, x1 - x0 - 1.2, metalM(), 0, 0, 0, 14);
     r.rotation.z = Math.PI / 2;
     r.position.set((x0 + x1) / 2, rail, 0);
@@ -383,7 +387,7 @@ function coatDetail() {
       name: '上段・頂箱',
       dim: `門 ${dj - fx} × ${H - hat} 兩扇，內高 ${(H - hat - 2 * T).toFixed(1)}`,
       box: [a - 1.3, hat, zb, t, H, f],
-      text: `上段是另外一個頂箱（${hat}～${H}），疊在下段上面；頂箱的底板就是柚木色的帽架。中間一片立板對齊門縫。門用反彈器。`,
+      text: `上段是另外一個頂箱（${hat}～${H}），疊在下段上面；頂箱的底板就是柚木色的帽架。中間一片立板對齊門縫，兩格各一片活動層板（層板粒，3.2 cm 一段可調，深 46，前緣讓開固定面板後面的立條），預設離地約 216。門用反彈器。`,
     },
     {
       key: 'D',
