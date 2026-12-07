@@ -160,7 +160,7 @@ function dDrawer(g, list, x0, x1, y0, y1, zf, depth, label, opt = {}) {
   B(pv, bw - 2 * T, h - 3, T, D3.paint(), bx, 1, -depth + T / 2);
   for (const s of [-1, 1]) B(pv, T, h - 3, depth - T, D3.paint(), bx + s * (bw / 2 - T / 2), 1, -depth / 2);
   B(pv, bw - 2 * T, 1.2, depth - T - 0.1, D3.paint(), bx, 1, -(depth - T) / 2 + 0.05);
-  if (!opt.push) B(pv, 12, 0.8, 0.8, D3.dark(), 0, h - 6, DR + 0.4); // push: push-to-open slides, no pull
+  B(pv, 12, 0.8, 0.8, opt.pull || D3.dark(), 0, h - 6, DR + 0.4);
   // three-section ball-bearing slides, 45 mm high: cabinet member, middle member (travels half way), drawer member
   const mid = [],
     rh = Math.min(4.5, h - 3.6),
