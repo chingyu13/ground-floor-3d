@@ -238,8 +238,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
           <button type="button" data-step="4-3-2" aria-pressed="false">4-3-2</button>
           <button type="button" data-step="3-3" aria-pressed="false">3-3</button>
           <button type="button" data-step="3-2-1" aria-pressed="true">3-2-1</button>
-          <button type="button" data-step="4-3-2t" aria-pressed="false">4-3-2＋餐桌（收起）</button>
-          <button type="button" data-step="4-3-2to" aria-pressed="false">餐桌打開</button>
         </div>
       </div>
       <h2 style="margin-top:16px">辦公桌後面的櫃子</h2>
@@ -2379,7 +2377,7 @@ function d3Deco(g, x0, x1, y, z, hMax, seed) {
 // Living room's west side
 const TVW = { orig: { tall: 105, a: -199.5, tv: -19.5 }, mid: { tall: 82.5, a: -149, tv: -35 } }; // only 'mid' is built now
 // horizontal lines shared with the divider beside it
-const TVL = { low: 80, top: 212, pitch: 33, H: 255 }; // lowered 10 cm on 2026-12-07
+const TVL = { low: 90, top: 222, pitch: 33, H: 255 }; // back to 90 on 2026-12-07: no dining table
 // where the lit display column starts
 function d3TvWall(g, k = 'orig') {
   const H = TVL.H,
@@ -2483,45 +2481,34 @@ function d3Divider(g, steps = [3, 2, 1], O) {
     c = a + 36,
     C = TVL.low,
     top = n => C + n * S; // C: counter height, the line shared with the TV wall // a..c
-  const tbl = O && O.table,
-    tx = c + t + steps.length * cw; // tbl: the low end's top is a swivel-and-unfold table; tx: where the shelves end
   const open = O && O.x,
     segs = open
       ? [
           [a, open[0] - 1.8],
           [open[1] + 1.8, L / 2],
         ]
-      : tbl
-        ? [
-            [a, tx],
-            [tx, L / 2, DIV_TABLE.drop],
-          ]
-        : [[a, L / 2]],
+      : [[a, L / 2]],
     inOpen = x => open && x > open[0] && x < open[1],
     bridge = open ? O.piano + 2 : 0; // the legs stand beside the base, not inside it
   const yb = bridge + 4,
     p2 = open ? (top(steps[0]) - yb) / 3 : S,
     T = open ? (k, n) => (inOpen(c + t + k * cw + cw - t) ? yb : C) + n * (inOpen(c + t + k * cw + cw - t) ? p2 : S) : (k, n) => top(n);
   const rowsOf = k => (O && inOpen(c + t + k * cw + cw - t) ? 3 - k : steps[k]);
-  for (const [s0, s1, dr = 0] of segs) {
+  for (const [s0, s1] of segs) {
     const m = (s0 + s1) / 2,
       len = s1 - s0;
     B(g, len - (s1 === L / 2 ? 6 : 3), 8, D - 6, D3.dark(), m - (s1 === L / 2 ? 0 : 1.5), 0, 0);
-    B(g, len, C - 11 - dr, D - 3, D3.gap(), m, 8, 0);
-    B(g, len, C - 11 - dr, 1.6, D3.paint(), m, 8, -f + 0.8);
-    if (!tbl) TB(g, len + (s1 === L / 2 ? 1 : 0), 3, D + 1, oak, m, C - 3, 0);
-    else if (!dr) {
-      TB(g, len, 3, D + 1, oak, m, C - 3, 0);
-      TB(g, 1.6, DIV_TABLE.drop + 3, D + 1, oak, s1 - 0.8, C - 3 - DIV_TABLE.drop, 0);
-    } // with the table: the counter board stops at the shelves' end
+    B(g, len, C - 11, D - 3, D3.gap(), m, 8, 0);
+    B(g, len, C - 11, 1.6, D3.paint(), m, 8, -f + 0.8);
+    TB(g, len + (s1 === L / 2 ? 1 : 0), 3, D + 1, oak, m, C - 3, 0);
     const r0 = Math.max(s0, c),
       n = Math.round((s1 - r0) / 3);
     if (n > 0) {
       const bw = (s1 - r0) / n;
-      for (let k = 0; k < n; k++) TB(g, bw - 1.1, C - 12 - dr, 1.6, oak, r0 + bw * (k + 0.5), 8.5, f - 0.9);
+      for (let k = 0; k < n; k++) TB(g, bw - 1.1, C - 12, 1.6, oak, r0 + bw * (k + 0.5), 8.5, f - 0.9);
     }
   } // ribbed oak front, opens to the living room
-  TB(g, 1.6, C - 11 - (tbl ? DIV_TABLE.drop : 0), D - 1, oak, L / 2 - 0.3, 8, 0);
+  TB(g, 1.6, C - 11, D - 1, oak, L / 2 - 0.3, 8, 0);
   if (open) {
     const w = open[1] - open[0],
       m = (open[0] + open[1]) / 2,
@@ -2600,54 +2587,7 @@ function d3Divider(g, steps = [3, 2, 1], O) {
     q.position.set(c + t + cw * (steps.length - 0.5) + (flat ? 32 : 0), flat ? C : top(steps[steps.length - 1]), 0);
     plant(q, 20, 20, 23, '#efece6', 5);
     g.add(q);
-  }
-  if (tbl) d3DividerTable(g, tx, L / 2, D, tbl);
-  else Cyl(g, 11, 6, 6, mat('#8a9680', { roughness: 0.4 }), open ? 90 : 40, C, 0, 24);
-}
-const DIV_TABLE = { block: 10, th: 2, y: 76, gap: 2, drop: 1.5 }; // y: underside of the lower leaf
-function d3DividerTable(g, x0, e, D, state) {
-  // the low end of the divider as a table
-  const oak = D3.oak(),
-    { block, th, y, gap } = DIV_TABLE,
-    xa = x0 + block,
-    len = e - xa,
-    isOpen = state === 'open',
-    steel = mat('#8f9396', { roughness: 0.4 });
-  TB(g, e - x0, 0.5, D, oak, (x0 + e) / 2, y - 0.5, 0); // teak face on the cabinet's own top, seen when the table is out
-  TB(g, block - 0.3, 2 * th, D, oak, isOpen ? e - 22 : x0 + block / 2, y, 0); // the lift-out block
-  const T = new THREE.Group();
-  T.position.set(xa + D / 2, y, 0);
-  if (isOpen) T.rotation.y = -Math.PI / 2;
-  g.add(T); // pivot: a steel pin half a depth in from the table's end
-  Cyl(g, 1.2, 1.2, 3, steel, xa + D / 2, y - 3.4, 0, 12);
-  TB(T, len, th, D, oak, len / 2 - D / 2, 0, 0);
-  TB(T, len, th, D, oak, len / 2 - D / 2, isOpen ? 0 : th, isOpen ? -D : 0); // lower leaf; upper leaf folded on top
-  const xl = len - D / 2 + gap + 1.5;
-  for (const z of [-D / 2 + 2, D / 2 - 2]) TB(T, 3, y, 4, oak, xl, -y, z);
-  for (const yy of [-y + 8, -12]) TB(T, 3, 4, D - 8, oak, xl, yy, 0);
-  TB(T, gap + 3, th, D, oak, len - D / 2 + (gap + 3) / 2, 0, 0); // leg frame fixed under the table's free end
-  if (isOpen) {
-    for (const x of [len * 0.45, len - D / 2 - 4]) B(T, 3, 2, D * 1.5, steel, x, -2, -D * 0.75); // two pull-out bars under the unfolded leaf
-    const lin = mat('#c9b38c', { roughness: 0.8 });
-    for (const [sx, sz, dir] of [
-      [xa - 26, 46, 1],
-      [xa - 26, 92, 1],
-      [xa + 2 * D + 26, 46, -1],
-      [xa + 2 * D + 26, 92, -1],
-    ]) {
-      TB(g, 40, 3, 40, oak, sx, 42, sz);
-      B(g, 36, 1.5, 36, lin, sx, 45, sz, 0.6);
-      for (const [dx, dz] of [
-        [-17, -17],
-        [17, -17],
-        [-17, 17],
-        [17, 17],
-      ])
-        TB(g, 3, 42, 3, oak, sx + dx, 0, sz + dz);
-      for (const dz of [-17, 17]) TB(g, 3, 38, 3, oak, sx - dir * 18.5, 45, sz + dz);
-      TB(g, 2, 14, 37, oak, sx - dir * 18.5, 68, sz);
-    }
-  } // four chairs (seat 45) around the 80-high table
+  } else Cyl(g, 11, 6, 6, mat('#8a9680', { roughness: 0.4 }), open ? 90 : 40, C, 0, 24);
 }
 // Entry along the garage's east wall
 const COAT = { a: -153, t: -41, H: 225, D: 60, TW: 40, TH: 88, NI: { y0: 100, y1: 220, d: 20, w: 50 } }; // TW/TH: one-column helmet cabinet under the window sill
@@ -6967,26 +6907,10 @@ function buildVersion(v) {
     at('花槽下鞋櫃門（隱藏可看裡面）', '59.5 × 41 cm × 2 片', 75.5, 400.1, 0, b => d3PlanterDoors(b, 119));
     const W90 = Math.PI / 2;
     for (const p of [
-      ['系統櫃・隔間（4-4）', '284 × 35 cm・書架 212・矮櫃 80 cm', -54, -49, 0, b => d3Divider(b, [4, 4])],
-      ['系統櫃・隔間（3-3）', '284 × 35 cm・書架 179・矮櫃 80 cm', -54, -49, 0, b => d3Divider(b, [3, 3])],
-      ['系統櫃・隔間（4-3-2 階梯）', '284 × 35 cm・書架 212／179／146・矮櫃 80 cm', -54, -49, 0, b => d3Divider(b, [4, 3, 2])],
-      [
-        '系統櫃・隔間（4-3-2＋餐桌・收起）',
-        '284 × 35 cm・書架 212／179／146・檯面 80・沒有書架那段的檯面是可旋轉翻開的餐桌，和檯面同高（收起 118 × 35，厚 4）・書架旁一塊 10 × 35 × 4 的活動方塊',
-        -54,
-        -49,
-        0,
-        b => d3Divider(b, [4, 3, 2], { table: 'closed' }),
-      ],
-      [
-        '系統櫃・隔間（4-3-2＋餐桌・打開）',
-        '拿起方塊，桌面往客廳轉 90°，再翻開：餐桌 70 × 118，高 80・一端靠櫃子，另一端有桌腳',
-        -54,
-        -49,
-        0,
-        b => d3Divider(b, [4, 3, 2], { table: 'open' }),
-      ],
-      ['系統櫃・隔間（3-2-1 階梯）', '284 × 35 cm・書架 179／146／113・矮櫃 80 cm', -54, -49, 0, b => d3Divider(b, [3, 2, 1])],
+      ['系統櫃・隔間（4-4）', '284 × 35 cm・書架 222・矮櫃 90 cm', -54, -49, 0, b => d3Divider(b, [4, 4])],
+      ['系統櫃・隔間（3-3）', '284 × 35 cm・書架 189・矮櫃 90 cm', -54, -49, 0, b => d3Divider(b, [3, 3])],
+      ['系統櫃・隔間（4-3-2 階梯）', '284 × 35 cm・書架 222／189／156・矮櫃 90 cm', -54, -49, 0, b => d3Divider(b, [4, 3, 2])],
+      ['系統櫃・隔間（3-2-1 階梯）', '284 × 35 cm・書架 189／156／123・矮櫃 90 cm', -54, -49, 0, b => d3Divider(b, [3, 2, 1])],
       [
         '系統櫃・隔間（4-3-2，下方ㄇ字塞鋼琴）',
         '284 × 45 cm（整排同深，客廳那面位置不變）・開口寬 156 × 高 127・上面三格各約 27',
@@ -7138,7 +7062,7 @@ function buildVersion(v) {
     for (const c of g.children) {
       const m = /^系統櫃・隔間（([\d-]+)/.exec(c.userData.name || '');
       if (m && !/塞鋼琴/.test(c.userData.name)) {
-        c.userData.step = m[1] + (/餐桌・收起/.test(c.userData.name) ? 't' : /餐桌・打開/.test(c.userData.name) ? 'to' : '');
+        c.userData.step = m[1];
         c.userData.hideGroup = STEP_GROUP;
       }
     }
@@ -9333,7 +9257,7 @@ function dividerDetail() {
     [K4.x0, s5, K4],
     [s5 + T, K4.x1, K4],
   ];
-  for (const [x0, x1, inn] of bays) dShelf(g, inn, 42, false, x0, x1);
+  for (const [x0, x1, inn] of bays) dShelf(g, inn, 47, false, x0, x1);
   dBoard(g, c - a, yc - 8, T, p, (a + c) / 2, 8, zf + T / 2); // fixed front of the corner box
   for (const [x0, x1] of [
     [a, s2],
@@ -9452,7 +9376,7 @@ function dividerDetail() {
     const m = (x0 + x1) / 2,
       w = x1 - x0,
       y0 = inn.y0,
-      y1 = 42 + T;
+      y1 = 47 + T;
     if (i % 2) {
       stuffFiles(stuff, x0 + 1, x1, y0, -0.5, 28, 31 + i);
       stuffBox(stuff, w - 6, 20, 24, i === 3 ? D3.sage() : D3.linen(), m, y1, -0.5);
@@ -9467,14 +9391,14 @@ function dividerDetail() {
     {
       key: 'A',
       name: '下櫃・書架下面三格（門 1～3）',
-      dim: `門 ${n1(s1 - c)}／${n1(s2 - s1)}／${n1(s3 - s2)} × 69`,
+      dim: `門 ${n1(s1 - c)}／${n1(s2 - s1)}／${n1(s3 - s2)} × 79`,
       box: [c, 8, -f, s3, yc, f],
-      text: '柚木直條門三扇，沒有把手，按一下彈開。門 1、門 2 的鉸鏈在右邊（靠電視牆高櫃的門 1 往東開，才不會撞到高櫃），門 3 在左邊。每格一片活動層板，內寬 36～37.5、內深 29、內高 65。示意：收納箱、桌遊、文件盒、收納籃。每格的側板或中立板都在書架立板的正下方，書架的重量從這裡往下傳。',
+      text: '柚木直條門三扇，沒有把手，按一下彈開。門 1、門 2 的鉸鏈在右邊（靠電視牆高櫃的門 1 往東開，才不會撞到高櫃），門 3 在左邊。每格一片活動層板，內寬 36～37.5、內深 29、內高 75。示意：收納箱、桌遊、文件盒、收納籃。每格的側板或中立板都在書架立板的正下方，書架的重量從這裡往下傳。',
     },
     {
       key: 'B',
       name: '下櫃・檯面下面三格（門 4～6）',
-      dim: `門 ${n1(dw)} × 69 三扇`,
+      dim: `門 ${n1(dw)} × 79 三扇`,
       box: [s3, 8, -f, e, yc, f],
       text: '三扇等寬，鉸鏈都在左邊。每格一片活動層板，內寬 39～41。最東端是一片柚木見光側板（18 mm），從沙發那邊看到的就是這片。',
     },
@@ -9483,7 +9407,7 @@ function dividerDetail() {
       name: '柚木檯面',
       dim: `284.5 × 36 × 3，分兩片 ${n1(pc(2) - a)}＋${n1(e + 0.5 - pc(2))}`,
       box: [a, yc, -f - 0.5, e + 0.5, C, f + 0.5],
-      text: `上緣離地 ${C}，跟電視牆的 ${C} 線對齊。前後兩面和東端各凸出 0.5。兩片的接縫壓在書架最後一支立板（146 那一階）正下方。沒有書架那一段長 ${n1(e - px(2) - t)}。`,
+      text: `上緣離地 ${C}，跟電視牆的 ${C} 線對齊。前後兩面和東端各凸出 0.5。兩片的接縫壓在書架最後一支立板（156 那一階）正下方。沒有書架那一段長 ${n1(e - px(2) - t)}。`,
     },
     {
       key: 'D',
@@ -9511,10 +9435,10 @@ function dividerDetail() {
     {
       key: 'G',
       name: '朝辦公室那面',
-      dim: `奶油白背板 ${n1(s2 - a)}＋${n1(end - s2)} × 69`,
+      dim: `奶油白背板 ${n1(s2 - a)}＋${n1(end - s2)} × 79`,
       box: [a, 0, -f - 0.5, e, yc, -f + T],
       cam: [20, 150, -560],
-      text: '整面素面奶油白，沒有門也沒有把手，媽媽的辦公桌在這一面。背板分兩片，接縫在 179 那一階盡頭的立板正下方。下面 8 cm 黑色內縮踢腳，兩面和兩端都縮 3 cm。',
+      text: '整面素面奶油白，沒有門也沒有把手，媽媽的辦公桌在這一面。背板分兩片，接縫在 189 那一階盡頭的立板正下方。下面 8 cm 黑色內縮踢腳，兩面和兩端都縮 3 cm。',
     },
   ];
   const zd = f + 2,
@@ -9597,7 +9521,7 @@ const DETAILS = {
       '展示格和懸空矮櫃下方用 LED 鋁條燈，開關接在牆上。',
     ],
     notes: [
-      '高櫃 255 比板材 244 長，所以分成「高櫃主體 8～212」和「頂箱 212～255」兩段，接縫藏在 212 那條門縫。',
+      '高櫃 255 比板材 244 長，所以分成「高櫃主體 8～222」和「頂箱 222～255」兩段，接縫藏在 222 那條門縫。',
       '展示格朝電視那側不加側板時，層板要用隱藏式鐵件鎖進牆，不能只靠背板。',
       '電視掛牆不靠櫃子。施工前先在牆裡埋電源和 HDMI 穿線管，從電視後面走到懸空矮櫃的線孔。',
       '原本在西牆離地 115 的插座 3 會被高櫃蓋住，請水電移到電視後面（往南約 2.2 m，同樣離地 115，電視會擋住）。',
@@ -9657,10 +9581,10 @@ const DETAILS = {
     title: '隔間櫃・階梯書架 4-3-2（系統櫃）',
     short: '隔間櫃',
     match: /^系統櫃・隔間（4-3-2 階梯）$/,
-    sub: '辦公室和客廳中間的隔間櫃（沒有餐桌的版本）。靠西牆那端是 212 高的柚木開放書架，往東一階一階降到 80 高的檯面。下櫃朝客廳開門（柚木直條門 6 扇），朝辦公室是整面奶油白背板。拆成 4 個下櫃箱體、檯面兩片和書架板件，到現場組裝。',
+    sub: '辦公室和客廳中間的隔間櫃。靠西牆那端是 222 高的柚木開放書架，往東一階一階降到 90 高的檯面。下櫃朝客廳開門（柚木直條門 6 扇），朝辦公室是整面奶油白背板。拆成 4 個下櫃箱體、檯面兩片和書架板件，到現場組裝。',
     facts: [
       ['長', '284'],
-      ['高', '212 / 80'],
+      ['高', '222 / 90'],
       ['深', '35'],
     ],
     build: dividerDetail,
@@ -9668,22 +9592,22 @@ const DETAILS = {
       '板材：下櫃箱體 18 mm（奶油白），箱體自己的背板 8 mm；朝辦公室那面外面再貼一片 18 mm 奶油白見光背板。門片 18 mm，正面貼柚木直條（約 1.9 寬 × 1.2 厚、間隔 1.1），連直條共 3 cm 厚。',
       '書架用柚木色 25 mm 厚板，深 35。立板和層板用三合一＋木榫鎖死；立板底部從下櫃頂板下面往上鎖長螺絲，穿過檯面鎖進立板。',
       'HINGES',
-      '門沒有把手，用反彈器。每扇約 38～43 寬 × 69 高，連直條約 5 公斤，各 2 個鉸鏈，要用厚門專用的鉸鏈（門厚 3 cm）。門 2 和門 3 用 90° 的鉸鏈。',
+      '門沒有把手，用反彈器。每扇約 38～43 寬 × 79 高，連直條約 6 公斤，各 2 個鉸鏈，要用厚門專用的鉸鏈（門厚 3 cm）。門 2 和門 3 用 90° 的鉸鏈。',
       '下櫃每格一片活動層板，用層板粒，3.2 cm 一段可調。',
       '檯面：柚木 3 cm 厚、36 深，分兩片（154.3 和 130.3），接縫底下用檯面連接螺栓拉緊。跟電視牆懸空矮櫃的檯面用同一種料。',
       '底座：8 cm 高黑色內縮踢腳，做成框架（長料分兩段）或用調整腳加踢腳板，地面不平靠這裡調水平。',
       '固定：書架最西邊的立板鎖進西牆（4 支，牆要是磚牆或 RC）；轉角格的奶油白背板鎖在電視牆高櫃的側板上（8 支短螺絲，中間約 0.8 cm 的縫先墊實）。4 個下櫃箱體互相用連接螺絲鎖在一起，再鎖在底座上。',
     ],
     notes: [
-      '這裡畫的是跟全屋頁同一座櫃子，只是照實際做法補上板子。跟全屋頁不一樣的地方（外面看起來一樣）：（1）全屋頁的下櫃是一整塊，這裡拆成 4 個箱體（寬 36／79.3／81.1／85.9），後三個中間各一片立板，所以沒有一片層板超過 42 cm。（2）全屋頁的直條正面是一整片，這裡分成 6 扇門，門縫藏在直條的縫裡；每扇門自己排直條（13～14 條，中心距 2.9～3.05，全屋頁是 3.0），東邊三扇比西邊三扇寬約 2～5 cm。（3）書架板厚全屋頁畫 2.6，這裡用現成的 25 mm 厚板，每格淨寬 36.5（全屋頁 36.4）；格子的中心距 39 和層板上緣高度 113／146／179／212 都不變。（4）朝辦公室的奶油白背板和轉角格的背板，全屋頁畫 1.6 厚，這裡是 18 mm 板。（5）檯面全屋頁是一片 285 長，這裡分兩片，西端切齊牆面。（6）最東端的柚木側板全屋頁凸出櫃尾 0.5，這裡切齊 284，只有檯面凸出 0.5。（7）轉角下櫃（電視牆高櫃後面那 36 cm）正面補一片固定面板；全屋頁那裡沒有畫板子。（8）黑色踢腳全屋頁是一整塊，這裡是框架。',
-      '整座 284 比板材 244 長，所以長的東西都分段：下櫃 4 個箱體；見光背板 115.3＋167；檯面 154.3＋130.3；踢腳兩段。最長的一片板是 167，書架立板最長 129.5。背板的接縫從辦公室看得到一條直縫（離西牆 115 cm，對齊 179 那一階盡頭的立板）；檯面的接縫壓在最後一支立板下面，只在前後緣各露出一小段。',
+      '這裡畫的是跟全屋頁同一座櫃子，只是照實際做法補上板子。跟全屋頁不一樣的地方（外面看起來一樣）：（1）全屋頁的下櫃是一整塊，這裡拆成 4 個箱體（寬 36／79.3／81.1／85.9），後三個中間各一片立板，所以沒有一片層板超過 42 cm。（2）全屋頁的直條正面是一整片，這裡分成 6 扇門，門縫藏在直條的縫裡；每扇門自己排直條（13～14 條，中心距 2.9～3.05，全屋頁是 3.0），東邊三扇比西邊三扇寬約 2～5 cm。（3）書架板厚全屋頁畫 2.6，這裡用現成的 25 mm 厚板，每格淨寬 36.5（全屋頁 36.4）；格子的中心距 39 和層板上緣高度 123／156／189／222 都不變。（4）朝辦公室的奶油白背板和轉角格的背板，全屋頁畫 1.6 厚，這裡是 18 mm 板。（5）檯面全屋頁是一片 285 長，這裡分兩片，西端切齊牆面。（6）最東端的柚木側板全屋頁凸出櫃尾 0.5，這裡切齊 284，只有檯面凸出 0.5。（7）轉角下櫃（電視牆高櫃後面那 36 cm）正面補一片固定面板；全屋頁那裡沒有畫板子。（8）黑色踢腳全屋頁是一整塊，這裡是框架。',
+      '整座 284 比板材 244 長，所以長的東西都分段：下櫃 4 個箱體；見光背板 115.3＋167；檯面 154.3＋130.3；踢腳兩段。最長的一片板是 167，書架立板最長 129.5。背板的接縫從辦公室看得到一條直縫（離西牆 115 cm，對齊 189 那一階盡頭的立板）；檯面的接縫壓在最後一支立板下面，只在前後緣各露出一小段。',
       '檯面想要整片沒有接縫的話，要改用 300 長的柚木實木拼板（集成材）整片做：顏色和木紋跟系統板的柚木色會有一點差，價錢也比較高。要屋主決定；現在畫的是兩片。',
       '書架的重量怎麼往下傳：5 支立板都站在檯面上，每一支的正下方都有下櫃的側板或中立板，一路到踢腳框和地板。下櫃的隔間位置是照立板排的，所以 6 扇門的寬度不完全一樣（41.2／38.1／38.1／43／43／43）。',
-      '防傾倒：書架 212 高、只有 35 深，兩面開放沒有背板。往客廳或辦公室倒的方向，靠西端鎖牆和鎖電視牆高櫃；左右搖晃的方向，靠轉角格那片 18 mm 背板和鎖死的層板。所以電視牆高櫃要先裝好、鎖牆，再裝隔間櫃。離牆最遠的那一階（146 高）只靠層板和檯面連回去，用力推會有一點晃：不要讓小孩攀爬，也請廠商確認立板和檯面之間要不要加隱藏鐵件。',
-      '櫃尾（東端）沒有靠牆，只有 80 高，靠西端的固定和整座的重量站著。擔心被撞歪的話，可以在踢腳框裡面用 2 個 L 形鐵片鎖地板，但要在地板上鑽孔：要屋主決定。',
+      '防傾倒：書架 222 高、只有 35 深，兩面開放沒有背板。往客廳或辦公室倒的方向，靠西端鎖牆和鎖電視牆高櫃；左右搖晃的方向，靠轉角格那片 18 mm 背板和鎖死的層板。所以電視牆高櫃要先裝好、鎖牆，再裝隔間櫃。離牆最遠的那一階（156 高）只靠層板和檯面連回去，用力推會有一點晃：不要讓小孩攀爬，也請廠商確認立板和檯面之間要不要加隱藏鐵件。',
+      '櫃尾（東端）沒有靠牆，只有 90 高，靠西端的固定和整座的重量站著。擔心被撞歪的話，可以在踢腳框裡面用 2 個 L 形鐵片鎖地板，但要在地板上鑽孔：要屋主決定。',
       '門打開會伸出正面約 39 cm。全屋頁上門前面是空的：地毯離正面 75 cm，三人座沙發在櫃尾的東邊。門 1 緊靠電視牆高櫃（高櫃比櫃面凸出 82.5），所以鉸鏈一定要在右邊。',
       '門連直條 3 cm 厚，比一般門厚：門 2 和門 3 的鉸鏈在同一條門縫的兩邊，兩扇都開超過 90° 會互相碰到，這兩扇用 90° 鉸鏈（這頁就是畫開到 90°）。其他門鉸鏈那一邊最靠邊的一條直條要內縮一點，或把門縫加大到約 0.5 cm，請廠商裝好鉸鏈實際試開，確定開門不會磨到隔壁那扇。',
-      '轉角下櫃（西牆起 36 cm、電視牆高櫃後面）現在是封死的空箱。要不要利用要屋主決定：可以在辦公室那面的背板上開一扇奶油白的門（約 36 × 69，反彈器），裡面就多一格收納，但辦公室那面會多一圈門縫，不再是整片素面。',
+      '轉角下櫃（西牆起 36 cm、電視牆高櫃後面）現在是封死的空箱。要不要利用要屋主決定：可以在辦公室那面的背板上開一扇奶油白的門（約 36 × 79，反彈器），裡面就多一格收納，但辦公室那面會多一圈門縫，不再是整片素面。',
       '下櫃的活動層板不要調到鉸鏈的高度（離地約 17 和 68），會卡到鉸鏈座。',
       '安裝順序：電視牆高櫃 → 踢腳框調水平 → 4 個箱體併好互鎖 → 見光背板和東端柚木側板 → 檯面 → 書架（從靠牆那排往外裝）→ 門片。',
       '尺寸照平面圖換算，下單前要到現場量；西牆如果不垂直，靠牆那片立板要現場修邊。',

@@ -105,7 +105,7 @@ function d3Deco(g, x0, x1, y, z, hMax, seed) {
 // Living room's west side
 const TVW = { orig: { tall: 105, a: -199.5, tv: -19.5 }, mid: { tall: 82.5, a: -149, tv: -35 } }; // only 'mid' is built now
 // horizontal lines shared with the divider beside it
-const TVL = { low: 80, top: 212, pitch: 33, H: 255 }; // lowered 10 cm on 2026-12-07
+const TVL = { low: 90, top: 222, pitch: 33, H: 255 }; // back to 90 on 2026-12-07: no dining table
 // where the lit display column starts
 function d3TvWall(g, k = 'orig') {
   const H = TVL.H,
@@ -209,45 +209,34 @@ function d3Divider(g, steps = [3, 2, 1], O) {
     c = a + 36,
     C = TVL.low,
     top = n => C + n * S; // C: counter height, the line shared with the TV wall // a..c
-  const tbl = O && O.table,
-    tx = c + t + steps.length * cw; // tbl: the low end's top is a swivel-and-unfold table; tx: where the shelves end
   const open = O && O.x,
     segs = open
       ? [
           [a, open[0] - 1.8],
           [open[1] + 1.8, L / 2],
         ]
-      : tbl
-        ? [
-            [a, tx],
-            [tx, L / 2, DIV_TABLE.drop],
-          ]
-        : [[a, L / 2]],
+      : [[a, L / 2]],
     inOpen = x => open && x > open[0] && x < open[1],
     bridge = open ? O.piano + 2 : 0; // the legs stand beside the base, not inside it
   const yb = bridge + 4,
     p2 = open ? (top(steps[0]) - yb) / 3 : S,
     T = open ? (k, n) => (inOpen(c + t + k * cw + cw - t) ? yb : C) + n * (inOpen(c + t + k * cw + cw - t) ? p2 : S) : (k, n) => top(n);
   const rowsOf = k => (O && inOpen(c + t + k * cw + cw - t) ? 3 - k : steps[k]);
-  for (const [s0, s1, dr = 0] of segs) {
+  for (const [s0, s1] of segs) {
     const m = (s0 + s1) / 2,
       len = s1 - s0;
     B(g, len - (s1 === L / 2 ? 6 : 3), 8, D - 6, D3.dark(), m - (s1 === L / 2 ? 0 : 1.5), 0, 0);
-    B(g, len, C - 11 - dr, D - 3, D3.gap(), m, 8, 0);
-    B(g, len, C - 11 - dr, 1.6, D3.paint(), m, 8, -f + 0.8);
-    if (!tbl) TB(g, len + (s1 === L / 2 ? 1 : 0), 3, D + 1, oak, m, C - 3, 0);
-    else if (!dr) {
-      TB(g, len, 3, D + 1, oak, m, C - 3, 0);
-      TB(g, 1.6, DIV_TABLE.drop + 3, D + 1, oak, s1 - 0.8, C - 3 - DIV_TABLE.drop, 0);
-    } // with the table: the counter board stops at the shelves' end
+    B(g, len, C - 11, D - 3, D3.gap(), m, 8, 0);
+    B(g, len, C - 11, 1.6, D3.paint(), m, 8, -f + 0.8);
+    TB(g, len + (s1 === L / 2 ? 1 : 0), 3, D + 1, oak, m, C - 3, 0);
     const r0 = Math.max(s0, c),
       n = Math.round((s1 - r0) / 3);
     if (n > 0) {
       const bw = (s1 - r0) / n;
-      for (let k = 0; k < n; k++) TB(g, bw - 1.1, C - 12 - dr, 1.6, oak, r0 + bw * (k + 0.5), 8.5, f - 0.9);
+      for (let k = 0; k < n; k++) TB(g, bw - 1.1, C - 12, 1.6, oak, r0 + bw * (k + 0.5), 8.5, f - 0.9);
     }
   } // ribbed oak front, opens to the living room
-  TB(g, 1.6, C - 11 - (tbl ? DIV_TABLE.drop : 0), D - 1, oak, L / 2 - 0.3, 8, 0);
+  TB(g, 1.6, C - 11, D - 1, oak, L / 2 - 0.3, 8, 0);
   if (open) {
     const w = open[1] - open[0],
       m = (open[0] + open[1]) / 2,
@@ -326,52 +315,5 @@ function d3Divider(g, steps = [3, 2, 1], O) {
     q.position.set(c + t + cw * (steps.length - 0.5) + (flat ? 32 : 0), flat ? C : top(steps[steps.length - 1]), 0);
     plant(q, 20, 20, 23, '#efece6', 5);
     g.add(q);
-  }
-  if (tbl) d3DividerTable(g, tx, L / 2, D, tbl);
-  else Cyl(g, 11, 6, 6, mat('#8a9680', { roughness: 0.4 }), open ? 90 : 40, C, 0, 24);
-}
-const DIV_TABLE = { block: 10, th: 2, y: 76, gap: 2, drop: 1.5 }; // y: underside of the lower leaf
-function d3DividerTable(g, x0, e, D, state) {
-  // the low end of the divider as a table
-  const oak = D3.oak(),
-    { block, th, y, gap } = DIV_TABLE,
-    xa = x0 + block,
-    len = e - xa,
-    isOpen = state === 'open',
-    steel = mat('#8f9396', { roughness: 0.4 });
-  TB(g, e - x0, 0.5, D, oak, (x0 + e) / 2, y - 0.5, 0); // teak face on the cabinet's own top, seen when the table is out
-  TB(g, block - 0.3, 2 * th, D, oak, isOpen ? e - 22 : x0 + block / 2, y, 0); // the lift-out block
-  const T = new THREE.Group();
-  T.position.set(xa + D / 2, y, 0);
-  if (isOpen) T.rotation.y = -Math.PI / 2;
-  g.add(T); // pivot: a steel pin half a depth in from the table's end
-  Cyl(g, 1.2, 1.2, 3, steel, xa + D / 2, y - 3.4, 0, 12);
-  TB(T, len, th, D, oak, len / 2 - D / 2, 0, 0);
-  TB(T, len, th, D, oak, len / 2 - D / 2, isOpen ? 0 : th, isOpen ? -D : 0); // lower leaf; upper leaf folded on top
-  const xl = len - D / 2 + gap + 1.5;
-  for (const z of [-D / 2 + 2, D / 2 - 2]) TB(T, 3, y, 4, oak, xl, -y, z);
-  for (const yy of [-y + 8, -12]) TB(T, 3, 4, D - 8, oak, xl, yy, 0);
-  TB(T, gap + 3, th, D, oak, len - D / 2 + (gap + 3) / 2, 0, 0); // leg frame fixed under the table's free end
-  if (isOpen) {
-    for (const x of [len * 0.45, len - D / 2 - 4]) B(T, 3, 2, D * 1.5, steel, x, -2, -D * 0.75); // two pull-out bars under the unfolded leaf
-    const lin = mat('#c9b38c', { roughness: 0.8 });
-    for (const [sx, sz, dir] of [
-      [xa - 26, 46, 1],
-      [xa - 26, 92, 1],
-      [xa + 2 * D + 26, 46, -1],
-      [xa + 2 * D + 26, 92, -1],
-    ]) {
-      TB(g, 40, 3, 40, oak, sx, 42, sz);
-      B(g, 36, 1.5, 36, lin, sx, 45, sz, 0.6);
-      for (const [dx, dz] of [
-        [-17, -17],
-        [17, -17],
-        [-17, 17],
-        [17, 17],
-      ])
-        TB(g, 3, 42, 3, oak, sx + dx, 0, sz + dz);
-      for (const dz of [-17, 17]) TB(g, 3, 38, 3, oak, sx - dir * 18.5, 45, sz + dz);
-      TB(g, 2, 14, 37, oak, sx - dir * 18.5, 68, sz);
-    }
-  } // four chairs (seat 45) around the 80-high table
+  } else Cyl(g, 11, 6, 6, mat('#8a9680', { roughness: 0.4 }), open ? 90 : 40, C, 0, 24);
 }
