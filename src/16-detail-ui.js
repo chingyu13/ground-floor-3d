@@ -15,6 +15,7 @@ const DETAILS = {
       '板材：櫃體 18 mm，背板 8 mm，門片 18 mm（顏色跟櫃體一樣）。門沒有把手，用反彈器。',
       'HINGES',
       '高櫃下段左格：85 深的櫃子放 42 深的圖本，後面會空出約 38 cm，要先拿開圖本才拿得到，只適合放很少用的東西。想把深度用滿，可以把下層改成一個重型全拉式拉籃（滑軌 80 cm、承重 60 公斤以上），圖本封面朝門一本一本往後排，約可放 18 本；要加錢，請屋主決定。',
+      '系統櫃廠商不提供的東西：舊實木鞋櫃（業主既有）、工具牆門上的鐵網、照片和玩偶、柚木層板上的擺設、櫃子裡放的工具。細節頁取消「放的東西」後剩下的才是廠商要做的。',
       '高櫃抽屜用三節式滑軌，深 50（櫃深 85，抽屜後面空著）。面板上一支小把手，右邊假抽屜裝一樣的把手。',
       '高櫃和重機器下櫃的活動層板都用層板粒，3.2 cm 一段可調。重機器下櫃的層板用 25 mm 厚板。',
       '工具牆的門：一組對開 2 片，各 88 × 162，門板 18 mm 正面貼柚木直條（每片 22 條，約 3 寬 × 1.2 厚）。門片 88 寬比一般系統櫃門（60 以內）寬很多、連格柵約 20 公斤：每片至少 5 個鉸鏈，請廠商確認不會下垂，不行就改 4 片。門打開會伸出檯面外約 65 cm；檯面靠門那 23 cm 要留空，門才開得了。門上掛的東西（已定案）：右邊那片（靠高櫃）掛一片 62 × 94 的黑色鐵網夾照片，幾乎不凸出；左邊那片（靠大門）鎖 2 個黑色鐵網層架（長 56／44 × 深 10，凸出門面約 11 cm）放玩偶。每件都鎖在單一片門內，不跨門縫。',
@@ -348,12 +349,19 @@ function initDetail() {
   document.getElementById('dDims').addEventListener('change', e => {
     if (DV.dims) DV.dims.visible = e.target.checked;
   });
-  document.getElementById('dStuff').addEventListener('change', e => {
-    if (DV.stuff) DV.stuff.visible = e.target.checked;
-  });
+  document.getElementById('dStuff').addEventListener('change', e => dStuffShow(e.target.checked));
   document.getElementById('dGhost').addEventListener('change', e => {
     dGhost(e.target.checked);
   });
+}
+// contents: the stuff group plus anything tagged userData.stuff (things the cabinet maker does not supply)
+function dStuffShow(on) {
+  if (!DV.root) return;
+  DV.stuff.visible = on;
+  DV.root.traverse(o => {
+    if (o.userData.stuff) o.visible = on;
+  });
+  document.getElementById('dRestore').hidden = true;
 }
 let dToastT = 0;
 function dToast(t) {
@@ -449,8 +457,8 @@ function openDetail(key) {
   DV.dims.visible = document.getElementById('dDims').checked;
   root.add(DV.dims);
   DV.stuff = m.stuff;
-  m.stuff.visible = document.getElementById('dStuff').checked;
   DV.scene.add(root);
+  dStuffShow(document.getElementById('dStuff').checked);
   Object.assign(DV, { doors: m.doors, parts: m.parts, center: m.center, span: m.span });
   dGhost(document.getElementById('dGhost').checked);
   const hinges = m.doors.reduce((n, d) => n + d.hinges, 0),

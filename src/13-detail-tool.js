@@ -63,6 +63,7 @@ function toolWallDetail() {
     q.rotation.y = Math.PI / 2;
     oldWoodCabinet(q);
     q.userData.owned = '舊實木鞋櫃（業主既有櫃子）';
+    q.userData.stuff = true;
     g.add(q);
   } // wood cabinet (reused), doors to the living room
   // fixed dummy door and drawer over the wood cabinet's side
@@ -237,6 +238,7 @@ function toolWallDetail() {
       const on = new THREE.Group();
       on.position.set((d.s * PEG.W) / 2, -(PEG.y0 + DT.gap / 2), DR - PEG.D / 2);
       (sd === 'R' ? d3PegPhotos : d3PegDecor)(on);
+      on.userData.stuff = true;
       d.pv.add(on);
     }
   } // right leaf: photo grid
@@ -249,6 +251,7 @@ function toolWallDetail() {
     q.position.set(a, 0, 0);
     q.rotation.y = Math.PI / 2;
     d3SideBoards(q);
+    for (const c of q.children) if (!c.userData.board) c.userData.stuff = true; // what stands on the boards
     g.add(q);
   } // G: four floating teak boards on the side panel that faces the living room
 
@@ -272,7 +275,7 @@ function toolWallDetail() {
       name: '高櫃頂段',
       dim: '92.2 × 70 × 80 內',
       box: [-a, mid, zb, a, H, zf + DR],
-      text: '一片活動層板。禮品、少用的東西。北側（朝客廳）是一整片側板，掛家裡的書法鶴衝天。',
+      text: '一片活動層板。禮品、少用的東西。北側（朝客廳）是一整片側板，上面鎖四片柚木層板。',
     },
     {
       key: 'E',

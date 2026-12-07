@@ -281,7 +281,7 @@ function d3SideBoards(g) {
       return py + h;
     }, y); // a pile lying flat
   rows.forEach(([y, L, cx], i) => {
-    TB(g, L, t, d, oak, cx, y, d / 2);
+    TB(g, L, t, d, oak, cx, y, d / 2).userData.board = true;
     const y0 = y + t; // same teak as the rest of the woodwork, plain panel behind
     if (i === 0) {
       books(-24, y0, [
