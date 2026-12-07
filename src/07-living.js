@@ -1,18 +1,18 @@
 function d3PianoPlain(g) {
   // the family's upright with its white lace cover
-  lacePiano(g, 152, 60, 125);
+  lacePiano(g, 155, 66, 131); // measured 2026-12-07
   const ink = D3.ink();
-  B(g, 76, 5, 34, ink, 0, 41, 23.5, 1);
-  B(g, 74, 5, 32, D3.linen(), 0, 46, 23.5, 2);
-  for (const a of [-1, 1]) for (const b of [-1, 1]) B(g, 4, 41, 4, ink, a * 34, 0, 23.5 + b * 13);
+  B(g, 76, 5, 34, ink, 0, 41, 26.5, 1);
+  B(g, 74, 5, 32, D3.linen(), 0, 46, 26.5, 2);
+  for (const a of [-1, 1]) for (const b of [-1, 1]) B(g, 4, 41, 4, ink, a * 34, 0, 26.5 + b * 13);
 }
 function d3PianoBack(g) {
   // free-standing: its raw back faces the entrance
   d3Piano(g);
   const n = 43,
-    bw = 152 / n;
-  B(g, 151, 124, 0.8, D3.gap(), 0, 0.5, -30.6);
-  for (let k = 0; k < n; k++) TB(g, bw - 0.9, 125, 1.2, D3.oak(), -76 + bw * (k + 0.5), 0, -31.5);
+    bw = 155 / n;
+  B(g, 154, 130, 0.8, D3.gap(), 0, 0.5, -33.6);
+  for (let k = 0; k < n; k++) TB(g, bw - 0.9, 131, 1.2, D3.oak(), -77.5 + bw * (k + 0.5), 0, -34.5);
 }
 function d3Piano(g) {
   d3PianoPlain(g);

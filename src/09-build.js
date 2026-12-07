@@ -1089,11 +1089,11 @@ function buildVersion(v) {
       ],
       [
         '系統櫃・隔間（4-3-2，下方ㄇ字塞鋼琴）',
-        '284 × 45 cm（整排同深，客廳那面位置不變）・開口寬 156 × 高 127・上面三格各約 27',
+        '284 × 45 cm（整排同深，客廳那面位置不變）・開口寬 161 × 高 133・上面三格各約 26',
         -54,
         -49,
         0,
-        b => d3Divider(b, [4, 3, 2], { x: [-104.2, 51.8], deep: 45, piano: 125, L: 284, cw: 39 }),
+        b => d3Divider(b, [4, 3, 2], { x: [-107, 54], deep: 45, piano: 131, L: 284, cw: 39 }),
       ],
       [
         '系統櫃・隔間（4-3-2，東端縮短）',
@@ -1300,20 +1300,29 @@ function buildVersion(v) {
       }
       return o;
     };
-    pm(at('鋼琴（背靠玄關隔屏，背面加木直條板）', '152 × 63 × 125 cm・椅子收在琴鍵下', 115.5, 353.7, Math.PI, d3PianoBack), [
+    pm(at('鋼琴（背靠玄關隔屏，背面加木直條板）', '155 × 66 × 131 cm（實測）・椅子收在琴鍵下', 115.5, 350.4, Math.PI, d3PianoBack), [
       'screen',
     ]).userData.piano = 'screen';
-    pm(at('鋼琴（東牆兩窗中間）', '152 × 60 × 125 cm・背靠東牆・椅子收在琴鍵下', 163, -2.5, -Math.PI / 2, d3PianoPlain), [
+    pm(at('鋼琴（東牆兩窗中間）', '155 × 66 × 131 cm（實測）・背靠東牆・椅子收在琴鍵下', 161, -3.5, -Math.PI / 2, d3PianoPlain), [
       'east',
     ]).userData.piano = 'east'; // in the wall between the two east windows
-    pm(at('鋼琴（辦公室西牆）', '152 × 60 × 125 cm・背靠西牆・在辦公櫃和辦公桌中間・不彈，留著', -164, -221, Math.PI / 2, d3PianoPlain), [
-      'study',
-    ]).userData.piano = 'study';
-    pm(at('鋼琴（背靠隔間櫃辦公室那面）', '152 × 60 × 125 cm・背靠隔間櫃西段・不彈，留著', -117.5, -100, Math.PI, d3PianoPlain), [
+    pm(
+      at(
+        '鋼琴（辦公室西牆）',
+        '155 × 66 × 131 cm（實測）・背靠西牆・在辦公櫃和辦公桌中間・不彈，留著',
+        -161,
+        -221,
+        Math.PI / 2,
+        d3PianoPlain,
+      ),
+      ['study'],
+    ).userData.piano = 'study';
+    pm(at('鋼琴（背靠隔間櫃辦公室那面）', '155 × 66 × 131 cm（實測）・背靠隔間櫃西段・不彈，留著', -116.5, -103, Math.PI, d3PianoPlain), [
       'back',
     ]).userData.piano = 'back';
-    pm(at('鋼琴（靠隔間櫃客廳那面）', '152 × 60 × 125 cm・背靠隔間櫃、琴鍵朝客廳', -34.2, 0, 0, d3PianoPlain), ['front']).userData.piano =
-      'front';
+    pm(at('鋼琴（靠隔間櫃客廳那面）', '155 × 66 × 131 cm（實測）・背靠隔間櫃、琴鍵朝客廳', -34.2, 3, 0, d3PianoPlain), [
+      'front',
+    ]).userData.piano = 'front';
     pm(
       at('升降桌（白色・靠西牆）', '120 × 70 cm・高度可調・鋼琴背靠隔間櫃時', -161, -237, -Math.PI / 2, b => standDesk(b, 120, 70, 74)),
       ['back'],
@@ -1406,13 +1415,13 @@ function buildVersion(v) {
     // on the coat cabinet's living-room side
     at(
       '掛畫・鶴衝天（沿用・外套櫃側面）',
-      '約 28 × 90 cm・掛在外套櫃面向客廳那側（底 128，鋼琴背靠隔屏時也在琴上方）',
+      '約 28 × 90 cm・掛在外套櫃面向客廳那側（底 134，鋼琴背靠隔屏時也在琴上方）',
       166,
       385.35,
       Math.PI,
-      up(128, d3Crane),
+      up(134, d3Crane),
     );
-    pm(at('鋼琴（推進隔間櫃下方開口）', '152 × 60 × 125 cm・琴身退到電視牆高櫃後面，琴鍵凸出', -80.2, -43, 0, d3PianoPlain), [
+    pm(at('鋼琴（推進隔間櫃下方開口）', '155 × 66 × 131 cm（實測）・琴身退到電視牆高櫃後面，琴鍵凸出', -80.5, -40, 0, d3PianoPlain), [
       'divider',
     ]).userData.piano = 'divider';
     for (const c of g.children)
@@ -1420,9 +1429,9 @@ function buildVersion(v) {
         c.position.z -= 3;
         c.userData.pianoDz = { ...(c.userData.pianoDz || {}), divider: -10 };
         if (/^(辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name) && c.position.x > -70 && !c.userData.pm)
-          c.userData.pianoDx = { east: -10, study: 40, back: 24 };
+          c.userData.pianoDx = { east: -10, study: 46, back: 24 };
         if (c.position.x < -70 && !c.userData.pm && /^(升降桌（白色）|辦公椅|電腦螢幕|活動抽屜櫃)$/.test(c.userData.name)) {
-          c.userData.pianoDx = { study: 50 };
+          c.userData.pianoDx = { study: 56 };
           pm(c, ['screen', 'wall', 'no', 'lsofa', 'wsofa', 'divider', 'east', 'study', 'front']);
         } // the west desk: 50 east of the piano (D), turned to the west wall (E)
       } // the divider is 35 deep; mom's things follow her 140 desk
@@ -1433,7 +1442,7 @@ function buildVersion(v) {
     pm(
       g.children.find(c => c.userData.name === '升降桌（白色・媽媽的位置，140 cm）'),
       ['east', 'study', 'back'],
-    ).userData.pianoDx = { study: 50, back: 34 };
+    ).userData.pianoDx = { study: 56, back: 34 };
     {
       const o = g.children.find(c => c.userData.name === '心經書法');
       if (o) pm(o, ['study', 'back']).userData.pianoDz = { study: -36.5, back: -43.5 };

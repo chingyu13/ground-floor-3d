@@ -142,7 +142,7 @@ function coatDetail() {
   // G: the side that faces the living room
   {
     const c = new THREE.Group();
-    c.position.set(a - 1.95, 128, 0);
+    c.position.set(a - 1.95, 134, 0);
     c.rotation.y = -Math.PI / 2;
     d3Crane(c);
     stuff.add(c);
@@ -402,7 +402,7 @@ function coatDetail() {
       name: '朝客廳那面',
       dim: `${D} × ${H - 3} 素面側板，在 ${hat} 分兩段`,
       box: [a - 14, 3, zb, a, H, f],
-      text: `素面側板，不挖凹格。下段箱體和上段頂箱的側板＋12 mm 封板在 183 接縫，接縫藏在業主的書法（約 28 × 90，下緣離地 128）後面。下面不裝橫板。`,
+      text: `素面側板，不挖凹格。下段箱體和上段頂箱的側板＋12 mm 封板在 183 接縫，接縫藏在業主的書法（約 28 × 90，下緣離地 134）後面。下面不裝橫板。`,
     },
     {
       key: 'H',
