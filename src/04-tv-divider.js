@@ -191,6 +191,7 @@ function d3TvWall(g, k = 'orig') {
   }
 }
 // Divider between office and living room
+const DIV = { L: 269.5, cw: 36 }; // length; shelf column pitch = the 36 corner behind the TV cupboard, so all four columns are equal
 const DIV_CHAIR = { w: 53, cw: 41, ch: 72, ct: 5, n: 5 }; // end bay for folding chairs: length; assumed chair width, folded height and thickness
 function d3Divider(g, steps = [3, 2, 1], O) {
   const D = (O && O.deep) || 35;
@@ -200,12 +201,12 @@ function d3Divider(g, steps = [3, 2, 1], O) {
     g.add(h);
     g = h;
   } // 35 deep everywhere
-  const L = 284,
+  const L = (O && O.L) || DIV.L,
     oak = D3.oak(),
     f = D / 2,
     t = 2.6,
     S = 33,
-    cw = 39,
+    cw = (O && O.cw) || DIV.cw,
     a = -L / 2,
     c = a + 36,
     C = TVL.low,

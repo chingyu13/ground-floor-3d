@@ -113,7 +113,7 @@ const stuffBox = (g, w, h, d, c, x, y, z) => B(g, w, h, d, c, x, y, z, 0.6);
 function stuffFiles(g, x0, x1, y, z, h, seed) {
   const r = rng(seed),
     cols = ['#5f6f7a', '#c8423a', '#e2d9c4', '#8a9680', '#3b6aa0', '#c9a56c'];
-  for (let x = x0; x < x1 - 7; x += 8.4) B(g, 7.5, h - r() * 3, 24, cols[(r() * 6) | 0], x + 3.75, y, z);
+  for (let x = x0; x < x1 - 9.5; x += 8.4) B(g, 7.5, h - r() * 3, 24, cols[(r() * 6) | 0], x + 3.75, y, z);
 }
 
 // move every push latch onto the nearest horizontal board (under it or on it) so none floats
