@@ -314,6 +314,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     <div class="dbar">
       <button type="button" class="back" data-dback>← 回到全屋</button>
       <div class="seg" role="group" aria-label="視角" id="dViews"></div>
+      <div class="seg" role="group" aria-label="版本" id="dModes" hidden></div>
       <div class="seg" role="group" aria-label="門" id="dDoorSeg">
         <button type="button" data-dact="open">全部打開</button>
         <button type="button" data-dact="close">全部關上</button>
@@ -2512,7 +2513,7 @@ function d3TvWall(g, k = 'orig', notch) {
   }
 }
 // Divider between office and living room
-const DIV = { L: 260, cw: 36 }; // length; shelf column pitch = the 36 corner behind the TV cupboard, so all four columns are equal
+const DIV = { L: 262, cw: 36 }; // length; shelf column pitch = the 36 corner behind the TV cupboard, so all four columns are equal
 const DIV_CHAIR = { w: 53, cw: 41, ch: 72, ct: 5, n: 5 }; // end bay for folding chairs: length; assumed chair width, folded height and thickness
 function d3Divider(g, steps = [3, 2, 1], O) {
   const D = (O && O.deep) || 35;
@@ -10021,52 +10022,65 @@ function dividerDetail() {
   return { group: g, stuff, doors, parts, dims, center: [0, 106, 0], span: L, wallZ: -210, noBackWall: true }; // free-standing: no wall behind it, the floor runs 210 to both sides
 }
 // Wood floor (SPC) for the flooring installer: top view of the laid area, in world coordinates (x east, +z south, inner wall faces)
-const FLOOR = {
-  // laid outline, clockwise from the garage line; notches: east-wall pilaster, arch opening, stair base and its newel post
-  pts: [
-    [-196, 448],
-    [196, 448],
-    [196, 386],
-    [192, 386],
-    [192, 377.5],
-    [196, 377.5],
-    [196, -343.5],
-    [189, -343.5],
-    [189, -355.5],
-    [196, -355.5],
-    [196, -571.3],
-    [105.9, -571.3],
-    [105.9, -482.5],
-    [111.5, -482.5],
-    [111.5, -467.5],
-    [96.5, -467.5],
-    [96.5, -471.5],
-    [60.3, -471.5],
-    [60.3, -355.5],
-    [109, -355.5],
-    [109, -343.5],
-    [55, -343.5],
-    [55, -341],
-    [-196, -341],
-  ],
-  pad: [146, 196, 448, 479], // wood under the coat cabinet, south of the line
-};
-const floorArea = () => {
-  const p = FLOOR.pts;
-  let a = 0;
-  for (let i = 0; i < p.length; i++) {
-    const [x0, z0] = p[i],
-      [x1, z1] = p[(i + 1) % p.length];
-    a += x0 * z1 - x1 * z0;
+// laid outline north of the garage line, from the east wall's pilaster round to the west wall; notches: arch opening, stair base, newel post
+const FLOOR_N = [
+  [196, 386],
+  [192, 386],
+  [192, 377.5],
+  [196, 377.5],
+  [196, -343.5],
+  [189, -343.5],
+  [189, -355.5],
+  [196, -355.5],
+  [196, -571.3],
+  [105.9, -571.3],
+  [105.9, -482.5],
+  [111.5, -482.5],
+  [111.5, -467.5],
+  [96.5, -467.5],
+  [96.5, -471.5],
+  [60.3, -471.5],
+  [60.3, -355.5],
+  [109, -355.5],
+  [109, -343.5],
+  [55, -343.5],
+  [55, -341],
+  [-196, -341],
+];
+const FLOOR_PAD = [146, 196, 448, 479]; // straight line only: wood under the coat cabinet, south of the line
+const FLOOR_MODES = [
+  ['straight', '直線'],
+  ['rounded', '直角圓角'],
+  ['curve', '曲線'],
+];
+// the garage line, west to east, clipped to the walls (same curve as the house view)
+function floorLine(mode) {
+  const out = [];
+  for (const v of floorEdge3([0, 0, 0, 0, 202, 377.5], mode).reverse()) {
+    const x = Math.round(Math.min(196, Math.max(-196, v.x)) * 10) / 10,
+      z = Math.round(v.y * 10) / 10,
+      l = out[out.length - 1];
+    if (!l || Math.hypot(l[0] - x, l[1] - z) > 0.5) out.push([x, z]);
   }
-  const [x0, x1, z0, z1] = FLOOR.pad;
-  return (Math.abs(a) / 2 + (x1 - x0) * (z1 - z0)) / 1e4; // m²
-};
+  return out;
+}
+const polyArea = p => Math.abs(p.reduce((a, [x0, z0], i) => a + x0 * p[(i + 1) % p.length][1] - p[(i + 1) % p.length][0] * z0, 0)) / 2;
 function floorDetail() {
+  const mode = (world && world.floorLine) || 'straight',
+    edge = floorLine(mode),
+    pts = [...edge, ...FLOOR_N],
+    straight = mode === 'straight',
+    zOn = x => {
+      // the line's z at x
+      for (let i = 1; i < edge.length; i++)
+        if (edge[i][0] >= x && edge[i - 1][0] <= x)
+          return edge[i - 1][1] + ((edge[i][1] - edge[i - 1][1]) * (x - edge[i - 1][0])) / (edge[i][0] - edge[i - 1][0] || 1);
+      return 448;
+    };
   const g = new THREE.Group(),
     stuff = new THREE.Group(),
-    shape = pts => {
-      const m = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)))));
+    shape = p => {
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(p.map(([x, z]) => new THREE.Vector2(x, -z)))));
       m.rotation.x = -Math.PI / 2;
       return m;
     },
@@ -10076,45 +10090,59 @@ function floorDetail() {
       [x1, z1],
       [x0, z1],
     ];
-  const wood = shape(FLOOR.pts);
-  wood.material = new THREE.MeshStandardMaterial({ map: floorTex('wood_15_2'), roughness: 0.85 });
-  wood.position.y = 0.6;
-  g.add(wood);
-  const [px0, px1, pz0, pz1] = FLOOR.pad,
-    pad = shape(rect(px0, px1, pz0, pz1));
-  pad.material = wood.material;
-  pad.position.y = 0.6;
-  g.add(pad);
+  const woodM = new THREE.MeshStandardMaterial({ map: floorTex('wood_15_2'), roughness: 0.85 });
+  for (const p of straight ? [pts, rect(...FLOOR_PAD.slice(0, 2), ...FLOOR_PAD.slice(2))] : [pts]) {
+    const m = shape(p);
+    m.material = woodM;
+    m.position.y = 0.6;
+    g.add(m);
+  }
+  const area = (polyArea(pts) + (straight ? (FLOOR_PAD[1] - FLOOR_PAD[0]) * (FLOOR_PAD[3] - FLOOR_PAD[2]) : 0)) / 1e4;
   // what is around it: garage stone, kitchen tile, the bathroom behind its wall
   const around = [
-    [rect(-196, 196, 448, 660), floorTex('stone_1056') ? { map: floorTex('stone_1056') } : { color: '#b9b2a6' }],
+    [rect(-196, 196, 448, 700), floorTex('stone_1056') ? { map: floorTex('stone_1056') } : { color: '#b9b2a6' }],
     [rect(-196, 196, -660, -581.3), { color: '#cfd3d6' }],
     [rect(-196, 50.9, -571.3, -351.5), { color: '#cfd3d6' }],
   ];
-  for (const [pts, o] of around) {
-    const m = shape(pts);
+  for (const [p, o] of around) {
+    const m = shape(p);
     m.material = new THREE.MeshStandardMaterial({ roughness: 0.9, ...o });
     g.add(m);
   }
-  B(g, 306.3, 0.8, 1.8, '#6b5136', 42.85, 0.6, 448); // bronze strip on the garage line
-  // walls cut at 30 cm, so the outline reads from above
+  // bronze strip on the garage line; west of x −110.3 the tool cabinet's front covers the line
+  const trim = [[-110.3, 448], ...edge.filter(([x]) => x > -110.3)],
+    trimLen = trim.reduce((s, q, i) => s + (i ? Math.hypot(q[0] - trim[i - 1][0], q[1] - trim[i - 1][1]) : 0), 0);
+  const tube = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(trim.map(([x, z]) => new THREE.Vector3(x, 0.9, z))), 300, 0.9, 6),
+    mat('#6b5136', { roughness: 0.4, metalness: 0.3 }),
+  );
+  g.add(tube);
+  // walls cut at 30 cm, so the outline reads from above; parts that are not floor in a cool blue
   const W = '#9aa3ab',
-    wall = (x0, x1, z0, z1, h = 30, c = W) => B(g, x1 - x0, h, z1 - z0, c, (x0 + x1) / 2, 0, (z0 + z1) / 2);
+    NOT = '#8fb3d9',
+    wall = (x0, x1, z0, z1, h = 30, c = W) => B(g, x1 - x0, h, z1 - z0, c, (x0 + x1) / 2, 0, (z0 + z1) / 2),
+    tag = (t, x, y, z) => {
+      const s = dLabel(t, 2.6, '#2f4f73');
+      s.position.set(x, y, z);
+      g.add(s);
+    };
   wall(-206, -196, -351.5, 448);
   wall(-206, 55, -351.5, -341);
   wall(55, 109, -355.5, -343.5);
   wall(189, 206, -355.5, -343.5);
-  wall(196, 206, -581.3, 448);
+  wall(196, 206, -581.3, 700);
   wall(192, 196, 377.5, 386); // pilaster on the east wall
   wall(50.9, 60.3, -471.5, -423.5);
   wall(50.9, 60.3, -353.5, -351.5);
-  wall(50.9, 60.3, -423.5, -353.5, 12, '#e8e4da'); // bathroom threshold, 12 high
+  wall(50.9, 60.3, -423.5, -353.5, 12, NOT); // bathroom threshold, 12 high
   wall(-206, 112, -581.3, -571.3);
   wall(192.1, 206, -581.3, -571.3);
   wall(112, 116.5, -581.3, -571.3, 30, '#c9c3b8'); // kitchen door frame
   wall(187.6, 192.1, -581.3, -571.3, 30, '#c9c3b8');
-  wall(60.3, 105.9, -571.3, -471.5, 16.3, '#cfcac0'); // first stair step (terrazzo)
+  wall(60.3, 105.9, -571.3, -471.5, 16.3, NOT); // first stair step
   wall(96.5, 111.5, -482.5, -467.5, 100, '#6b4a2f'); // newel post
+  tag('樓梯（不鋪）', 83, 30, -530);
+  tag('廁所門檻 高 12', 30, 20, -388);
   // pieces that stand on it, drawn as footprints (hover shows the name); not the floor installer's work
   const fm = new THREE.MeshStandardMaterial({ color: '#e9e1d2', transparent: true, opacity: 0.55, depthWrite: false }),
     em = new THREE.LineBasicMaterial({ color: '#5b6670' });
@@ -10128,9 +10156,16 @@ function floorDetail() {
     stuff.add(e, t);
   };
   on('電視牆（系統櫃，站在木地板上）', '電視牆', -196, -160.5, -32.2, 317.8);
-  on('隔間櫃（系統櫃，站在木地板上）', '隔間櫃', -196, 64.5, -68.5, -32.5);
+  on('隔間櫃（系統櫃，站在木地板上）', '隔間櫃', -196, 66.5, -68.5, -32.5);
   on('玄關隔屏（系統櫃，站在木地板上）', '玄關隔屏', 15, 136, 386.1, 416.4);
-  on('外套櫃＋穿鞋椅（北段站在木地板上，南段在車庫石材上）', '外套櫃', 135.3, 196, 387.2, 632.3);
+  on(
+    straight ? '外套櫃＋穿鞋椅（北段站在木地板上，南段在車庫石材上）' : '外套櫃＋穿鞋椅（整座站在木地板上）',
+    '外套櫃',
+    135.3,
+    196,
+    387.2,
+    632.3,
+  );
   on('工具高櫃（站在磁磚上，正面對齊交界線）', '工具高櫃', -196, -110.3, 448, 543.8);
   on('鋼琴（約 200～250 公斤，腳下加琴腳墊）', '鋼琴', 36.5, 194.5, 306.9, 385.5);
   const top = (x0, x1, z0, z1) => {
@@ -10138,6 +10173,22 @@ function floorDetail() {
       return [(x0 + x1) / 2, s * 1.5 + 120, (z0 + z1) / 2 + s * 0.12]; // tilted a little so north stays up
     },
     part = (key, name, dim, text, [x0, x1, z0, z1]) => ({ key, name, dim, text, box: [x0, 0, z0, x1, 20, z1], cam: top(x0, x1, z0, z1) });
+  const zMax = Math.max(...edge.map(q => q[1])),
+    tl = Math.round(trimLen),
+    EDGE = {
+      straight: [
+        '直線，離北牆 789',
+        `從工具高櫃正面（離西牆 85.7）到東牆一條直線，收邊條 ${tl} 長。工具高櫃底下是磁磚。外套櫃底下木地板往南多鋪 50 × 31。`,
+      ],
+      rounded: [
+        '直角＋兩個 R60 圓角',
+        `從西牆沿 789 那條線往東，離西牆 178 開始轉 R60 圓角往南，直線段在離西牆 238，再轉 R60 圓角往東，沿穿鞋椅末端（離北牆 973.3）到東牆。收邊條約 ${tl} 長（工具高櫃正面那段不用）。外套櫃整座站在木地板上。`,
+      ],
+      curve: [
+        'S 形曲線',
+        `西邊離西牆 91 以內是直線（沿工具高櫃正面），東邊沿穿鞋椅末端（離北牆 973.3）60 是直線，中間一條 S 形曲線。收邊條約 ${tl} 長，要用可以彎的款式。曲線照下面「施工要注意」的放樣表在現場畫線。外套櫃整座站在木地板上。`,
+      ],
+    }[mode];
   const parts = [
     part(
       'main',
@@ -10154,13 +10205,7 @@ function floorDetail() {
       '扣掉樓梯第一階 45.6 × 99.8；樓梯扶手柱（15 × 15）凸出第一階約 5.6 × 4，要繞著切。西邊是廁所牆和門檻，北邊是廚房門。',
       [60.3, 196, -571.3, -355.5],
     ),
-    part(
-      'edge',
-      '跟車庫的交界',
-      '直線，離北牆 789',
-      '從工具高櫃正面（離西牆 85.7）到東牆一條直線，收邊條 306.3 長。工具高櫃底下是磁磚。外套櫃底下木地板往南多鋪 50 × 31。',
-      [-196, 196, 430, 490],
-    ),
+    part('edge', '跟車庫的交界', EDGE[0], EDGE[1], [-196, 196, 430, zMax + 20]),
     part(
       'doors',
       '門口',
@@ -10169,11 +10214,12 @@ function floorDetail() {
       [60.3, 196, -575, -350],
     ),
   ];
-  const D = (a, b, off, t) => [[a[0], 1, a[1]], [b[0], 1, b[1]], [off[0], 0, off[1]], t];
+  const D = (a, b, off, t) => [[a[0], 1, a[1]], [b[0], 1, b[1]], [off[0], 0, off[1]], t],
+    f1 = n => String(Math.round(n * 10) / 10);
   const dims = [
-    D([-196, 448], [196, 448], [0, 75], '392'),
+    D([-196, 448], [196, 448], [0, zMax - 448 + 75], '392'),
     D([-196, -341], [-196, 448], [-55, 0], '789'),
-    D([196, -571.3], [196, 448], [130, 0], '1019.3（廚房牆到車庫交界）'),
+    D([196, -571.3], [196, zMax], [130, 0], `${f1(zMax + 571.3)}（廚房牆到${straight ? '車庫交界' : '交界東端'}）`),
     D([196, -571.3], [196, -343.5], [50, 0], '227.8'),
     D([60.3, -571.3], [196, -571.3], [0, -45], '135.7'),
     D([60.3, -471.5], [105.9, -471.5], [0, 28], '45.6'),
@@ -10182,17 +10228,63 @@ function floorDetail() {
     D([60.3, -423.5], [60.3, -353.5], [45, 0], '廁所門 70'),
     D([116.5, -571.3], [187.6, -571.3], [0, 30], '廚房門 71'),
     D([-196, 448], [-110.3, 448], [0, 30], '85.7'),
-    D([-110.3, 448], [196, 448], [0, 30], '收邊條 306.3'),
-    D([146, 479], [196, 479], [0, 22], '50'),
-    D([146, 448], [146, 479], [-22, 0], '31'),
   ];
-  const c = [0, 0, -45],
+  const notes = [];
+  if (straight)
+    dims.push(
+      D([-110.3, 448], [196, 448], [0, 30], `收邊條 ${tl}`),
+      D([146, 479], [196, 479], [0, 22], '50'),
+      D([146, 448], [146, 479], [-22, 0], '31'),
+    );
+  else if (mode === 'rounded') {
+    dims.push(
+      D([-196, 448], [-18, 448], [0, -30], '178'),
+      D([-196, 448], [42, 448], [0, -70], '238'),
+      D([42, 448], [42, 632.3], [-40, 0], '184.3'),
+      D([102, 632.3], [196, 632.3], [0, 30], '94'),
+    );
+    tag('R60', 40, 12, 470);
+    tag('R60', 66, 12, 610);
+  } else {
+    dims.push(D([-196, 448], [-105, 448], [0, -30], '91（直線）'), D([136, 632.3], [196, 632.3], [0, 30], '60（直線）'));
+    for (const x of [-60, -20, 20, 60, 100]) dims.push(D([x, 448], [x, zOn(x)], [0, 0], f1(zOn(x) - 448)));
+    const rows = [];
+    for (let x = -100; x <= 120; x += 20) rows.push(`離西牆 ${x + 196} → ${f1(zOn(x) - 448)}`);
+    notes.push(
+      `曲線放樣：先在地上彈出「離北牆 789」那條直線（直線版的交界），從西牆往東每 20 cm 量一點，往南量下面的距離，連成順的曲線：${rows.join('、')}；離西牆 332 以後是 ${f1(632.3 - 448)}（沿穿鞋椅末端）。`,
+    );
+  }
+  if (straight)
+    notes.push(
+      '外套櫃跨在交界線上（北段在木地板、南段在車庫石材上）：木地板在東牆那頭往南多鋪 50 × 31，讓外套櫃站平。實際範圍等系統櫃廠商出圖後再對一次。',
+    );
+  const c = [0, 0, -45 + (zMax - 448) / 2],
     cams = {
-      top: [[0, 2100, 120], c],
+      top: [[0, 2100 + (zMax - 448), 120 + (zMax - 448) / 2], c],
       south: [[0, 650, 1150], c],
       north: [[60, 700, -1250], c],
     };
-  return { group: g, stuff, doors: [], parts, dims, center: c, span: 392, noBackWall: true, noFloor: true, dimScale: 3.6, cams };
+  return {
+    group: g,
+    stuff,
+    doors: [],
+    parts,
+    dims,
+    notes,
+    mode,
+    facts: [
+      ['面積', area.toFixed(1), 'm²'],
+      ['坪數', (area / 3.3058).toFixed(1), '坪'],
+      ['加 10% 損耗', ((area * 1.1) / 3.3058).toFixed(1), '坪'],
+      ['收邊條', String(tl), 'cm'],
+    ],
+    center: c,
+    span: 392,
+    noBackWall: true,
+    noFloor: true,
+    dimScale: 3.6,
+    cams,
+  };
 }
 // Detail pages are for the cabinet makers: specs, build notes and blanks the quote must fill. Family-facing notes live in 設計決定.md.
 // spec rows: [label, value or null (= 待定, still to be decided with the owner), hint]
@@ -10358,7 +10450,7 @@ const DETAILS = {
     match: /^系統櫃・隔間（4-3-2 階梯）$/,
     sub: '辦公室和客廳中間的隔間櫃。靠西牆那端是 222 高的柚木開放書架，往東一階一階降到 90 高的檯面。下櫃朝客廳開門（柚木直條門 5 扇，加一片固定直條板），東端一扇側門，朝辦公室是整面奶油白背板。拆成 4 個下櫃箱體、檯面兩片和書架板件，到現場組裝。',
     facts: [
-      ['長', '260'],
+      ['長', '262'],
       ['高', '222 / 90'],
       ['深', '35'],
     ],
@@ -10373,18 +10465,18 @@ const DETAILS = {
       '板材：下櫃箱體 18 mm（奶油白），箱體自己的背板 8 mm；朝辦公室那面外面再貼一片 18 mm 奶油白見光背板。門片 18 mm，正面貼柚木直條（約 1.9 寬 × 1.2 厚、間隔 1.1），連直條共 3 cm 厚。',
       '書架用柚木色 25 mm 厚板，深 35。立板和層板用三合一＋木榫鎖死；立板底部從下櫃頂板下面往上鎖長螺絲，穿過檯面鎖進立板。',
       'HINGES',
-      '門沒有把手，用反彈器。門 1～5 每扇約 30～38 寬 × 79 高，連直條約 6 公斤，各 2 個鉸鏈；東端側門 34.5 × 86（到地），柚木面、沒有直條，2 個鉸鏈，用厚門專用的鉸鏈（門厚 3 cm）。',
-      '下櫃每格一片活動層板，用層板粒，3.2 cm 一段可調。門 4、5 後面那格跨距約 57，層板用 25 mm 厚板；其他層板都不超過 35 cm。',
+      '門沒有把手，用反彈器。門 1～5 每扇約 31～38 寬 × 79 高，連直條約 6 公斤，各 2 個鉸鏈；東端側門 34.5 × 86（到地），柚木面、沒有直條，2 個鉸鏈，用厚門專用的鉸鏈（門厚 3 cm）。',
+      '下櫃每格一片活動層板，用層板粒，3.2 cm 一段可調。門 4、5 後面那格跨距約 59，層板用 25 mm 厚板；其他層板都不超過 35 cm。',
       '檯面：柚木 3 cm 厚、36 深，分兩片，接縫底下用檯面連接螺栓拉緊。跟電視牆懸空矮櫃的檯面用同一種料。',
       '底座：8 cm 高黑色內縮踢腳，做成框架（長料分兩段）或用調整腳加踢腳板，地面不平靠這裡調水平。',
       '固定：書架最西邊的立板鎖進西牆（4 支，牆要是磚牆或 RC）；轉角格的奶油白背板鎖在電視牆高櫃的側板上（8 支短螺絲，中間約 0.8 cm 的縫先墊實）。4 個下櫃箱體互相用連接螺絲鎖在一起，再鎖在底座上。',
     ],
     notes: [
-      '下櫃拆成 4 個箱體（寬 36／73.3／96／53），第二、三個裡面各一片立板，都在書架立板的正下方。最後一個是東端開門的格子。6 扇門的門縫藏在直條的縫裡；最後一段 53 寬是固定的直條板，不是門。',
-      '整座 260 比板材 244 長，長的東西都分段：下櫃 4 個箱體；見光背板 109.3＋149；檯面 145.3＋115.3；踢腳兩段。最長的一片板是 149，書架立板最長 129.5。背板接縫在離西牆 109 cm（對齊 189 那一階盡頭的立板）；檯面接縫壓在最後一支立板下面。',
-      '書架的重量往下傳：5 支立板都站在檯面上，每一支的正下方都有下櫃的側板或中立板，一路到踢腳框和地板。所以門的寬度不完全一樣（門 1～5：38.2／35.1／35.1／30.4／30.4，最後一段固定板 53）。',
+      '下櫃拆成 4 個箱體（寬 36／73.3／97.9／53），第二、三個裡面各一片立板，都在書架立板的正下方。最後一個是東端開門的格子。6 扇門的門縫藏在直條的縫裡；最後一段 53 寬是固定的直條板，不是門。',
+      '整座 262 比板材 244 長，長的東西都分段：下櫃 4 個箱體；見光背板 109.3＋151；檯面 145.3＋117.3；踢腳兩段。最長的一片板是 151，書架立板最長 129.5。背板接縫在離西牆 109 cm（對齊 189 那一階盡頭的立板）；檯面接縫壓在最後一支立板下面。',
+      '書架的重量往下傳：5 支立板都站在檯面上，每一支的正下方都有下櫃的側板或中立板，一路到踢腳框和地板。所以門的寬度不完全一樣（門 1～5：38.2／35.1／35.1／31.4／31.4，最後一段固定板 53）。',
       '防傾倒：書架 222 高、只有 35 深，兩面開放沒有背板。前後方向靠西端鎖牆和鎖電視牆高櫃；左右方向靠轉角格那片 18 mm 背板和鎖死的層板。所以電視牆高櫃要先裝好、鎖牆，再裝隔間櫃。離牆最遠的那一階（156 高）只靠層板和檯面連回去：請確認立板和檯面之間要不要加隱藏鐵件。',
-      '東端那格（內長 53）不做踢腳，底板直接在地上（底下墊片調水平），側門到地，內高約 83.4。朝客廳的黑色踢腳整排連續（那一段是飾板）；朝辦公室的背板在這 53 cm 直接到地。這一格東端沒有側板，靠朝客廳的固定板、朝辦公室的背板、上下兩片板和隔壁箱體鎖在一起；側門的鉸鏈鎖在辦公室那面的 18 mm 背板上。東端到東牆約 132 cm。',
+      '東端那格（內長 53）不做踢腳，底板直接在地上（底下墊片調水平），側門到地，內高約 83.4。朝客廳的黑色踢腳整排連續（那一段是飾板）；朝辦公室的背板在這 53 cm 直接到地。這一格東端沒有側板，靠朝客廳的固定板、朝辦公室的背板、上下兩片板和隔壁箱體鎖在一起；側門的鉸鏈鎖在辦公室那面的 18 mm 背板上。東端到東牆約 130 cm。',
       '櫃尾（東端）沒有靠牆，只有 90 高，靠西端的固定和整座的重量站著。',
       '門打開會伸出正面約 38 cm。門 1 緊靠電視牆高櫃（高櫃比櫃面凸出 82.5），所以鉸鏈一定要在右邊。',
       '門連直條 3 cm 厚：門 1 和門 2、門 3 和門 4 各自背對背鎖在同一片立板的兩邊，兩扇都開超過 90° 會互相碰到，所以門 1～4 用 90° 鉸鏈（圖上畫開到 90°），同一片立板兩邊的鉸鏈上下錯開約 5 cm，螺絲才不會對頂。其他門鉸鏈那一邊最靠邊的一條直條內縮一點，或把門縫加大到約 0.5 cm；裝好鉸鏈實際試開，確定開門不會磨到隔壁那扇。',
@@ -10397,12 +10489,9 @@ const DETAILS = {
     title: '木地板（SPC 石塑地板）',
     short: '木地板',
     match: /^$/,
-    sub: '客廳＋辦公區一整片，穿過拱門到樓梯前、廚房門口。跟車庫的交界是一條直線。上面的櫃子和鋼琴不是地板師傅的範圍，只畫出來看位置。',
-    facts: [
-      ['面積', floorArea().toFixed(1), 'm²'],
-      ['坪數', (floorArea() / 3.3058).toFixed(1), '坪'],
-      ['加 10% 損耗', ((floorArea() * 1.1) / 3.3058).toFixed(1), '坪'],
-    ],
+    sub: '客廳＋辦公區一整片，穿過拱門到樓梯前、廚房門口。跟車庫的交界有三個版本（上面可以切換，目前決定直線）。藍色是不鋪的地方；櫃子和鋼琴不是地板師傅的範圍，只畫出來看位置。',
+    facts: [], // per garage line, from the build
+    modes: FLOOR_MODES,
     common: false,
     views: [
       ['top', '俯視'],
@@ -10419,7 +10508,7 @@ const DETAILS = {
       ['現有地面', null, '現場確認是什麼地面、平整度夠不夠（一般要求 2 m 內高低差 3 mm 以內），要不要先整平或拆除'],
       ['防潮墊', null, '底板自帶 IXPE 墊或另鋪，照品牌規範'],
       ['踢腳板', null, '牆邊現有白色踢腳（高約 13）保留或換新；伸縮縫要被蓋住'],
-      ['跟車庫的交界', '直線，古銅色收邊條（寬約 1.8）', 'T 型或高低差收邊條看兩邊的高度'],
+      ['跟車庫的交界', '古銅色收邊條（寬約 1.8）', 'T 型或高低差收邊條看兩邊的高度；圓角和曲線版要用可以彎的款式'],
       ['廚房門口收邊', null, '跟廚房磁磚的收邊條款式'],
       ['系統櫃底下', null, '先鋪地板再裝櫃，或櫃子先裝、地板繞著櫃子鋪（見下面「施工要注意」）'],
     ],
@@ -10428,11 +10517,9 @@ const DETAILS = {
       '浮貼卡扣，不上膠、不打釘，照品牌的施工規範。',
       '牆邊、櫃邊、門檻邊、樓梯邊都留伸縮縫（照品牌規範，一般 8～10 mm），用踢腳板或收邊條蓋住。',
       '整片最長約 10.2 m（廚房牆到車庫交界）、最寬 3.92 m：要不要在拱門下加伸縮收邊條，照品牌規範。',
-      '跟車庫的交界從工具高櫃正面（離西牆 85.7）拉一條直線到東牆，收邊條長 306.3；西邊那 85.7 是工具高櫃，正面剛好壓在線上，高櫃底下是磁磚。',
     ],
     notes: [
-      '上面會站四座系統櫃：電視牆（沿西牆，348.5 長）、隔間櫃（260 長）、玄關隔屏和外套櫃（北段）。卡扣地板被很重的櫃子壓住會不能伸縮，請師傅說明這間要先鋪地板再裝櫃，還是櫃子位置留空、繞著櫃子鋪；跟系統櫃廠商排好施工順序。',
-      '外套櫃跨在交界線上（北段在木地板、南段在車庫石材上）：木地板在東牆那頭往南多鋪 50 × 31，讓外套櫃站平。實際範圍等系統櫃廠商出圖後再對一次。',
+      '上面會站四座系統櫃：電視牆（沿西牆，348.5 長）、隔間櫃（262 長）、玄關隔屏和外套櫃。卡扣地板被很重的櫃子壓住會不能伸縮，請師傅說明這間要先鋪地板再裝櫃，還是櫃子位置留空、繞著櫃子鋪；跟系統櫃廠商排好施工順序。',
       '廚房門下緣離地約 1 cm：如果門往樓梯這側開，鋪了地板要確認門還開得動，不夠要修門。',
       '廁所門有 12 高的門檻（磁磚墊高），地板頂到門檻邊，不用另外收邊。',
       '樓梯第一階和扶手柱要繞著切，邊上留伸縮縫，用矽利康或收邊條收。',
@@ -10623,6 +10710,12 @@ function initDetail() {
       location.hash = '';
       return;
     }
+    if (b.dataset.dmode) {
+      setFloor(b.dataset.dmode); // the floor page's versions = the house view's garage line
+      renderRooms();
+      openDetail(DV.open);
+      return;
+    }
     if (b.dataset.dview) {
       dView(b.dataset.dview);
       return;
@@ -10759,17 +10852,22 @@ function openDetail(key) {
     .map(([k, t]) => `<button type="button" data-dview="${k}" aria-pressed="false">${t}</button>`)
     .join('');
   for (const id of ['dDoorSeg', 'dGhostLbl']) document.getElementById(id).hidden = !m.doors.length;
+  const ms = document.getElementById('dModes');
+  ms.hidden = !def.modes;
+  ms.innerHTML = (def.modes || [])
+    .map(([k, t]) => `<button type="button" data-dmode="${k}" aria-pressed="${k === m.mode}">${t}</button>`)
+    .join('');
   document.getElementById('dHint').textContent = (m.doors.length ? '點門可以開關 · ' : '') + '拖曳旋轉 · 右鍵拖曳平移 · 滾輪縮放';
   dGhost(document.getElementById('dGhost').checked);
   const hinges = m.doors.reduce((n, d) => n + d.hinges, 0),
     fixed = m.doors.filter(d => d.fixed);
   document.getElementById('dPanel').innerHTML =
     `<header><div class="eyebrow">細節 · #${key}</div><h1>${esc(def.title)}</h1><p class="sub">${esc(def.sub)}</p>
-    <dl class="facts">${def.facts.map(([k, v, u = 'cm']) => `<dt>${esc(k)}</dt><dd>${esc(v)} ${u}</dd>`).join('')}${m.doors.length ? `<dt>門片／抽屜</dt><dd>${m.doors.length}</dd><dt>鉸鏈</dt><dd>${hinges} 個</dd>` : ''}</dl></header>
+    <dl class="facts">${(m.facts || def.facts).map(([k, v, u = 'cm']) => `<dt>${esc(k)}</dt><dd>${esc(v)} ${u}</dd>`).join('')}${m.doors.length ? `<dt>門片／抽屜</dt><dd>${m.doors.length}</dd><dt>鉸鏈</dt><dd>${hinges} 個</dd>` : ''}</dl></header>
     <section><h2>${esc(def.partsTitle || '組成（點一下看那一段，門會打開）')}</h2><ul class="dparts">${m.parts.map(p => `<li><button type="button" data-dpart="${p.key}" aria-pressed="false"><b>${esc(p.name)}<em>${esc(p.dim)}</em></b><span>${esc(p.text)}</span></button></li>`).join('')}</ul></section>
     <section><h2>規格（「待定」的項目會再跟業主確認）</h2><dl class="dspec">${[...(def.common === false ? [] : COMMON_SPEC), ...(def.spec || [])].map(([k, v, h]) => `<dt>${esc(k)}</dt><dd>${v ? esc(v) : '<span class="tbd">待定</span>'}${h ? `<small>${esc(h)}</small>` : ''}</dd>`).join('')}</dl></section>
     <section><h2>${esc(def.how || '五金與做法')}</h2><ul class="dlist">${def.hardware.map(t => `<li>${esc(t === 'HINGES' ? `西德鉸鏈標準款（開到約 105°～110°，不用加價的廣角款）：門高 100 以下 2 個、160 以下 3 個、更高 4 個，共 ${hinges} 個。用反彈器的門要配反彈器專用的無緩衝鉸鏈（緩衝鉸鏈會把門吸住、彈不開）；有把手的門用緩衝鉸鏈。反彈器圖上都有畫：裝在門開口那一側、鎖在櫃內的橫板上，門背面對應位置貼一片鐵片；門高超過 120 的上下各一顆。` : t)}</li>`).join('')}</ul></section>
-    <section><h2>施工要注意</h2><ul class="dlist warn">${[...(fixed.length ? [`鋼琴放進隔間櫃時：${fixed.map(d => d.label).join('、')}固定不開。`] : []), ...def.notes].map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>
+    <section><h2>施工要注意</h2><ul class="dlist warn">${[...(fixed.length ? [`鋼琴放進隔間櫃時：${fixed.map(d => d.label).join('、')}固定不開。`] : []), ...(m.notes || []), ...def.notes].map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>
     <section><h2>報價單要記載</h2><ol class="dlist">${(def.quote || QUOTE_NOTES).map(t => `<li>${esc(t)}</li>`).join('')}</ol></section>`;
   document.getElementById('detail').hidden = false;
   DV.open = key;
