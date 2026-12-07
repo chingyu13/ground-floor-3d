@@ -1,9 +1,8 @@
 // ---------- build one version ----------
-const DEF3 = { step: '4-3-2', office: '10b', piano: 'screen' };
-const STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' },
-  PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
+const DEF3 = { office: '10b', piano: 'screen' };
+const PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
   OFFICE_GROUP = { id: 'office', name: '辦公櫃的其他款式' };
-const choiceGroup = o => (o.userData.step ? STEP_GROUP : o.userData.pm ? PIANO_GROUP : OFFICE_GROUP);
+const choiceGroup = o => (o.userData.pm ? PIANO_GROUP : OFFICE_GROUP);
 // Option 3's wood floor toward the garage
 function floorEdge3(r, mode) {
   // mode: 'rounded' (default), 'straight', 'curve'
@@ -1058,10 +1057,7 @@ function buildVersion(v) {
     at('花槽下鞋櫃門（隱藏可看裡面）', '59.5 × 41 cm × 2 片', 75.5, 400.1, 0, b => d3PlanterDoors(b, 119));
     const W90 = Math.PI / 2;
     for (const p of [
-      ['系統櫃・隔間（4-4）', '284 × 35 cm・書架 222・矮櫃 90 cm', -54, -49, 0, b => d3Divider(b, [4, 4])],
-      ['系統櫃・隔間（3-3）', '284 × 35 cm・書架 189・矮櫃 90 cm', -54, -49, 0, b => d3Divider(b, [3, 3])],
       ['系統櫃・隔間（4-3-2 階梯）', '284 × 35 cm・書架 222／189／156・矮櫃 90 cm', -54, -49, 0, b => d3Divider(b, [4, 3, 2])],
-      ['系統櫃・隔間（3-2-1 階梯）', '284 × 35 cm・書架 189／156／123・矮櫃 90 cm', -54, -49, 0, b => d3Divider(b, [3, 2, 1])],
       [
         '系統櫃・隔間（4-3-2，下方ㄇ字塞鋼琴）',
         '284 × 45 cm（整排同深，客廳那面位置不變）・開口寬 156 × 高 127・上面三格各約 27',
@@ -1210,13 +1206,6 @@ function buildVersion(v) {
       -Math.PI / 2,
       up(128, q => canvasArt(q, 87, 3, 100)),
     ).userData.high = true;
-    for (const c of g.children) {
-      const m = /^系統櫃・隔間（([\d-]+)/.exec(c.userData.name || '');
-      if (m && !/塞鋼琴/.test(c.userData.name)) {
-        c.userData.step = m[1];
-        c.userData.hideGroup = STEP_GROUP;
-      }
-    }
     for (const c of g.children) if (/^系統櫃・電視牆（/.test(c.userData.name)) c.userData.groupId = 'tvwall3';
     {
       const dr = g.children.find(c => /^系統櫃・工具牆格柵對開門/.test(c.userData.name || ''));
@@ -1335,7 +1324,7 @@ function buildVersion(v) {
     for (const c of g.children) {
       if (/^系統櫃・隔間（/.test(c.userData.name || ''))
         pm(c, /塞鋼琴/.test(c.userData.name) ? ['divider'] : ['screen', 'wall', 'no', 'lsofa', 'wsofa']);
-    } // the step choice applies when the piano is not in the divider
+    }
     pm(
       g.children.find(c => c.userData.name === '布沙發' && !c.userData.startHidden),
       ['screen', 'wall', 'no', 'divider'],
@@ -1350,8 +1339,8 @@ function buildVersion(v) {
       ); // the lamp lights the corner between the two black sofas
     for (const c of g.children) {
       const u = c.userData;
-      if (!u.pm && !u.step && !u.office) continue;
-      const show = (!u.step || u.step === DEF3.step) && (!u.office || u.office === DEF3.office) && (!u.pm || u.pm.includes(DEF3.piano));
+      if (!u.pm && !u.office) continue;
+      const show = (!u.office || u.office === DEF3.office) && (!u.pm || u.pm.includes(DEF3.piano));
       if (show) {
         delete u.startHidden;
         delete u.hideGroup;
