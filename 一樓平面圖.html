@@ -246,6 +246,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-floor="rounded" aria-pressed="false">直角圓角</button>
         <button type="button" data-floor="curve" aria-pressed="false">曲線</button>
         <button type="button" data-floor="curve2" aria-pressed="false">曲線接外套高櫃</button>
+        <button type="button" data-floor="curve3" aria-pressed="false">曲線接安全帽格</button>
       </div>
       <p class="note"><a href="#floor">木地板施工尺寸（給師傅看）→</a></p>
       <h2 style="margin-top:16px">工具櫃的延長線（吸塵器用）</h2>
@@ -2653,6 +2654,7 @@ function d3Divider(g, steps = [3, 2, 1], O) {
 // Entry along the garage's east wall
 const COAT = { a: -153, t: -48, b: 92, H: 253, D: 60, TW: 35, TH: 88, NI: { y0: 100, y1: 220, d: 20, w: 50 } }; // TW/TH: one-column helmet cabinet under the window sill
 
+const NOT_C3 = ['straight', 'rounded', 'curve', 'curve2']; // garage lines that keep the low door under the helmet cell
 const COAT_NI_FLAT = { y0: 46, y1: 46, d: 0, w: 50, flat: true, sd: 12 }; // chosen instead of the small niche
 // the other left/right arrangement
 function d3Entry(g, NI = COAT.NI) {
@@ -2836,7 +2838,7 @@ function d3Entry(g, NI = COAT.NI) {
     if (sh) {
       const cx = (x0 + x1) / 2,
         sw = x1 - x0 - 3.6;
-      B(g, sw + 3.2, 1.8, d - 8, p, cx, sh - 0.6, z - 1.5); // loose board shelf on pins
+      B(g, sw + 3.2, 1.8, d - 8, p, cx, sh - 0.6, z - 1.5).userData.floorLine = NOT_C3; // loose board shelf on pins
       const sc = ['#efece4', '#2d2b2a', '#7a4a2e', '#5f6f7a', '#b5674a', '#8a9680'];
       for (const [y, r] of [
         [0, 0],
@@ -2845,7 +2847,10 @@ function d3Entry(g, NI = COAT.NI) {
         for (let k = 0; k < 3; k++)
           for (const zz of [back + 16, f - 18]) {
             const col = sc[(k * 2 + r + (zz > 0 ? 1 : 0)) % 6];
-            for (const s2 of [-1, 1]) B(g, 8.5, 9, 26, col, x0 + 13 + k * 21 + s2 * 4.6, y, zz, 2.5);
+            for (const s2 of [-1, 1]) {
+              const sb = B(g, 8.5, 9, 26, col, x0 + 13 + k * 21 + s2 * 4.6, y, zz, 2.5);
+              if (!k) sb.userData.floorLine = NOT_C3;
+            }
           }
     } else {
       const cx = (x0 + x1) / 2;
@@ -2853,6 +2858,24 @@ function d3Entry(g, NI = COAT.NI) {
       B(g, 22, 2, 4, D3.ink(), cx - 6, 22, z - 8); // metal toolbox, paint can
       Cyl(g, 8, 8, 15, mat('#c9cdd1', { roughness: 0.35, metalness: 0.3 }), cx + 15, 0, z + 14, 22);
     }
+  }
+  {
+    // 'curve3': no door under the helmet cell, the wardrobe's open teak shoe tiers run on into it
+    const oc = new THREE.Group(),
+      x0 = t + 0.9,
+      x1 = tb - 1.8,
+      cx = (x0 + x1) / 2;
+    oc.userData.floorLine = ['curve3'];
+    B(oc, 1.8, h0, d - 1.8, p, tb - 0.9, 0, z - 0.9); // partition on the floor line
+    B(oc, x1 - x0, 3, D - 6, D3.dark(), cx, 0, -3);
+    for (const y of [3, 21.6]) TB(oc, x1 - x0, 1.8, D - 4.7, oak, cx, y, 0.15);
+    B(oc, cl - 0.9 - tb - 0.4, 1.8, d - 8, p, (tb + cl - 0.9) / 2, 18.4, z - 1.5); // the remaining door's shelf
+    for (const [y, c1] of [
+      [4.8, '#2d2b2a'],
+      [23.4, '#b5674a'],
+    ])
+      for (const s2 of [-1, 1]) B(oc, 8.5, 9, 26, c1, cx + s2 * 4.6, y, f - 18, 2.5);
+    g.add(oc);
   }
   B(g, w - 2, 5, d - 8, D3.linen(), x, 44, z + 3, 2.2); // seat pad and a flat padded back: nothing sticks out
   {
@@ -2905,11 +2928,14 @@ function d3CoatDoors(g, N = COAT.NI) {
       nd = 4,
       dw = L / nd;
     for (let k = 0; k < nd; k++) {
-      const x = t + dw * (k + 0.5);
-      B(g, dw - 0.7, 38.7, 1.8, D3.paint(), x, 1, f - 0.9, 0.3);
-      B(g, dw - 0.7, 2, 0.3, D3.dark(), x, 1, f + 0.05);
-      B(g, 14, 0.7, 0.3, D3.dark(), x, 35, f + 0.05);
-      B(g, 14, 0.7, 0.3, D3.dark(), x, 32.6, f + 0.05);
+      const x = t + dw * (k + 0.5),
+        dg = new THREE.Group();
+      B(dg, dw - 0.7, 38.7, 1.8, D3.paint(), x, 1, f - 0.9, 0.3);
+      B(dg, dw - 0.7, 2, 0.3, D3.dark(), x, 1, f + 0.05);
+      B(dg, 14, 0.7, 0.3, D3.dark(), x, 35, f + 0.05);
+      B(dg, 14, 0.7, 0.3, D3.dark(), x, 32.6, f + 0.05);
+      if (!k) dg.userData.floorLine = NOT_C3; // the door under the helmet cell
+      g.add(dg);
     }
   } // bench: one pair per bay, vent slots
   const fx = a + 15,
@@ -5969,7 +5995,7 @@ const PIANOS = ['screen', 'divider', 'front', 'east', 'study', 'back', 'north', 
   planFits = (u, p, s) => (!u.pm || u.pm.includes(p)) && (!u.sm || u.sm.includes(s)); // pm: piano places, sm: sofas
 // Option 3's wood floor toward the garage
 function floorEdge3(r, mode) {
-  // mode: 'rounded' (default), 'straight', 'curve', 'curve2' (the S ends at the tall coat cabinet's south end)
+  // mode: 'rounded' (default), 'straight', 'curve'; the same S ending at the tall coat cabinet's south end ('curve2') or the helmet cell's ('curve3')
   const X = 42,
     Z1b = 540.3 + COAT.b, // the bench's south end
     XB = 166 - COAT.D / 2, // the bench's front
@@ -5992,9 +6018,9 @@ function floorEdge3(r, mode) {
     P2(-201, Z0);
     return out;
   }
-  if (mode === 'curve' || mode === 'curve2') {
+  if (mode === 'curve' || mode === 'curve2' || mode === 'curve3') {
     // one soft S: straight along the bench's (or tall cabinet's) south end, then the curve starts at its front corner
-    const Z1 = mode === 'curve2' ? 540.3 + COAT.t : Z1b,
+    const Z1 = { curve2: 540.3 + COAT.t, curve3: 540.3 + COAT.t + COAT.TW }[mode] || Z1b,
       XC = -105,
       k = (XB - XC) * 0.575,
       c = new THREE.CubicBezierCurve(
@@ -6044,7 +6070,10 @@ function buildVersion(v) {
         straightPts.set(
           r,
           Object.fromEntries(
-            ['straight', 'curve', 'curve2'].map(k => [k, [...pts.slice(0, 3), ...floorEdge3(r, k).map(v => [v.x, v.y]), ...pts.slice(12)]]),
+            ['straight', 'curve', 'curve2', 'curve3'].map(k => [
+              k,
+              [...pts.slice(0, 3), ...floorEdge3(r, k).map(v => [v.x, v.y]), ...pts.slice(12)],
+            ]),
           ),
         );
       pts = [...pts.slice(0, 3), [r[4] - 1, r[5] + 148], ...edge.map(v => [v.x, v.y]), ...pts.slice(12)];
@@ -7480,7 +7509,7 @@ function buildVersion(v) {
     tr.userData.floorLine = 'rounded';
     {
       const w3 = mine.find(r => r.straight);
-      for (const k of w3 ? ['curve', 'curve2'] : []) {
+      for (const k of w3 ? ['curve', 'curve2', 'curve3'] : []) {
         const sc = new THREE.CatmullRomCurve3(w3.straight[k].slice(3, -5).map(p => new THREE.Vector3(p[0] - cx, 0, p[1] - cy))),
           t2 = new THREE.Mesh(new THREE.TubeGeometry(sc, 200, 0.9, 6), tr.material);
         t2.scale.y = 0.45;
@@ -7547,6 +7576,7 @@ function buildVersion(v) {
       straight: polyArea(wood3.straight.straight),
       curve: polyArea(wood3.straight.curve),
       curve2: polyArea(wood3.straight.curve2),
+      curve3: polyArea(wood3.straight.curve3),
     };
   const roomsInfo = mine
     .map(r => {
@@ -8112,7 +8142,9 @@ for (const b of document.querySelectorAll('[data-tone-preset]'))
 function setFloor(line) {
   // option 3: which outline of the wood floor shows
   world.floorLine = line;
-  for (const o of world.group.children) if (o.userData.floorLine) o.visible = o.userData.floorLine === line;
+  world.group.traverse(o => {
+    if (o.userData.floorLine) o.visible = [].concat(o.userData.floorLine).includes(line);
+  }); // also parts inside a cabinet that change with the line (the helmet cell's shoe tiers)
   for (const b of document.querySelectorAll('[data-floor]')) b.setAttribute('aria-pressed', b.dataset.floor === line);
 }
 function setCord(on) {
@@ -9349,13 +9381,27 @@ function coatDetail() {
   }
 
   // D, E: the low run (140)
-  const cl = (t + b) / 2,
+  const open1 = !!(world && world.floorLine === 'curve3'), // garage line at the helmet cell's south edge: no door under it, open shoe tiers
+    cl = (t + b) / 2,
     q4 = (b - t) / 4,
     lowBays = [
-      [t + T, cl - T, 19],
+      [open1 ? t + q4 + T / 2 : t + T, cl - T, 19],
       [cl + T, b - T, null],
     ];
-  for (const x of [t + T / 2, cl - T / 2, cl + T / 2, b - T / 2]) dBoard(g, T, 40, CD - BK, p, x, 0, zc + BK / 2);
+  for (const x of [t + T / 2, cl - T / 2, cl + T / 2, b - T / 2, ...(open1 ? [t + q4] : [])])
+    dBoard(g, T, 40, CD - BK, p, x, 0, zc + BK / 2);
+  if (open1) {
+    const x0 = t + T,
+      x1 = t + q4 - T / 2,
+      cx = (x0 + x1) / 2;
+    B(g, x1 - x0, 3, D - BK - 6, D3.dark(), cx, 0, BK / 2 - 3);
+    for (const y of [3, 21.6]) TB(g, x1 - x0, T, D - BK, oak, cx, y, BK / 2); // same tiers as the wardrobe's shoe rack
+    for (const [y, c1] of [
+      [3 + T, '#2d2b2a'],
+      [21.6 + T, '#b5674a'],
+    ])
+      for (const s of [-1, 1]) B(stuff, 8.5, 9, 24, c1, cx + s * 4.6, y, 4, 2.5);
+  }
   for (const [x0, x1] of [
     [t, cl],
     [cl, b],
@@ -9377,7 +9423,7 @@ function coatDetail() {
         [0, 0],
         [sh + 1.2, 1],
       ])
-        for (let k = 0; k < 3; k++)
+        for (let k = 0; k < Math.max(1, Math.round((x1 - x0 - 8) / 19)); k++)
           for (const z of [-13.8, 11.2])
             for (const s of [-1, 1])
               B(stuff, 8.5, 9, 24, shoeCols[(k * 2 + r + (z > 0 ? 1 : 0)) % 6], x0 + 13.4 + k * 18.8 + s * 4.6, y, z, 2.5);
@@ -9394,6 +9440,7 @@ function coatDetail() {
     [cl, cl + q4, 'L'],
     [cl + q4, b, 'R'],
   ].forEach(([x0, x1, sd], i) => {
+    if (open1 && !i) return; // open shoe tiers under the helmet cell
     const d = dDoor(g, doors, x0, x1, 0.7, 40, zf, sd, `矮櫃門 ${i + 1}`, { part: 'E' }),
       w = x1 - x0 - DT.gap,
       cx = (d.s * w) / 2;
@@ -9652,9 +9699,11 @@ function coatDetail() {
     {
       key: 'E',
       name: '矮櫃一整排（安全帽格和椅子下面）',
-      dim: `${b - t} × 40 × ${D}，門 4 片各 ${q4}`,
+      dim: open1 ? `${b - t} × 40 × ${D}，開放鞋架 ${q4}＋門 3 片各 ${q4}` : `${b - t} × 40 × ${D}，門 4 片各 ${q4}`,
       box: [t, 0, zb, b, 40, f],
-      text: '四扇等寬的門兩兩對開。門下緣一條黑色橫帶到離地 3，上面兩條透氣縫。沒有踢腳板也沒有底板，重的工具直接放地上推進去。每格一片活動層板（層板粒，3.2 cm 一段可調），放重物時拿掉。',
+      text: open1
+        ? `安全帽格正下方那 ${q4} 不做門：做成開放鞋架，柚木層板離地 3／21.6，跟外套櫃下段鞋架同高、同樣內縮黑底座，看起來像鞋架延伸過來；旁邊一片立板隔開，立板剛好壓在木地板和車庫石材的交界線上（開放格站木地板，其餘站石材，各自調平）。其餘三扇門：第二扇單開，後兩扇對開。門下緣一條黑色橫帶到離地 3，上面兩條透氣縫。門後沒有踢腳板也沒有底板，重的工具直接放地上推進去。每格一片活動層板（層板粒，3.2 cm 一段可調），放重物時拿掉。`
+        : '四扇等寬的門兩兩對開。門下緣一條黑色橫帶到離地 3，上面兩條透氣縫。沒有踢腳板也沒有底板，重的工具直接放地上推進去。每格一片活動層板（層板粒，3.2 cm 一段可調），放重物時拿掉。',
     },
     {
       key: 'F',
@@ -10064,6 +10113,7 @@ const FLOOR_MODES = [
   ['rounded', '直角圓角'],
   ['curve', '曲線'],
   ['curve2', '曲線接外套高櫃'],
+  ['curve3', '曲線接安全帽格'],
 ];
 // the garage line, west to east, clipped to the walls (same curve as the house view)
 function floorLine(mode) {
@@ -10175,7 +10225,9 @@ function floorDetail() {
       ? '外套櫃＋穿鞋椅（北段站在木地板上，南段在車庫石材上）'
       : mode === 'curve2'
         ? '外套櫃＋穿鞋椅（外套高櫃站在木地板上，安全帽格和穿鞋椅在車庫石材上）'
-        : '外套櫃＋穿鞋椅（整座站在木地板上）',
+        : mode === 'curve3'
+          ? '外套櫃＋穿鞋椅（外套高櫃和安全帽格站在木地板上，穿鞋椅在車庫石材上）'
+          : '外套櫃＋穿鞋椅（整座站在木地板上）',
     '外套櫃',
     135.3,
     196,
@@ -10207,6 +10259,10 @@ function floorDetail() {
       curve2: [
         'S 形曲線，接外套高櫃南端',
         `西邊離西牆 91 以內是直線（沿工具高櫃正面），東邊沿外套高櫃南端（離北牆 ${Math.round((zMax + 341) * 10) / 10}）60 是直線，中間一條 S 形曲線。收邊條約 ${tl} 長，要用可以彎的款式。曲線照下面「施工要注意」的放樣表在現場畫線。外套高櫃站在木地板上，安全帽格和穿鞋椅在車庫石材上。`,
+      ],
+      curve3: [
+        'S 形曲線，接安全帽格南緣',
+        `西邊離西牆 91 以內是直線（沿工具高櫃正面），東邊沿安全帽格南緣（離北牆 ${Math.round((zMax + 341) * 10) / 10}）60 是直線，中間一條 S 形曲線。收邊條約 ${tl} 長，要用可以彎的款式。曲線照下面「施工要注意」的放樣表在現場畫線。外套高櫃和安全帽格站在木地板上，穿鞋椅在車庫石材上。`,
       ],
     }[mode];
   const parts = [
@@ -10267,16 +10323,20 @@ function floorDetail() {
     tag('R60', 66, 12, 610);
   } else {
     dims.push(D([-196, 448], [-105, 448], [0, -30], '91（直線）'), D([136, zMax], [196, zMax], [0, 30], '60（直線）'));
-    for (const x of mode === 'curve2' ? [-30, 30, 90] : [-60, -20, 20, 60, 100])
+    for (const x of mode === 'curve' ? [-60, -20, 20, 60, 100] : [-30, 30, 90])
       dims.push(D([x, 448], [x, zOn(x)], [0, 0], f1(zOn(x) - 448)));
     const rows = [];
     for (let x = -100; x <= 120; x += 20) rows.push(`離西牆 ${x + 196} → ${f1(zOn(x) - 448)}`);
     notes.push(
-      `曲線放樣：先在地上彈出「離北牆 789」那條直線（直線版的交界），從西牆往東每 20 cm 量一點，往南量下面的距離，連成順的曲線：${rows.join('、')}；離西牆 332 以後是 ${f1(zMax - 448)}（沿${mode === 'curve2' ? '外套高櫃南端' : '穿鞋椅末端'}）。`,
+      `曲線放樣：先在地上彈出「離北牆 789」那條直線（直線版的交界），從西牆往東每 20 cm 量一點，往南量下面的距離，連成順的曲線：${rows.join('、')}；離西牆 332 以後是 ${f1(zMax - 448)}（沿${{ curve2: '外套高櫃南端', curve3: '安全帽格南緣' }[mode] || '穿鞋椅末端'}）。`,
     );
     if (mode === 'curve2')
       notes.push(
         '交界線剛好在外套高櫃和安全帽格的接縫下面：高櫃站在木地板上，安全帽格和穿鞋椅站在車庫石材上，兩邊差一片地板的厚度，請系統櫃廠商用調整腳各自調平（兩個箱體分開做）。',
+      );
+    if (mode === 'curve3')
+      notes.push(
+        '交界線剛好在安全帽格南緣、穿鞋椅下面那片立板底下：安全帽格下面不做門，做成開放鞋架（柚木層板，跟外套櫃下段鞋架同高），站在木地板上；穿鞋椅其他三扇門那段站在車庫石材上。兩邊差一片地板的厚度，請系統櫃廠商用調整腳各自調平，柚木椅面整片跨過去。',
       );
   }
   if (straight)
@@ -10515,7 +10575,7 @@ const DETAILS = {
     title: '木地板（SPC 石塑地板）',
     short: '木地板',
     match: /^$/,
-    sub: '客廳＋辦公區一整片，穿過拱門到樓梯前、廚房門口。跟車庫的交界有四個版本（上面可以切換，目前決定直線）。藍色是不鋪的地方；櫃子和鋼琴不是地板師傅的範圍，只畫出來看位置。',
+    sub: '客廳＋辦公區一整片，穿過拱門到樓梯前、廚房門口。跟車庫的交界有五個版本（上面可以切換，目前決定直線）。藍色是不鋪的地方；櫃子和鋼琴不是地板師傅的範圍，只畫出來看位置。',
     facts: [], // per garage line, from the build
     modes: FLOOR_MODES,
     common: false,

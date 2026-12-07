@@ -541,7 +541,9 @@ for (const b of document.querySelectorAll('[data-tone-preset]'))
 function setFloor(line) {
   // option 3: which outline of the wood floor shows
   world.floorLine = line;
-  for (const o of world.group.children) if (o.userData.floorLine) o.visible = o.userData.floorLine === line;
+  world.group.traverse(o => {
+    if (o.userData.floorLine) o.visible = [].concat(o.userData.floorLine).includes(line);
+  }); // also parts inside a cabinet that change with the line (the helmet cell's shoe tiers)
   for (const b of document.querySelectorAll('[data-floor]')) b.setAttribute('aria-pressed', b.dataset.floor === line);
 }
 function setCord(on) {

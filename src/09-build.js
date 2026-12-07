@@ -11,7 +11,7 @@ const PIANOS = ['screen', 'divider', 'front', 'east', 'study', 'back', 'north', 
   planFits = (u, p, s) => (!u.pm || u.pm.includes(p)) && (!u.sm || u.sm.includes(s)); // pm: piano places, sm: sofas
 // Option 3's wood floor toward the garage
 function floorEdge3(r, mode) {
-  // mode: 'rounded' (default), 'straight', 'curve', 'curve2' (the S ends at the tall coat cabinet's south end)
+  // mode: 'rounded' (default), 'straight', 'curve'; the same S ending at the tall coat cabinet's south end ('curve2') or the helmet cell's ('curve3')
   const X = 42,
     Z1b = 540.3 + COAT.b, // the bench's south end
     XB = 166 - COAT.D / 2, // the bench's front
@@ -34,9 +34,9 @@ function floorEdge3(r, mode) {
     P2(-201, Z0);
     return out;
   }
-  if (mode === 'curve' || mode === 'curve2') {
+  if (mode === 'curve' || mode === 'curve2' || mode === 'curve3') {
     // one soft S: straight along the bench's (or tall cabinet's) south end, then the curve starts at its front corner
-    const Z1 = mode === 'curve2' ? 540.3 + COAT.t : Z1b,
+    const Z1 = { curve2: 540.3 + COAT.t, curve3: 540.3 + COAT.t + COAT.TW }[mode] || Z1b,
       XC = -105,
       k = (XB - XC) * 0.575,
       c = new THREE.CubicBezierCurve(
@@ -86,7 +86,10 @@ function buildVersion(v) {
         straightPts.set(
           r,
           Object.fromEntries(
-            ['straight', 'curve', 'curve2'].map(k => [k, [...pts.slice(0, 3), ...floorEdge3(r, k).map(v => [v.x, v.y]), ...pts.slice(12)]]),
+            ['straight', 'curve', 'curve2', 'curve3'].map(k => [
+              k,
+              [...pts.slice(0, 3), ...floorEdge3(r, k).map(v => [v.x, v.y]), ...pts.slice(12)],
+            ]),
           ),
         );
       pts = [...pts.slice(0, 3), [r[4] - 1, r[5] + 148], ...edge.map(v => [v.x, v.y]), ...pts.slice(12)];
@@ -1522,7 +1525,7 @@ function buildVersion(v) {
     tr.userData.floorLine = 'rounded';
     {
       const w3 = mine.find(r => r.straight);
-      for (const k of w3 ? ['curve', 'curve2'] : []) {
+      for (const k of w3 ? ['curve', 'curve2', 'curve3'] : []) {
         const sc = new THREE.CatmullRomCurve3(w3.straight[k].slice(3, -5).map(p => new THREE.Vector3(p[0] - cx, 0, p[1] - cy))),
           t2 = new THREE.Mesh(new THREE.TubeGeometry(sc, 200, 0.9, 6), tr.material);
         t2.scale.y = 0.45;
@@ -1589,6 +1592,7 @@ function buildVersion(v) {
       straight: polyArea(wood3.straight.straight),
       curve: polyArea(wood3.straight.curve),
       curve2: polyArea(wood3.straight.curve2),
+      curve3: polyArea(wood3.straight.curve3),
     };
   const roomsInfo = mine
     .map(r => {

@@ -83,13 +83,27 @@ function coatDetail() {
   }
 
   // D, E: the low run (140)
-  const cl = (t + b) / 2,
+  const open1 = !!(world && world.floorLine === 'curve3'), // garage line at the helmet cell's south edge: no door under it, open shoe tiers
+    cl = (t + b) / 2,
     q4 = (b - t) / 4,
     lowBays = [
-      [t + T, cl - T, 19],
+      [open1 ? t + q4 + T / 2 : t + T, cl - T, 19],
       [cl + T, b - T, null],
     ];
-  for (const x of [t + T / 2, cl - T / 2, cl + T / 2, b - T / 2]) dBoard(g, T, 40, CD - BK, p, x, 0, zc + BK / 2);
+  for (const x of [t + T / 2, cl - T / 2, cl + T / 2, b - T / 2, ...(open1 ? [t + q4] : [])])
+    dBoard(g, T, 40, CD - BK, p, x, 0, zc + BK / 2);
+  if (open1) {
+    const x0 = t + T,
+      x1 = t + q4 - T / 2,
+      cx = (x0 + x1) / 2;
+    B(g, x1 - x0, 3, D - BK - 6, D3.dark(), cx, 0, BK / 2 - 3);
+    for (const y of [3, 21.6]) TB(g, x1 - x0, T, D - BK, oak, cx, y, BK / 2); // same tiers as the wardrobe's shoe rack
+    for (const [y, c1] of [
+      [3 + T, '#2d2b2a'],
+      [21.6 + T, '#b5674a'],
+    ])
+      for (const s of [-1, 1]) B(stuff, 8.5, 9, 24, c1, cx + s * 4.6, y, 4, 2.5);
+  }
   for (const [x0, x1] of [
     [t, cl],
     [cl, b],
@@ -111,7 +125,7 @@ function coatDetail() {
         [0, 0],
         [sh + 1.2, 1],
       ])
-        for (let k = 0; k < 3; k++)
+        for (let k = 0; k < Math.max(1, Math.round((x1 - x0 - 8) / 19)); k++)
           for (const z of [-13.8, 11.2])
             for (const s of [-1, 1])
               B(stuff, 8.5, 9, 24, shoeCols[(k * 2 + r + (z > 0 ? 1 : 0)) % 6], x0 + 13.4 + k * 18.8 + s * 4.6, y, z, 2.5);
@@ -128,6 +142,7 @@ function coatDetail() {
     [cl, cl + q4, 'L'],
     [cl + q4, b, 'R'],
   ].forEach(([x0, x1, sd], i) => {
+    if (open1 && !i) return; // open shoe tiers under the helmet cell
     const d = dDoor(g, doors, x0, x1, 0.7, 40, zf, sd, `矮櫃門 ${i + 1}`, { part: 'E' }),
       w = x1 - x0 - DT.gap,
       cx = (d.s * w) / 2;
@@ -386,9 +401,11 @@ function coatDetail() {
     {
       key: 'E',
       name: '矮櫃一整排（安全帽格和椅子下面）',
-      dim: `${b - t} × 40 × ${D}，門 4 片各 ${q4}`,
+      dim: open1 ? `${b - t} × 40 × ${D}，開放鞋架 ${q4}＋門 3 片各 ${q4}` : `${b - t} × 40 × ${D}，門 4 片各 ${q4}`,
       box: [t, 0, zb, b, 40, f],
-      text: '四扇等寬的門兩兩對開。門下緣一條黑色橫帶到離地 3，上面兩條透氣縫。沒有踢腳板也沒有底板，重的工具直接放地上推進去。每格一片活動層板（層板粒，3.2 cm 一段可調），放重物時拿掉。',
+      text: open1
+        ? `安全帽格正下方那 ${q4} 不做門：做成開放鞋架，柚木層板離地 3／21.6，跟外套櫃下段鞋架同高、同樣內縮黑底座，看起來像鞋架延伸過來；旁邊一片立板隔開，立板剛好壓在木地板和車庫石材的交界線上（開放格站木地板，其餘站石材，各自調平）。其餘三扇門：第二扇單開，後兩扇對開。門下緣一條黑色橫帶到離地 3，上面兩條透氣縫。門後沒有踢腳板也沒有底板，重的工具直接放地上推進去。每格一片活動層板（層板粒，3.2 cm 一段可調），放重物時拿掉。`
+        : '四扇等寬的門兩兩對開。門下緣一條黑色橫帶到離地 3，上面兩條透氣縫。沒有踢腳板也沒有底板，重的工具直接放地上推進去。每格一片活動層板（層板粒，3.2 cm 一段可調），放重物時拿掉。',
     },
     {
       key: 'F',
