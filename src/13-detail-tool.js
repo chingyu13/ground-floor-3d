@@ -32,7 +32,16 @@ function toolWallDetail() {
     B(g, w, 3, CD - 6, D3.dark(), m, 0, zc);
     dBoard(g, w, T, CD, p, m, 3, zc);
     dBoard(g, w, T, CD, p, m, y1, zc);
-    dDoor(g, doors, -a, xd, 0, low, zf, 'L', '高櫃下左（施工圖）', { part: 'A' });
+    const dy = TALL2.drawer;
+    dBoard(g, w, T, CD, p, m, dy - 2.6, zc);
+    dDoor(g, doors, -a, xd, 0, dy, zf, 'L', '高櫃下左（施工圖）', { part: 'A' });
+    dDrawer(g, doors, gx0 - T, gx1 + 0.9, dy, low, zf, 50, '高櫃抽屜（小東西）', { part: 'A', inner: [gx0, xd - T / 2] });
+    for (const [x, c] of [
+      [-9, '#c8423a'],
+      [1, '#2f5fa8'],
+      [10, '#e0b021'],
+    ])
+      B(stuff, 8, 6, 14, c, m + x, dy + 2, zf - 14, 0.6);
     for (let x = gx0 + 0.4; ;) {
       const th = Math.min(2 + Math.round(r() * 8) / 2, 6);
       if (x + th > gx1 - 0.3) break;
@@ -41,7 +50,7 @@ function toolWallDetail() {
       B(stuff, th - 0.7, 16, 0.2, paper, x + th / 2, 3 + T + 34, zf - 6.95);
       x += th + 0.3;
     } // drawing sets, spine to the door
-    for (let k = 0; k < 3; k++)
+    for (let k = 0; k < 2; k++)
       for (let i = 0; i < 6 - (k % 2); i++) {
         const q = Cyl(stuff, 3.2, 3.2, 70, (i + k) % 2 ? '#e9e4d8' : '#d8cfbd', 0, 0, 0, 14);
         q.rotation.x = Math.PI / 2;
@@ -55,7 +64,10 @@ function toolWallDetail() {
     oldWoodCabinet(q);
     g.add(q);
   } // wood cabinet (reused), doors to the living room
-  B(g, a - xd - 2.7, low - 0.6, DR, p, (xd + a) / 2, 0.5, zf + DR / 2, 0.3); // fixed look-alike door over the wood cabinet's side
+  // fixed dummy door and drawer over the wood cabinet's side
+  B(g, a - xd - 2.7, TALL2.drawer - 0.8, DR, p, (xd + a) / 2, 0.5, zf + DR / 2, 0.3);
+  B(g, a - xd - 2.7, low - TALL2.drawer - 0.6, DR, p, (xd + a) / 2, TALL2.drawer + 0.3, zf + DR / 2, 0.3);
+  B(g, 12, 0.8, 0.8, D3.dark(), (xd + a) / 2, low - 7, zf + DR + 0.4);
   // B, C: upper box 108.5..250
   dBoard(g, T, H - up, CD, p, -a + T / 2, up, zc);
   dBoard(g, T, H - up, CD, p, a - T / 2, up, zc);
@@ -73,8 +85,9 @@ function toolWallDetail() {
       m2 = (xb + T + xr) / 2,
       r = rng(17),
       blue = mat('#1f4f8f', { roughness: 0.6 }),
-      paper = '#f1ede4'; // two more uprights: four bays of about 21.7
-    for (const x of [m1, m2]) dBoard(g, T, mid - T - up - T, CD - BK, p, x, up + T, zc + BK / 2);
+      paper = '#f1ede4';
+    dBoard(g, T, mid - T - up - T, CD - BK, p, m1, up + T, zc + BK / 2);
+    for (const y of [132, 154]) dShelf(g, inn, y, false, xb + T, xr); // right half: two loose shelves
     for (const [x0, x1] of [[L0, m1 - T / 2]]) {
       let x = x0 + 0.4; // drawing sets stand like books
       for (;;) {
@@ -86,14 +99,14 @@ function toolWallDetail() {
         x += th + 0.3;
       }
     }
-    for (const [x, c, h] of [
-      [(m1 + xb) / 2 + 0.45, '#d8d2c4', 30],
-      [(xb + T + m2) / 2, '#cfc7b6', 24],
-      [(m2 + xr) / 2 + 0.45, '#e8e2d4', 34],
-    ]) {
-      B(stuff, 17, h, 34, c, x, up + T, zf - 22, 0.8);
-      B(stuff, 15, 20, 28, '#b9ad97', x, up + T + h, zf - 20, 0.8);
-    }
+    B(stuff, 17, 30, 34, '#d8d2c4', (m1 + xb) / 2 + 0.45, up + T, zf - 22, 0.8);
+    B(stuff, 15, 20, 28, '#b9ad97', (m1 + xb) / 2 + 0.45, up + T + 30, zf - 20, 0.8);
+    for (const [y, w, c] of [
+      [up + T, 36, '#cfc7b6'],
+      [132 + T, 30, '#e8e2d4'],
+      [154 + T, 34, '#d8d2c4'],
+    ])
+      B(stuff, w, 15, 34, c, m2, y, zf - 22, 0.8);
   } // the other three bays: storage boxes (the rolls and most books moved down)
   dShelf(g, inn, 214, false, -a + T, xr); // C: little-used things and gifts
   for (const [x, y] of [
@@ -244,14 +257,14 @@ function toolWallDetail() {
       name: '高櫃下段（施工圖＋實木鞋櫃）',
       dim: '95.8 × 108.5 × 85',
       box: [-a, 0, zb, a, up, zf + DR],
-      text: '左格（門朝玄關，內寬約 43、深 80）全部用系統櫃板材新做，舊灰櫃不留。一片門 45 × 105。下層（離地 5～67）放施工圖本：高 60 × 深 42，書背朝門，約 10 本，重的放低好拿。上層（69～106）放圖捲，躺著放、頭朝門，約 16 卷。下面 3 cm 內縮踢腳加底板。右格：實木鞋櫃（沿用）轉 90°，門朝客廳，從北側推進去（高 105，開口 106），門跟高櫃北面差 2 cm，不推到底，跟隔板之間留約 6 cm；這格沒有底板，舊櫃直接站在地上。正面右邊是一片固定假門，跟左邊的門一樣大，遮住實木櫃側面。',
+      text: '左格（門朝玄關，內寬約 43、深 80）全部用系統櫃板材新做。門 45 × 88，上緣跟旁邊重機器下櫃的檯面切齊；門上面一個抽屜（面板 45 × 18，內高約 13、深 50）放小東西。門裡面下層（離地 5～67）放施工圖本：高 60 × 深 42，書背朝門，約 10 本。上層（69～85）放圖捲，躺著放、頭朝門，兩層約 11 卷。下面 3 cm 內縮踢腳加底板。右格：實木鞋櫃（沿用）轉 90°，門朝客廳，從北側推進去（高 105，開口 106），不推到底，跟隔板之間留約 6 cm；這格沒有底板。正面右邊是固定的假門＋假抽屜，跟左邊一樣大，遮住實木櫃側面。',
     },
     {
       key: 'B',
       name: '高櫃上段',
       dim: '92.2 × 66 × 80 內',
       box: [-a, up, zb, a, mid, zf + DR],
-      text: '三片立板分成四格（每格約 21.7 寬、66 高）。施工圖大部分已經移到下面左格；下面放不完的（約 5 本）放最左一格，其他三格放收納箱。施工圖不到 10 本的話，這三片立板可以不做，改成一般層板。常用的 1～2 本另放辦公桌旁。',
+      text: '中間一片立板（在門縫的位置）分成左右兩半，高 66。左半再用一片立板分成兩格（各約 21.7 寬）：一格放下面放不完的施工圖本（約 5 本），一格放收納箱。右半（約 44 寬）是兩片活動層板，層板粒 3.2 cm 一段可調，圖上放在離地 132、154，分成三層各約 20 高。常用的 1～2 本另放辦公桌旁。',
     },
     {
       key: 'C',
@@ -297,4 +310,3 @@ function toolWallDetail() {
   ];
   return { group: g, stuff, doors, parts, dims, center: [(r0 + a) / 2, 125, 0], span: a - r0, wallZ: zb - 0.1 };
 }
-

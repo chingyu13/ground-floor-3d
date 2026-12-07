@@ -312,4 +312,3 @@ function stairs(g, w, d, h, c) {
     B(g, w, sh, d / n, shade(c, k % 2 ? 1 : 0.94), 0, 0, -d / 2 + (d / n) * (k + 0.5));
   }
 }
-

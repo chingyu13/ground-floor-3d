@@ -79,7 +79,7 @@ function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H) {
 }
 
 // The owner's layout
-const TALL2 = { W: 95.8, D: 85, H: 250, low: 106, wood: 45, shelf: 67, niche: { y0: 126, y1: 246, d: 22.25 } }, // front symmetric: grey 45 | false door 45 below
+const TALL2 = { W: 95.8, D: 85, H: 250, low: 106, wood: 45, shelf: 67, drawer: 88, niche: { y0: 126, y1: 246, d: 22.25 } }, // front symmetric: grey 45 | false door 45 below
   RUN2 = { W: 181.2, fill: 5.2 };
 function d3TallWood(g) {
   // local +x points north (toward the living room)
@@ -99,8 +99,16 @@ function d3TallWood(g) {
   B(g, gx1 - gx0, 3, D - 6, D3.dark(), (gx0 + gx1) / 2, 0, -1);
   B(g, gx1 - gx0, 1.8, D - 2, p, (gx0 + gx1) / 2, 3, -1);
   B(g, gx1 - gx0, 1.8, D - 2, p, (gx0 + gx1) / 2, TALL2.shelf, -1);
-  B(g, gx1 - gx0 - 0.7, low - 0.6, 1.8, p, (gx0 + gx1) / 2, 0.5, f - 0.9, 0.3); // south bay (the old grey unit is not kept)
-  B(g, a - xd - 2.7, low - 0.6, 1.8, p, (xd + a) / 2, 0.5, f - 0.9, 0.3); // fixed look-alike door over the wood cabinet's side
+  B(g, gx1 - gx0, 1.8, D - 2, p, (gx0 + gx1) / 2, TALL2.drawer - 2.6, -1);
+  // fronts: door + drawer on the south bay, the same two as fixed dummies over the wood cabinet's side
+  for (const [x, w] of [
+    [(gx0 + gx1) / 2, gx1 - gx0 - 0.7],
+    [(xd + a) / 2, a - xd - 2.7],
+  ]) {
+    B(g, w, TALL2.drawer - 0.8, 1.8, p, x, 0.5, f - 0.9, 0.3);
+    B(g, w, low - TALL2.drawer - 0.6, 1.8, p, x, TALL2.drawer + 0.3, f - 0.9, 0.3);
+    B(g, 12, 0.8, 0.8, D3.dark(), x, low - 7, f + 0.3);
+  }
   B(g, W - 3.6, H - low - 4.3, D - 2, D3.gap(), 0, low + 2.5, -1);
   for (const [y0, y1] of [
     [low + 2.5, 178],

@@ -72,3 +72,25 @@ function stuffFiles(g, x0, x1, y, z, h, seed) {
   for (let x = x0; x < x1 - 7; x += 8.4) B(g, 7.5, h - r() * 3, 24, cols[(r() * 6) | 0], x + 3.75, y, z);
 }
 
+// Drawer: slides out instead of swinging
+function dDrawer(g, list, x0, x1, y0, y1, zf, depth, label, opt = {}) {
+  const { gap, DR, T } = DT,
+    w = x1 - x0 - gap,
+    h = y1 - y0 - gap,
+    pv = new THREE.Group();
+  pv.position.set((x0 + x1) / 2, y0 + gap / 2, zf);
+  g.add(pv);
+  const leaf = B(pv, w, h, DR, D3.paint(), 0, 0, DR / 2, 0.2),
+    [ix0, ix1] = opt.inner || [x0, x1],
+    bw = ix1 - ix0 - 2.8,
+    bx = (ix0 + ix1) / 2 - (x0 + x1) / 2;
+  B(pv, bw - 2 * T, h - 3, T, D3.paint(), bx, 1, -depth + T / 2);
+  for (const s of [-1, 1]) B(pv, T, h - 3, depth - T, D3.paint(), bx + s * (bw / 2 - T / 2), 1, -depth / 2);
+  B(pv, bw - 2 * T, 1.2, depth - T - 0.1, D3.paint(), bx, 1, -(depth - T) / 2 + 0.05);
+  B(pv, 12, 0.8, 0.8, D3.dark(), 0, h - 6, DR + 0.4);
+  if (opt.inner) for (const x of [opt.inner[0] + 0.7, opt.inner[1] - 0.7]) B(g, 1.2, 3.5, depth, metalM(), x, y0 + 4, zf - depth / 2);
+  const rec = { pv, leaf, s: 0, angle: 0, target: 0, slide: depth * 0.8, z0: zf, fixed: !!opt.fixed, label, hinges: 0, part: opt.part };
+  leaf.userData.door = rec;
+  list.push(rec);
+  return rec;
+}

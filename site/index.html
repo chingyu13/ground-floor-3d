@@ -3216,7 +3216,7 @@ function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H) {
 }
 
 // The owner's layout
-const TALL2 = { W: 95.8, D: 85, H: 250, low: 106, wood: 45, shelf: 67, niche: { y0: 126, y1: 246, d: 22.25 } }, // front symmetric: grey 45 | false door 45 below
+const TALL2 = { W: 95.8, D: 85, H: 250, low: 106, wood: 45, shelf: 67, drawer: 88, niche: { y0: 126, y1: 246, d: 22.25 } }, // front symmetric: grey 45 | false door 45 below
   RUN2 = { W: 181.2, fill: 5.2 };
 function d3TallWood(g) {
   // local +x points north (toward the living room)
@@ -3236,8 +3236,16 @@ function d3TallWood(g) {
   B(g, gx1 - gx0, 3, D - 6, D3.dark(), (gx0 + gx1) / 2, 0, -1);
   B(g, gx1 - gx0, 1.8, D - 2, p, (gx0 + gx1) / 2, 3, -1);
   B(g, gx1 - gx0, 1.8, D - 2, p, (gx0 + gx1) / 2, TALL2.shelf, -1);
-  B(g, gx1 - gx0 - 0.7, low - 0.6, 1.8, p, (gx0 + gx1) / 2, 0.5, f - 0.9, 0.3); // south bay (the old grey unit is not kept)
-  B(g, a - xd - 2.7, low - 0.6, 1.8, p, (xd + a) / 2, 0.5, f - 0.9, 0.3); // fixed look-alike door over the wood cabinet's side
+  B(g, gx1 - gx0, 1.8, D - 2, p, (gx0 + gx1) / 2, TALL2.drawer - 2.6, -1);
+  // fronts: door + drawer on the south bay, the same two as fixed dummies over the wood cabinet's side
+  for (const [x, w] of [
+    [(gx0 + gx1) / 2, gx1 - gx0 - 0.7],
+    [(xd + a) / 2, a - xd - 2.7],
+  ]) {
+    B(g, w, TALL2.drawer - 0.8, 1.8, p, x, 0.5, f - 0.9, 0.3);
+    B(g, w, low - TALL2.drawer - 0.6, 1.8, p, x, TALL2.drawer + 0.3, f - 0.9, 0.3);
+    B(g, 12, 0.8, 0.8, D3.dark(), x, low - 7, f + 0.3);
+  }
   B(g, W - 3.6, H - low - 4.3, D - 2, D3.gap(), 0, low + 2.5, -1);
   for (const [y0, y1] of [
     [low + 2.5, 178],
@@ -8172,6 +8180,29 @@ function stuffFiles(g, x0, x1, y, z, h, seed) {
     cols = ['#5f6f7a', '#c8423a', '#e2d9c4', '#8a9680', '#3b6aa0', '#c9a56c'];
   for (let x = x0; x < x1 - 7; x += 8.4) B(g, 7.5, h - r() * 3, 24, cols[(r() * 6) | 0], x + 3.75, y, z);
 }
+
+// Drawer: slides out instead of swinging
+function dDrawer(g, list, x0, x1, y0, y1, zf, depth, label, opt = {}) {
+  const { gap, DR, T } = DT,
+    w = x1 - x0 - gap,
+    h = y1 - y0 - gap,
+    pv = new THREE.Group();
+  pv.position.set((x0 + x1) / 2, y0 + gap / 2, zf);
+  g.add(pv);
+  const leaf = B(pv, w, h, DR, D3.paint(), 0, 0, DR / 2, 0.2),
+    [ix0, ix1] = opt.inner || [x0, x1],
+    bw = ix1 - ix0 - 2.8,
+    bx = (ix0 + ix1) / 2 - (x0 + x1) / 2;
+  B(pv, bw - 2 * T, h - 3, T, D3.paint(), bx, 1, -depth + T / 2);
+  for (const s of [-1, 1]) B(pv, T, h - 3, depth - T, D3.paint(), bx + s * (bw / 2 - T / 2), 1, -depth / 2);
+  B(pv, bw - 2 * T, 1.2, depth - T - 0.1, D3.paint(), bx, 1, -(depth - T) / 2 + 0.05);
+  B(pv, 12, 0.8, 0.8, D3.dark(), 0, h - 6, DR + 0.4);
+  if (opt.inner) for (const x of [opt.inner[0] + 0.7, opt.inner[1] - 0.7]) B(g, 1.2, 3.5, depth, metalM(), x, y0 + 4, zf - depth / 2);
+  const rec = { pv, leaf, s: 0, angle: 0, target: 0, slide: depth * 0.8, z0: zf, fixed: !!opt.fixed, label, hinges: 0, part: opt.part };
+  leaf.userData.door = rec;
+  list.push(rec);
+  return rec;
+}
 function tvWallDetail() {
   const g = new THREE.Group(),
     stuff = new THREE.Group(),
@@ -8364,7 +8395,16 @@ function toolWallDetail() {
     B(g, w, 3, CD - 6, D3.dark(), m, 0, zc);
     dBoard(g, w, T, CD, p, m, 3, zc);
     dBoard(g, w, T, CD, p, m, y1, zc);
-    dDoor(g, doors, -a, xd, 0, low, zf, 'L', '高櫃下左（施工圖）', { part: 'A' });
+    const dy = TALL2.drawer;
+    dBoard(g, w, T, CD, p, m, dy - 2.6, zc);
+    dDoor(g, doors, -a, xd, 0, dy, zf, 'L', '高櫃下左（施工圖）', { part: 'A' });
+    dDrawer(g, doors, gx0 - T, gx1 + 0.9, dy, low, zf, 50, '高櫃抽屜（小東西）', { part: 'A', inner: [gx0, xd - T / 2] });
+    for (const [x, c] of [
+      [-9, '#c8423a'],
+      [1, '#2f5fa8'],
+      [10, '#e0b021'],
+    ])
+      B(stuff, 8, 6, 14, c, m + x, dy + 2, zf - 14, 0.6);
     for (let x = gx0 + 0.4; ;) {
       const th = Math.min(2 + Math.round(r() * 8) / 2, 6);
       if (x + th > gx1 - 0.3) break;
@@ -8373,7 +8413,7 @@ function toolWallDetail() {
       B(stuff, th - 0.7, 16, 0.2, paper, x + th / 2, 3 + T + 34, zf - 6.95);
       x += th + 0.3;
     } // drawing sets, spine to the door
-    for (let k = 0; k < 3; k++)
+    for (let k = 0; k < 2; k++)
       for (let i = 0; i < 6 - (k % 2); i++) {
         const q = Cyl(stuff, 3.2, 3.2, 70, (i + k) % 2 ? '#e9e4d8' : '#d8cfbd', 0, 0, 0, 14);
         q.rotation.x = Math.PI / 2;
@@ -8387,7 +8427,10 @@ function toolWallDetail() {
     oldWoodCabinet(q);
     g.add(q);
   } // wood cabinet (reused), doors to the living room
-  B(g, a - xd - 2.7, low - 0.6, DR, p, (xd + a) / 2, 0.5, zf + DR / 2, 0.3); // fixed look-alike door over the wood cabinet's side
+  // fixed dummy door and drawer over the wood cabinet's side
+  B(g, a - xd - 2.7, TALL2.drawer - 0.8, DR, p, (xd + a) / 2, 0.5, zf + DR / 2, 0.3);
+  B(g, a - xd - 2.7, low - TALL2.drawer - 0.6, DR, p, (xd + a) / 2, TALL2.drawer + 0.3, zf + DR / 2, 0.3);
+  B(g, 12, 0.8, 0.8, D3.dark(), (xd + a) / 2, low - 7, zf + DR + 0.4);
   // B, C: upper box 108.5..250
   dBoard(g, T, H - up, CD, p, -a + T / 2, up, zc);
   dBoard(g, T, H - up, CD, p, a - T / 2, up, zc);
@@ -8405,8 +8448,9 @@ function toolWallDetail() {
       m2 = (xb + T + xr) / 2,
       r = rng(17),
       blue = mat('#1f4f8f', { roughness: 0.6 }),
-      paper = '#f1ede4'; // two more uprights: four bays of about 21.7
-    for (const x of [m1, m2]) dBoard(g, T, mid - T - up - T, CD - BK, p, x, up + T, zc + BK / 2);
+      paper = '#f1ede4';
+    dBoard(g, T, mid - T - up - T, CD - BK, p, m1, up + T, zc + BK / 2);
+    for (const y of [132, 154]) dShelf(g, inn, y, false, xb + T, xr); // right half: two loose shelves
     for (const [x0, x1] of [[L0, m1 - T / 2]]) {
       let x = x0 + 0.4; // drawing sets stand like books
       for (;;) {
@@ -8418,14 +8462,14 @@ function toolWallDetail() {
         x += th + 0.3;
       }
     }
-    for (const [x, c, h] of [
-      [(m1 + xb) / 2 + 0.45, '#d8d2c4', 30],
-      [(xb + T + m2) / 2, '#cfc7b6', 24],
-      [(m2 + xr) / 2 + 0.45, '#e8e2d4', 34],
-    ]) {
-      B(stuff, 17, h, 34, c, x, up + T, zf - 22, 0.8);
-      B(stuff, 15, 20, 28, '#b9ad97', x, up + T + h, zf - 20, 0.8);
-    }
+    B(stuff, 17, 30, 34, '#d8d2c4', (m1 + xb) / 2 + 0.45, up + T, zf - 22, 0.8);
+    B(stuff, 15, 20, 28, '#b9ad97', (m1 + xb) / 2 + 0.45, up + T + 30, zf - 20, 0.8);
+    for (const [y, w, c] of [
+      [up + T, 36, '#cfc7b6'],
+      [132 + T, 30, '#e8e2d4'],
+      [154 + T, 34, '#d8d2c4'],
+    ])
+      B(stuff, w, 15, 34, c, m2, y, zf - 22, 0.8);
   } // the other three bays: storage boxes (the rolls and most books moved down)
   dShelf(g, inn, 214, false, -a + T, xr); // C: little-used things and gifts
   for (const [x, y] of [
@@ -8576,14 +8620,14 @@ function toolWallDetail() {
       name: '高櫃下段（施工圖＋實木鞋櫃）',
       dim: '95.8 × 108.5 × 85',
       box: [-a, 0, zb, a, up, zf + DR],
-      text: '左格（門朝玄關，內寬約 43、深 80）全部用系統櫃板材新做，舊灰櫃不留。一片門 45 × 105。下層（離地 5～67）放施工圖本：高 60 × 深 42，書背朝門，約 10 本，重的放低好拿。上層（69～106）放圖捲，躺著放、頭朝門，約 16 卷。下面 3 cm 內縮踢腳加底板。右格：實木鞋櫃（沿用）轉 90°，門朝客廳，從北側推進去（高 105，開口 106），門跟高櫃北面差 2 cm，不推到底，跟隔板之間留約 6 cm；這格沒有底板，舊櫃直接站在地上。正面右邊是一片固定假門，跟左邊的門一樣大，遮住實木櫃側面。',
+      text: '左格（門朝玄關，內寬約 43、深 80）全部用系統櫃板材新做。門 45 × 88，上緣跟旁邊重機器下櫃的檯面切齊；門上面一個抽屜（面板 45 × 18，內高約 13、深 50）放小東西。門裡面下層（離地 5～67）放施工圖本：高 60 × 深 42，書背朝門，約 10 本。上層（69～85）放圖捲，躺著放、頭朝門，兩層約 11 卷。下面 3 cm 內縮踢腳加底板。右格：實木鞋櫃（沿用）轉 90°，門朝客廳，從北側推進去（高 105，開口 106），不推到底，跟隔板之間留約 6 cm；這格沒有底板。正面右邊是固定的假門＋假抽屜，跟左邊一樣大，遮住實木櫃側面。',
     },
     {
       key: 'B',
       name: '高櫃上段',
       dim: '92.2 × 66 × 80 內',
       box: [-a, up, zb, a, mid, zf + DR],
-      text: '三片立板分成四格（每格約 21.7 寬、66 高）。施工圖大部分已經移到下面左格；下面放不完的（約 5 本）放最左一格，其他三格放收納箱。施工圖不到 10 本的話，這三片立板可以不做，改成一般層板。常用的 1～2 本另放辦公桌旁。',
+      text: '中間一片立板（在門縫的位置）分成左右兩半，高 66。左半再用一片立板分成兩格（各約 21.7 寬）：一格放下面放不完的施工圖本（約 5 本），一格放收納箱。右半（約 44 寬）是兩片活動層板，層板粒 3.2 cm 一段可調，圖上放在離地 132、154，分成三層各約 20 高。常用的 1～2 本另放辦公桌旁。',
     },
     {
       key: 'C',
@@ -9352,13 +9396,14 @@ const DETAILS = {
       '板材：櫃體 18 mm，背板 8 mm，門片 18 mm（顏色跟櫃體一樣）。門沒有把手，用反彈器。',
       'HINGES',
       '高櫃下段左格：85 深的櫃子放 42 深的圖本，後面會空出約 38 cm，要先拿開圖本才拿得到，只適合放很少用的東西。想把深度用滿，可以把下層改成一個重型全拉式拉籃（滑軌 80 cm、承重 60 公斤以上），圖本封面朝門一本一本往後排，約可放 18 本；要加錢，請屋主決定。',
+      '高櫃抽屜用三節式滑軌，深 50（櫃深 85，抽屜後面空著）。面板上一支小把手，右邊假抽屜裝一樣的把手。',
       '高櫃和重機器下櫃的活動層板都用層板粒，3.2 cm 一段可調。重機器下櫃的層板用 25 mm 厚板。',
       '工具牆的門：一組對開 2 片，各 88 × 162，門板 18 mm 正面貼柚木直條（每片 22 條，約 3 寬 × 1.2 厚）。門片 88 寬比一般系統櫃門（60 以內）寬很多、連格柵約 20 公斤：每片至少 5 個鉸鏈，請廠商確認不會下垂，不行就改 4 片。門打開會伸出檯面外約 65 cm；檯面靠門那 23 cm 要留空，門才開得了。門上掛的東西（已定案）：右邊那片（靠高櫃）掛一片 62 × 94 的黑色鐵網夾照片，幾乎不凸出；左邊那片（靠大門）鎖 2 個黑色鐵網層架（長 56／44 × 深 10，凸出門面約 11 cm）放玩偶。每件都鎖在單一片門內，不跨門縫。',
       '門上的鐵網用黑色掛鉤掛：掛鉤鎖進格柵木條（螺絲不穿過 18 mm 門板）。照片鐵網上緣 4 個、下緣 2 個；每個鐵網層架上緣 3 個、下緣 2 個，共 16 個。下緣那幾個是防止開關門時鐵網晃動。',
     ],
     notes: [
       '高櫃朝客廳那面是一整片側板，正面上 45｜45、下 45｜45。那片側板外面鎖四片柚木厚橫板（深 15、厚 5；長 50／46／40／70，離地 218／186／165／122），上下間距故意不一樣（32／21／43）、左右錯開，顏色和其他柚木一樣，背後是素面側板、不貼直條。厚板是空心盒＋隱藏支架，支架從櫃內穿過側板鎖。靠走道的轉角留 14 cm 不裝板。',
-      '正面左右對稱：下段左門 45｜假門 45，上段門縫對齊中間那片隔板。所以實木鞋櫃那格做 45 寬（實木櫃 39，不推到底），高櫃從 90.2 加寬到 95.8，多出來的 5.6 往客廳那邊長，靠重機器下櫃那邊不動。',
+      '正面左右對稱：下段左邊門＋抽屜 45｜右邊假門＋假抽屜 45，門和抽屜的分縫在離地 88（跟重機器下櫃檯面切齊），上段門縫對齊中間那片隔板。所以實木鞋櫃那格做 45 寬（實木櫃 39，不推到底），高櫃從 90.2 加寬到 95.8，多出來的 5.6 往客廳那邊長，靠重機器下櫃那邊不動。',
       '高櫃 250 比板材 244 長，分成下段（0～108.5，嵌舊櫃）和上段箱體（108.5～250），接縫藏在 108.5 那條線。',
       '高櫃要 85 深：實木鞋櫃長 81.5，加正面假門 1.8 和推入空隙約 1 cm。',
       '下段沒有底板，北側（客廳那側）開口給實木鞋櫃從客廳推進去；上段箱體北端下方用壁掛鐵件鎖牆撐住。',

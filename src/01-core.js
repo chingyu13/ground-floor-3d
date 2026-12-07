@@ -302,4 +302,3 @@ const seam = '#2a2f35';
 function legs(g, w, d, h, c, t = 4, inset = 3) {
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(g, t, h, t, c, sx * (w / 2 - inset - t / 2), 0, sz * (d / 2 - inset - t / 2));
 }
-

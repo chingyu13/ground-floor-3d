@@ -444,4 +444,3 @@ function coatDetail() {
   ];
   return { group: g, stuff, doors, parts, dims, center: [(xl + b) / 2 - 25, 112, 25], span: b - xl + 50, wallZ: zb - 0.1 }; // centre and span widened for the screen
 }
-

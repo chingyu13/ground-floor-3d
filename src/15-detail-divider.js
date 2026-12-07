@@ -258,4 +258,3 @@ function dividerDetail() {
   ];
   return { group: g, stuff, doors, parts, dims, center: [0, 106, 0], span: L, wallZ: -210, noBackWall: true }; // free-standing: no wall behind it, the floor runs 210 to both sides
 }
-

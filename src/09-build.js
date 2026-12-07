@@ -1462,4 +1462,3 @@ function buildVersion(v) {
   const size = { w: Math.max(...xs) - Math.min(...xs), d: Math.max(...ys) - Math.min(...ys) };
   return { group: g, rooms: roomsInfo, size, caps };
 }
-
