@@ -143,6 +143,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .dbar .seg button { font: 500 13px var(--font-body); padding: 6px 10px; border-radius: 8px; cursor: pointer; }
 .dchk { display: flex; align-items: center; gap: 6px; font-size: 13px; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; cursor: pointer; }
 .dhint { position: absolute; left: 12px; bottom: 12px; font-size: 12px; color: var(--muted); background: color-mix(in srgb, var(--sheet) 85%, transparent); padding: 6px 10px; border-radius: 6px; pointer-events: none; }
+.dtip { position: absolute; background: var(--ink); color: var(--sheet); font-size: 12px; padding: 4px 9px; border-radius: 6px; pointer-events: none; white-space: nowrap; z-index: 3; }
 .dtoast { position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%); max-width: 80%; background: var(--ink); color: var(--sheet); font-size: 13px; padding: 8px 14px; border-radius: 8px; pointer-events: none; }
 .dpanel { background: var(--sheet); border-left: 1px solid var(--line); overflow-y: auto; padding: 22px 20px 28px; display: flex; flex-direction: column; gap: 20px; }
 .dpanel h1 { font-size: 22px; }
@@ -291,6 +292,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       <div class="seg" role="group" aria-label="門">
         <button type="button" data-dact="open">全部打開</button>
         <button type="button" data-dact="close">全部關上</button>
+        <button type="button" id="dRestore" hidden>顯示業主既有櫃子</button>
       </div>
       <label class="dchk"><input type="checkbox" id="dDims" checked> 尺寸</label>
       <label class="dchk"><input type="checkbox" id="dStuff" checked> 放的東西</label>
@@ -298,6 +300,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     </div>
     <div class="dhint">點門可以開關 · 拖曳旋轉 · 右鍵拖曳平移 · 滾輪縮放</div>
     <div class="dtoast" id="dToast" hidden></div>
+    <div class="dtip" id="dTip" hidden></div>
   </main>
   <aside class="dpanel" id="dPanel"></aside>
 </section>
@@ -3138,7 +3141,7 @@ function d3PlanterDoors(g, L) {
 // Tool cupboard on the solid bit of wall beside the garage window
 const OLD_WOOD = { W: 81.5, body: 77, D: 39, H: 105 },
   OLD_GREY = { W: 45, D: 66, H: 83 },
-  RUN = { W: 191.5, D: 45, deep: 66, H: 88, grey: 48.1, top: 4.5, fill: 15.5 };
+  RUN = { W: 191.5, D: 50, deep: 66, H: 88, grey: 48.1, top: 4.5, fill: 15.5 };
 // The family's solid-wood shoe cabinet
 function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H) {
   const wood = mat('#87501f', { roughness: 0.42 }),
@@ -3549,7 +3552,7 @@ function d3RunHeavyDoors(g) {
   }
 } // two pairs of doors, one pair per bay, meeting with no post between them
 // In front of the window that is never opened
-const PEG = { W: 176, D: 22, y0: 88, y1: 250 };
+const PEG = { W: 176, D: 33, y0: 88, y1: 250 };
 // powder-coated steel pegboard, graphite
 const pegBoardM = () =>
   new THREE.MeshStandardMaterial({
@@ -3586,7 +3589,7 @@ function d3PegWall(g, bare) {
 // Instead of the tool board and its doors
 
 const PEG_RIB = 1.2;
-const PEG_SHELF = { ys: [112, 150, 182, 210], fixed: [112, 150], d: 13, zb: 5.8 }; // shelf tops inside the tool wall
+const PEG_SHELF = { ys: [112, 150, 182, 210], fixed: [112, 150], d: 24, zb: 5.8 }; // shelf tops inside the tool wall
 function pegFit(g, board = B) {
   // inside the tool wall
   const { W, D, y0, y1 } = PEG,
@@ -3612,7 +3615,7 @@ function pegTools(g) {
   // what really goes in a tool wall
   const { W, D } = PEG,
     zp = -D / 2 + 5.9,
-    zs = -D / 2 + PEG_SHELF.zb + 6.5,
+    zs = -D / 2 + PEG_SHELF.zb + PEG_SHELF.d / 2,
     st = mat('#9aa0a4', { roughness: 0.35, metalness: 0.2 }),
     X = v => -W / 2 + v,
     [s1, s2, s3, s4] = PEG_SHELF.ys;
@@ -3674,6 +3677,11 @@ function pegTools(g) {
   B(g, 20, 0.5, 4, st, X(73), s1, zs);
   for (let i = 0; i < 3; i++) Cyl(g, 4.2, 4.2, 2, [blk, yel, red][i], X(104), s1 + i * 2, zs, 20);
   Cyl(g, 2, 1.6, 13, yel, X(116), s1, zs, 14);
+  // glue gun, moved down from shelf 2
+  B(g, 14, 5, 4, teal, X(134), s1 + 7, zs, 1.2);
+  B(g, 4.5, 8, 4, teal, X(138), s1, zs, 0.8).rotation.z = 0.15;
+  B(g, 3, 1.6, 1.6, org, X(126), s1 + 8.7, zs, 0.4);
+  B(g, 9, 1.2, 5, blk, X(134), s1, zs);
   // above shelf 2, hung
   B(g, 24, 1, 1.4, blk, X(19), 168.5, zp + 0.9);
   for (let i = 0; i < 7; i++) driver(9 + i * 3.3, 166, red, 8 + (i % 3) * 2);
@@ -3698,21 +3706,21 @@ function pegTools(g) {
     m.rotation.x = Math.PI / 2;
     m.position.set(X(58), s2 + 4.5, zs + 1.9);
   }
-  B(g, 14, 5, 4, teal, X(104), s2 + 7, zs, 1.2);
-  B(g, 4.5, 8, 4, teal, X(108), s2, zs, 0.8).rotation.z = 0.15;
-  B(g, 3, 1.6, 1.6, org, X(96), s2 + 8.7, zs, 0.4);
-  B(g, 9, 1.2, 5, blk, X(104), s2, zs);
-  for (const [r, h, c] of [
-    [8.5, 2.6, blk],
-    [7.6, 4.6, org],
-  ]) {
-    const m = Cyl(g, r, r, h, c, 0, 0, 0, 24);
-    m.rotation.x = Math.PI / 2;
-    m.position.set(X(134), s2 + 9.5, zs);
+  // shelf 2, north bay: no tools here: tissue packs, boxes of masks, work gloves
+  for (let k = 0; k < 3; k++) {
+    B(g, 20, 6.7, 10, k % 2 ? '#f3efe6' : '#e7eef2', X(101), s2 + k * 7, zs, 1.5);
+    B(g, 8, 2.4, 0.2, '#7fb3c8', X(101), s2 + k * 7 + 2.2, zs + 5.1);
   }
-  B(g, 13, 1, 6, blk, X(134), s2, zs);
-  B(g, 13, 6, 7, '#3a3d40', X(158), s2, zs, 0.6);
-  B(g, 9, 0.3, 4, red, X(158), s2 + 6, zs);
+  for (const x of [123, 143.5])
+    for (let k = 0; k < 3; k++) {
+      B(g, 19, 7.7, 10, '#f4f6f7', X(x), s2 + k * 8, zs, 0.4);
+      B(g, 19.1, 2.6, 10.1, '#3f8fc4', X(x), s2 + k * 8 + 0.6, zs);
+      B(g, 7, 1.6, 0.2, '#f4f6f7', X(x - 3), s2 + k * 8 + 5, zs + 5.1);
+    }
+  for (let k = 0; k < 7; k++) {
+    B(g, 14, 1.5, 9, '#efece4', X(163), s2 + k * 1.6, zs, 0.6);
+    B(g, 3.5, 1.5, 9.1, yel, X(168.2), s2 + k * 1.6, zs, 0.3);
+  }
   // on shelf 3: a rack of pliers and cutters standing in slots
   B(g, 36, 5, 8, gry, X(26), s3, zs, 0.5);
   for (let i = 0; i < 8; i++) B(g, 2.6, 8 + (i % 3) * 1.5, 1.6, [red, yel, blk, blu][i % 4], X(11 + i * 4.3), s3 + 5, zs, 0.5);
@@ -7002,7 +7010,7 @@ function buildVersion(v) {
         b => d3CoatDoors(b, COAT_NI_FLAT),
       ],
       [
-        '舊實木鞋櫃（沿用・轉 90 度，門朝客廳）',
+        '舊實木鞋櫃（業主既有櫃子・沿用，轉 90 度門朝客廳）',
         '81.5 × 39 × 105 cm・門齊高櫃北面，不推到底（後面留約 6 cm）',
         -155.25,
         469.7,
@@ -7011,18 +7019,18 @@ function buildVersion(v) {
       ],
       [
         '系統櫃・重機器下櫃（落地、層板可拿掉）',
-        '181.2 × 45 × 88 cm・兩格，每格 0～1 片 25 mm 活動層板（可拿掉）',
-        -173.5,
+        '181.2 × 50 × 88 cm・兩格，每格 0～1 片 25 mm 活動層板（可拿掉）',
+        -171,
         634.4,
         W90,
         d3RunHeavy,
       ],
-      ['系統櫃・重機器下櫃門片（隱藏可看裡面）', '181.2 × 88 cm・4 片，每格一組對開', -173.5, 634.4, W90, d3RunHeavyDoors],
-      ['系統櫃・洞洞板工具牆', '176 × 22 × 162 cm', -185, 636.5, W90, b => d3PegWall(b)],
+      ['系統櫃・重機器下櫃門片（隱藏可看裡面）', '181.2 × 88 cm・4 片，每格一組對開', -171, 634.4, W90, d3RunHeavyDoors],
+      ['系統櫃・洞洞板工具牆', '176 × 33 × 162 cm（內深約 25）', -179.5, 636.5, W90, b => d3PegWall(b)],
       [
         '系統櫃・工具牆格柵對開門（2 片，隱藏可看工具牆）',
         '176 × 162 cm・2 片各 88 寬，一組對開・柚木直條格柵（貼在門板上）、反彈器',
-        -185,
+        -179.5,
         636.5,
         W90,
         d3PegHinged,
@@ -7030,7 +7038,7 @@ function buildVersion(v) {
       [
         '工具牆門上的照片牆（鐵網夾照片）',
         '右邊那片門（靠高櫃）一片黑色鐵網（62 × 94），用木夾子夾沒有框的照片，10 張、有大有小（9～22 寬）・四角鎖在格柵上',
-        -185,
+        -179.5,
         636.5,
         W90,
         d3PegPhotos,
@@ -7038,7 +7046,7 @@ function buildVersion(v) {
       [
         '工具牆門上的鐵網層架和玩偶',
         '左邊那片門（靠大門）2 個黑色鐵網層架（長 56／44 × 深 10，淺木板，離地 182／139）・下面那個比上面那個再往左 6 cm・離鉸鏈邊 12 cm 以上・放玩偶、相框等輕的東西',
-        -185,
+        -179.5,
         636.5,
         W90,
         d3PegDecor,
@@ -8425,6 +8433,7 @@ function toolWallDetail() {
     q.position.set(a - 2.2 - OLD_WOOD.D / 2, 0, zb + 0.5 + OLD_WOOD.W / 2);
     q.rotation.y = Math.PI / 2;
     oldWoodCabinet(q);
+    q.userData.owned = '舊實木鞋櫃（業主既有櫃子）';
     g.add(q);
   } // wood cabinet (reused), doors to the living room
   // fixed dummy door and drawer over the wood cabinet's side
@@ -8639,16 +8648,16 @@ function toolWallDetail() {
     {
       key: 'E',
       name: '重機器下櫃',
-      dim: '181.2 × 88 × 45',
+      dim: '181.2 × 88 × 50',
       box: [r0, 0, zb, r1, R.H, rzf + DR],
       text: '落地、沒有踢腳板和底板，機器直接推進去（示意：延長線輪、PVC 管料、電鎚、工具箱、電焊機、電鑽和砂輪機的箱子、零件箱）。兩格，每格可以放一片 25 mm 厚的活動層板（層板粒，3.2 cm 一段可調；圖上只有右格放一片），要放高的機器就把層板拿掉。四扇門兩兩對開，下緣黑色橫帶到 3 cm。上面 4.5 cm 柚木檯面。',
     },
     {
       key: 'F',
       name: '工具牆（洞洞板＋層板）＋格柵對開門 2 片',
-      dim: '176 × 162 × 22',
+      dim: '176 × 162 × 33',
       box: [px0, PEG.y0, zb, px1, PEG.y1, zb + PEG.D],
-      text: '在不開的窗戶前面。裡面全部用系統櫃板材。背面是洞洞板，中間一片立板從檯面到頂，把 172 寬分成兩格（各約 85）。每格四層層板，深 13：下面兩層（離地 112、150）固定鎖死，底下再加短立板撐在中間（檯面到 112 兩格都有；112 到 150 左格有），放比較重的東西；上面兩層（182、210）是活動的，用層板粒，3.2 cm 一段可調。水電手工具掛在層板之間的洞洞板上或放在層板上（示意）。前面一組對開門（2 片，各 88 寬 × 162 高），門板正面貼柚木直條格柵，反彈器。高櫃旁一條約 5 cm 收邊。門上的東西都掛在鎖進格柵的黑色掛鉤上：右門一片 62 × 94 黑色鐵網夾照片（上 4 個、下 2 個掛鉤），左門 2 個黑色鐵網層架放玩偶（每個 5 個掛鉤）。',
+      text: '在不開的窗戶前面。裡面全部用系統櫃板材。背面是洞洞板，中間一片立板從檯面到頂，把 172 寬分成兩格（各約 85）。每格四層層板，深 24（櫃內淨深約 25）：下面兩層（離地 112、150）固定鎖死，底下再加短立板撐在中間（檯面到 112 兩格都有；112 到 150 左格有），放比較重的東西；上面兩層（182、210）是活動的，用層板粒，3.2 cm 一段可調。水電手工具掛在層板之間的洞洞板上或放在層板上（示意）。前面一組對開門（2 片，各 88 寬 × 162 高），門板正面貼柚木直條格柵，反彈器。高櫃旁一條約 5 cm 收邊。門上的東西都掛在鎖進格柵的黑色掛鉤上：右門一片 62 × 94 黑色鐵網夾照片（上 4 個、下 2 個掛鉤），左門 2 個黑色鐵網層架放玩偶（每個 5 個掛鉤）。',
     },
     {
       key: 'G',
@@ -9389,7 +9398,7 @@ const DETAILS = {
     facts: [
       ['寬', '282.6'],
       ['高', '250'],
-      ['深', '85 / 45'],
+      ['深', '85 / 50 / 33'],
     ],
     build: toolWallDetail,
     hardware: [
@@ -9410,7 +9419,7 @@ const DETAILS = {
       '高櫃加寬後北邊 5.6 cm 超過地板交界線（z 448）：交界線在高櫃這段沿著高櫃正面轉進去，高櫃底下整片都鋪磁磚，舊櫃才不會一邊站磁磚一邊站木地板。',
       '重機器下櫃不做底板、門片離地 0.5，地面要平。',
       '工具牆的洞洞板在不開的窗戶前面，鎖在外框側板、中間立板和窗戶兩側的實牆上，不鎖鐵窗。',
-      '工具牆裡面怎麼受力（都用系統櫃板材）：兩邊側板和中間立板都站在柚木檯面上，重量往下傳到重機器下櫃的側板和中立板，一路到地。下面兩層固定層板（112、150）用三合一鎖在側板和中間立板上，中間再有短立板撐著，跨距從 85 變成約 42，下垂只剩原來的八分之一左右；每一小格（約 42 寬）放 20 公斤以內。這兩層也可以改用 25 mm 厚板。上面兩層活動層板跨 85、只靠層板粒，每片 15 公斤以內，放輕的。固定層板也把又高又淺的箱體（162 高、22 深）拉住，不會外張。更重的機器放下櫃的地上。活動層板不要調到門鉸鏈的高度（離地約 193／241），會卡到鉸鏈座。',
+      '工具牆裡面怎麼受力（都用系統櫃板材）：兩邊側板和中間立板都站在柚木檯面上，重量往下傳到重機器下櫃的側板和中立板，一路到地。下面兩層固定層板（112、150）用三合一鎖在側板和中間立板上，中間再有短立板撐著，跨距從 85 變成約 42，下垂只剩原來的八分之一左右；每一小格（約 42 寬）放 20 公斤以內。這兩層也可以改用 25 mm 厚板。上面兩層活動層板跨 85、只靠層板粒，每片 15 公斤以內，放輕的。固定層板也把又高又淺的箱體（162 高、33 深）拉住，不會外張。更重的機器放下櫃的地上。活動層板不要調到門鉸鏈的高度（離地約 193／241），會卡到鉸鏈座。',
       '尺寸照平面圖換算，下單前要到現場量；兩個舊櫃的尺寸是實測。',
     ],
   },
@@ -9630,12 +9639,52 @@ function initDetail() {
     )[0];
     return h && h.object.userData.door;
   };
+  // pieces the family already owns (userData.owned = name): hover shows the name, double-click or right-click hides them
+  const shown = o => {
+    for (; o; o = o.parent) if (!o.visible) return false;
+    return true;
+  };
+  const ownedAt = e => {
+    const b = r.domElement.getBoundingClientRect();
+    v.set(((e.clientX - b.left) / b.width) * 2 - 1, (-(e.clientY - b.top) / b.height) * 2 + 1);
+    rc.setFromCamera(v, DV.camera);
+    const h = DV.root && rc.intersectObject(DV.root, true).find(h => h.object.isMesh && shown(h.object));
+    for (let o = h && h.object; o; o = o.parent) if (o.userData.owned) return o;
+    return null;
+  };
+  const tip = document.getElementById('dTip'),
+    restore = document.getElementById('dRestore');
+  const hideOwned = e => {
+    const o = ownedAt(e);
+    if (!o) return;
+    o.visible = false;
+    tip.hidden = true;
+    restore.hidden = false;
+  };
+  restore.addEventListener('click', () => {
+    DV.root.traverse(o => {
+      if (o.userData.owned) o.visible = true;
+    });
+    restore.hidden = true;
+  });
   r.domElement.addEventListener('pointerdown', e => {
     down = [e.clientX, e.clientY];
   });
   r.domElement.addEventListener('pointermove', e => {
-    r.domElement.style.cursor = DV.doors && leafAt(e) ? 'pointer' : '';
+    const o = e.buttons ? null : ownedAt(e),
+      b = st.getBoundingClientRect();
+    tip.hidden = !o;
+    if (o) {
+      tip.textContent = o.userData.owned + '・點兩下或右鍵隱藏';
+      tip.style.left = e.clientX - b.left + 14 + 'px';
+      tip.style.top = e.clientY - b.top + 14 + 'px';
+    }
+    r.domElement.style.cursor = (DV.doors && leafAt(e)) || o ? 'pointer' : '';
   });
+  r.domElement.addEventListener('pointerleave', () => {
+    tip.hidden = true;
+  });
+  r.domElement.addEventListener('dblclick', hideOwned);
   r.domElement.addEventListener('pointerup', e => {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4 || e.button !== 0) return;
     const d = leafAt(e);
@@ -9646,7 +9695,10 @@ function initDetail() {
     }
     d.target = d.target ? 0 : DT.open;
   });
-  r.domElement.addEventListener('contextmenu', e => e.preventDefault());
+  r.domElement.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    hideOwned(e);
+  });
   (function tick() {
     requestAnimationFrame(tick);
     if (!DV.open) return;
@@ -9762,6 +9814,7 @@ function openDetail(key) {
   }
   const m = def.build(),
     root = (DV.root = new THREE.Group());
+  document.getElementById('dRestore').hidden = true;
   root.add(m.group, m.stuff);
   m.group.traverse(o => {
     if (o.isMesh) o.castShadow = o.receiveShadow = true;

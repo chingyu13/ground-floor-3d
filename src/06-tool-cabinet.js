@@ -1,7 +1,7 @@
 // Tool cupboard on the solid bit of wall beside the garage window
 const OLD_WOOD = { W: 81.5, body: 77, D: 39, H: 105 },
   OLD_GREY = { W: 45, D: 66, H: 83 },
-  RUN = { W: 191.5, D: 45, deep: 66, H: 88, grey: 48.1, top: 4.5, fill: 15.5 };
+  RUN = { W: 191.5, D: 50, deep: 66, H: 88, grey: 48.1, top: 4.5, fill: 15.5 };
 // The family's solid-wood shoe cabinet
 function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H) {
   const wood = mat('#87501f', { roughness: 0.42 }),
@@ -412,7 +412,7 @@ function d3RunHeavyDoors(g) {
   }
 } // two pairs of doors, one pair per bay, meeting with no post between them
 // In front of the window that is never opened
-const PEG = { W: 176, D: 22, y0: 88, y1: 250 };
+const PEG = { W: 176, D: 33, y0: 88, y1: 250 };
 // powder-coated steel pegboard, graphite
 const pegBoardM = () =>
   new THREE.MeshStandardMaterial({
@@ -449,7 +449,7 @@ function d3PegWall(g, bare) {
 // Instead of the tool board and its doors
 
 const PEG_RIB = 1.2;
-const PEG_SHELF = { ys: [112, 150, 182, 210], fixed: [112, 150], d: 13, zb: 5.8 }; // shelf tops inside the tool wall
+const PEG_SHELF = { ys: [112, 150, 182, 210], fixed: [112, 150], d: 24, zb: 5.8 }; // shelf tops inside the tool wall
 function pegFit(g, board = B) {
   // inside the tool wall
   const { W, D, y0, y1 } = PEG,
@@ -475,7 +475,7 @@ function pegTools(g) {
   // what really goes in a tool wall
   const { W, D } = PEG,
     zp = -D / 2 + 5.9,
-    zs = -D / 2 + PEG_SHELF.zb + 6.5,
+    zs = -D / 2 + PEG_SHELF.zb + PEG_SHELF.d / 2,
     st = mat('#9aa0a4', { roughness: 0.35, metalness: 0.2 }),
     X = v => -W / 2 + v,
     [s1, s2, s3, s4] = PEG_SHELF.ys;
@@ -537,6 +537,11 @@ function pegTools(g) {
   B(g, 20, 0.5, 4, st, X(73), s1, zs);
   for (let i = 0; i < 3; i++) Cyl(g, 4.2, 4.2, 2, [blk, yel, red][i], X(104), s1 + i * 2, zs, 20);
   Cyl(g, 2, 1.6, 13, yel, X(116), s1, zs, 14);
+  // glue gun, moved down from shelf 2
+  B(g, 14, 5, 4, teal, X(134), s1 + 7, zs, 1.2);
+  B(g, 4.5, 8, 4, teal, X(138), s1, zs, 0.8).rotation.z = 0.15;
+  B(g, 3, 1.6, 1.6, org, X(126), s1 + 8.7, zs, 0.4);
+  B(g, 9, 1.2, 5, blk, X(134), s1, zs);
   // above shelf 2, hung
   B(g, 24, 1, 1.4, blk, X(19), 168.5, zp + 0.9);
   for (let i = 0; i < 7; i++) driver(9 + i * 3.3, 166, red, 8 + (i % 3) * 2);
@@ -561,21 +566,21 @@ function pegTools(g) {
     m.rotation.x = Math.PI / 2;
     m.position.set(X(58), s2 + 4.5, zs + 1.9);
   }
-  B(g, 14, 5, 4, teal, X(104), s2 + 7, zs, 1.2);
-  B(g, 4.5, 8, 4, teal, X(108), s2, zs, 0.8).rotation.z = 0.15;
-  B(g, 3, 1.6, 1.6, org, X(96), s2 + 8.7, zs, 0.4);
-  B(g, 9, 1.2, 5, blk, X(104), s2, zs);
-  for (const [r, h, c] of [
-    [8.5, 2.6, blk],
-    [7.6, 4.6, org],
-  ]) {
-    const m = Cyl(g, r, r, h, c, 0, 0, 0, 24);
-    m.rotation.x = Math.PI / 2;
-    m.position.set(X(134), s2 + 9.5, zs);
+  // shelf 2, north bay: no tools here: tissue packs, boxes of masks, work gloves
+  for (let k = 0; k < 3; k++) {
+    B(g, 20, 6.7, 10, k % 2 ? '#f3efe6' : '#e7eef2', X(101), s2 + k * 7, zs, 1.5);
+    B(g, 8, 2.4, 0.2, '#7fb3c8', X(101), s2 + k * 7 + 2.2, zs + 5.1);
   }
-  B(g, 13, 1, 6, blk, X(134), s2, zs);
-  B(g, 13, 6, 7, '#3a3d40', X(158), s2, zs, 0.6);
-  B(g, 9, 0.3, 4, red, X(158), s2 + 6, zs);
+  for (const x of [123, 143.5])
+    for (let k = 0; k < 3; k++) {
+      B(g, 19, 7.7, 10, '#f4f6f7', X(x), s2 + k * 8, zs, 0.4);
+      B(g, 19.1, 2.6, 10.1, '#3f8fc4', X(x), s2 + k * 8 + 0.6, zs);
+      B(g, 7, 1.6, 0.2, '#f4f6f7', X(x - 3), s2 + k * 8 + 5, zs + 5.1);
+    }
+  for (let k = 0; k < 7; k++) {
+    B(g, 14, 1.5, 9, '#efece4', X(163), s2 + k * 1.6, zs, 0.6);
+    B(g, 3.5, 1.5, 9.1, yel, X(168.2), s2 + k * 1.6, zs, 0.3);
+  }
   // on shelf 3: a rack of pliers and cutters standing in slots
   B(g, 36, 5, 8, gry, X(26), s3, zs, 0.5);
   for (let i = 0; i < 8; i++) B(g, 2.6, 8 + (i % 3) * 1.5, 1.6, [red, yel, blk, blu][i % 4], X(11 + i * 4.3), s3 + 5, zs, 0.5);

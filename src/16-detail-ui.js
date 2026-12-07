@@ -8,7 +8,7 @@ const DETAILS = {
     facts: [
       ['寬', '282.6'],
       ['高', '250'],
-      ['深', '85 / 45'],
+      ['深', '85 / 50 / 33'],
     ],
     build: toolWallDetail,
     hardware: [
@@ -29,7 +29,7 @@ const DETAILS = {
       '高櫃加寬後北邊 5.6 cm 超過地板交界線（z 448）：交界線在高櫃這段沿著高櫃正面轉進去，高櫃底下整片都鋪磁磚，舊櫃才不會一邊站磁磚一邊站木地板。',
       '重機器下櫃不做底板、門片離地 0.5，地面要平。',
       '工具牆的洞洞板在不開的窗戶前面，鎖在外框側板、中間立板和窗戶兩側的實牆上，不鎖鐵窗。',
-      '工具牆裡面怎麼受力（都用系統櫃板材）：兩邊側板和中間立板都站在柚木檯面上，重量往下傳到重機器下櫃的側板和中立板，一路到地。下面兩層固定層板（112、150）用三合一鎖在側板和中間立板上，中間再有短立板撐著，跨距從 85 變成約 42，下垂只剩原來的八分之一左右；每一小格（約 42 寬）放 20 公斤以內。這兩層也可以改用 25 mm 厚板。上面兩層活動層板跨 85、只靠層板粒，每片 15 公斤以內，放輕的。固定層板也把又高又淺的箱體（162 高、22 深）拉住，不會外張。更重的機器放下櫃的地上。活動層板不要調到門鉸鏈的高度（離地約 193／241），會卡到鉸鏈座。',
+      '工具牆裡面怎麼受力（都用系統櫃板材）：兩邊側板和中間立板都站在柚木檯面上，重量往下傳到重機器下櫃的側板和中立板，一路到地。下面兩層固定層板（112、150）用三合一鎖在側板和中間立板上，中間再有短立板撐著，跨距從 85 變成約 42，下垂只剩原來的八分之一左右；每一小格（約 42 寬）放 20 公斤以內。這兩層也可以改用 25 mm 厚板。上面兩層活動層板跨 85、只靠層板粒，每片 15 公斤以內，放輕的。固定層板也把又高又淺的箱體（162 高、33 深）拉住，不會外張。更重的機器放下櫃的地上。活動層板不要調到門鉸鏈的高度（離地約 193／241），會卡到鉸鏈座。',
       '尺寸照平面圖換算，下單前要到現場量；兩個舊櫃的尺寸是實測。',
     ],
   },
@@ -249,12 +249,52 @@ function initDetail() {
     )[0];
     return h && h.object.userData.door;
   };
+  // pieces the family already owns (userData.owned = name): hover shows the name, double-click or right-click hides them
+  const shown = o => {
+    for (; o; o = o.parent) if (!o.visible) return false;
+    return true;
+  };
+  const ownedAt = e => {
+    const b = r.domElement.getBoundingClientRect();
+    v.set(((e.clientX - b.left) / b.width) * 2 - 1, (-(e.clientY - b.top) / b.height) * 2 + 1);
+    rc.setFromCamera(v, DV.camera);
+    const h = DV.root && rc.intersectObject(DV.root, true).find(h => h.object.isMesh && shown(h.object));
+    for (let o = h && h.object; o; o = o.parent) if (o.userData.owned) return o;
+    return null;
+  };
+  const tip = document.getElementById('dTip'),
+    restore = document.getElementById('dRestore');
+  const hideOwned = e => {
+    const o = ownedAt(e);
+    if (!o) return;
+    o.visible = false;
+    tip.hidden = true;
+    restore.hidden = false;
+  };
+  restore.addEventListener('click', () => {
+    DV.root.traverse(o => {
+      if (o.userData.owned) o.visible = true;
+    });
+    restore.hidden = true;
+  });
   r.domElement.addEventListener('pointerdown', e => {
     down = [e.clientX, e.clientY];
   });
   r.domElement.addEventListener('pointermove', e => {
-    r.domElement.style.cursor = DV.doors && leafAt(e) ? 'pointer' : '';
+    const o = e.buttons ? null : ownedAt(e),
+      b = st.getBoundingClientRect();
+    tip.hidden = !o;
+    if (o) {
+      tip.textContent = o.userData.owned + '・點兩下或右鍵隱藏';
+      tip.style.left = e.clientX - b.left + 14 + 'px';
+      tip.style.top = e.clientY - b.top + 14 + 'px';
+    }
+    r.domElement.style.cursor = (DV.doors && leafAt(e)) || o ? 'pointer' : '';
   });
+  r.domElement.addEventListener('pointerleave', () => {
+    tip.hidden = true;
+  });
+  r.domElement.addEventListener('dblclick', hideOwned);
   r.domElement.addEventListener('pointerup', e => {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4 || e.button !== 0) return;
     const d = leafAt(e);
@@ -265,7 +305,10 @@ function initDetail() {
     }
     d.target = d.target ? 0 : DT.open;
   });
-  r.domElement.addEventListener('contextmenu', e => e.preventDefault());
+  r.domElement.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    hideOwned(e);
+  });
   (function tick() {
     requestAnimationFrame(tick);
     if (!DV.open) return;
@@ -381,6 +424,7 @@ function openDetail(key) {
   }
   const m = def.build(),
     root = (DV.root = new THREE.Group());
+  document.getElementById('dRestore').hidden = true;
   root.add(m.group, m.stuff);
   m.group.traverse(o => {
     if (o.isMesh) o.castShadow = o.receiveShadow = true;
