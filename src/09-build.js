@@ -1303,7 +1303,7 @@ function buildVersion(v) {
     pm(at('鋼琴（背靠玄關隔屏，背面加木直條板）', '152 × 63 × 125 cm・椅子收在琴鍵下', 115.5, 353.7, Math.PI, d3PianoBack), [
       'screen',
     ]).userData.piano = 'screen';
-    pm(at('鋼琴（東牆兩窗中間）', '152 × 60 × 125 cm・背靠東牆・椅子收在琴鍵下', 163, -17.5, -Math.PI / 2, d3PianoPlain), [
+    pm(at('鋼琴（東牆兩窗中間）', '152 × 60 × 125 cm・背靠東牆・椅子收在琴鍵下', 163, -2.5, -Math.PI / 2, d3PianoPlain), [
       'east',
     ]).userData.piano = 'east'; // in the wall between the two east windows
     // the family's own two black leather sofas in an L
@@ -1314,17 +1314,17 @@ function buildVersion(v) {
           ['#e2dccd', 0.5],
         ]),
       ),
-      ['lsofa', 'east'],
+      ['lsofa', 'east', 'divider'],
     ).userData.piano = 'lsofa';
     pm(
       at('黑色皮沙發（沿用・二人座）', '157 × 98 × 99 cm（寬為實測）', 42, 336.8, Math.PI, b =>
         leatherSofa(b, 157, 98, 99, [['#b5674a', 0.45]]),
       ),
-      ['lsofa', 'east'],
+      ['lsofa', 'east', 'divider'],
     );
     {
       const o = g.children.find(c => c.userData.name === '黑色皮沙發（沿用・三人座）');
-      o.userData.pianoDz = { east: 13 };
+      o.userData.pianoDz = { east: 28 };
     } // clears the piano's south end
     // a white fabric L instead
     pm(at('灰褐色 L 型沙發（布面）', '長邊 312 × 短邊 173 × 深 92 × 高 85 cm・坐 5 人', 191.5, 385.8, 0, d3LSofa), [
@@ -1333,9 +1333,9 @@ function buildVersion(v) {
     {
       const o = g.children.find(c => c.userData.name === '升降茶几' && !c.userData.startHidden);
       if (o) {
-        o.userData.pianoDz.lsofa = -12;
-        o.userData.pianoDz.east = -5;
-        o.userData.pianoDx = { lsofa: -10, east: -10 };
+        o.userData.pianoDz.lsofa = o.userData.pianoDz.divider = -12;
+        o.userData.pianoDz.east = 10;
+        o.userData.pianoDx = { lsofa: -10, east: -10, divider: -10 };
       }
       const q = g.children.find(c => c.userData.name === '植物（大盆栽）' && !c.userData.startHidden);
       if (q)
@@ -1345,6 +1345,7 @@ function buildVersion(v) {
           no: 0,
           lsofa: -10,
           wsofa: -10,
+          divider: -10,
         };
     } // the big plant steps back off the sofa's north arm
     // on the coat cabinet's entry side
@@ -1403,10 +1404,10 @@ function buildVersion(v) {
     } // the step choice applies when the piano is not in the divider
     pm(
       g.children.find(c => c.userData.name === '布沙發' && !c.userData.startHidden),
-      ['screen', 'wall', 'no', 'divider'],
+      ['screen', 'wall', 'no'],
     );
     for (const [n, modes] of [
-      ['單椅', ['wall', 'no', 'divider']],
+      ['單椅', ['wall', 'no']],
       ['立燈', ['wall', 'no', 'lsofa', 'divider', 'east']],
     ])
       pm(

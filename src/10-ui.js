@@ -398,7 +398,8 @@ const ICON_CHEV =
 let hiddenOpen = false; // the hidden list starts as a small tab
 const openGroups = new Set(); // groups in the hidden list start folded
 const pianoNow = () => {
-  const p = world.group.children.find(o => o.userData.piano && o.userData.state !== 'hidden');
+  const on = world.group.children.filter(o => o.userData.piano && o.userData.state !== 'hidden'),
+    p = on.find(o => o.userData.pm && o.userData.pm.length === 1) || on[0]; // a piece shared by several modes (the black sofa) names a mode only alone
   return p ? p.userData.piano : 'no';
 };
 const pianoSteps = mode =>
