@@ -1,0 +1,449 @@
+// Entry east wall, as the cabinet maker would build it
+function coatDetail() {
+  const g = new THREE.Group(),
+    stuff = new THREE.Group(),
+    doors = [],
+    oak = D3.oak(),
+    p = D3.paint(),
+    { T, BK, DR } = DT;
+  const { a, t, H, D, TW, TH } = COAT,
+    b = 97,
+    tb = t + TW,
+    zb = -D / 2,
+    zf = D / 2 - DR,
+    CD = zf - zb,
+    zc = (zb + zf) / 2,
+    f = D / 2;
+  const fx = a + 15,
+    dj = (fx + t) / 2,
+    mid = (a + t) / 2,
+    m = dj,
+    xn = a - 0.1 + T,
+    xs = t - T,
+    wm = (xn + xs) / 2,
+    lo = 64,
+    hat = 183,
+    rail = 175;
+
+  // wardrobe box: recessed dark plinth
+  B(g, t - a - 4, 3, D - 6, D3.dark(), mid, 0, -3);
+  dBoard(g, T, H - 3, CD, p, xn - T / 2, 3, zc);
+  dBoard(g, T, H - 3, CD, p, xs + T / 2, 3, zc);
+  dBoard(g, 1.2, H - 3, D, p, a - 0.7, 3, 0);
+  dBoard(g, 1.2, H - TH, D, p, t + 0.6, TH, 0);
+  dBoard(g, xs - xn, H - 3, BK, p, wm, 3, zb + BK / 2);
+  dBoard(g, xs - xn, T, CD - BK, p, wm, H - T, zc + BK / 2);
+  // A: three open teak shoe tiers
+  TB(g, xs - xn, T, D - BK, oak, wm, 3, BK / 2);
+  dBoard(g, T, lo - T - 3 - T, CD - BK, p, m, 3 + T, zc + BK / 2);
+  for (const y of [21.6, 40.2])
+    for (const [x0, x1] of [
+      [xn, m - T / 2],
+      [m + T / 2, xs],
+    ])
+      TB(g, x1 - x0, T, D - BK, oak, (x0 + x1) / 2, y, BK / 2);
+  dBoard(g, xs - xn, T, CD - BK, p, wm, lo - T, zc + BK / 2);
+  // B, C: centre partition and the stile that carries the left door's hinges
+  dBoard(g, T, H - T - lo, CD - BK, p, m, lo, zc + BK / 2);
+  for (const [y0, y1] of [
+    [lo, hat - T],
+    [hat, H - T],
+  ])
+    dBoard(g, T, y1 - y0, 10, p, fx + T / 2, y0, zf - 5); // only a 10 cm deep stile behind the fixed front
+  const bays = [
+    [xn, m - T / 2],
+    [m + T / 2, xs],
+  ];
+  for (const [x0, x1] of bays) {
+    TB(g, x1 - x0, T, CD - BK, oak, (x0 + x1) / 2, hat - T, zc + BK / 2);
+    const r = Cyl(g, 1.3, 1.3, x1 - x0 - 1.2, metalM(), 0, 0, 0, 14);
+    r.rotation.z = Math.PI / 2;
+    r.position.set((x0 + x1) / 2, rail, 0);
+    for (const x of [x0 + 0.3, x1 - 0.3]) B(g, 0.6, 4.4, 4.4, metalM(), x, rail - 2.2, 0);
+  }
+  for (const [y0, y1] of [
+    [lo, hat],
+    [hat, H],
+  ])
+    B(g, 15 - DT.gap, y1 - y0 - DT.gap, DR, p, a + 7.5, y0 + DT.gap / 2, zf + DR / 2, 0.2); // fixed front, clears the entry screen's dowels
+  for (const [y0, y1, part, n] of [
+    [lo, hat, 'B', '衣櫃'],
+    [hat, H, 'C', '上櫃'],
+  ]) {
+    const dl = dDoor(g, doors, fx, dj, y0, y1, zf, 'L', `${n}左門`, { part, max: 1.658, handle: part === 'B' }),
+      dr = dDoor(g, doors, dj, t, y0, y1, zf, 'R', `${n}右門`, { part, max: part === 'B' ? Math.PI / 2 : undefined, handle: part === 'B' }); // 90° stop: clears the drawer over the helmets
+    // the two left doors stop at 95°
+    if (part === 'B') for (const d of [dl, dr]) TB(d.pv, 1.4, 46, 1.6, oak, d.s * (dj - fx - DT.gap - 4), 100 - lo, DR + 0.8); // teak pulls on the two tall doors
+  }
+
+  // D, E: the low run (138)
+  const cl = (t + b) / 2,
+    q4 = (b - t) / 4,
+    lowBays = [
+      [t + T, cl - T, 19],
+      [cl + T, b - T, null],
+    ];
+  for (const x of [t + T / 2, cl - T / 2, cl + T / 2, b - T / 2]) dBoard(g, T, 40, CD - BK, p, x, 0, zc + BK / 2);
+  for (const [x0, x1] of [
+    [t, cl],
+    [cl, b],
+  ])
+    dBoard(g, x1 - x0, 40, BK, p, (x0 + x1) / 2, 0, zb + BK / 2);
+  for (const [x0, x1] of lowBays) for (const z of [zf - 4, zb + BK + 4]) dBoard(g, x1 - x0, T, 8, p, (x0 + x1) / 2, 40 - T, z);
+  TB(g, b - t, 4, D, oak, cl, 40, 0);
+  for (const x of [t + T / 2, tb - T / 2]) dBoard(g, T, TH - T - 44, D, p, x, 44, 0);
+  dBoard(g, TW - 2 * T, TH - T - 44, BK, p, t + TW / 2, 44, zb + BK / 2);
+  dBoard(g, TW, T, D, p, t + TW / 2, TH - T, 0);
+  const shoeCols = ['#efece4', '#2d2b2a', '#7a4a2e', '#5f6f7a', '#b5674a', '#8a9680', '#c9b38c'];
+  for (const [x0, x1, sh] of lowBays) {
+    if (sh) {
+      const cx = (x0 + x1) / 2,
+        sw = x1 - x0 - 8.4;
+      dBoard(g, sw + 8, T, 50, p, cx, sh + 1.2 - T, -1.4); // loose board shelf on pins
+      dPins(g, x0, x1, sh + 1.2 - T, [-20, 17]);
+      for (const [y, r] of [
+        [0, 0],
+        [sh + 1.2, 1],
+      ])
+        for (let k = 0; k < 3; k++)
+          for (const z of [-13.8, 11.2])
+            for (const s of [-1, 1])
+              B(stuff, 8.5, 9, 24, shoeCols[(k * 2 + r + (z > 0 ? 1 : 0)) % 6], x0 + 13.4 + k * 18.8 + s * 4.6, y, z, 2.5);
+    } else {
+      const cx = (x0 + x1) / 2;
+      B(stuff, 32, 22, 26, mat('#a8452f', { roughness: 0.45 }), cx - 6, 0, -8, 1.5);
+      B(stuff, 22, 2, 4, D3.ink(), cx - 6, 22, -8);
+      Cyl(stuff, 8, 8, 15, mat('#c9cdd1', { roughness: 0.35, metalness: 0.3 }), cx + 15, 0, 14, 22);
+    }
+  }
+  [
+    [t, t + q4, 'L'],
+    [t + q4, cl, 'R'],
+    [cl, cl + q4, 'L'],
+    [cl + q4, b, 'R'],
+  ].forEach(([x0, x1, sd], i) => {
+    const d = dDoor(g, doors, x0, x1, 0.7, 40, zf, sd, `矮櫃門 ${i + 1}`, { part: 'E' }),
+      w = x1 - x0 - DT.gap,
+      cx = (d.s * w) / 2;
+    B(d.pv, w, 2.2, 0.3, D3.dark(), cx, 0, DR + 0.05);
+    for (const y of [31.4, 33.8]) B(d.pv, 14, 0.7, 0.3, D3.dark(), cx, y, DR + 0.05);
+  });
+  // F: seat pad on the teak top
+  B(stuff, b - tb - 2, 5, D - 8, D3.linen(), (tb + b) / 2, 44, 3, 2.2);
+  for (let k = 0; k < 2; k++)
+    B(stuff, (b - tb - 2) / 2 - 0.6, 36, 10, mat('#c3bbab', { roughness: 0.95 }), tb + 1 + ((b - tb - 2) / 2) * (k + 0.5), 50, zb + 5.4, 3);
+  B(stuff, 36, 26, 10, D3.sage(), (tb + b) / 2, 50, zb + 17.5, 5).rotation.x = -0.16;
+  // G: the side that faces the living room
+  {
+    const c = new THREE.Group();
+    c.position.set(a - 1.95, 128, 0);
+    c.rotation.y = -Math.PI / 2;
+    d3Crane(c);
+    stuff.add(c);
+  }
+  {
+    const c = new THREE.Group();
+    c.position.set(t + 1.25, 126, 0);
+    c.rotation.y = Math.PI / 2;
+    d3ClothScroll(c, 'fuji', 48, 54);
+    stuff.add(c);
+  }
+
+  // H, I, J: the entry screen
+  const SC = { L: 121, x: -140.2, z: 90.5, F: 11, B: -11, RT: 1.2, RZ: -8.2, dz: -10.7, n: 17 },
+    sg = new THREE.Group(),
+    ss = new THREE.Group();
+  for (const q of [sg, ss]) {
+    q.position.set(SC.x, 0, SC.z);
+    q.rotation.y = Math.PI / 2;
+  }
+  g.add(sg);
+  stuff.add(ss);
+  const W0 = -SC.L / 2,
+    W1 = SC.L / 2,
+    SX = W0,
+    SI = SX + T,
+    SJ = (SX + W1) / 2,
+    SD = SC.F - SC.B,
+    ST = PB.T,
+    SH = PB.H,
+    gapM = D3.gap();
+  const sRibs = (q, x0, x1, y, h, z, n) => {
+    const bw = (x1 - x0) / n;
+    for (let k = 0; k < n; k++) TB(q, bw - 0.9, h, SC.RT, oak, x0 + bw * (k + 0.5), y, z);
+  };
+  // H: shoe cabinet under the trough
+  B(sg, W1 - SI, 3, SD - 2.5, D3.dark(), (SI + W1) / 2, 0, -1.25);
+  TB(sg, T, SH - 4, SD + T, oak, SX + T / 2, 0, -T / 2);
+  TB(sg, T, 4, SC.F - SC.RZ, oak, SX + T / 2, SH - 4, (SC.F + SC.RZ) / 2);
+  B(sg, W1 - SI, SH - 4, T, gapM, (SI + W1) / 2, 0, SC.B - T / 2);
+  sRibs(sg, SX, W1, 0, SH, SC.B - T - SC.RT / 2, 34);
+  TB(sg, W1 - SI, T, SD, oak, (SI + W1) / 2, 3, 0);
+  TB(sg, W1 - SI, T, SD, oak, (SI + W1) / 2, 40.2, 0);
+  TB(sg, T, 40.2 - 3 - T, SD, oak, SJ + T / 2, 3 + T, 0);
+  for (const [x0, x1] of [
+    [SI, SJ],
+    [SJ + T, W1],
+  ])
+    TB(sg, x1 - x0, T, SD, oak, (x0 + x1) / 2, 21.6, 0);
+  for (const [x0, x1, n] of [
+    [SX, SJ, '隔屏鞋櫃左門'],
+    [SJ, W1, '隔屏鞋櫃右門'],
+  ]) {
+    // both leaves hinge on their west edge: the end side and the partition
+    const d = dDoor(sg, doors, x0, x1, 0.7, ST - 0.3, SC.F, 'L', n, { part: 'H' }),
+      w = x1 - x0 - DT.gap,
+      h = ST - 1 - DT.gap,
+      bw = w / 17;
+    B(d.pv, w, h, 0.15, gapM, w / 2, 0, DR + 0.075);
+    for (let i = 0; i < 17; i++) TB(d.pv, bw - 0.9, h, SC.RT, oak, bw * (i + 0.5), 0, DR + SC.RT / 2);
+  }
+  // I: planter trough 42..58 on the cabinet's top board
+  B(sg, W1 - SX, SH - ST, T, gapM, (SX + W1) / 2, ST, SC.F + T / 2);
+  sRibs(sg, SX, W1, ST, SH - ST, SC.F + T + SC.RT / 2, 34);
+  TB(sg, T, SH - 4 - ST, SD, oak, W1 - T / 2, ST, 0);
+  TB(sg, T, 4, SC.F - SC.RZ, oak, W1 - T / 2, SH - 4, (SC.F + SC.RZ) / 2);
+  {
+    const x0 = SI + 0.5,
+      x1 = W1 - T - 0.5,
+      z0 = SC.RZ + 0.4,
+      z1 = SC.F - 0.4,
+      xm = (x0 + x1) / 2,
+      zm = (z0 + z1) / 2,
+      st = metalM(),
+      bx = mat('#4b4f52', { roughness: 0.7 }),
+      n = 3,
+      bw = (x1 - x0 - 1.2) / n;
+    B(sg, x1 - x0, 0.3, z1 - z0, st, xm, ST, zm);
+    for (const z of [z0 + 0.15, z1 - 0.15]) B(sg, x1 - x0, 15, 0.3, st, xm, ST, z);
+    for (const x of [x0 + 0.15, x1 - 0.15]) B(sg, 0.3, 15, z1 - z0 - 0.6, st, x, ST, zm);
+    for (let k = 0; k < n; k++) {
+      const cx = x0 + 0.6 + bw * (k + 0.5);
+      for (const s of [-1, 1]) B(sg, 2, 2, z1 - z0 - 2, bx, cx + s * bw * 0.3, ST + 0.3, zm);
+      B(sg, bw - 0.6, 11.2, z1 - z0 - 1.4, bx, cx, ST + 2.3, zm, 0.5);
+      B(sg, bw - 1.8, 0.5, z1 - z0 - 2.6, '#4a3b2c', cx, ST + 13.5, zm);
+    }
+  }
+  // J: bottom rail on the back panel
+  TB(sg, W1 - SX, 4, SC.RZ - SC.B + T, oak, (SX + W1) / 2, SH - 4, (SC.RZ + SC.B - T) / 2);
+  for (let k = 0; k < SC.n; k++) Cyl(sg, 1.15, 1.15, H - 4 - SH, oak, W0 + 2 + ((SC.L - 4) * k) / (SC.n - 1), SH, SC.dz, 12);
+  TB(sg, SC.L, 4, 5, oak, 0, H - 4, SC.dz);
+  B(g, 4, 0.3, 44, metalM(), SC.x + SC.dz, H, f + 6);
+  B(g, 26, 0.3, 4, metalM(), SC.x + SC.dz + 15, H, f - 14);
+
+  // what goes inside
+  for (let tier = 0; tier < 3; tier++)
+    for (const [x0, n] of [
+      [xn, 3],
+      [m + T / 2, 2],
+    ])
+      for (let k = 0; k < n; k++) {
+        const boot = tier === 2 && k === 0;
+        for (const s of [-1, 1])
+          B(
+            stuff,
+            7,
+            boot ? 17 : 8,
+            27,
+            shoeCols[(k * 3 + tier * 2 + (x0 > m ? 1 : 0)) % 7],
+            x0 + (n === 3 ? 11.5 : 13) + k * (n === 3 ? 19 : 20) + s * 4,
+            3 + T + tier * 18.6,
+            11,
+            2.8,
+          );
+      }
+  const coatCols = ['#2d3a4a', '#7a5c3e', '#9b9b95', '#b5674a', '#5d6b57', '#3e2f2a', '#c9b38c', '#48545c'],
+    wood = mat('#b98a55', { roughness: 0.6 });
+  const coat = (x, h, c) => {
+    B(stuff, 4.2, h, 44, mat(c, { roughness: 0.95 }), x, rail - 4.5 - h, 0, 2);
+    B(stuff, 0.8, 1.2, 40, wood, x, rail - 5, 0);
+    Cyl(stuff, 0.25, 0.25, 3.8, metalM(), x, rail - 3.8, 1.6, 6);
+    const hk = P(stuff, new THREE.TorusGeometry(1.6, 0.25, 6, 12, Math.PI), metalM(), x, rail, 0);
+    hk.rotation.y = Math.PI / 2;
+  };
+  [3.2, 9.6, 18.5, 25.5, 32.5, 39.5, 46.5, 53.5].forEach((dx, k) => coat(bays[0][0] + dx, 62 + ((k * 37) % 5) * 10, coatCols[k]));
+  for (let k = 0; k < 3; k++) coat(bays[1][0] + 5.1 + k * 7, 62 + (((k + 2) * 37) % 5) * 10, coatCols[(k + 3) % 8]);
+  for (const k of [0, 1]) coat(xs - 15.2 + k * 6.5, 60, coatCols[(k + 6) % 8]); // two short jackets, a bag under them, a long umbrella on the rail
+  B(stuff, 16, 28, 36, mat('#7a5c3e', { roughness: 0.8 }), xs - 9.7, lo, 0, 3);
+  B(stuff, 1.2, 8, 20, mat('#5a4330', { roughness: 0.8 }), xs - 9.7, lo + 28, 0, 0.5);
+  {
+    const x = xs - 3.4,
+      c = mat('#22262b', { roughness: 0.6 });
+    Cyl(stuff, 1.2, 2, 68, c, x, 90, 4.6, 10);
+    Cyl(stuff, 0.4, 0.4, 14.8, D3.ink(), x, 158, 4.6, 6);
+    const hk = P(stuff, new THREE.TorusGeometry(4.6, 0.5, 6, 14, Math.PI), D3.ink(), x, rail - 2.2, 0);
+    hk.rotation.y = Math.PI / 2;
+  }
+  const fullHelmet = (x, y, zz, c, dir) => {
+    const q = new THREE.Group();
+    q.position.set(x, y, zz);
+    q.rotation.y = (dir * Math.PI) / 2;
+    stuff.add(q);
+    const sh = P(
+      q,
+      new THREE.SphereGeometry(14, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.8),
+      mat(c, { roughness: 0.28, side: THREE.DoubleSide }),
+      0,
+      12.5,
+      0,
+    );
+    sh.scale.set(1, 1.02, 1.2);
+    const v = P(
+      q,
+      new THREE.SphereGeometry(14.3, 22, 10, -Math.PI * 0.32, Math.PI * 0.64, Math.PI * 0.34, Math.PI * 0.2),
+      mat('#3a3f46', { roughness: 0.1, metalness: 0.2 }),
+      0,
+      12.5,
+      0,
+    );
+    v.scale.set(1, 1.02, 1.2);
+  };
+  const openHelmet = (x, y, zz, c) => {
+    const q = P(
+      stuff,
+      new THREE.SphereGeometry(12.5, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.5),
+      mat(c, { roughness: 0.3, side: THREE.DoubleSide }),
+      x,
+      y,
+      zz,
+    );
+    q.scale.set(1, 1.2, 1.12);
+    B(stuff, 14, 1, 4, mat('#2b2b2b'), x, y + 0.2, zz + 14);
+  };
+  {
+    // thin drawer over the helmets: wallet and keys ride in it
+    dBoard(g, TW - 2 * T, T, D - BK, p, t + TW / 2, 75.8, BK / 2);
+    const dr = dDrawer(g, doors, t + T, tb - T, 77.6, TH - T, zf, 40, '安全帽格上的薄抽屜（錢包、鑰匙）', {
+      part: 'D',
+      inner: [t + T, tb - T],
+    });
+    B(dr.pv, 11, 2, 9, mat('#5a3a26', { roughness: 0.7 }), -7, 2.3, -12, 0.6);
+    B(dr.pv, 6, 1, 4, mat('#b9bcc0', { roughness: 0.3, metalness: 0.4 }), 6, 2.3, -10, 0.3);
+    B(dr.pv, 3, 1.2, 5, '#c8423a', 9, 2.3, -16, 0.4);
+  }
+  fullHelmet(t + TW / 2, 44, 13.5, '#1f2226', 1);
+  fullHelmet(t + TW / 2, 44, -14.8, '#f2f2ef', 1); // helmet cell: two full-face helmets lying sideways, one behind the other
+  stuffBox(stuff, 30, 22, 24, D3.linen(), bays[0][0] + 17.2, hat, -16);
+  openHelmet(bays[0][0] + 34, hat, 11, '#c9cdd1'); // top cupboard: hats box, the third full-face and two open-face helmets, a bag
+  fullHelmet(xs - 15.2, hat, 8, '#2c4a7a', 0);
+  B(stuff, 13, 20, 26, mat('#c9b38c', { roughness: 0.9 }), bays[1][0] + 7.5, hat, 0, 3);
+
+  // entry screen: shoes lying sideways
+  for (let tier = 0; tier < 2; tier++)
+    for (const [x0, bi] of [
+      [SI, 0],
+      [SJ + T, 1],
+    ])
+      for (let k = 0; k < 2; k++) {
+        const col = shoeCols[(k + bi * 2 + tier * 3) % 7],
+          cx = x0 + 15 + k * 28.5,
+          y = 3 + T + tier * 18.6;
+        for (const s of [-1, 1]) {
+          B(ss, 27, 4.5, 9, col, cx, y, s * 5.2, 2);
+          B(ss, 14, 9, 8.6, col, cx - 6, y, s * 5.2, 2.5);
+        }
+      }
+  lowPlanting(ss, SC.L, SH - 2, PB.D / 2, 31);
+
+  const parts = [
+    {
+      key: 'A',
+      name: '下段・開放鞋架三層',
+      dim: '108.5 × 61 × 60，層板離地 3／21.6／40.2',
+      box: [a - 1.3, 0, zb, t, lo, f],
+      text: '柚木層板三層，每層淨高約 17～20，一層放 5～6 雙，共約 15～18 雙，最上層可以放短靴。正面開放、不做門，北端跟玄關隔屏的鞋櫃在轉角連通。朝客廳那面側板封到地。一片立板（對齊上面兩扇門的門縫）把 108 寬分成兩格（約 61 和 46），層板才不會下垂。下面 3 cm 黑色內縮踢腳。',
+    },
+    {
+      key: 'B',
+      name: '中段・掛衣區',
+      dim: '門 48.5 × 119 兩扇，內高 117',
+      box: [a - 1.3, lo, zb, t, hat, f],
+      text: '門從離地 64 開始，兩扇對開，柚木直把手。裡面中隔板對齊門縫，分成兩格：左格約 61（含固定面板後面那段）、右格約 46，掛衣桿離地 175，106 以內的大衣掛得下。右格示意：短外套下面放包包，長雨傘掛在桿上。最左邊 15 cm 是固定面板（避開隔屏的木柱），面板後面的空間一樣可以用：裡面不隔開，掛衣桿和層板都通到最左邊，只是拿最左邊的東西手要伸進去一點。上櫃也一樣。',
+    },
+    {
+      key: 'C',
+      name: '上段・帽子安全帽',
+      dim: '門 48.5 × 42 兩扇，內高 40',
+      box: [a - 1.3, hat, zb, t, H, f],
+      text: '帽架（柚木層板）上緣離地 183。放帽子收納盒、包包、1 頂全罩和 1 頂西瓜皮安全帽。門用反彈器，按一下彈開。',
+    },
+    {
+      key: 'D',
+      name: '安全帽格（開放）＋薄抽屜',
+      dim: '40 × 44（離地 44～88）× 60',
+      box: [t, 44, zb, tb, TH, f],
+      text: '在窗台（90）以下，不擋窗戶。開放一格，內寬 36.4、內高約 32：2 頂全罩安全帽側放、一前一後。最上面一個薄抽屜（面板 36 × 8，內高約 5、深 40）放錢包、鑰匙，進門順手放；抽屜底下有一片固定板，安全帽不會頂到。頂板白色，和側板一樣 18 mm。上方外套櫃朝大門那面掛山水布（48 × 54，離地約 126～195）。',
+    },
+    {
+      key: 'E',
+      name: '矮櫃一整排（安全帽格和椅子下面）',
+      dim: '138 × 40 × 60，門 4 片各 34.5',
+      box: [t, 0, zb, b, 40, f],
+      text: '四扇等寬的門兩兩對開。門下緣一條黑色橫帶到離地 3，上面兩條透氣縫。沒有踢腳板也沒有底板，重的水電工具貼地推進去。全部用系統櫃板材，跟對面工具櫃一樣：每格一片活動層板（層板粒，3.2 cm 一段可調），放上去是兩層鞋（示意左格，12 雙），拿掉放重物（示意右格：工具箱、油漆桶）。',
+    },
+    {
+      key: 'F',
+      name: '穿鞋椅・柚木椅面＋坐墊',
+      dim: '椅面 138 × 60 × 4，坐墊 96 × 52 × 5',
+      box: [tb, 40, zb, b, 86, f],
+      text: '一片柚木從安全帽格下面連到椅子末端，上緣離地 44，60 深。坐墊（5 cm）和靠背墊（兩塊各 47 × 36 × 10，貼牆，上緣 86）不在施工範圍。',
+    },
+    {
+      key: 'G',
+      name: '朝客廳那面（掛鶴衝天）',
+      dim: '60 × 222 整片側板',
+      box: [a - 14, 3, zb, a, H, f],
+      text: `一整片素面側板，不挖凹格。掛業主的書法（約 28 × 90），下緣離地 128。下面不裝橫板。`,
+    },
+    {
+      key: 'H',
+      name: '隔屏下段・兩層鞋櫃＋柚木直條門',
+      dim: '121 × 42 × 28，門 2 片各 60.2 × 40.7',
+      box: [SC.x - 14, 0, f, SC.x + 14, ST, f + SC.L],
+      cam: [SC.x + 300, 110, SC.z + 70],
+      text: '花槽下面的兩層鞋櫃。柚木層板在離地 3／21.6／40.2，跟外套櫃的鞋架同高，在轉角直接連通。每層淨高 16.8、內深 22，鞋子側著放，一格一層 2 雙，共約 8 雙。中間一片立板把 119 分成兩格（各 58.7）。兩扇門都掛在左邊（左門掛西端側板、右門掛中間立板），往走道那邊開；東端要跟外套櫃連通，沒有側板。',
+    },
+    {
+      key: 'I',
+      name: '隔屏中段・花槽',
+      dim: '121 × 16（離地 42～58）× 28，接水盤約 115 × 18 × 15',
+      box: [SC.x - 14, ST, f, SC.x + 14, SH, f + SC.L],
+      cam: [SC.x + 260, 170, SC.z + 70],
+      text: '外面是柚木直條，跟下面的門連成一片。裡面放一個不鏽鋼接水盤（不開孔），盤裡再放 3 個拿得出來的塑膠內盒（各約 38 × 17 × 11，底部有洞，墊高 2 cm）。澆多的水留在盤底，不會流到下面的鞋櫃。',
+    },
+    {
+      key: 'J',
+      name: '隔屏上段・細圓木柱＋上下橫桿',
+      dim: '木柱 17 支・直徑 2.3・淨高 163；上橫桿 121 × 5 × 4',
+      box: [SC.x - 14, SH, f, SC.x - 6, H, f + SC.L],
+      cam: [SC.x + 420, 150, SC.z + 130],
+      text: '木柱在靠客廳那側，中心間距 7.3（空隙 5）。下端插進花槽後緣的柚木下橫桿（離地 54～58），上端插進上橫桿，各插 2.5 cm 上膠。上橫桿頂 225，跟外套櫃等高，不碰天花板；東端鎖在外套櫃最北邊的固定面板上，頂上再壓一片 L 形鐵片（在 225 高的地方，看不到）。',
+    },
+  ];
+  const zd = f + 2,
+    xl = a - 1.3;
+  const dims = [
+    [[xl, H, zd], [b, H, zd], [0, 26, 0], `總寬 ${(b - xl).toFixed(1)}`],
+    [[a, H, zd], [fx, H, zd], [0, 11, 0], '15'],
+    [[fx, H, zd], [dj, H, zd], [0, 11, 0], `${dj - fx}`],
+    [[dj, H, zd], [t, H, zd], [0, 11, 0], `${t - dj}`],
+    [[t, H, zd], [tb, H, zd], [0, 11, 0], `${TW}`],
+    [[tb, H, zd], [b, H, zd], [0, 11, 0], `${b - tb}`],
+    [[xl, 0, zd], [xl, H, zd], [-80, 0, 0], `總高 ${H}`],
+    [[xl, 0, zd], [xl, lo, zd], [-62, 0, 0], `${lo}`],
+    [[xl, lo, zd], [xl, hat, zd], [-62, 0, 0], `${hat - lo}`],
+    [[xl, hat, zd], [xl, H, zd], [-62, 0, 0], `${H - hat}`], // far enough left to stay clear of the entry screen
+    [[b, 0, zd], [b, 40, zd], [14, 0, 0], '40'],
+    [[b, 40, zd], [b, 44, zd], [14, 0, 0], '4'],
+    [[tb, 0, zd], [tb, TH, zd], [b - tb + 42, 0, 0], `安全帽格頂 ${TH}`],
+    [[b, 44, zb], [b, 44, f], [8, 6, 0], `深 ${D}`],
+    [[SC.x + 14, 0, f], [SC.x + 14, 0, f + SC.L], [30, 0, 0], `隔屏長 ${SC.L}`],
+    [[SC.x + 14, 0, f], [SC.x + 14, 0, SC.z - SJ], [14, 0, 0], '門 60.5'],
+    [[SC.x + 14, 0, SC.z - SJ], [SC.x + 14, 0, SC.z - SX], [14, 0, 0], '門 60.5'],
+    [[SC.x + 14, 0, f + SC.L], [SC.x + 14, ST, f + SC.L], [0, 0, 12], `鞋櫃 ${ST}`],
+    [[SC.x + 14, ST, f + SC.L], [SC.x + 14, SH, f + SC.L], [0, 0, 12], `花槽 ${SH - ST}`],
+    [[SC.x + 14, SH, f + SC.L], [SC.x + 14, H, f + SC.L], [0, 0, 12], `木柱＋橫桿 ${H - SH}`],
+    [[SC.x - 14, SH, f + SC.L], [SC.x + 14, SH, f + SC.L], [0, 8, 8], `隔屏深 ${PB.D}`],
+  ];
+  return { group: g, stuff, doors, parts, dims, center: [(xl + b) / 2 - 25, 112, 25], span: b - xl + 50, wallZ: zb - 0.1 }; // centre and span widened for the screen
+}
