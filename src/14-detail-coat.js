@@ -87,8 +87,8 @@ function coatDetail() {
     cl = (t + b) / 2,
     q4 = (b - t) / 4,
     lowBays = [
-      [open1 ? t + q4 + T / 2 : t + T, cl - T, 19],
-      [cl + T, b - T, null],
+      [open1 ? t + q4 + T / 2 : t + T, cl - T],
+      [cl + T, b - T],
     ];
   for (const x of [t + T / 2, cl - T / 2, cl + T / 2, b - T / 2, ...(open1 ? [t + q4] : [])])
     dBoard(g, T, 40, CD - BK, p, x, 0, zc + BK / 2);
@@ -115,27 +115,21 @@ function coatDetail() {
   dBoard(g, TW - T, TH - T - 44, BK, p, t + (TW - T) / 2, 44, zb + BK / 2);
   dBoard(g, TW, T, D, p, t + TW / 2, TH - T, 0);
   const shoeCols = ['#efece4', '#2d2b2a', '#7a4a2e', '#5f6f7a', '#b5674a', '#8a9680', '#c9b38c'];
-  for (const [x0, x1, sh] of lowBays) {
-    if (sh) {
-      const cx = (x0 + x1) / 2,
-        sw = x1 - x0 - 8.4;
-      dBoard(g, sw + 8, T, 50, p, cx, sh + 1.2 - T, -1.4); // loose board shelf on pins
-      dPins(g, x0, x1, sh + 1.2 - T, [-20, 17]);
-      for (const [y, r] of [
-        [0, 0],
-        [sh + 1.2, 1],
-      ])
-        for (let k = 0; k < Math.max(1, Math.round((x1 - x0 - 8) / 19)); k++)
-          for (const z of [-13.8, 11.2])
-            for (const s of [-1, 1])
-              B(stuff, 8.5, 9, 24, shoeCols[(k * 2 + r + (z > 0 ? 1 : 0)) % 6], x0 + 13.4 + k * 18.8 + s * 4.6, y, z, 2.5);
-    } else {
-      const cx = (x0 + x1) / 2;
-      B(stuff, 32, 22, 26, mat('#a8452f', { roughness: 0.45 }), cx - 6, 0, -8, 1.5);
-      B(stuff, 22, 2, 4, D3.ink(), cx - 6, 22, -8);
-      Cyl(stuff, 8, 8, 15, mat('#c9cdd1', { roughness: 0.35, metalness: 0.3 }), cx + 15, 0, 14, 22);
-    }
-  }
+  lowBays.forEach(([x0, x1], i) => {
+    const cx = (x0 + x1) / 2;
+    dBoard(g, x1 - x0, T, CD - BK, p, cx, 3, zc + BK / 2); // bottom 3 off the floor, a rail under its front edge
+    dBoard(g, x1 - x0, 3, T, p, cx, 0, zf - T / 2);
+    dBoard(g, x1 - x0 - 0.4, T, 50, p, cx, 20.4, -1.4); // loose board shelf on pins
+    dPins(g, x0, x1, 20.4, [-20, 17]);
+    for (const [y, r] of [
+      [3 + T, 0],
+      [20.4 + T, 1],
+    ])
+      for (let k = 0; k < Math.max(1, Math.round((x1 - x0 - 8) / 19)); k++)
+        for (const z of [-13.8, 11.2])
+          for (const s of [-1, 1])
+            B(stuff, 8.5, 9, 24, shoeCols[(k * 2 + r + i + (z > 0 ? 1 : 0)) % 6], x0 + 13.4 + k * 18.8 + s * 4.6, y, z, 2.5);
+  });
   [
     [t, t + q4, 'L'],
     [t + q4, cl, 'R'],
@@ -404,8 +398,8 @@ function coatDetail() {
       dim: open1 ? `${b - t} × 40 × ${D}，開放鞋架 ${q4}＋門 3 片各 ${q4}` : `${b - t} × 40 × ${D}，門 4 片各 ${q4}`,
       box: [t, 0, zb, b, 40, f],
       text: open1
-        ? `安全帽格正下方那 ${q4} 不做門：做成開放鞋架，柚木層板離地 3／21.6，跟外套櫃下段鞋架同高、同樣內縮黑底座，看起來像鞋架延伸過來；旁邊一片立板隔開，立板剛好壓在木地板和車庫石材的交界線上（開放格站木地板，其餘站石材，各自調平）。其餘三扇門：第二扇單開，後兩扇對開。門下緣一條黑色橫帶到離地 3，上面兩條透氣縫。門後沒有踢腳板也沒有底板，重的工具直接放地上推進去。每格一片活動層板（層板粒，3.2 cm 一段可調），放重物時拿掉。`
-        : '四扇等寬的門兩兩對開。門下緣一條黑色橫帶到離地 3，上面兩條透氣縫。沒有踢腳板也沒有底板，重的工具直接放地上推進去。每格一片活動層板（層板粒，3.2 cm 一段可調），放重物時拿掉。',
+        ? `安全帽格正下方那 ${q4} 不做門：做成開放鞋架，柚木層板離地 3／21.6，跟外套櫃下段鞋架同高、同樣內縮黑底座，看起來像鞋架延伸過來；旁邊一片立板隔開，立板剛好壓在木地板和車庫石材的交界線上（開放格站木地板，其餘站石材，各自調平）。其餘三扇門：第二扇單開，後兩扇對開。門下緣一條黑色橫帶到離地 3，上面兩條透氣縫。門後是一般有底板的櫃子：底板離地 3（前緣下面一條 3 cm 拉條，藏在門後），每格一片活動層板（層板粒，3.2 cm 一段可調），預設離地約 22，上下各放一層鞋。`
+        : '四扇等寬的門兩兩對開。門下緣一條黑色橫帶到離地 3，上面兩條透氣縫。門後是一般有底板的櫃子：兩個箱體，底板離地 3（前緣下面一條 3 cm 拉條，藏在門後），每格一片活動層板（層板粒，3.2 cm 一段可調），預設離地約 22，上下各放一層鞋。',
     },
     {
       key: 'F',
