@@ -231,6 +231,15 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-floor="rounded" aria-pressed="false">直角圓角</button>
         <button type="button" data-floor="curve" aria-pressed="false">曲線</button>
       </div>
+      <div id="stepSec" hidden>
+        <h2 style="margin-top:16px">隔間櫃（每排幾格）</h2>
+        <div class="seg" role="group" aria-label="隔間櫃每排幾格">
+          <button type="button" data-step="4-4" aria-pressed="false">4-4</button>
+          <button type="button" data-step="4-3-2" aria-pressed="false">4-3-2</button>
+          <button type="button" data-step="3-3" aria-pressed="false">3-3</button>
+          <button type="button" data-step="3-2-1" aria-pressed="true">3-2-1</button>
+        </div>
+      </div>
       <h2 style="margin-top:16px">辦公桌後面的櫃子</h2>
       <p class="note" style="margin:0 0 6px">號碼就是照片檔名的號碼。寬 160 公分：</p>
       <div class="seg" role="group" aria-label="寬 160 公分的辦公櫃">
@@ -5839,10 +5848,11 @@ function gardenMat(m, plane, side) {
   return GARDEN_MATS.get(key);
 }
 // ---------- build one version ----------
-const DEF3 = { office: '10b', piano: 'screen' };
-const PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
+const DEF3 = { step: '4-3-2', office: '10b', piano: 'screen' };
+const STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' },
+  PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
   OFFICE_GROUP = { id: 'office', name: '辦公櫃的其他款式' };
-const choiceGroup = o => (o.userData.pm ? PIANO_GROUP : OFFICE_GROUP);
+const choiceGroup = o => (o.userData.step ? STEP_GROUP : o.userData.pm ? PIANO_GROUP : OFFICE_GROUP);
 // Option 3's wood floor toward the garage
 function floorEdge3(r, mode) {
   // mode: 'rounded' (default), 'straight', 'curve'
@@ -6897,7 +6907,10 @@ function buildVersion(v) {
     at('花槽下鞋櫃門（隱藏可看裡面）', '59.5 × 41 cm × 2 片', 75.5, 400.1, 0, b => d3PlanterDoors(b, 119));
     const W90 = Math.PI / 2;
     for (const p of [
+      ['系統櫃・隔間（4-4）', '284 × 35 cm・書架 222・矮櫃 90 cm', -54, -49, 0, b => d3Divider(b, [4, 4])],
+      ['系統櫃・隔間（3-3）', '284 × 35 cm・書架 189・矮櫃 90 cm', -54, -49, 0, b => d3Divider(b, [3, 3])],
       ['系統櫃・隔間（4-3-2 階梯）', '284 × 35 cm・書架 222／189／156・矮櫃 90 cm', -54, -49, 0, b => d3Divider(b, [4, 3, 2])],
+      ['系統櫃・隔間（3-2-1 階梯）', '284 × 35 cm・書架 189／156／123・矮櫃 90 cm', -54, -49, 0, b => d3Divider(b, [3, 2, 1])],
       [
         '系統櫃・隔間（4-3-2，下方ㄇ字塞鋼琴）',
         '284 × 45 cm（整排同深，客廳那面位置不變）・開口寬 156 × 高 127・上面三格各約 27',
@@ -7046,6 +7059,13 @@ function buildVersion(v) {
       -Math.PI / 2,
       up(128, q => canvasArt(q, 87, 3, 100)),
     ).userData.high = true;
+    for (const c of g.children) {
+      const m = /^系統櫃・隔間（([\d-]+)/.exec(c.userData.name || '');
+      if (m && !/塞鋼琴/.test(c.userData.name)) {
+        c.userData.step = m[1];
+        c.userData.hideGroup = STEP_GROUP;
+      }
+    }
     for (const c of g.children) if (/^系統櫃・電視牆（/.test(c.userData.name)) c.userData.groupId = 'tvwall3';
     {
       const dr = g.children.find(c => /^系統櫃・工具牆格柵對開門/.test(c.userData.name || ''));
@@ -7164,7 +7184,7 @@ function buildVersion(v) {
     for (const c of g.children) {
       if (/^系統櫃・隔間（/.test(c.userData.name || ''))
         pm(c, /塞鋼琴/.test(c.userData.name) ? ['divider'] : ['screen', 'wall', 'no', 'lsofa', 'wsofa']);
-    }
+    } // the step choice applies when the piano is not in the divider
     pm(
       g.children.find(c => c.userData.name === '布沙發' && !c.userData.startHidden),
       ['screen', 'wall', 'no', 'divider'],
@@ -7179,8 +7199,8 @@ function buildVersion(v) {
       ); // the lamp lights the corner between the two black sofas
     for (const c of g.children) {
       const u = c.userData;
-      if (!u.pm && !u.office) continue;
-      const show = (!u.office || u.office === DEF3.office) && (!u.pm || u.pm.includes(DEF3.piano));
+      if (!u.pm && !u.step && !u.office) continue;
+      const show = (!u.step || u.step === DEF3.step) && (!u.office || u.office === DEF3.office) && (!u.pm || u.pm.includes(DEF3.piano));
       if (show) {
         delete u.startHidden;
         delete u.hideGroup;
@@ -7680,7 +7700,13 @@ const pianoNow = () => {
 const pianoSteps = mode =>
   world.group.children
     .filter(o => o.userData.pm)
-    .map(o => [o, o.userData.state || 'normal', o.userData.pm.includes(mode) ? 'normal' : 'hidden'])
+    .map(o => [
+      o,
+      o.userData.state || 'normal',
+      o.userData.pm.includes(mode) && (!o.userData.step || o.userData.step === (stepNow() || world.step || DEF3.step))
+        ? 'normal'
+        : 'hidden',
+    ])
     .filter(([, p, q]) => p !== q);
 function runSteps(steps, redo = true) {
   for (const [o, a, b] of steps) {
@@ -7721,6 +7747,10 @@ function syncOffice() {
   }
   for (const b of document.querySelectorAll('[data-office]')) b.setAttribute('aria-pressed', b.dataset.office === now);
 }
+const stepNow = () => {
+  const o = world.group.children.find(o => o.userData.step && o.userData.state !== 'hidden');
+  return o ? o.userData.step : '';
+};
 // Option 3's three tones
 const TONE_REF = { paint: '#d9d3c5', wood: '#b89f80', floor: '#dbd3c5' },
   TONE_DEF = { paint: '#e6dccb', wood: '#8a5a33', floor: '#c8baa7' },
@@ -7789,8 +7819,17 @@ function syncScreens() {
   if (world.group.children.some(o => o.userData.floorLine)) setFloor(world.floorLine || 'straight');
   if (current === 3 && !world.toneMats) applyTones();
   syncPiano();
+  const st = stepNow();
+  document.getElementById('stepSec').hidden = !world.group.children.some(o => o.userData.step);
+  const inDiv = pianoNow() === 'divider';
+  if (st) world.step = st;
+  for (const b of document.querySelectorAll('[data-step]')) {
+    b.setAttribute('aria-pressed', !inDiv && b.dataset.step === st);
+    b.disabled = inDiv;
+    b.title = inDiv ? '鋼琴塞進隔間櫃時固定用 4-3-2' : '';
+  }
   if (world.group.children.some(o => o.userData.office)) syncOffice();
-  document.getElementById('planSec').hidden = !world.group.children.some(o => o.userData.pm);
+  document.getElementById('planSec').hidden = !world.group.children.some(o => o.userData.step);
 }
 document.getElementById('planSec').addEventListener('click', e => {
   const fl = e.target.closest('[data-floor]');
@@ -7806,14 +7845,16 @@ document.getElementById('planSec').addEventListener('click', e => {
     return;
   }
   const k = e.target.closest('[data-piano]'),
+    d = e.target.closest('[data-step]'),
     oc = e.target.closest('[data-office]');
-  if (!k && !oc) return;
+  if (!k && !d && !oc) return;
+  if (d && !k && !oc && pianoNow() === 'divider') return;
   const flip = (tag, key) =>
     world.group.children
       .filter(o => o.userData[tag])
       .map(o => [o, o.userData.state || 'normal', o.userData[tag] === key ? 'normal' : 'hidden'])
       .filter(([, p, q]) => p !== q);
-  const steps = k ? pianoSteps(k.dataset.piano) : flip('office', oc.dataset.office);
+  const steps = k ? pianoSteps(k.dataset.piano) : oc ? flip('office', oc.dataset.office) : flip('step', d.dataset.step);
   if (!steps.length) return;
   select(null);
   runSteps(steps);
