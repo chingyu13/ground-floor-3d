@@ -161,6 +161,23 @@ function toolWallDetail() {
     }
   }
   {
+    // movable upright in the left bay: slides into one of three U channels under the counter, two screw feet jack it tight
+    const xl = r0 + T,
+      bw = rm - T / 2 - xl,
+      z0 = zb + BK + 1,
+      z1 = rzf - 7,
+      zm = (z0 + z1) / 2,
+      alu = metalM(),
+      at = 1; // which channel the board is drawn in: 0 parked at the side, 1 middle, 2 two thirds
+    [xl + 1.3, xl + bw / 2, xl + (bw * 2) / 3].forEach((x, i) => {
+      B(g, 2.4, 0.2, z1 - z0, alu, x, hb - 0.2, zm);
+      for (const s of [-1, 1]) B(g, 0.2, 1.5, z1 - z0, alu, x + s * 1.1, hb - 1.7, zm);
+      if (i !== at) return;
+      dBoard(g, T, hb - 1.7, z1 - z0 - 1, p, x, 1.2, zm);
+      for (const z of [z0 + 5, z1 - 6]) Cyl(g, 1.2, 1.5, 1.2, mat('#3a3d40'), x, 0, z, 12);
+    });
+  }
+  {
     const xl = r0 + T,
       xr2 = rm + T / 2,
       blk = '#26282b',
@@ -172,9 +189,9 @@ function toolWallDetail() {
     ]) {
       const d = Cyl(stuff, rr, rr, dz ? 1.6 : 21, c, 0, 0, 0, 28);
       d.rotation.x = Math.PI / 2;
-      d.position.set(xl + 24, 17, rzc + dz);
+      d.position.set(xl + 22, 17, rzc + dz);
     } // extension cable reel
-    B(stuff, 6, 3, 3, blk, xl + 24, 34, rzc, 1);
+    B(stuff, 6, 3, 3, blk, xl + 22, 34, rzc, 1);
     for (let i = 0; i < 7; i++)
       Cyl(
         stuff,
@@ -182,14 +199,14 @@ function toolWallDetail() {
         i % 3 ? 2.1 : 2.8,
         62 + ((i * 5) % 16),
         i % 2 ? '#d9773a' : '#b9bcc0',
-        xl + 46 + (i % 4) * 5.6,
+        xl + 48.5 + (i % 4) * 4.4,
         0,
         rzc - 5 + (i > 3 ? 9 : 0),
         12,
       ); // PVC pipe and conduit offcuts, standing
-    B(stuff, 23, 36, 26, '#1f6f8b', xl + 73.5, 0, rzc, 2);
-    B(stuff, 23.4, 1, 26.4, blk, xl + 73.5, 24, rzc);
-    B(stuff, 10, 3, 3, blk, xl + 73.5, 36, rzc, 1); // rotary hammer in its case
+    B(stuff, 22, 36, 26, '#1f6f8b', xl + 76, 0, rzc, 2);
+    B(stuff, 22.4, 1, 26.4, blk, xl + 76, 24, rzc);
+    B(stuff, 10, 3, 3, blk, xl + 76, 36, rzc, 1); // rotary hammer in its case
     B(stuff, 44, 22, 24, '#c8423a', xr2 + 29, 0, rzc, 2);
     B(stuff, 44.4, 6, 24.4, blk, xr2 + 29, 22, rzc, 1.5);
     B(stuff, 16, 2.5, 3, '#8f9396', xr2 + 29, 28, rzc, 1); // tool box
@@ -297,7 +314,7 @@ function toolWallDetail() {
       name: '重機器下櫃',
       dim: '181.2 × 88 × 50',
       box: [r0, 0, zb, r1, R.H, rzf + DR],
-      text: '落地、沒有踢腳板和底板，機器直接推進去（示意：延長線輪、PVC 管料、電鎚、工具箱、電焊機、電鑽和砂輪機的箱子、零件箱）。兩格，每格可以放一片 25 mm 厚的活動層板（層板粒，3.2 cm 一段可調；圖上只有右格放一片），要放高的機器就把層板拿掉。四扇門兩兩對開，下緣黑色橫帶到 3 cm。上面 4.5 cm 柚木檯面。',
+      text: '落地、沒有踢腳板和底板，機器直接推進去（示意：延長線輪、PVC 管料、電鎚、工具箱、電焊機、電鑽和砂輪機的箱子、零件箱）。兩格，每格可以放一片 25 mm 厚的活動層板（層板粒，3.2 cm 一段可調；圖上只有右格放一片），要放高的機器就把層板拿掉。左格多一片可以移動的直立隔板（18 mm，高約 82、深約 39）：檯面底下鎖三條鋁 U 槽（靠左邊側板、正中間、三分之二處），隔板從前面推進槽裡，下面兩支調整腳旋出來頂緊地板就固定；要換位置就把腳旋回去、抽出來換一條槽。不用的時候推到最左邊貼著側板。放在正中間時剛好在兩扇門的門縫後面，一扇門一邊。四扇門兩兩對開，下緣黑色橫帶到 3 cm。上面 4.5 cm 柚木檯面。',
     },
     {
       key: 'F',
