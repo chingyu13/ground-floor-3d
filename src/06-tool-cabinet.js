@@ -79,7 +79,7 @@ function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H) {
 }
 
 // The owner's layout
-const TALL2 = { W: 95.8, D: 85, H: 255, low: 106, wood: 45, shelf: 67, drawer: 88, niche: { y0: 126, y1: 246, d: 22.25 } }, // front symmetric: grey 45 | false door 45 below
+const TALL2 = { W: 95.8, D: 85, H: 253, low: 106, wood: 45, shelf: 67, drawer: 88, niche: { y0: 126, y1: 246, d: 22.25 } }, // front symmetric: grey 45 | false door 45 below
   RUN2 = { W: 181.2, fill: 5.2 };
 function d3TallWood(g) {
   // local +x points north (toward the living room)
@@ -417,7 +417,7 @@ function d3RunHeavyDoors(g) {
   }
 } // two pairs of doors, one pair per bay, meeting with no post between them
 // In front of the window that is never opened
-const PEG = { W: 176, D: 33, y0: 88, y1: 255 };
+const PEG = { W: 176, D: 33, y0: 88, y1: 253 };
 // powder-coated steel pegboard, graphite
 const pegBoardM = () =>
   new THREE.MeshStandardMaterial({

@@ -105,7 +105,7 @@ function d3Deco(g, x0, x1, y, z, hMax, seed) {
 // Living room's west side
 const TVW = { orig: { tall: 105, a: -199.5, tv: -19.5 }, mid: { tall: 82.5, a: -149, tv: -35 } }; // only 'mid' is built now
 // horizontal lines shared with the divider beside it
-const TVL = { low: 90, top: 222, pitch: 33, H: 255 }; // back to 90 on 2026-12-07: no dining table
+const TVL = { low: 90, top: 222, pitch: 33, H: 253 }; // back to 90 on 2026-12-07: no dining table
 // where the lit display column starts
 function d3TvWall(g, k = 'orig') {
   const H = TVL.H,

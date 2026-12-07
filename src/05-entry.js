@@ -1,11 +1,11 @@
 // Entry along the garage's east wall
-const COAT = { a: -153, t: -41, H: 255, D: 60, TW: 40, TH: 88, NI: { y0: 100, y1: 220, d: 20, w: 50 } }; // TW/TH: one-column helmet cabinet under the window sill
+const COAT = { a: -153, t: -48, b: 92, H: 253, D: 60, TW: 35, TH: 88, NI: { y0: 100, y1: 220, d: 20, w: 50 } }; // TW/TH: one-column helmet cabinet under the window sill
 
 const COAT_NI_FLAT = { y0: 46, y1: 46, d: 0, w: 50, flat: true, sd: 12 }; // chosen instead of the small niche
 // the other left/right arrangement
 function d3Entry(g, NI = COAT.NI) {
   const oak = D3.oak(),
-    b = 97,
+    b = COAT.b,
     back = -30,
     { a, t, H, D, TW, TH } = COAT,
     big = NI.y1 - NI.y0 > 60,
@@ -109,7 +109,7 @@ function d3Entry(g, NI = COAT.NI) {
     } // coats end above the 58 shelf
     if (s === 0) B(g, 40, 24, 34, D3.linen(), x0 + 25, 183, -2, 1); // the south half of the top cupboard holds three helmets
   }
-  // helmet column (40 wide
+  // helmet column (35 wide, over the first low door; no north side of its own
   const fullHelmet = (x, y, zz, c, dir) => {
     const q = new THREE.Group();
     q.position.set(x, y, zz);
@@ -123,7 +123,7 @@ function d3Entry(g, NI = COAT.NI) {
       12.5,
       0,
     );
-    sh.scale.set(1, 1.02, 1.2);
+    sh.scale.set(1, 1.02, 1.1); // 31 long (owner's largest, measured)
     const v = P(
       q,
       new THREE.SphereGeometry(14.3, 22, 10, -Math.PI * 0.32, Math.PI * 0.64, Math.PI * 0.34, Math.PI * 0.2),
@@ -132,7 +132,7 @@ function d3Entry(g, NI = COAT.NI) {
       12.5,
       0,
     );
-    v.scale.set(1, 1.02, 1.2);
+    v.scale.set(1, 1.02, 1.1);
   };
   const openHelmet = (x, y, zz, c) => {
     const q = P(
@@ -249,7 +249,7 @@ function d3CoatDoors(g, N = COAT.NI) {
     w = t - a,
     f = D / 2;
   {
-    const L = 97 - t,
+    const L = COAT.b - t,
       nd = 4,
       dw = L / nd;
     for (let k = 0; k < nd; k++) {

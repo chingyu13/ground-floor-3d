@@ -6,8 +6,7 @@ function coatDetail() {
     oak = D3.oak(),
     p = D3.paint(),
     { T, BK, DR } = DT;
-  const { a, t, H, D, TW, TH } = COAT,
-    b = 97,
+  const { a, t, b, H, D, TW, TH } = COAT,
     tb = t + TW,
     zb = -D / 2,
     zf = D / 2 - DR,
@@ -83,7 +82,7 @@ function coatDetail() {
     if (part === 'B') for (const d of [dl, dr]) TB(d.pv, 1.4, 46, 1.6, oak, d.s * (dj - fx - DT.gap - 4), 100 - lo, DR + 0.8); // teak pulls on the two tall doors
   }
 
-  // D, E: the low run (138)
+  // D, E: the low run (140)
   const cl = (t + b) / 2,
     q4 = (b - t) / 4,
     lowBays = [
@@ -98,8 +97,8 @@ function coatDetail() {
     dBoard(g, x1 - x0, 40, BK, p, (x0 + x1) / 2, 0, zb + BK / 2);
   for (const [x0, x1] of lowBays) for (const z of [zf - 4, zb + BK + 4]) dBoard(g, x1 - x0, T, 8, p, (x0 + x1) / 2, 40 - T, z);
   TB(g, b - t, 4, D, oak, cl, 40, 0);
-  for (const x of [t + T / 2, tb - T / 2]) dBoard(g, T, TH - T - 44, D, p, x, 44, 0);
-  dBoard(g, TW - 2 * T, TH - T - 44, BK, p, t + TW / 2, 44, zb + BK / 2);
+  dBoard(g, T, TH - T - 44, D, p, tb - T / 2, 44, 0); // helmet cell: its north side is the wardrobe's side panel
+  dBoard(g, TW - T, TH - T - 44, BK, p, t + (TW - T) / 2, 44, zb + BK / 2);
   dBoard(g, TW, T, D, p, t + TW / 2, TH - T, 0);
   const shoeCols = ['#efece4', '#2d2b2a', '#7a4a2e', '#5f6f7a', '#b5674a', '#8a9680', '#c9b38c'];
   for (const [x0, x1, sh] of lowBays) {
@@ -294,7 +293,7 @@ function coatDetail() {
       12.5,
       0,
     );
-    sh.scale.set(1, 1.02, 1.2);
+    sh.scale.set(1, 1.02, 1.1); // 31 long (owner's largest, measured)
     const v = P(
       q,
       new THREE.SphereGeometry(14.3, 22, 10, -Math.PI * 0.32, Math.PI * 0.64, Math.PI * 0.34, Math.PI * 0.2),
@@ -303,7 +302,7 @@ function coatDetail() {
       12.5,
       0,
     );
-    v.scale.set(1, 1.02, 1.2);
+    v.scale.set(1, 1.02, 1.1);
   };
   const openHelmet = (x, y, zz, c) => {
     const q = P(
@@ -319,7 +318,8 @@ function coatDetail() {
   };
   {
     // thin drawer over the helmets: wallet and keys ride in it
-    dBoard(g, TW - 2 * T, T, D - BK, p, t + TW / 2, 75.8, BK / 2);
+    dBoard(g, TW - T, T, D - BK, p, t + (TW - T) / 2, 75.8, BK / 2);
+    dBoard(g, T, TH - T - 77.6, f - zb - BK, p, t + T / 2, 77.6, (zb + BK + f) / 2); // spacer for the slide: the open wardrobe door clears the drawer front
     const dr = dDrawer(g, doors, t + T, tb - T, 77.6, TH - T, zf, 40, '安全帽格上的薄抽屜（錢包、鑰匙）', {
       part: 'D',
       inner: [t + T, tb - T],
@@ -328,8 +328,8 @@ function coatDetail() {
     B(dr.pv, 6, 1, 4, mat('#b9bcc0', { roughness: 0.3, metalness: 0.4 }), 6, 2.3, -10, 0.3);
     B(dr.pv, 3, 1.2, 5, '#c8423a', 9, 2.3, -16, 0.4);
   }
-  fullHelmet(t + TW / 2, 44, 13.5, '#1f2226', 1);
-  fullHelmet(t + TW / 2, 44, -14.8, '#f2f2ef', 1); // helmet cell: two full-face helmets lying sideways, one behind the other
+  fullHelmet(t + (TW - T) / 2, 44, 13.5, '#1f2226', 1);
+  fullHelmet(t + (TW - T) / 2, 44, -14.8, '#f2f2ef', 1); // helmet cell: two full-face helmets lying sideways, one behind the other
   stuffBox(stuff, 30, 22, 24, D3.linen(), bays[0][0] + 17.2, hat + T, -16);
   openHelmet(bays[0][0] + 34, hat + T, 11, '#c9cdd1'); // top cupboard: hats box, the third full-face and two open-face helmets, a bag
   fullHelmet(xs - 15.2, hat + T, 8, '#2c4a7a', 0);
@@ -352,53 +352,55 @@ function coatDetail() {
       }
   lowPlanting(ss, SC.L, SH - 2, PB.D / 2, 31);
 
+  const f1 = v => +v.toFixed(1),
+    bw = [f1(m - T / 2 - xn), f1(xs - m - T / 2)]; // wardrobe bays
   const parts = [
     {
       key: 'A',
       name: '下段・開放鞋架三層',
-      dim: '108.5 × 61 × 60，層板離地 3／21.6／40.2',
+      dim: `${f1(xs - xn)} × ${D} × ${lo}，層板離地 3／21.6／40.2`,
       box: [a - 1.3, 0, zb, t, lo, f],
-      text: '柚木層板三層，每層淨高約 17～20，一層放 5～6 雙，共約 15～18 雙，最上層可以放短靴。正面開放、不做門，北端跟玄關隔屏的鞋櫃在轉角連通。朝客廳那面側板封到地。一片立板（對齊上面兩扇門的門縫）把 108 寬分成兩格（約 61 和 46），層板才不會下垂。下面 3 cm 黑色內縮踢腳。',
+      text: `柚木層板三層，每層淨高約 17～20，一層放 5～6 雙，共約 15～18 雙，最上層可以放短靴。正面開放、不做門，北端跟玄關隔屏的鞋櫃在轉角連通。朝客廳那面側板封到地。一片立板（對齊上面兩扇門的門縫）把 ${f1(xs - xn)} 寬分成兩格（約 ${bw[0]} 和 ${bw[1]}），層板才不會下垂。下面 3 cm 黑色內縮踢腳。`,
     },
     {
       key: 'B',
       name: '中段・掛衣區',
-      dim: '門 48.5 × 119 兩扇，內高 117',
+      dim: `門 ${dj - fx} × ${hat - lo} 兩扇，內高 ${hat - lo - 2}`,
       box: [a - 1.3, lo, zb, t, hat, f],
-      text: '門從離地 64 開始，兩扇對開，柚木直把手。裡面中隔板對齊門縫，分成兩格：左格約 61（含固定面板後面那段）、右格約 46，掛衣桿離地 175，106 以內的大衣掛得下。右格示意：短外套下面放包包，長雨傘掛在桿上。最左邊 15 cm 是固定面板（避開隔屏的木柱），面板後面的空間一樣可以用：裡面不隔開，掛衣桿和層板都通到最左邊，只是拿最左邊的東西手要伸進去一點。上櫃也一樣。',
+      text: `門從離地 64 開始，兩扇對開，柚木直把手。裡面中隔板對齊門縫，分成兩格：左格約 ${bw[0]}（含固定面板後面那段）、右格約 ${bw[1]}，掛衣桿離地 175，106 以內的大衣掛得下。右格示意：短外套下面放包包，長雨傘掛在桿上。最左邊 15 cm 是固定面板（避開隔屏的木柱），面板後面的空間一樣可以用：裡面不隔開，掛衣桿和層板都通到最左邊，只是拿最左邊的東西手要伸進去一點。上櫃也一樣。`,
     },
     {
       key: 'C',
       name: '上段・帽子安全帽',
-      dim: `門 48.5 × ${H - hat} 兩扇，內高 ${(H - hat - 2 * T).toFixed(1)}`,
+      dim: `門 ${dj - fx} × ${H - hat} 兩扇，內高 ${(H - hat - 2 * T).toFixed(1)}`,
       box: [a - 1.3, hat, zb, t, H, f],
-      text: '上段是另外一個頂箱（183～255），疊在下段上面；頂箱的底板就是柚木色的帽架。中間一片立板對齊門縫。放帽子收納盒、包包、1 頂全罩和 1 頂西瓜皮安全帽。門用反彈器，按一下彈開。',
+      text: `上段是另外一個頂箱（${hat}～${H}），疊在下段上面；頂箱的底板就是柚木色的帽架。中間一片立板對齊門縫。放帽子收納盒、包包、1 頂全罩和 1 頂西瓜皮安全帽。門用反彈器，按一下彈開。`,
     },
     {
       key: 'D',
       name: '安全帽格（開放）＋薄抽屜',
-      dim: '40 × 44（離地 44～88）× 60',
+      dim: `${TW} × ${TH - 44}（離地 44～${TH}）× ${D}`,
       box: [t, 44, zb, tb, TH, f],
-      text: '在窗台（90）以下，不擋窗戶。開放一格，內寬 36.4、內高約 32：2 頂全罩安全帽側放、一前一後。最上面一個薄抽屜（面板 36 × 8，內高約 5、深 40）放錢包、鑰匙，進門順手放；抽屜底下有一片固定板，安全帽不會頂到。頂板白色，和側板一樣 18 mm。上方外套櫃朝大門那面掛山水布（48 × 54，離地約 126～195）。',
+      text: `在窗台（90）以下，不擋窗戶。寬度跟下面第一扇矮櫃門對齊。開放一格，北側不另做側板，直接用外套櫃的側板，內寬 ${f1(TW - T)}、內高約 32：2 頂全罩安全帽側放、一前一後（最大的一頂長 31）。最上面一個薄抽屜（面板 ${f1(TW - 2 * T - DT.gap)} × 8，抽屜那一段左邊墊一片 1.8 板（滑軌鎖在上面，正面看是一條 1.8 的白邊），衣櫃右門開到 90° 才不會碰到拉出來的抽屜；內高約 5、深 40）放錢包、鑰匙，進門順手放；抽屜底下有一片固定板，安全帽不會頂到。頂板白色，和側板一樣 18 mm。上方外套櫃朝大門那面掛山水布（48 × 54，離地約 126～195）。`,
     },
     {
       key: 'E',
       name: '矮櫃一整排（安全帽格和椅子下面）',
-      dim: '138 × 40 × 60，門 4 片各 34.5',
+      dim: `${b - t} × 40 × ${D}，門 4 片各 ${q4}`,
       box: [t, 0, zb, b, 40, f],
       text: '四扇等寬的門兩兩對開。門下緣一條黑色橫帶到離地 3，上面兩條透氣縫。沒有踢腳板也沒有底板，重的水電工具貼地推進去。全部用系統櫃板材，跟對面工具櫃一樣：每格一片活動層板（層板粒，3.2 cm 一段可調），放上去是兩層鞋（示意左格，12 雙），拿掉放重物（示意右格：工具箱、油漆桶）。',
     },
     {
       key: 'F',
       name: '穿鞋椅・柚木椅面＋坐墊',
-      dim: '椅面 138 × 60 × 4，坐墊 96 × 52 × 5',
+      dim: `椅面 ${b - t} × ${D} × 4，坐墊 ${b - tb - 2} × 52 × 5`,
       box: [tb, 40, zb, b, 86, f],
-      text: '一片柚木從安全帽格下面連到椅子末端，上緣離地 44，60 深。坐墊（5 cm）和靠背墊（兩塊各 47 × 36 × 10，貼牆，上緣 86）不在施工範圍。',
+      text: `一片柚木從安全帽格下面連到椅子末端，上緣離地 44，60 深。坐墊（5 cm）和靠背墊（兩塊各 ${f1((b - tb - 2) / 2 - 0.6)} × 36 × 10，貼牆，上緣 86）不在施工範圍。`,
     },
     {
       key: 'G',
       name: '朝客廳那面（掛鶴衝天）',
-      dim: '60 × 252 素面側板，在 183 分兩段',
+      dim: `${D} × ${H - 3} 素面側板，在 ${hat} 分兩段`,
       box: [a - 14, 3, zb, a, H, f],
       text: `素面側板，不挖凹格。下段箱體和上段頂箱的側板＋12 mm 封板在 183 接縫，接縫藏在書法後面。掛業主的書法（約 28 × 90），下緣離地 128。下面不裝橫板。`,
     },
@@ -421,10 +423,10 @@ function coatDetail() {
     {
       key: 'J',
       name: '隔屏上段・細圓木柱＋上下橫桿',
-      dim: '木柱 17 支・直徑 2.3・淨高 193；上橫桿 121 × 5 × 4',
+      dim: `木柱 17 支・直徑 2.3・淨高 ${H - 4 - SH}；上橫桿 121 × 5 × 4`,
       box: [SC.x - 14, SH, f, SC.x - 6, H, f + SC.L],
       cam: [SC.x + 420, 150, SC.z + 130],
-      text: '木柱在靠客廳那側，中心間距 7.3（空隙 5）。下端插進花槽後緣的柚木下橫桿（離地 54～58），上端插進上橫桿，各插 2.5 cm 上膠。上橫桿頂 255，跟外套櫃等高，不碰天花板；東端鎖在外套櫃最北邊的固定面板上，頂上再壓一片 L 形鐵片（在 255 高的地方，看不到）。',
+      text: `木柱在靠客廳那側，中心間距 7.3（空隙 5）。下端插進花槽後緣的柚木下橫桿（離地 54～58），上端插進上橫桿，各插 2.5 cm 上膠。上橫桿頂 ${H}，跟外套櫃等高，不碰天花板；東端鎖在外套櫃最北邊的固定面板上，頂上再壓一片 L 形鐵片（在 ${H} 高的地方，看不到）。`,
     },
   ];
   const zd = f + 2,

@@ -53,7 +53,7 @@ function tvWallDetail() {
     B(stuff, t0 - 8 - c0, 0.6, 1, D3.led(), (c0 + t0 - 2) / 2, y + TVL.pitch - 0.6, zf - 3); // owner's battery strip
     d3Deco(stuff, c0 + 3, t0 - 3, y + 2, -1, TVL.pitch - 2, [23, 42, 57, 34][i]);
   }
-  // D: top box 212..255 over A and C
+  // D: top box 222..253 over A and C
   const Dx = dCarcass(g, c0, b, hi, H, zb, zf);
   dPartition(g, Dx, t0);
   dDoor(g, doors, c0, t0, hi, H, zf, 'L', '頂箱左', { part: 'D' });
