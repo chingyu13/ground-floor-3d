@@ -79,7 +79,7 @@ function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H) {
 }
 
 // The owner's layout
-const TALL2 = { W: 95.8, D: 85, H: 250, low: 106, wood: 45, shelf: 67, drawer: 88, niche: { y0: 126, y1: 246, d: 22.25 } }, // front symmetric: grey 45 | false door 45 below
+const TALL2 = { W: 95.8, D: 85, H: 255, low: 106, wood: 45, shelf: 67, drawer: 88, niche: { y0: 126, y1: 246, d: 22.25 } }, // front symmetric: grey 45 | false door 45 below
   RUN2 = { W: 181.2, fill: 5.2 };
 function d3TallWood(g) {
   // local +x points north (toward the living room)
@@ -398,10 +398,10 @@ function d3RunHeavy(g) {
     }
     B(g, 30, 22, 30, yel, x1 - 17, 39.2, -2, 2);
   }
-  TB(g, fill - 0.5, 159, 1.5, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2, -f + 1);
-  TB(g, 3, 157, 1.5, D3.oak(), a - 2.35, H + 2, -2.5);
-  TB(g, fill - 0.5, 159, 0.6, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2, -3.6);
-  B(g, fill - 0.5, 1.8, 16.8, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2 + 159 - 1.8, -12.3); // the strip between the tool wall and the tall cabinet is closed
+  TB(g, fill - 0.5, PEG.y1 - 91, 1.5, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2, -f + 1);
+  TB(g, 3, PEG.y1 - 93, 1.5, D3.oak(), a - 2.35, H + 2, -2.5);
+  TB(g, fill - 0.5, PEG.y1 - 91, 0.6, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2, -3.6);
+  B(g, fill - 0.5, 1.8, 16.8, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2 + PEG.y1 - 91 - 1.8, -12.3); // the strip between the tool wall and the tall cabinet is closed
 }
 function d3RunHeavyDoors(g) {
   const { D, H, top } = RUN,
@@ -417,7 +417,7 @@ function d3RunHeavyDoors(g) {
   }
 } // two pairs of doors, one pair per bay, meeting with no post between them
 // In front of the window that is never opened
-const PEG = { W: 176, D: 33, y0: 88, y1: 250 };
+const PEG = { W: 176, D: 33, y0: 88, y1: 255 };
 // powder-coated steel pegboard, graphite
 const pegBoardM = () =>
   new THREE.MeshStandardMaterial({

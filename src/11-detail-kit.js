@@ -8,14 +8,25 @@ function dBoard(g, w, h, d, m, x, y, z) {
   return b;
 }
 // carcass x0..x1, y0..y1
-function dCarcass(g, x0, x1, y0, y1, zb, zf, m = D3.paint()) {
+function dCarcass(g, x0, x1, y0, y1, zb, zf, m = D3.paint(), cut = {}) {
   const { T, BK } = DT,
     d = zf - zb,
     w = x1 - x0,
     zc = (zb + zf) / 2,
     xm = (x0 + x1) / 2;
-  dBoard(g, T, y1 - y0, d, m, x0 + T / 2, y0, zc);
-  dBoard(g, T, y1 - y0, d, m, x1 - T / 2, y0, zc); // sides
+  for (const [x, k] of [
+    [x0 + T / 2, 'L'],
+    [x1 - T / 2, 'R'],
+  ]) {
+    const h = cut[k]; // h = [y0, y1, z0, z1]: a reach-through opening, the side becomes a frame
+    if (!h) dBoard(g, T, y1 - y0, d, m, x, y0, zc);
+    else {
+      dBoard(g, T, h[0] - y0, d, m, x, y0, zc);
+      dBoard(g, T, y1 - h[1], d, m, x, h[1], zc);
+      dBoard(g, T, h[1] - h[0], h[2] - zb, m, x, h[0], (zb + h[2]) / 2);
+      dBoard(g, T, h[1] - h[0], zf - h[3], m, x, h[0], (h[3] + zf) / 2);
+    }
+  } // sides
   dBoard(g, w - 2 * T, T, d - BK, m, xm, y0, zc + BK / 2);
   dBoard(g, w - 2 * T, T, d - BK, m, xm, y1 - T, zc + BK / 2); // bottom, top
   dBoard(g, w - 2 * T, y1 - y0 - 2 * T, BK, m, xm, y0 + T, zb + BK / 2); // back

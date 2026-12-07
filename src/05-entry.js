@@ -1,5 +1,5 @@
 // Entry along the garage's east wall
-const COAT = { a: -153, t: -41, H: 225, D: 60, TW: 40, TH: 88, NI: { y0: 100, y1: 220, d: 20, w: 50 } }; // TW/TH: one-column helmet cabinet under the window sill
+const COAT = { a: -153, t: -41, H: 255, D: 60, TW: 40, TH: 88, NI: { y0: 100, y1: 220, d: 20, w: 50 } }; // TW/TH: one-column helmet cabinet under the window sill
 
 const COAT_NI_FLAT = { y0: 46, y1: 46, d: 0, w: 50, flat: true, sd: 12 }; // chosen instead of the small niche
 // the other left/right arrangement
@@ -94,7 +94,7 @@ function d3Entry(g, NI = COAT.NI) {
   B(g, 1.8, H - 3, D - 2, p, t - 0.8, 3, -1);
   B(g, 1.8, H - 64, D - 2, p, m, 64, -1);
   openShoes(g, a + 0.1, t, 3, D, 2, 18.6, cut); // three open tiers: the lower two continue into the screen's box
-  TB(g, w0 - 3 - hc, 2, D - 5, oak, m + hc / 2, 181, -1); // hat shelf, bag shelf (cupboard 183..225), low enough for a 160 cm person
+  TB(g, w0 - 3 - hc, 2, D - 5, oak, m + hc / 2, 181, -1); // hat shelf: the top box 183..H sits on it
   const coats = ['#2d3a4a', '#7a5c3e', '#9b9b95', '#b5674a', '#5d6b57', '#3e2f2a', '#c9b38c', '#48545c'];
   for (const s of [0, 1]) {
     const x0 = s ? a + 3 + w0 / 2 : a + 3 + hc,
@@ -352,7 +352,8 @@ function lowPlanting(g, L, ys, f, seed) {
           a,
           -1 + r() * 0.7,
         );
-      } // rosette, leaves cupped upward
+      }
+    // rosette, leaves cupped upward
     else if (type === 1)
       for (let i = 0; i < 22; i++) {
         const hh = 4 + r() * 2,
@@ -365,7 +366,8 @@ function lowPlanting(g, L, ys, f, seed) {
             1 + (r() - 0.5) * 10,
           );
         bl.rotation.set((r() - 0.5) * 0.8, 0, (r() - 0.5) * 0.8);
-      } // mondo grass
+      }
+    // mondo grass
     else {
       for (let i = 0; i < 14; i++) {
         const a = i * 2.4,

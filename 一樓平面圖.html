@@ -2600,7 +2600,7 @@ function d3Divider(g, steps = [3, 2, 1], O) {
   } else Cyl(g, 11, 6, 6, mat('#8a9680', { roughness: 0.4 }), open ? 90 : 40, C, 0, 24);
 }
 // Entry along the garage's east wall
-const COAT = { a: -153, t: -41, H: 225, D: 60, TW: 40, TH: 88, NI: { y0: 100, y1: 220, d: 20, w: 50 } }; // TW/TH: one-column helmet cabinet under the window sill
+const COAT = { a: -153, t: -41, H: 255, D: 60, TW: 40, TH: 88, NI: { y0: 100, y1: 220, d: 20, w: 50 } }; // TW/TH: one-column helmet cabinet under the window sill
 
 const COAT_NI_FLAT = { y0: 46, y1: 46, d: 0, w: 50, flat: true, sd: 12 }; // chosen instead of the small niche
 // the other left/right arrangement
@@ -2695,7 +2695,7 @@ function d3Entry(g, NI = COAT.NI) {
   B(g, 1.8, H - 3, D - 2, p, t - 0.8, 3, -1);
   B(g, 1.8, H - 64, D - 2, p, m, 64, -1);
   openShoes(g, a + 0.1, t, 3, D, 2, 18.6, cut); // three open tiers: the lower two continue into the screen's box
-  TB(g, w0 - 3 - hc, 2, D - 5, oak, m + hc / 2, 181, -1); // hat shelf, bag shelf (cupboard 183..225), low enough for a 160 cm person
+  TB(g, w0 - 3 - hc, 2, D - 5, oak, m + hc / 2, 181, -1); // hat shelf: the top box 183..H sits on it
   const coats = ['#2d3a4a', '#7a5c3e', '#9b9b95', '#b5674a', '#5d6b57', '#3e2f2a', '#c9b38c', '#48545c'];
   for (const s of [0, 1]) {
     const x0 = s ? a + 3 + w0 / 2 : a + 3 + hc,
@@ -2953,7 +2953,8 @@ function lowPlanting(g, L, ys, f, seed) {
           a,
           -1 + r() * 0.7,
         );
-      } // rosette, leaves cupped upward
+      }
+    // rosette, leaves cupped upward
     else if (type === 1)
       for (let i = 0; i < 22; i++) {
         const hh = 4 + r() * 2,
@@ -2966,7 +2967,8 @@ function lowPlanting(g, L, ys, f, seed) {
             1 + (r() - 0.5) * 10,
           );
         bl.rotation.set((r() - 0.5) * 0.8, 0, (r() - 0.5) * 0.8);
-      } // mondo grass
+      }
+    // mondo grass
     else {
       for (let i = 0; i < 14; i++) {
         const a = i * 2.4,
@@ -3163,7 +3165,7 @@ function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H) {
 }
 
 // The owner's layout
-const TALL2 = { W: 95.8, D: 85, H: 250, low: 106, wood: 45, shelf: 67, drawer: 88, niche: { y0: 126, y1: 246, d: 22.25 } }, // front symmetric: grey 45 | false door 45 below
+const TALL2 = { W: 95.8, D: 85, H: 255, low: 106, wood: 45, shelf: 67, drawer: 88, niche: { y0: 126, y1: 246, d: 22.25 } }, // front symmetric: grey 45 | false door 45 below
   RUN2 = { W: 181.2, fill: 5.2 };
 function d3TallWood(g) {
   // local +x points north (toward the living room)
@@ -3482,10 +3484,10 @@ function d3RunHeavy(g) {
     }
     B(g, 30, 22, 30, yel, x1 - 17, 39.2, -2, 2);
   }
-  TB(g, fill - 0.5, 159, 1.5, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2, -f + 1);
-  TB(g, 3, 157, 1.5, D3.oak(), a - 2.35, H + 2, -2.5);
-  TB(g, fill - 0.5, 159, 0.6, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2, -3.6);
-  B(g, fill - 0.5, 1.8, 16.8, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2 + 159 - 1.8, -12.3); // the strip between the tool wall and the tall cabinet is closed
+  TB(g, fill - 0.5, PEG.y1 - 91, 1.5, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2, -f + 1);
+  TB(g, 3, PEG.y1 - 93, 1.5, D3.oak(), a - 2.35, H + 2, -2.5);
+  TB(g, fill - 0.5, PEG.y1 - 91, 0.6, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2, -3.6);
+  B(g, fill - 0.5, 1.8, 16.8, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2 + PEG.y1 - 91 - 1.8, -12.3); // the strip between the tool wall and the tall cabinet is closed
 }
 function d3RunHeavyDoors(g) {
   const { D, H, top } = RUN,
@@ -3501,7 +3503,7 @@ function d3RunHeavyDoors(g) {
   }
 } // two pairs of doors, one pair per bay, meeting with no post between them
 // In front of the window that is never opened
-const PEG = { W: 176, D: 33, y0: 88, y1: 250 };
+const PEG = { W: 176, D: 33, y0: 88, y1: 255 };
 // powder-coated steel pegboard, graphite
 const pegBoardM = () =>
   new THREE.MeshStandardMaterial({
@@ -6908,11 +6910,11 @@ function buildVersion(v) {
       };
     at(
       '玄關隔屏（細圓木柱＋植栽，下面兩層鞋櫃）',
-      '121 × 28 × 225 cm・西端切齊灰褐色 L 沙發再多 5 cm，東端頂外套櫃・跟外套櫃等高、鞋櫃接成 L',
+      '121 × 28 × 255 cm・西端切齊灰褐色 L 沙發再多 5 cm，東端頂外套櫃・跟外套櫃等高、鞋櫃接成 L',
       75.5,
       400.1,
       0,
-      b => d3DowelScreen(b, 121, 225, true),
+      b => d3DowelScreen(b, 121, COAT.H, true),
     );
     at('花槽下鞋櫃門（隱藏可看裡面）', '59.5 × 41 cm × 2 片', 75.5, 400.1, 0, b => d3PlanterDoors(b, 119));
     const W90 = Math.PI / 2;
@@ -6953,7 +6955,7 @@ function buildVersion(v) {
       ],
       [
         '系統櫃・工具高櫃（下層施工圖＋實木櫃，上四門）',
-        '95.8 × 85 × 250 cm・正面上 45｜45、下 45｜45・下層 106 cm 高・下層左格放施工圖（舊灰櫃不留）・朝客廳那面是一整片側板（掛鶴衝天，或鎖三片柚木橫板）',
+        '95.8 × 85 × 255 cm・正面上 45｜45、下 45｜45・下層 106 cm 高・下層左格放施工圖（舊灰櫃不留）・朝客廳那面是一整片側板（掛鶴衝天，或鎖三片柚木橫板）',
         -153.5,
         495.9,
         W90,
@@ -6969,7 +6971,7 @@ function buildVersion(v) {
       ],
       [
         '系統櫃・外套櫃＋穿鞋椅（掛畫版）',
-        '高櫃 112 × 60 × 225 cm・朝客廳那面是整片側板，掛鶴衝天，不挖凹格',
+        '高櫃 112 × 60 × 255 cm・朝客廳那面是整片側板，掛鶴衝天，不挖凹格',
         166,
         540.3,
         -W90,
@@ -6977,7 +6979,7 @@ function buildVersion(v) {
       ],
       [
         '系統櫃・外套櫃＋穿鞋椅門片（掛畫版・隱藏可看裡面）',
-        '衣櫃 112 × 225 cm・下方矮櫃 4 片',
+        '衣櫃 112 × 255 cm・下方矮櫃 4 片',
         166,
         540.3,
         -W90,
@@ -7000,10 +7002,10 @@ function buildVersion(v) {
         d3RunHeavy,
       ],
       ['系統櫃・重機器下櫃門片（隱藏可看裡面）', '181.2 × 88 cm・4 片，每格一組對開', -171, 634.4, W90, d3RunHeavyDoors],
-      ['系統櫃・洞洞板工具牆', '176 × 33 × 162 cm（內深約 25）', -179.5, 636.5, W90, b => d3PegWall(b)],
+      ['系統櫃・洞洞板工具牆', '176 × 33 × 167 cm（內深約 25）', -179.5, 636.5, W90, b => d3PegWall(b)],
       [
         '系統櫃・工具牆格柵對開門（2 片，隱藏可看工具牆）',
-        '176 × 162 cm・2 片各 88 寬，一組對開・柚木直條格柵（貼在門板上）、反彈器',
+        '176 × 167 cm・2 片各 88 寬，一組對開・柚木直條格柵（貼在門板上）、反彈器',
         -179.5,
         636.5,
         W90,
@@ -8099,14 +8101,25 @@ function dBoard(g, w, h, d, m, x, y, z) {
   return b;
 }
 // carcass x0..x1, y0..y1
-function dCarcass(g, x0, x1, y0, y1, zb, zf, m = D3.paint()) {
+function dCarcass(g, x0, x1, y0, y1, zb, zf, m = D3.paint(), cut = {}) {
   const { T, BK } = DT,
     d = zf - zb,
     w = x1 - x0,
     zc = (zb + zf) / 2,
     xm = (x0 + x1) / 2;
-  dBoard(g, T, y1 - y0, d, m, x0 + T / 2, y0, zc);
-  dBoard(g, T, y1 - y0, d, m, x1 - T / 2, y0, zc); // sides
+  for (const [x, k] of [
+    [x0 + T / 2, 'L'],
+    [x1 - T / 2, 'R'],
+  ]) {
+    const h = cut[k]; // h = [y0, y1, z0, z1]: a reach-through opening, the side becomes a frame
+    if (!h) dBoard(g, T, y1 - y0, d, m, x, y0, zc);
+    else {
+      dBoard(g, T, h[0] - y0, d, m, x, y0, zc);
+      dBoard(g, T, y1 - h[1], d, m, x, h[1], zc);
+      dBoard(g, T, h[1] - h[0], h[2] - zb, m, x, h[0], (zb + h[2]) / 2);
+      dBoard(g, T, h[1] - h[0], zf - h[3], m, x, h[0], (h[3] + zf) / 2);
+    }
+  } // sides
   dBoard(g, w - 2 * T, T, d - BK, m, xm, y0, zc + BK / 2);
   dBoard(g, w - 2 * T, T, d - BK, m, xm, y1 - T, zc + BK / 2); // bottom, top
   dBoard(g, w - 2 * T, y1 - y0 - 2 * T, BK, m, xm, y0 + T, zb + BK / 2); // back
@@ -8494,7 +8507,7 @@ function toolWallDetail() {
       [10, '#e0b021'],
     ])
       B(box, 8, 6, 14, c, x, 2.4, -14, 0.6);
-    for (let x = gx0 + 0.4; ;) {
+    for (let x = gx0 + 0.4; ; ) {
       const th = Math.min(2 + Math.round(r() * 8) / 2, 6);
       if (x + th > gx1 - 0.3) break;
       B(stuff, th, 60, 42, blue, x + th / 2, 3 + T, zf - 28, 0.3);
@@ -8523,7 +8536,7 @@ function toolWallDetail() {
   dBoard(g, a - xd - 2.7, low, DR, p, (xd + a) / 2, 0, zf + DR / 2);
   B(g, a - xd - 2.7, 0.3, 0.2, D3.dark(), (xd + a) / 2, TALL2.drawer - 0.15, zf + DR + 0.05);
   B(g, 12, 0.8, 0.8, D3.oak(), (xd + a) / 2, low - 6.15, zf + DR + 0.4); // same teak pull on the fixed panel
-  // B, C: upper box 108.5..250
+  // B, C: upper box 108.5..H
   dBoard(g, T, H - up, CD, p, -a + T / 2, up, zc);
   dBoard(g, T, H - up, CD, p, a - T / 2, up, zc);
   dBoard(g, W - 2 * T, T, CD - BK, p, 0, up, zc + BK / 2);
@@ -8718,10 +8731,10 @@ function toolWallDetail() {
       d.pv.add(on);
     }
   } // right leaf: photo grid
-  TB(g, 4.7, 159, 1.5, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 1);
-  TB(g, 3, 157, 1.5, oak, r1 - 2.35, R.H + 2, zb + 20);
-  TB(g, 4.7, 159, 0.6, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 18.9);
-  dBoard(g, 4.7, 1.8, 16.8, mat('#8b7256'), r1 - 2.35, R.H + 2 + 159 - 1.8, zb + 10.2); // closed strip: board behind the slat, cap on top
+  TB(g, 4.7, PEG.y1 - 91, 1.5, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 1);
+  TB(g, 3, PEG.y1 - 93, 1.5, oak, r1 - 2.35, R.H + 2, zb + 20);
+  TB(g, 4.7, PEG.y1 - 91, 0.6, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 18.9);
+  dBoard(g, 4.7, 1.8, 16.8, mat('#8b7256'), r1 - 2.35, R.H + 2 + PEG.y1 - 91 - 1.8, zb + 10.2); // closed strip: board behind the slat, cap on top
   {
     const q = new THREE.Group();
     q.position.set(a, 0, 0);
@@ -8749,7 +8762,7 @@ function toolWallDetail() {
     {
       key: 'C',
       name: '高櫃頂段',
-      dim: '92.2 × 70 × 80 內',
+      dim: '92.2 × 75 × 80 內',
       box: [-a, mid, zb, a, H, zf + DR],
       text: '一片活動層板。禮品、少用的東西。北側（朝客廳）是一整片側板，上面鎖四片柚木層板。',
     },
@@ -8763,9 +8776,9 @@ function toolWallDetail() {
     {
       key: 'F',
       name: '工具牆（洞洞板＋層板）＋格柵對開門 2 片',
-      dim: '176 × 162 × 33',
+      dim: '176 × 167 × 33',
       box: [px0, PEG.y0, zb, px1, PEG.y1, zb + PEG.D],
-      text: '在不開的窗戶前面。裡面全部用系統櫃板材。背面是洞洞板，中間一片立板從檯面到頂，把 172 寬分成兩格（各約 85）。每格四層層板，深 24（櫃內淨深約 25）：下面兩層（離地 112、150）固定鎖死，底下再加短立板撐在中間（檯面到 112 兩格都有；112 到 150 左格有），放比較重的東西；上面兩層（182、210）是活動的，用層板粒，3.2 cm 一段可調。水電手工具掛在層板之間的洞洞板上或放在層板上（示意）。前面一組對開門（2 片，各 88 寬 × 162 高），門板正面貼柚木直條格柵，反彈器。高櫃旁一條約 5 cm 收邊。門上的東西都掛在鎖進格柵的黑色掛鉤上：右門一片 62 × 94 黑色鐵網夾照片（上 4 個、下 2 個掛鉤），左門 2 個黑色鐵網層架放玩偶（每個 5 個掛鉤）。',
+      text: '在不開的窗戶前面。裡面全部用系統櫃板材。背面是洞洞板，中間一片立板從檯面到頂，把 172 寬分成兩格（各約 85）。每格四層層板，深 24（櫃內淨深約 25）：下面兩層（離地 112、150）固定鎖死，底下再加短立板撐在中間（檯面到 112 兩格都有；112 到 150 左格有），放比較重的東西；上面兩層（182、210）是活動的，用層板粒，3.2 cm 一段可調。水電手工具掛在層板之間的洞洞板上或放在層板上（示意）。前面一組對開門（2 片，各 88 寬 × 167 高），門板正面貼柚木直條格柵，反彈器。高櫃旁一條約 5 cm 收邊。門上的東西都掛在鎖進格柵的黑色掛鉤上：右門一片 62 × 94 黑色鐵網夾照片（上 4 個、下 2 個掛鉤），左門 2 個黑色鐵網層架放玩偶（每個 5 個掛鉤）。',
     },
     {
       key: 'G',
@@ -8817,14 +8830,21 @@ function coatDetail() {
     hat = 183,
     rail = 175;
 
-  // wardrobe box: recessed dark plinth
+  // wardrobe: recessed dark plinth; a lower body 3..183 and a top box 183..H, so no board is longer than 244
   B(g, t - a - 4, 3, D - 6, D3.dark(), mid, 0, -3);
-  dBoard(g, T, H - 3, CD, p, xn - T / 2, 3, zc);
-  dBoard(g, T, H - 3, CD, p, xs + T / 2, 3, zc);
-  dBoard(g, 1.2, H - 3, D, p, a - 0.7, 3, 0);
-  dBoard(g, 1.2, H - TH, D, p, t + 0.6, TH, 0);
-  dBoard(g, xs - xn, H - 3, BK, p, wm, 3, zb + BK / 2);
-  dBoard(g, xs - xn, T, CD - BK, p, wm, H - T, zc + BK / 2);
+  for (const [y0, y1] of [
+    [3, hat],
+    [hat, H],
+  ]) {
+    dBoard(g, T, y1 - y0, CD, p, xn - T / 2, y0, zc);
+    dBoard(g, T, y1 - y0, CD, p, xs + T / 2, y0, zc);
+    dBoard(g, 1.2, y1 - y0, D, p, a - 0.7, y0, 0);
+    dBoard(g, xs - xn, y1 - y0, BK, p, wm, y0, zb + BK / 2);
+    dBoard(g, xs - xn, T, CD - BK, p, wm, y1 - T, zc + BK / 2);
+  }
+  dBoard(g, 1.2, hat - TH, D, p, t + 0.6, TH, 0);
+  dBoard(g, 1.2, H - hat, D, p, t + 0.6, hat, 0);
+  TB(g, xs - xn, T, CD - BK, oak, wm, hat, zc + BK / 2); // the top box's bottom is the teak hat shelf
   // A: three open teak shoe tiers
   TB(g, xs - xn, T, D - BK, oak, wm, 3, BK / 2);
   dBoard(g, T, lo - T - 3 - T, CD - BK, p, m, 3 + T, zc + BK / 2);
@@ -8835,19 +8855,19 @@ function coatDetail() {
     ])
       TB(g, x1 - x0, T, D - BK, oak, (x0 + x1) / 2, y, BK / 2);
   dBoard(g, xs - xn, T, CD - BK, p, wm, lo - T, zc + BK / 2);
-  // B, C: centre partition and the stile that carries the left door's hinges
-  dBoard(g, T, H - T - lo, CD - BK, p, m, lo, zc + BK / 2);
+  // B, C: centre partition and the stile that carries the left door's hinges, in each box
   for (const [y0, y1] of [
     [lo, hat - T],
-    [hat, H - T],
-  ])
+    [hat + T, H - T],
+  ]) {
+    dBoard(g, T, y1 - y0, CD - BK, p, m, y0, zc + BK / 2);
     dBoard(g, T, y1 - y0, 10, p, fx + T / 2, y0, zf - 5); // only a 10 cm deep stile behind the fixed front
+  }
   const bays = [
     [xn, m - T / 2],
     [m + T / 2, xs],
   ];
   for (const [x0, x1] of bays) {
-    TB(g, x1 - x0, T, CD - BK, oak, (x0 + x1) / 2, hat - T, zc + BK / 2);
     const r = Cyl(g, 1.3, 1.3, x1 - x0 - 1.2, metalM(), 0, 0, 0, 14);
     r.rotation.z = Math.PI / 2;
     r.position.set((x0 + x1) / 2, rail, 0);
@@ -9115,10 +9135,10 @@ function coatDetail() {
   }
   fullHelmet(t + TW / 2, 44, 13.5, '#1f2226', 1);
   fullHelmet(t + TW / 2, 44, -14.8, '#f2f2ef', 1); // helmet cell: two full-face helmets lying sideways, one behind the other
-  stuffBox(stuff, 30, 22, 24, D3.linen(), bays[0][0] + 17.2, hat, -16);
-  openHelmet(bays[0][0] + 34, hat, 11, '#c9cdd1'); // top cupboard: hats box, the third full-face and two open-face helmets, a bag
-  fullHelmet(xs - 15.2, hat, 8, '#2c4a7a', 0);
-  B(stuff, 13, 20, 26, mat('#c9b38c', { roughness: 0.9 }), bays[1][0] + 7.5, hat, 0, 3);
+  stuffBox(stuff, 30, 22, 24, D3.linen(), bays[0][0] + 17.2, hat + T, -16);
+  openHelmet(bays[0][0] + 34, hat + T, 11, '#c9cdd1'); // top cupboard: hats box, the third full-face and two open-face helmets, a bag
+  fullHelmet(xs - 15.2, hat + T, 8, '#2c4a7a', 0);
+  B(stuff, 13, 20, 26, mat('#c9b38c', { roughness: 0.9 }), bays[1][0] + 7.5, hat + T, 0, 3);
 
   // entry screen: shoes lying sideways
   for (let tier = 0; tier < 2; tier++)
@@ -9155,9 +9175,9 @@ function coatDetail() {
     {
       key: 'C',
       name: '上段・帽子安全帽',
-      dim: '門 48.5 × 42 兩扇，內高 40',
+      dim: `門 48.5 × ${H - hat} 兩扇，內高 ${(H - hat - 2 * T).toFixed(1)}`,
       box: [a - 1.3, hat, zb, t, H, f],
-      text: '帽架（柚木層板）上緣離地 183。放帽子收納盒、包包、1 頂全罩和 1 頂西瓜皮安全帽。門用反彈器，按一下彈開。',
+      text: '上段是另外一個頂箱（183～255），疊在下段上面；頂箱的底板就是柚木色的帽架。中間一片立板對齊門縫。放帽子收納盒、包包、1 頂全罩和 1 頂西瓜皮安全帽。門用反彈器，按一下彈開。',
     },
     {
       key: 'D',
@@ -9183,9 +9203,9 @@ function coatDetail() {
     {
       key: 'G',
       name: '朝客廳那面（掛鶴衝天）',
-      dim: '60 × 222 整片側板',
+      dim: '60 × 252 素面側板，在 183 分兩段',
       box: [a - 14, 3, zb, a, H, f],
-      text: `一整片素面側板，不挖凹格。掛業主的書法（約 28 × 90），下緣離地 128。下面不裝橫板。`,
+      text: `素面側板，不挖凹格。下段箱體和上段頂箱的側板＋12 mm 封板在 183 接縫，接縫藏在書法後面。掛業主的書法（約 28 × 90），下緣離地 128。下面不裝橫板。`,
     },
     {
       key: 'H',
@@ -9206,10 +9226,10 @@ function coatDetail() {
     {
       key: 'J',
       name: '隔屏上段・細圓木柱＋上下橫桿',
-      dim: '木柱 17 支・直徑 2.3・淨高 163；上橫桿 121 × 5 × 4',
+      dim: '木柱 17 支・直徑 2.3・淨高 193；上橫桿 121 × 5 × 4',
       box: [SC.x - 14, SH, f, SC.x - 6, H, f + SC.L],
       cam: [SC.x + 420, 150, SC.z + 130],
-      text: '木柱在靠客廳那側，中心間距 7.3（空隙 5）。下端插進花槽後緣的柚木下橫桿（離地 54～58），上端插進上橫桿，各插 2.5 cm 上膠。上橫桿頂 225，跟外套櫃等高，不碰天花板；東端鎖在外套櫃最北邊的固定面板上，頂上再壓一片 L 形鐵片（在 225 高的地方，看不到）。',
+      text: '木柱在靠客廳那側，中心間距 7.3（空隙 5）。下端插進花槽後緣的柚木下橫桿（離地 54～58），上端插進上橫桿，各插 2.5 cm 上膠。上橫桿頂 255，跟外套櫃等高，不碰天花板；東端鎖在外套櫃最北邊的固定面板上，頂上再壓一片 L 形鐵片（在 255 高的地方，看不到）。',
     },
   ];
   const zd = f + 2,
@@ -9288,8 +9308,9 @@ function dividerDetail() {
       B(g, x1 - x0, 8, T, dark, (x0 + x1) / 2, 0, z);
   for (const x of [a + 3 + T / 2, c, s2, s4, s5 - T / 2]) B(g, T, 8, D - 6 - 2 * T, dark, x, 0, 0);
   // base 8..77: K1 the closed corner behind the TV cupboard
-  dCarcass(g, a, c, 8, yc, zb, zf);
-  const K2 = dCarcass(g, c, s2, 8, yc, zb, zf),
+  const hole = [16, yc - 8, zb + 6.5, zf - 8]; // corner box: reach in from door 1's bay through both sides
+  dCarcass(g, a, c, 8, yc, zb, zf, undefined, { R: hole });
+  const K2 = dCarcass(g, c, s2, 8, yc, zb, zf, undefined, { L: hole }),
     K3 = dCarcass(g, s2, s5, 8, yc, zb, zf); // doors 4 and 5 open one wide bay: no upright between them
   const zc9 = f - 3 - T; // chair bay floor: from the office back to the front plinth strip
   dBoard(g, end - s5, T, zf - zb, p, (s5 + end) / 2, yc - T, (zb + zf) / 2);
@@ -9510,11 +9531,11 @@ function dividerDetail() {
     },
     {
       key: 'F',
-      name: '轉角下櫃（封死）',
-      dim: '36 × 69 × 35',
+      name: '轉角下櫃（從門 1 那格伸手進去）',
+      dim: `36 × 69 × 35，開口約 ${n1(hole[3] - hole[2])} × ${n1(hole[1] - hole[0])}`,
       box: [a, 8, -f, c, yc, f],
       cam: [a + 170, 100, -300],
-      text: '在電視牆高櫃後面，客廳這一面打不開，所以正面是固定面板，裡面是空的，只負責撐住上面的轉角格。要不要在辦公室那面開門，見「規格」。',
+      text: `在電視牆高櫃後面，客廳這一面打不開，所以正面是固定面板；辦公室那面也不開門。它和門 1 那格之間的兩片側板各挖一個對齊的開口（離地 ${hole[0]}～${n1(hole[1])}，深 ${n1(hole[3] - hole[2])}；前後各留 8 和 6.5 cm 給層板粒），打開門 1 就能伸手拿裡面的東西，適合放少用、扁長的東西。上面書架立板的重量從開口前後的板條和上下橫條往下傳。`,
     },
     {
       key: 'G',
@@ -9577,13 +9598,13 @@ const DETAILS = {
     sub: '大門進來左手邊整面：工具高櫃（下段左格新做、右格嵌業主既有的實木鞋櫃）、重機器下櫃、上方洞洞板工具牆。奶油白門片、柚木檯面。',
     facts: [
       ['寬', '282.6'],
-      ['高', '250'],
+      ['高', '255'],
       ['深', '85 / 50 / 33'],
     ],
     spec: [
       ['抽屜滑軌品牌型號', null, '三節式鋼珠滑軌，側裝，高 45 mm，深 50'],
       ['落地板件', null, '重機器下櫃和高櫃下段沒有底板，側板直接站在磁磚上，玄關會拖地：發泡板或一般板加防潮處理'],
-      ['櫃頂到天花板', null, '高櫃頂 250，天花板約 275（照平面圖，要現場量）：封板或留空'],
+      ['櫃頂到天花板', '留空，不封板', '天花板有裝潢'],
     ],
     build: toolWallDetail,
     hardware: [
@@ -9591,7 +9612,7 @@ const DETAILS = {
       'HINGES',
       '高櫃抽屜：三節式鋼珠滑軌（側裝，高 45 mm，每邊留 1.3 cm），深 50（櫃深 85，抽屜後面空著）。面板一支柚木小把手（約 12 長），一般滑軌，不用反彈式；右邊固定板裝一支同款把手，左右對稱。',
       '活動層板用層板粒：5 mm 孔、間距 3.2 cm，整排鑽（圖上只畫層板上下各 4 個）。重機器下櫃的活動層板用 25 mm 厚板。',
-      '工具牆的門：對開 2 片，各 88 × 162，門板 18 mm，正面貼柚木直條（每片 22 條，約 3 寬 × 1.2 厚），連格柵約 20 公斤。每片至少 5 個鉸鏈；請確認不會下垂，有疑慮先跟業主討論。門打開會伸出檯面外約 65 cm，檯面靠門那 23 cm 要留空。',
+      '工具牆的門：對開 2 片，各 88 × 167，門板 18 mm，正面貼柚木直條（每片 22 條，約 3 寬 × 1.2 厚），連格柵約 20 公斤。每片至少 5 個鉸鏈；請確認不會下垂，有疑慮先跟業主討論。門打開會伸出檯面外約 65 cm，檯面靠門那 23 cm 要留空。',
       '90° 限位鉸鏈：工具牆右門（靠高櫃那扇）和高櫃上面左邊兩扇門，鉸鏈在同一個角落（圖上畫開到 90°）。工具牆的門連直條 3.3 cm 厚，開超過 90° 會斜到高櫃前面，擋到高櫃的門和抽屜。',
       '門上的鐵網（業主自備）用黑色掛鉤掛：掛鉤鎖進格柵木條，螺絲不穿過 18 mm 門板。右門一片 62 × 94 照片鐵網（上緣 4 個、下緣 2 個）；左門 2 個鐵網層架（每個上緣 3 個、下緣 2 個），共 16 個。每件只鎖在單一片門內，不跨門縫。',
       '放實木鞋櫃那一格朝客廳沒有側板（舊櫃從那邊推進去、門朝客廳開）。上面橫板和上櫃的重量靠四個地方：中間立板、正面那片落地的固定板、後面牆上兩支 L 型鐵件（各 5 寬，貼牆 25、托板 45，膨脹螺絲鎖實牆；離開口邊緣 9 和 30 cm）、上櫃背板和頂上兩個防傾 L 鐵片鎖牆。圖上有畫鐵件和螺絲位置。這是設計上的判斷，沒有做結構計算，請廠商確認。',
@@ -9601,13 +9622,13 @@ const DETAILS = {
       '高櫃朝客廳那面是一整片側板，外面鎖四片柚木厚橫板（深 15、厚 5；長 50／46／40／70，離地 218／186／165／122），背後是素面側板、不貼直條。厚板是空心盒＋隱藏支架，支架從櫃內穿過側板鎖。靠走道的轉角留 14 cm 不裝板。',
       '高櫃正面左右對稱：下段左邊門＋抽屜 45｜右邊固定板（做成假門＋假抽屜）45；門和抽屜的分縫在離地 88（跟重機器下櫃檯面切齊），上段門縫對齊中間那片隔板。實木鞋櫃那格內寬 45（舊櫃 39 寬，不推到底）。',
       '右邊那片固定板（45 × 106，18 mm）從地板頂到上面的橫板，是這一格前面的「腳」：要落地並鎖進橫板和中間立板，不能只是貼上去的薄面板。',
-      '高櫃 250 比板材 244 長，分成下段（0～108.5，嵌舊櫃）和上段箱體（108.5～250），接縫藏在 108.5 那條線。',
+      '高櫃 255 比板材 244 長，分成下段（0～108.5，嵌舊櫃）和上段箱體（108.5～255），接縫藏在 108.5 那條線。工具高櫃、工具牆、電視牆和外套櫃都做到 255。',
       '高櫃 85 深：實木鞋櫃長 81.5，加正面固定板 1.8 和推入空隙約 1 cm。',
       '下段沒有底板，北側（客廳那側）開口給實木鞋櫃推進去；上段箱體北端下方用壁掛鐵件鎖牆撐住。高櫃底下整片是磁磚（木地板交界線沿高櫃正面轉進去）。',
       '重機器下櫃不做底板、門片離地 0.5，地面要平。',
       '重機器下櫃左格的活動直立隔板（18 mm，高約 82、深約 39）只是分隔：檯面和工具牆不能靠它撐，沒有它也要撐得住。檯面底下鎖三條鋁 U 槽（內寬 2、深 1.5、長約 39；靠左邊側板、正中間、三分之二處），前端離門約 7 cm，避開反彈器。隔板下面兩支調整腳加橡膠墊。',
       '工具牆的洞洞板在不開的窗戶前面，鎖在外框側板、中間立板和窗戶兩側的實牆上，不鎖鐵窗。',
-      '工具牆受力：兩邊側板和中間立板都站在柚木檯面上，重量往下傳到重機器下櫃的側板和中立板，一路到地。下面兩層固定層板（112、150）用三合一鎖在側板和中間立板上，中間再加短立板撐，跨距約 42，每一小格放 20 公斤以內（也可以改 25 mm 厚板）。上面兩層活動層板跨 85、只靠層板粒，每片 15 公斤以內。固定層板也把 162 高、33 深的箱體拉住，不會外張。活動層板不要調到門鉸鏈的高度（離地約 193／241）。',
+      '工具牆受力：兩邊側板和中間立板都站在柚木檯面上，重量往下傳到重機器下櫃的側板和中立板，一路到地。下面兩層固定層板（112、150）用三合一鎖在側板和中間立板上，中間再加短立板撐，跨距約 42，每一小格放 20 公斤以內（也可以改 25 mm 厚板）。上面兩層活動層板跨 85、只靠層板粒，每片 15 公斤以內。固定層板也把 167 高、33 深的箱體拉住，不會外張。活動層板不要調到門鉸鏈的高度（離地約 196／246）。',
       '尺寸是照平面圖換算的（兩個舊櫃是實測），請現場丈量後出施工圖給業主確認。',
     ],
   },
@@ -9625,7 +9646,7 @@ const DETAILS = {
       ['高櫃主體層板', null, '內寬約 79、放文件，18 mm 板會下垂：改 25 mm 厚板，或門縫後面加一片中立板'],
       ['LED 燈條', null, '色溫、變壓器放哪、開關位置；由系統櫃或水電做'],
       ['西牆結構', null, '磚牆／RC／輕隔間，現場確認（懸空矮櫃用吊碼鎖牆）'],
-      ['櫃頂到天花板', null, '高櫃頂 255，天花板約 275（照平面圖，要現場量）：封板或留空'],
+      ['櫃頂到天花板', '留空，不封板', '天花板有裝潢'],
     ],
     build: tvWallDetail,
     hardware: [
@@ -9650,10 +9671,10 @@ const DETAILS = {
     short: '外套櫃＋玄關隔屏',
     match:
       /^系統櫃・外套櫃＋穿鞋椅（掛畫版）|^系統櫃・外套櫃＋穿鞋椅門片（掛畫版・隱藏可看裡面）|^玄關隔屏（細圓木柱＋植栽，下面兩層鞋櫃）|^花槽下鞋櫃門/,
-    sub: '大門進來右手邊靠東牆：外套衣櫃（下面三層開放鞋架、中間掛衣、上面帽架）、安全帽格、穿鞋椅和椅子下的矮櫃。奶油白門片、柚木椅面。朝客廳那面是整片側板，掛業主的書法。外套櫃正面最北邊接玄關隔屏（121 長：下面兩層鞋櫃、柚木直條門 2 片，中間花槽，上面細圓木柱到 225），兩座做成一個 L。',
+    sub: '大門進來右手邊靠東牆：外套衣櫃（下面三層開放鞋架、中間掛衣、上面帽架）、安全帽格、穿鞋椅和椅子下的矮櫃。奶油白門片、柚木椅面。朝客廳那面是整片側板，掛業主的書法。外套櫃正面最北邊接玄關隔屏（121 長：下面兩層鞋櫃、柚木直條門 2 片，中間花槽，上面細圓木柱到 255），兩座做成一個 L。外套櫃不鑽牆，背面貼著東牆放。',
     facts: [
       ['寬（沿東牆）', '251.3'],
-      ['高', '225'],
+      ['高', '255'],
       ['深', '60'],
       ['隔屏長', '121'],
       ['隔屏深', '28'],
@@ -9663,7 +9684,8 @@ const DETAILS = {
       ['掛衣桿', '橢圓鋁合金衣桿（系統櫃標準款）', '兩頭用桿座鎖在立板上'],
       ['花槽接水盤', null, '不鏽鋼或 FRP，約 115 × 18 × 15，不開孔'],
       ['落地板件', null, '外套櫃下段、矮櫃和隔屏鞋櫃都落地，玄關會拖地；隔屏還有花槽：發泡板或一般板加防潮處理'],
-      ['隔屏西端加固', null, '西端沒有落地柱：要不要加方柱或鐵件接天花板'],
+      ['隔屏西端', '不加柱子或鐵件', '靠東端跟外套櫃鎖在一起'],
+      ['固定方式', '不鑽牆（可以移動）', '背面貼著東牆放；防傾倒靠跟隔屏接成 L、跟矮櫃和安全帽格鎖成一體'],
     ],
     build: coatDetail,
     hardware: [
@@ -9676,7 +9698,7 @@ const DETAILS = {
       '安全帽格上的薄抽屜：三節式鋼珠滑軌（側裝，每邊留 1.3 cm），深 40，面板一支小把手。衣櫃右門（靠安全帽格那扇）用 90° 限位鉸鏈：開超過 90° 門板會斜到安全帽格前面，碰到拉出來的抽屜。',
       '柚木椅面一片 138 × 60 × 4，從下面的拉條往上鎖。',
       '朝客廳那面：書法用掛畫鉤鎖在側板上（側板 18 mm＋封板 12 mm），螺絲用 25 mm 以內，不要穿進衣櫃。',
-      '玄關隔屏的板材：側板、背板、立板、層板、花槽前板、門片都是 18 mm（柚木色）。柚木直條約 2.6 寬 × 1.2 厚、間隔 0.9，貼在朝客廳的背板、花槽前板和兩扇門上。最長的板是 121（背板、層板、橫桿），木柱一支 168。',
+      '玄關隔屏的板材：側板、背板、立板、層板、花槽前板、門片都是 18 mm（柚木色）。柚木直條約 2.6 寬 × 1.2 厚、間隔 0.9，貼在朝客廳的背板、花槽前板和兩扇門上。最長的板是 121（背板、層板、橫桿），木柱一支 198。',
       '隔屏鞋櫃門：每片約 60 × 41，門板加直條共 3 cm 厚、約 5 公斤，各 2 個鉸鏈（全鋼的厚門鉸鏈）。不裝把手，用反彈器。右門掛在中間立板上，那片立板同時掛門、撐層板和花槽底板。',
       '花槽：接水盤一個，約 115 × 18 × 15，不開孔，上緣摺邊蓋住木板。裡面 3 個可拆塑膠內盒（各約 38 × 17 × 11，底部有洞，墊高 2 cm）。花槽底板和內側四面先上防水漆，木頭不接觸土和水。',
       '圓木柱：柚木圓棒直徑約 2.3（現成 2.4 也可以）共 17 支，中心間距 7.3。上下橫桿各鑽 2.5 cm 深的孔，上膠插入。下橫桿 121 × 4.6 × 4 鎖在背板上緣，兩頭卡進兩端側板；上橫桿 121 × 5 × 4。',
@@ -9686,15 +9708,15 @@ const DETAILS = {
     notes: [
       '外套櫃下段鞋架和離地 64 那片固定層板 108 寬，加一片立板（對齊上面兩扇門的門縫，離櫃子北側 63.5）分成左右兩格（約 61 和 46）；衣櫃裡的中隔板也對齊同一條門縫。',
       '最左邊 15 cm 固定面板（避開隔屏的木柱）後面加一支 10 cm 深的立料（不是整片立板，裡面空間不隔開），左邊那扇門的鉸鏈鎖在這支上。上櫃也一樣。',
-      '帽架上緣對齊 183 那條門縫。矮櫃做成兩個箱體併在一起，中間是兩片側板，四扇門的鉸鏈都鎖得到。',
-      '外套櫃側板 222 長（3～225），一片 244 的板裁得出來，不用分段。最長的橫板是柚木椅面 138。',
+      '矮櫃做成兩個箱體併在一起，中間是兩片側板，四扇門的鉸鏈都鎖得到。',
+      '外套櫃 255 比板材 244 長：分成下段箱體（3～183）和上段頂箱（183～255），接縫在 183 那條門縫。兩端 12 mm 見光封板也在 183 分開，朝客廳那面的接縫藏在書法後面。頂箱的底板就是柚木色帽架。最長的板是下段側板 180，最長的橫板是柚木椅面 138。',
       '靠隔屏的兩扇左門（衣櫃左門、上櫃左門）一定要用 95° 鉸鏈或加限位（圖上畫開到 95°）：門邊離上橫桿約 4.7 cm，把手離木柱約 5.3 cm。一般 110° 的鉸鏈會撞到木柱和上橫桿。其他門照一般開到約 100°～110°。',
       '玄關隔屏跟外套櫃做成一個 L：隔屏東端頂在外套櫃正面最北邊（28 寬、58 高），北側面跟外套櫃北側面切齊。下面兩層鞋板（離地 3 和 21.6）跟外套櫃的鞋架在轉角對接，用木榫或連接螺絲接起來，所以外套櫃鞋架正面不加門或擋板。先裝外套櫃，再裝隔屏。',
       '隔屏鞋櫃：西端一片側板、中間一片立板，兩扇門都掛左邊、往走道那邊開（東端跟外套櫃連通，沒有側板可以掛）。層板 119 長，中間立板分成兩格各 58.7，中層層板分左右兩片。朝客廳那面一片 18 mm 背板到離地 54，直條貼在上面，層板從背後鎖。木柱下端插在花槽後緣的柚木下橫桿（離地 54～58）。',
       '隔屏鞋櫃門開到底：兩扇都伸出隔屏正面約 56 cm，左門超出隔屏西端約 13 cm。兩扇門連直條 3 cm 厚又緊鄰：右門鉸鏈那一邊最靠邊的一條直條內縮一點，或把門縫加大到約 0.5 cm；裝好鉸鏈實際試開，確定只開右門時不會磨到左門。要加第 3 個鉸鏈的話，中間那個要避開離地 21.6 的層板。',
       '花槽內高 16（離地 42～58），因為衣櫃門從離地 64 開始，會掃過花槽靠衣櫃那 48 cm 的上方。',
-      '矮櫃沒有底板、門片離地約 1 cm，地面要平。兩個箱體靠上面前後的拉條和柚木椅面固定，背後鎖牆。',
-      '外套櫃北側靠著東牆那根白色凸條（約 9 寬、凸出 4 cm），要鎖牆防傾倒。安全帽格和靠背墊都在窗台（離地 90）以下。',
+      '矮櫃沒有底板、門片離地約 1 cm，地面要平。兩個箱體靠上面前後的拉條和柚木椅面固定。',
+      '不鑽牆：整座背面貼著東牆放，可以移動。外套櫃 255 高、60 深，單獨站會往前倒，所以外套櫃、安全帽格和矮櫃之間用連接螺絲鎖成一整排（251 長），隔屏東端也鎖在外套櫃正面：隔屏伸出 121 cm 頂住地面，外套櫃就不會往前倒。隔屏要在外套櫃裝好、鎖上之後才算穩，安裝時先暫時撐住。請廠商確認這樣夠不夠，不夠的話提出不鑽牆的做法。外套櫃北側東牆上有一根白色凸條（約 9 寬、凸出 4 cm），櫃子背面要避開，請現場量。安全帽格和靠背墊都在窗台（離地 90）以下。',
       '尺寸是照平面圖換算的，請現場丈量後出施工圖給業主確認。',
     ],
   },
@@ -9709,9 +9731,9 @@ const DETAILS = {
       ['深', '35'],
     ],
     spec: [
-      ['檯面', null, '圖上畫兩片系統板（柚木色 3 cm）；也請另報一個 300 長整片實木集成材的價'],
-      ['東端鎖地', null, '踢腳框內 2 個 L 形鐵片鎖地板（要在地板鑽孔）：做或不做'],
-      ['轉角下櫃', null, '目前封死；要不要在辦公室那面開一扇門（約 36 × 79，反彈器）'],
+      ['檯面', '兩片系統板（柚木色 3 cm）', ''],
+      ['東端', '不鎖地板', ''],
+      ['轉角下櫃', '不開門', '跟門 1 那格之間的兩片側板挖開口，從門 1 伸手拿'],
       ['落地板件', null, '東端那格底板直接在地上：發泡板或一般板加防潮處理'],
     ],
     build: dividerDetail,

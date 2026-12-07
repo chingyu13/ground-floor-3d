@@ -25,14 +25,21 @@ function coatDetail() {
     hat = 183,
     rail = 175;
 
-  // wardrobe box: recessed dark plinth
+  // wardrobe: recessed dark plinth; a lower body 3..183 and a top box 183..H, so no board is longer than 244
   B(g, t - a - 4, 3, D - 6, D3.dark(), mid, 0, -3);
-  dBoard(g, T, H - 3, CD, p, xn - T / 2, 3, zc);
-  dBoard(g, T, H - 3, CD, p, xs + T / 2, 3, zc);
-  dBoard(g, 1.2, H - 3, D, p, a - 0.7, 3, 0);
-  dBoard(g, 1.2, H - TH, D, p, t + 0.6, TH, 0);
-  dBoard(g, xs - xn, H - 3, BK, p, wm, 3, zb + BK / 2);
-  dBoard(g, xs - xn, T, CD - BK, p, wm, H - T, zc + BK / 2);
+  for (const [y0, y1] of [
+    [3, hat],
+    [hat, H],
+  ]) {
+    dBoard(g, T, y1 - y0, CD, p, xn - T / 2, y0, zc);
+    dBoard(g, T, y1 - y0, CD, p, xs + T / 2, y0, zc);
+    dBoard(g, 1.2, y1 - y0, D, p, a - 0.7, y0, 0);
+    dBoard(g, xs - xn, y1 - y0, BK, p, wm, y0, zb + BK / 2);
+    dBoard(g, xs - xn, T, CD - BK, p, wm, y1 - T, zc + BK / 2);
+  }
+  dBoard(g, 1.2, hat - TH, D, p, t + 0.6, TH, 0);
+  dBoard(g, 1.2, H - hat, D, p, t + 0.6, hat, 0);
+  TB(g, xs - xn, T, CD - BK, oak, wm, hat, zc + BK / 2); // the top box's bottom is the teak hat shelf
   // A: three open teak shoe tiers
   TB(g, xs - xn, T, D - BK, oak, wm, 3, BK / 2);
   dBoard(g, T, lo - T - 3 - T, CD - BK, p, m, 3 + T, zc + BK / 2);
@@ -43,19 +50,19 @@ function coatDetail() {
     ])
       TB(g, x1 - x0, T, D - BK, oak, (x0 + x1) / 2, y, BK / 2);
   dBoard(g, xs - xn, T, CD - BK, p, wm, lo - T, zc + BK / 2);
-  // B, C: centre partition and the stile that carries the left door's hinges
-  dBoard(g, T, H - T - lo, CD - BK, p, m, lo, zc + BK / 2);
+  // B, C: centre partition and the stile that carries the left door's hinges, in each box
   for (const [y0, y1] of [
     [lo, hat - T],
-    [hat, H - T],
-  ])
+    [hat + T, H - T],
+  ]) {
+    dBoard(g, T, y1 - y0, CD - BK, p, m, y0, zc + BK / 2);
     dBoard(g, T, y1 - y0, 10, p, fx + T / 2, y0, zf - 5); // only a 10 cm deep stile behind the fixed front
+  }
   const bays = [
     [xn, m - T / 2],
     [m + T / 2, xs],
   ];
   for (const [x0, x1] of bays) {
-    TB(g, x1 - x0, T, CD - BK, oak, (x0 + x1) / 2, hat - T, zc + BK / 2);
     const r = Cyl(g, 1.3, 1.3, x1 - x0 - 1.2, metalM(), 0, 0, 0, 14);
     r.rotation.z = Math.PI / 2;
     r.position.set((x0 + x1) / 2, rail, 0);
@@ -323,10 +330,10 @@ function coatDetail() {
   }
   fullHelmet(t + TW / 2, 44, 13.5, '#1f2226', 1);
   fullHelmet(t + TW / 2, 44, -14.8, '#f2f2ef', 1); // helmet cell: two full-face helmets lying sideways, one behind the other
-  stuffBox(stuff, 30, 22, 24, D3.linen(), bays[0][0] + 17.2, hat, -16);
-  openHelmet(bays[0][0] + 34, hat, 11, '#c9cdd1'); // top cupboard: hats box, the third full-face and two open-face helmets, a bag
-  fullHelmet(xs - 15.2, hat, 8, '#2c4a7a', 0);
-  B(stuff, 13, 20, 26, mat('#c9b38c', { roughness: 0.9 }), bays[1][0] + 7.5, hat, 0, 3);
+  stuffBox(stuff, 30, 22, 24, D3.linen(), bays[0][0] + 17.2, hat + T, -16);
+  openHelmet(bays[0][0] + 34, hat + T, 11, '#c9cdd1'); // top cupboard: hats box, the third full-face and two open-face helmets, a bag
+  fullHelmet(xs - 15.2, hat + T, 8, '#2c4a7a', 0);
+  B(stuff, 13, 20, 26, mat('#c9b38c', { roughness: 0.9 }), bays[1][0] + 7.5, hat + T, 0, 3);
 
   // entry screen: shoes lying sideways
   for (let tier = 0; tier < 2; tier++)
@@ -363,9 +370,9 @@ function coatDetail() {
     {
       key: 'C',
       name: '上段・帽子安全帽',
-      dim: '門 48.5 × 42 兩扇，內高 40',
+      dim: `門 48.5 × ${H - hat} 兩扇，內高 ${(H - hat - 2 * T).toFixed(1)}`,
       box: [a - 1.3, hat, zb, t, H, f],
-      text: '帽架（柚木層板）上緣離地 183。放帽子收納盒、包包、1 頂全罩和 1 頂西瓜皮安全帽。門用反彈器，按一下彈開。',
+      text: '上段是另外一個頂箱（183～255），疊在下段上面；頂箱的底板就是柚木色的帽架。中間一片立板對齊門縫。放帽子收納盒、包包、1 頂全罩和 1 頂西瓜皮安全帽。門用反彈器，按一下彈開。',
     },
     {
       key: 'D',
@@ -391,9 +398,9 @@ function coatDetail() {
     {
       key: 'G',
       name: '朝客廳那面（掛鶴衝天）',
-      dim: '60 × 222 整片側板',
+      dim: '60 × 252 素面側板，在 183 分兩段',
       box: [a - 14, 3, zb, a, H, f],
-      text: `一整片素面側板，不挖凹格。掛業主的書法（約 28 × 90），下緣離地 128。下面不裝橫板。`,
+      text: `素面側板，不挖凹格。下段箱體和上段頂箱的側板＋12 mm 封板在 183 接縫，接縫藏在書法後面。掛業主的書法（約 28 × 90），下緣離地 128。下面不裝橫板。`,
     },
     {
       key: 'H',
@@ -414,10 +421,10 @@ function coatDetail() {
     {
       key: 'J',
       name: '隔屏上段・細圓木柱＋上下橫桿',
-      dim: '木柱 17 支・直徑 2.3・淨高 163；上橫桿 121 × 5 × 4',
+      dim: '木柱 17 支・直徑 2.3・淨高 193；上橫桿 121 × 5 × 4',
       box: [SC.x - 14, SH, f, SC.x - 6, H, f + SC.L],
       cam: [SC.x + 420, 150, SC.z + 130],
-      text: '木柱在靠客廳那側，中心間距 7.3（空隙 5）。下端插進花槽後緣的柚木下橫桿（離地 54～58），上端插進上橫桿，各插 2.5 cm 上膠。上橫桿頂 225，跟外套櫃等高，不碰天花板；東端鎖在外套櫃最北邊的固定面板上，頂上再壓一片 L 形鐵片（在 225 高的地方，看不到）。',
+      text: '木柱在靠客廳那側，中心間距 7.3（空隙 5）。下端插進花槽後緣的柚木下橫桿（離地 54～58），上端插進上橫桿，各插 2.5 cm 上膠。上橫桿頂 255，跟外套櫃等高，不碰天花板；東端鎖在外套櫃最北邊的固定面板上，頂上再壓一片 L 形鐵片（在 255 高的地方，看不到）。',
     },
   ];
   const zd = f + 2,

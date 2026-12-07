@@ -50,7 +50,7 @@ function toolWallDetail() {
       [10, '#e0b021'],
     ])
       B(box, 8, 6, 14, c, x, 2.4, -14, 0.6);
-    for (let x = gx0 + 0.4; ;) {
+    for (let x = gx0 + 0.4; ; ) {
       const th = Math.min(2 + Math.round(r() * 8) / 2, 6);
       if (x + th > gx1 - 0.3) break;
       B(stuff, th, 60, 42, blue, x + th / 2, 3 + T, zf - 28, 0.3);
@@ -79,7 +79,7 @@ function toolWallDetail() {
   dBoard(g, a - xd - 2.7, low, DR, p, (xd + a) / 2, 0, zf + DR / 2);
   B(g, a - xd - 2.7, 0.3, 0.2, D3.dark(), (xd + a) / 2, TALL2.drawer - 0.15, zf + DR + 0.05);
   B(g, 12, 0.8, 0.8, D3.oak(), (xd + a) / 2, low - 6.15, zf + DR + 0.4); // same teak pull on the fixed panel
-  // B, C: upper box 108.5..250
+  // B, C: upper box 108.5..H
   dBoard(g, T, H - up, CD, p, -a + T / 2, up, zc);
   dBoard(g, T, H - up, CD, p, a - T / 2, up, zc);
   dBoard(g, W - 2 * T, T, CD - BK, p, 0, up, zc + BK / 2);
@@ -274,10 +274,10 @@ function toolWallDetail() {
       d.pv.add(on);
     }
   } // right leaf: photo grid
-  TB(g, 4.7, 159, 1.5, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 1);
-  TB(g, 3, 157, 1.5, oak, r1 - 2.35, R.H + 2, zb + 20);
-  TB(g, 4.7, 159, 0.6, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 18.9);
-  dBoard(g, 4.7, 1.8, 16.8, mat('#8b7256'), r1 - 2.35, R.H + 2 + 159 - 1.8, zb + 10.2); // closed strip: board behind the slat, cap on top
+  TB(g, 4.7, PEG.y1 - 91, 1.5, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 1);
+  TB(g, 3, PEG.y1 - 93, 1.5, oak, r1 - 2.35, R.H + 2, zb + 20);
+  TB(g, 4.7, PEG.y1 - 91, 0.6, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 18.9);
+  dBoard(g, 4.7, 1.8, 16.8, mat('#8b7256'), r1 - 2.35, R.H + 2 + PEG.y1 - 91 - 1.8, zb + 10.2); // closed strip: board behind the slat, cap on top
   {
     const q = new THREE.Group();
     q.position.set(a, 0, 0);
@@ -305,7 +305,7 @@ function toolWallDetail() {
     {
       key: 'C',
       name: '高櫃頂段',
-      dim: '92.2 × 70 × 80 內',
+      dim: '92.2 × 75 × 80 內',
       box: [-a, mid, zb, a, H, zf + DR],
       text: '一片活動層板。禮品、少用的東西。北側（朝客廳）是一整片側板，上面鎖四片柚木層板。',
     },
@@ -319,9 +319,9 @@ function toolWallDetail() {
     {
       key: 'F',
       name: '工具牆（洞洞板＋層板）＋格柵對開門 2 片',
-      dim: '176 × 162 × 33',
+      dim: '176 × 167 × 33',
       box: [px0, PEG.y0, zb, px1, PEG.y1, zb + PEG.D],
-      text: '在不開的窗戶前面。裡面全部用系統櫃板材。背面是洞洞板，中間一片立板從檯面到頂，把 172 寬分成兩格（各約 85）。每格四層層板，深 24（櫃內淨深約 25）：下面兩層（離地 112、150）固定鎖死，底下再加短立板撐在中間（檯面到 112 兩格都有；112 到 150 左格有），放比較重的東西；上面兩層（182、210）是活動的，用層板粒，3.2 cm 一段可調。水電手工具掛在層板之間的洞洞板上或放在層板上（示意）。前面一組對開門（2 片，各 88 寬 × 162 高），門板正面貼柚木直條格柵，反彈器。高櫃旁一條約 5 cm 收邊。門上的東西都掛在鎖進格柵的黑色掛鉤上：右門一片 62 × 94 黑色鐵網夾照片（上 4 個、下 2 個掛鉤），左門 2 個黑色鐵網層架放玩偶（每個 5 個掛鉤）。',
+      text: '在不開的窗戶前面。裡面全部用系統櫃板材。背面是洞洞板，中間一片立板從檯面到頂，把 172 寬分成兩格（各約 85）。每格四層層板，深 24（櫃內淨深約 25）：下面兩層（離地 112、150）固定鎖死，底下再加短立板撐在中間（檯面到 112 兩格都有；112 到 150 左格有），放比較重的東西；上面兩層（182、210）是活動的，用層板粒，3.2 cm 一段可調。水電手工具掛在層板之間的洞洞板上或放在層板上（示意）。前面一組對開門（2 片，各 88 寬 × 167 高），門板正面貼柚木直條格柵，反彈器。高櫃旁一條約 5 cm 收邊。門上的東西都掛在鎖進格柵的黑色掛鉤上：右門一片 62 × 94 黑色鐵網夾照片（上 4 個、下 2 個掛鉤），左門 2 個黑色鐵網層架放玩偶（每個 5 個掛鉤）。',
     },
     {
       key: 'G',
