@@ -140,6 +140,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 /* Detail page (#tv_wall …): one cabinet on its own, full screen, doors that open */
 .detail { position: fixed; inset: 0; z-index: 40; display: grid; grid-template-columns: minmax(0, 1fr) 360px; background: var(--paper); }
 .detail[hidden] { display: none; }
+.dbar [hidden] { display: none; }
 .dstage { position: relative; min-width: 0; overflow: hidden; touch-action: none; }
 .dstage canvas { display: block; width: 100%; height: 100%; outline: none; }
 .dbar { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; pointer-events: none; }
@@ -195,7 +196,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       <button type="button" data-view="desk" aria-pressed="false">坐在辦公桌</button>
       <button type="button" data-view="sofa" aria-pressed="false">坐在沙發</button>
     </div>
-    <div class="hint">拖曳旋轉 · 右鍵拖曳平移 · 滾輪縮放 · 點家具可移動／旋轉 · 雙擊電視牆看細節 · 右鍵可隱藏／半透明 · 右下「量距離」可量尺寸 · ⌘Z 復原</div>
+    <div class="hint">拖曳旋轉 · 右鍵拖曳平移 · 滾輪縮放 · 點家具可移動／旋轉 · 雙擊系統櫃或木地板看細節 · 右鍵可隱藏／半透明 · 右下「量距離」可量尺寸 · ⌘Z 復原</div>
     <div class="ctx" id="ctx" hidden></div>
     <div class="mlabel" id="mLabel" hidden></div>
     <div class="mtip" id="mTip" hidden></div>
@@ -245,6 +246,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-floor="rounded" aria-pressed="false">直角圓角</button>
         <button type="button" data-floor="curve" aria-pressed="false">曲線</button>
       </div>
+      <p class="note"><a href="#floor">木地板施工尺寸（給師傅看）→</a></p>
       <h2 style="margin-top:16px">工具櫃的延長線（吸塵器用）</h2>
       <div class="seg" role="group" aria-label="工具櫃的延長線">
         <button type="button" data-cord="none" aria-pressed="true">無</button>
@@ -311,20 +313,16 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   <main class="dstage" id="dstage" aria-label="物件 3D 細節，可拖曳旋轉">
     <div class="dbar">
       <button type="button" class="back" data-dback>← 回到全屋</button>
-      <div class="seg" role="group" aria-label="視角">
-        <button type="button" data-dview="front" aria-pressed="true">正面</button>
-        <button type="button" data-dview="left" aria-pressed="false">從左邊看</button>
-        <button type="button" data-dview="right" aria-pressed="false">從右邊看</button>
-      </div>
-      <div class="seg" role="group" aria-label="門">
+      <div class="seg" role="group" aria-label="視角" id="dViews"></div>
+      <div class="seg" role="group" aria-label="門" id="dDoorSeg">
         <button type="button" data-dact="open">全部打開</button>
         <button type="button" data-dact="close">全部關上</button>
       </div>
       <label class="dchk"><input type="checkbox" id="dDims" checked> 尺寸</label>
       <label class="dchk"><input type="checkbox" id="dStuff" checked> 放的東西（不在施工範圍）</label>
-      <label class="dchk"><input type="checkbox" id="dGhost"> 門半透明</label>
+      <label class="dchk" id="dGhostLbl"><input type="checkbox" id="dGhost"> 門半透明</label>
     </div>
-    <div class="dhint">點門可以開關 · 拖曳旋轉 · 右鍵拖曳平移 · 滾輪縮放</div>
+    <div class="dhint" id="dHint">點門可以開關 · 拖曳旋轉 · 右鍵拖曳平移 · 滾輪縮放</div>
     <div class="dtoast" id="dToast" hidden></div>
     <div class="dtip" id="dTip" hidden></div>
   </main>

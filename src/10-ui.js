@@ -87,9 +87,16 @@ function init() {
   });
   renderer.domElement.addEventListener('dblclick', e => {
     const it = itemAt(e),
-      k = it && detailOf(it.userData.name);
+      k = it
+        ? detailOf(it.userData.name)
+        : current === 3 &&
+          ray.intersectObjects(
+            world.group.children.filter(o => o.userData.woodFloor && o.visible),
+            false,
+          ).length &&
+          'floor';
     if (k) location.hash = k;
-  }); // double-click a cabinet that has a detail page
+  }); // double-click a cabinet that has a detail page, or the wood floor
   renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
   renderer.domElement.addEventListener('wheel', closeCtx, { passive: true });
 }

@@ -16,7 +16,7 @@ function floorEdge3(r, mode) {
     Z1 = 540.3 + COAT.b, // the bench's south end
     XB = 166 - COAT.D / 2, // the bench's front
     Z0 = 448,
-    R = 40,
+    R = 60, // corner radius of the rounded line (at most about 90: the run between the corners is 184)
     out = [],
     P2 = (x, z) => out.push(new THREE.Vector2(r[4] - 202 + x, r[5] - 377.5 + z));
   const line = (x0, z0, x1, z1) => {

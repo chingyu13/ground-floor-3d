@@ -197,11 +197,64 @@ const DETAILS = {
       '尺寸是照平面圖換算的，請現場丈量後出施工圖給業主確認；西牆如果不垂直，靠牆那片立板要現場修邊。',
     ],
   },
+  floor: {
+    title: '木地板（SPC 石塑地板）',
+    short: '木地板',
+    match: /^$/,
+    sub: '客廳＋辦公區一整片，穿過拱門到樓梯前、廚房門口。跟車庫的交界是一條直線。上面的櫃子和鋼琴不是地板師傅的範圍，只畫出來看位置。',
+    facts: [
+      ['面積', floorArea().toFixed(1), 'm²'],
+      ['坪數', (floorArea() / 3.3058).toFixed(1), '坪'],
+      ['加 10% 損耗', ((floorArea() * 1.1) / 3.3058).toFixed(1), '坪'],
+    ],
+    common: false,
+    views: [
+      ['top', '俯視'],
+      ['south', '從大門看'],
+      ['north', '從樓梯看'],
+    ],
+    partsTitle: '範圍（點一下看那一塊）',
+    how: '鋪法',
+    spec: [
+      ['材料', 'SPC 石塑卡扣地板；民景、樂邁、太格，或同等級品牌', '報價單請附品牌、系列、總厚度、耐磨層厚度和保固年限'],
+      ['顏色', '淺色木紋（網頁上畫的灰米木色）', '請帶實品樣板給業主挑'],
+      ['總厚度／耐磨層', null, '跟車庫石材、廚房磁磚的高低差會決定收邊條的款式'],
+      ['鋪設方向', null, '網頁上畫成東西向只是示意；常見是順著長邊（南北 789）或順著從大門看進來的方向，請師傅建議'],
+      ['現有地面', null, '現場確認是什麼地面、平整度夠不夠（一般要求 2 m 內高低差 3 mm 以內），要不要先整平或拆除'],
+      ['防潮墊', null, '底板自帶 IXPE 墊或另鋪，照品牌規範'],
+      ['踢腳板', null, '牆邊現有白色踢腳（高約 13）保留或換新；伸縮縫要被蓋住'],
+      ['跟車庫的交界', '直線，古銅色收邊條（寬約 1.8）', 'T 型或高低差收邊條看兩邊的高度'],
+      ['廚房門口收邊', null, '跟廚房磁磚的收邊條款式'],
+      ['系統櫃底下', null, '先鋪地板再裝櫃，或櫃子先裝、地板繞著櫃子鋪（見下面「施工要注意」）'],
+    ],
+    build: floorDetail,
+    hardware: [
+      '浮貼卡扣，不上膠、不打釘，照品牌的施工規範。',
+      '牆邊、櫃邊、門檻邊、樓梯邊都留伸縮縫（照品牌規範，一般 8～10 mm），用踢腳板或收邊條蓋住。',
+      '整片最長約 10.2 m（廚房牆到車庫交界）、最寬 3.92 m：要不要在拱門下加伸縮收邊條，照品牌規範。',
+      '跟車庫的交界從工具高櫃正面（離西牆 85.7）拉一條直線到東牆，收邊條長 306.3；西邊那 85.7 是工具高櫃，正面剛好壓在線上，高櫃底下是磁磚。',
+    ],
+    notes: [
+      '上面會站四座系統櫃：電視牆（沿西牆，348.5 長）、隔間櫃（260 長）、玄關隔屏和外套櫃（北段）。卡扣地板被很重的櫃子壓住會不能伸縮，請師傅說明這間要先鋪地板再裝櫃，還是櫃子位置留空、繞著櫃子鋪；跟系統櫃廠商排好施工順序。',
+      '外套櫃跨在交界線上（北段在木地板、南段在車庫石材上）：木地板在東牆那頭往南多鋪 50 × 31，讓外套櫃站平。實際範圍等系統櫃廠商出圖後再對一次。',
+      '廚房門下緣離地約 1 cm：如果門往樓梯這側開，鋪了地板要確認門還開得動，不夠要修門。',
+      '廁所門有 12 高的門檻（磁磚墊高），地板頂到門檻邊，不用另外收邊。',
+      '樓梯第一階和扶手柱要繞著切，邊上留伸縮縫，用矽利康或收邊條收。',
+      '鋼琴（直立式，約 200～250 公斤）會放在地板上：腳下加琴腳墊，搬動時不要直接拖。',
+      '面積照平面圖換算（牆面到牆面），請現場丈量後報價。',
+    ],
+    quote: [
+      '每坪單價（含料、含工）、坪數和損耗怎麼算。',
+      '收邊條（車庫交界、廚房門口、樓梯、牆邊）、防潮墊、踢腳板：含在單價內或另計。',
+      '現有地面整平、拆除、清運（如需要），家具搬移（鋼琴另請專業搬運）。',
+      '品牌、系列、厚度、保固年限；施工保固幾年。',
+    ],
+  },
 };
 const detailOf = name => Object.keys(DETAILS).find(k => DETAILS[k].match.test(name || ''));
 
 const DV = { open: null };
-function dLabel(text) {
+function dLabel(text, k = 1, col = '#b5532f') {
   const font = '500 30px "Noto Sans TC", "PingFang TC", sans-serif',
     m = document.createElement('canvas').getContext('2d');
   m.font = font;
@@ -215,18 +268,18 @@ function dLabel(text) {
   g.roundRect ? g.roundRect(0, 0, w, 46, 10) : g.rect(0, 0, w, 46);
   g.fill();
   g.font = font;
-  g.fillStyle = '#b5532f';
+  g.fillStyle = col;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.fillText(text, w / 2, 24);
   const t = new THREE.CanvasTexture(c);
   t.encoding = THREE.sRGBEncoding;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true }));
-  sp.scale.set((w / 46) * 7.5, 7.5, 1);
+  sp.scale.set((w / 46) * 7.5 * k, 7.5 * k, 1);
   sp.renderOrder = 20;
   return sp;
 }
-function dDims(list) {
+function dDims(list, k = 1) {
   const g = new THREE.Group(),
     lm = new THREE.LineBasicMaterial({ color: 0xb5532f, depthTest: false, transparent: true, opacity: 0.9 }),
     V = a => new THREE.Vector3(...a);
@@ -238,14 +291,17 @@ function dDims(list) {
       b = Bv.clone().add(o),
       dir = b.clone().sub(a).normalize(),
       n = o.lengthSq() ? o.clone().normalize() : new THREE.Vector3(0, 1, 0),
-      t = n.clone().multiplyScalar(2.2);
-    const k = dir.clone().add(n).multiplyScalar(1.6); // 45° tick at each end, extension lines back to the object
-    const pts = [A, a.clone().add(t), Bv, b.clone().add(t), a, b, a.clone().sub(k), a.clone().add(k), b.clone().sub(k), b.clone().add(k)];
+      t = n.clone().multiplyScalar(2.2 * k);
+    const q = dir
+      .clone()
+      .add(n)
+      .multiplyScalar(1.6 * k); // 45° tick at each end, extension lines back to the object
+    const pts = [A, a.clone().add(t), Bv, b.clone().add(t), a, b, a.clone().sub(q), a.clone().add(q), b.clone().sub(q), b.clone().add(q)];
     const ln = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), lm);
     ln.renderOrder = 19;
     g.add(ln);
-    const lb = dLabel(text);
-    lb.position.copy(a.clone().add(b).multiplyScalar(0.5)).addScaledVector(n, 5);
+    const lb = dLabel(text, k);
+    lb.position.copy(a.clone().add(b).multiplyScalar(0.5)).addScaledVector(n, 5 * k);
     g.add(lb);
   }
   return g;
@@ -425,8 +481,11 @@ function dView(name, instant) {
     cam = DV.camera,
     t = Math.tan((cam.fov * Math.PI) / 360),
     fit = Math.max((DV.span / 2 + 70) / (t * cam.aspect), 190 / t) * 1.05; // whole cabinet plus its dimension lines in view
-  const P = { front: [cx, cy + 10, fit], left: [cx - fit * 0.55, cy + 60, fit * 0.8], right: [cx + fit * 0.55, cy + 60, fit * 0.8] }[name];
-  DV.fly = { p: new THREE.Vector3(...P), t: new THREE.Vector3(cx, cy, cz) };
+  const P = { front: [cx, cy + 10, fit], left: [cx - fit * 0.55, cy + 60, fit * 0.8], right: [cx + fit * 0.55, cy + 60, fit * 0.8] }[name],
+    C = DV.cams && DV.cams[name]; // pages with their own cameras (the floor: [position, target])
+  DV.fly = C
+    ? { p: new THREE.Vector3(...C[0]), t: new THREE.Vector3(...C[1]) }
+    : { p: new THREE.Vector3(...P), t: new THREE.Vector3(cx, cy, cz) };
   if (instant) {
     DV.camera.position.copy(DV.fly.p);
     DV.controls.target.copy(DV.fly.t);
@@ -444,7 +503,7 @@ function dFocus(key, btn) {
   }
   for (const d of DV.doors) if (!d.fixed) d.target = on && d.part === key ? DT.open : 0;
   if (!on) {
-    dView('front');
+    dView(DV.view0);
     return;
   }
   btn.setAttribute('aria-pressed', 'true');
@@ -486,29 +545,40 @@ function openDetail(key) {
   wall.receiveShadow = true;
   root.add(floor, wall);
   wall.visible = !m.noBackWall;
-  DV.dims = dDims(m.dims);
+  floor.visible = !m.noFloor;
+  DV.dims = dDims(m.dims, m.dimScale);
   DV.dims.visible = document.getElementById('dDims').checked;
   root.add(DV.dims);
   DV.stuff = m.stuff;
   DV.scene.add(root);
   dLatchSnap(root, m.doors, m.stuff);
   dStuffShow(document.getElementById('dStuff').checked);
-  Object.assign(DV, { doors: m.doors, parts: m.parts, center: m.center, span: m.span });
+  const views = def.views || [
+    ['front', '正面'],
+    ['left', '從左邊看'],
+    ['right', '從右邊看'],
+  ];
+  Object.assign(DV, { doors: m.doors, parts: m.parts, center: m.center, span: m.span, cams: m.cams, view0: views[0][0] });
+  document.getElementById('dViews').innerHTML = views
+    .map(([k, t]) => `<button type="button" data-dview="${k}" aria-pressed="false">${t}</button>`)
+    .join('');
+  for (const id of ['dDoorSeg', 'dGhostLbl']) document.getElementById(id).hidden = !m.doors.length;
+  document.getElementById('dHint').textContent = (m.doors.length ? '點門可以開關 · ' : '') + '拖曳旋轉 · 右鍵拖曳平移 · 滾輪縮放';
   dGhost(document.getElementById('dGhost').checked);
   const hinges = m.doors.reduce((n, d) => n + d.hinges, 0),
     fixed = m.doors.filter(d => d.fixed);
   document.getElementById('dPanel').innerHTML =
     `<header><div class="eyebrow">細節 · #${key}</div><h1>${esc(def.title)}</h1><p class="sub">${esc(def.sub)}</p>
-    <dl class="facts">${def.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)} cm</dd>`).join('')}<dt>門片／抽屜</dt><dd>${m.doors.length}</dd><dt>鉸鏈</dt><dd>${hinges} 個</dd></dl></header>
-    <section><h2>組成（點一下看那一段，門會打開）</h2><ul class="dparts">${m.parts.map(p => `<li><button type="button" data-dpart="${p.key}" aria-pressed="false"><b>${esc(p.name)}<em>${esc(p.dim)}</em></b><span>${esc(p.text)}</span></button></li>`).join('')}</ul></section>
-    <section><h2>規格（「待定」的項目會再跟業主確認）</h2><dl class="dspec">${[...COMMON_SPEC, ...(def.spec || [])].map(([k, v, h]) => `<dt>${esc(k)}</dt><dd>${v ? esc(v) : '<span class="tbd">待定</span>'}${h ? `<small>${esc(h)}</small>` : ''}</dd>`).join('')}</dl></section>
-    <section><h2>五金與做法</h2><ul class="dlist">${def.hardware.map(t => `<li>${esc(t === 'HINGES' ? `西德鉸鏈標準款（開到約 105°～110°，不用加價的廣角款）：門高 100 以下 2 個、160 以下 3 個、更高 4 個，共 ${hinges} 個。用反彈器的門要配反彈器專用的無緩衝鉸鏈（緩衝鉸鏈會把門吸住、彈不開）；有把手的門用緩衝鉸鏈。反彈器圖上都有畫：裝在門開口那一側、鎖在櫃內的橫板上，門背面對應位置貼一片鐵片；門高超過 120 的上下各一顆。` : t)}</li>`).join('')}</ul></section>
+    <dl class="facts">${def.facts.map(([k, v, u = 'cm']) => `<dt>${esc(k)}</dt><dd>${esc(v)} ${u}</dd>`).join('')}${m.doors.length ? `<dt>門片／抽屜</dt><dd>${m.doors.length}</dd><dt>鉸鏈</dt><dd>${hinges} 個</dd>` : ''}</dl></header>
+    <section><h2>${esc(def.partsTitle || '組成（點一下看那一段，門會打開）')}</h2><ul class="dparts">${m.parts.map(p => `<li><button type="button" data-dpart="${p.key}" aria-pressed="false"><b>${esc(p.name)}<em>${esc(p.dim)}</em></b><span>${esc(p.text)}</span></button></li>`).join('')}</ul></section>
+    <section><h2>規格（「待定」的項目會再跟業主確認）</h2><dl class="dspec">${[...(def.common === false ? [] : COMMON_SPEC), ...(def.spec || [])].map(([k, v, h]) => `<dt>${esc(k)}</dt><dd>${v ? esc(v) : '<span class="tbd">待定</span>'}${h ? `<small>${esc(h)}</small>` : ''}</dd>`).join('')}</dl></section>
+    <section><h2>${esc(def.how || '五金與做法')}</h2><ul class="dlist">${def.hardware.map(t => `<li>${esc(t === 'HINGES' ? `西德鉸鏈標準款（開到約 105°～110°，不用加價的廣角款）：門高 100 以下 2 個、160 以下 3 個、更高 4 個，共 ${hinges} 個。用反彈器的門要配反彈器專用的無緩衝鉸鏈（緩衝鉸鏈會把門吸住、彈不開）；有把手的門用緩衝鉸鏈。反彈器圖上都有畫：裝在門開口那一側、鎖在櫃內的橫板上，門背面對應位置貼一片鐵片；門高超過 120 的上下各一顆。` : t)}</li>`).join('')}</ul></section>
     <section><h2>施工要注意</h2><ul class="dlist warn">${[...(fixed.length ? [`鋼琴放進隔間櫃時：${fixed.map(d => d.label).join('、')}固定不開。`] : []), ...def.notes].map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>
-    <section><h2>報價單要記載</h2><ol class="dlist">${QUOTE_NOTES.map(t => `<li>${esc(t)}</li>`).join('')}</ol></section>`;
+    <section><h2>報價單要記載</h2><ol class="dlist">${(def.quote || QUOTE_NOTES).map(t => `<li>${esc(t)}</li>`).join('')}</ol></section>`;
   document.getElementById('detail').hidden = false;
   DV.open = key;
   document.title = `${def.short}・一樓改造`;
-  dView('front', true);
+  dView(DV.view0, true);
 }
 function closeDetail() {
   if (!DV.open) return;
