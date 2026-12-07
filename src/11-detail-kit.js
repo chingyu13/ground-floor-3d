@@ -26,8 +26,40 @@ function dShelf(g, inn, y, fixed, x0 = inn.x0, x1 = inn.x1) {
   const d = inn.zf - inn.zb - (fixed ? 0 : 2),
     z = inn.zb + d / 2;
   dBoard(g, x1 - x0, DT.T, d, D3.paint(), (x0 + x1) / 2, y, z);
-  if (!fixed)
-    for (const x of [x0 + 0.3, x1 - 0.3]) for (const zz of [inn.zb + 4, inn.zb + d - 4]) B(g, 0.6, 0.5, 0.6, metalM(), x, y - 0.5, zz);
+  if (!fixed) dPins(g, x0, x1, y, [inn.zb + 4, inn.zb + d - 4]);
+}
+// column of 5 mm shelf-pin holes on a panel face (dir: +1 faces +x), 3.2 cm apart, n above and below y
+function dHoles(g, x, dir, y, zs, n = 4) {
+  const im = new THREE.InstancedMesh(new THREE.CircleGeometry(0.25, 10), holeM(), zs.length * (2 * n + 1)),
+    q = new THREE.Object3D();
+  let i = 0;
+  q.rotation.y = (dir * Math.PI) / 2;
+  for (const z of zs)
+    for (let k = -n; k <= n; k++) {
+      q.position.set(x + dir * 0.04, y - 0.25 + k * 3.2, z);
+      q.updateMatrix();
+      im.setMatrixAt(i++, q.matrix);
+    }
+  g.add(im);
+}
+// four shelf pins under a loose shelf (underside at y) between faces x0 and x1, with their hole columns
+function dPins(g, x0, x1, y, zs) {
+  for (const [x, dir] of [
+    [x0, 1],
+    [x1, -1],
+  ]) {
+    for (const z of zs) B(g, 0.7, 0.5, 0.6, metalM(), x + dir * 0.35, y - 0.5, z);
+    dHoles(g, x, dir, y, zs);
+  }
+}
+// steel L bracket: one leg up the wall (at z, facing +z), one leg under a board whose underside is at y
+function dLBracket(g, x, y, z, len = 30, drop = 20, w = 4) {
+  const m = metalM(),
+    sc = mat('#4a4d50', { roughness: 0.5 });
+  B(g, w, 0.4, len, m, x, y - 0.4, z + len / 2);
+  B(g, w, drop, 0.4, m, x, y - drop, z + 0.2);
+  for (const dz of [len * 0.25, len * 0.6, len * 0.9]) Cyl(g, 0.45, 0.45, 0.2, sc, x, y - 0.6, z + dz, 10);
+  for (const dy of [drop * 0.3, drop * 0.75]) Cyl(g, 0.45, 0.45, 0.2, sc, x, y - dy, z + 0.5, 10).rotation.x = Math.PI / 2;
 }
 function dPartition(g, inn, x, y0 = inn.y0, y1 = inn.y1) {
   dBoard(g, DT.T, y1 - y0, inn.zf - inn.zb, D3.paint(), x, y0, (inn.zb + inn.zf) / 2);

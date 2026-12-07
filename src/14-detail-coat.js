@@ -100,6 +100,7 @@ function coatDetail() {
       const cx = (x0 + x1) / 2,
         sw = x1 - x0 - 8.4;
       dBoard(g, sw + 8, T, 50, p, cx, sh + 1.2 - T, -1.4); // loose board shelf on pins
+      dPins(g, x0, x1, sh + 1.2 - T, [-20, 17]);
       for (const [y, r] of [
         [0, 0],
         [sh + 1.2, 1],

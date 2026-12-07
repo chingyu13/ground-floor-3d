@@ -21,7 +21,8 @@ function toolWallDetail() {
   dBoard(g, T, up, CD, p, -a + T / 2, 0, zc);
   dBoard(g, T, low, CD, p, xd, 0, zc);
   dBoard(g, W - T, 2.5, CD, p, (-a + T + a) / 2, low, zc);
-  B(g, 1.5, 3, 34, metalM(), a - 0.75, low - 3, zb + BK + 17); // wall bracket under the open north end
+  dLBracket(g, a - 3, low, zb, 45, 25, 5); // wall bracket under the open north end
+  for (const x of [-a + 12, a - 12]) dLBracket(g, x, H + 0.4, zb, 6, 6, 3); // anti-tip brackets on top
   {
     const m = (gx0 + gx1) / 2,
       w = gx1 - gx0,
@@ -67,8 +68,9 @@ function toolWallDetail() {
     g.add(q);
   } // wood cabinet (reused), doors to the living room
   // fixed dummy door and drawer over the wood cabinet's side
-  B(g, a - xd - 2.7, TALL2.drawer - 0.8, DR, p, (xd + a) / 2, 0.5, zf + DR / 2, 0.3);
-  B(g, a - xd - 2.7, low - TALL2.drawer - 0.6, DR, p, (xd + a) / 2, TALL2.drawer + 0.3, zf + DR / 2, 0.3);
+  // one fixed board from the floor to the cross board: it is the leg under the front of this bay; a routed groove imitates the joint
+  dBoard(g, a - xd - 2.7, low, DR, p, (xd + a) / 2, 0, zf + DR / 2);
+  B(g, a - xd - 2.7, 0.3, 0.2, D3.dark(), (xd + a) / 2, TALL2.drawer - 0.15, zf + DR + 0.05);
   B(g, 12, 0.8, 0.8, D3.dark(), (xd + a) / 2, low - 7, zf + DR + 0.4);
   // B, C: upper box 108.5..250
   dBoard(g, T, H - up, CD, p, -a + T / 2, up, zc);
@@ -146,7 +148,10 @@ function toolWallDetail() {
     [r0 + T, rm - T / 2, null],
     [rm + T / 2, r1 - T, 38],
   ]) {
-    if (sh) dBoard(g, x1 - x0 - 0.4, 2.5, R.D - DR - BK - 6, p, (x0 + x1) / 2, sh - 1.3, rzc + BK / 2); // 25 mm board shelf on pins
+    if (sh) {
+      dBoard(g, x1 - x0 - 0.4, 2.5, R.D - DR - BK - 6, p, (x0 + x1) / 2, sh - 1.3, rzc + BK / 2); // 25 mm board shelf on pins
+      dPins(g, x0, x1, sh - 1.3, [zb + BK + 6, rzf - 9]);
+    }
   }
   {
     const xl = r0 + T,
@@ -261,7 +266,7 @@ function toolWallDetail() {
       name: '高櫃下段（施工圖＋實木鞋櫃）',
       dim: '95.8 × 108.5 × 85',
       box: [-a, 0, zb, a, up, zf + DR],
-      text: '左格（門朝玄關，內寬約 43、深 80）全部用系統櫃板材新做。門 45 × 88，上緣跟旁邊重機器下櫃的檯面切齊；門上面一個抽屜（面板 45 × 18，內高約 13、深 50）放小東西。門裡面下層（離地 5～67）放施工圖本：高 60 × 深 42，書背朝門，約 10 本。上層（69～85）放圖捲，躺著放、頭朝門，兩層約 11 卷。下面 3 cm 內縮踢腳加底板。右格：實木鞋櫃（沿用）轉 90°，門朝客廳，從北側推進去（高 105，開口 106），不推到底，跟隔板之間留約 6 cm；這格沒有底板。正面右邊是固定的假門＋假抽屜，跟左邊一樣大，遮住實木櫃側面。',
+      text: '左格（門朝玄關，內寬約 43、深 80）全部用系統櫃板材新做。門 45 × 88，上緣跟旁邊重機器下櫃的檯面切齊；門上面一個抽屜（面板 45 × 18，內高約 13、深 50）放小東西。門裡面下層（離地 5～67）放施工圖本：高 60 × 深 42，書背朝門，約 10 本。上層（69～85）放圖捲，躺著放、頭朝門，兩層約 11 卷。下面 3 cm 內縮踢腳加底板。右格：實木鞋櫃（沿用）轉 90°，門朝客廳，從北側推進去（高 105，開口 106），不推到底，跟隔板之間留約 6 cm；這格沒有底板。正面右邊是一整片固定板（45 × 106，18 mm），從地板頂到上面的橫板，中間銑一道溝、裝一支把手，看起來跟左邊的門＋抽屜一樣；它同時是這一格前面的「腳」，要落地並鎖進橫板和中間立板，不能只是貼上去的薄面板。',
     },
     {
       key: 'B',

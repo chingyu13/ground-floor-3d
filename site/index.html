@@ -3239,8 +3239,13 @@ function d3TallWood(g) {
     [(gx0 + gx1) / 2, gx1 - gx0 - 0.7],
     [(xd + a) / 2, a - xd - 2.7],
   ]) {
-    B(g, w, TALL2.drawer - 0.8, 1.8, p, x, 0.5, f - 0.9, 0.3);
-    B(g, w, low - TALL2.drawer - 0.6, 1.8, p, x, TALL2.drawer + 0.3, f - 0.9, 0.3);
+    if (x > xd) {
+      B(g, w, low, 1.8, p, x, 0, f - 0.9); // fixed board to the floor: the leg under this bay's front
+      B(g, w, 0.3, 0.2, D3.dark(), x, TALL2.drawer - 0.15, f + 0.05);
+    } else {
+      B(g, w, TALL2.drawer - 0.8, 1.8, p, x, 0.5, f - 0.9, 0.3);
+      B(g, w, low - TALL2.drawer - 0.6, 1.8, p, x, TALL2.drawer + 0.3, f - 0.9, 0.3);
+    }
     B(g, 12, 0.8, 0.8, D3.dark(), x, low - 7, f + 0.3);
   }
   B(g, W - 3.6, H - low - 4.3, D - 2, D3.gap(), 0, low + 2.5, -1);
@@ -3601,6 +3606,12 @@ function pegFit(g, board = B) {
       if (!f)
         for (const ex of [1.3, bay + 0.5])
           for (const dz of [-d / 2 + 2.5, d / 2 - 3.5]) Cyl(g, 0.25, 0.25, 0.8, pin, sx * ex, y - 2.6, z + dz, 8);
+      if (!f)
+        for (const [ex, dir] of [
+          [0.9, 1],
+          [0.9 + bay, -1],
+        ])
+          dHoles(g, sx * ex, sx * dir, y - 1.8, [z - d / 2 + 2.5, z + d / 2 - 3.5]);
     } // shelf pins under the loose shelves
   for (const sx of [-1, 1]) board(g, 1.8, fixed[0] - 1.8 - y0, d, p, sx * mid, y0, z);
   board(g, 1.8, fixed[1] - 1.8 - fixed[0], d, p, -mid, fixed[0], z); // short uprights: counter to the first fixed shelf in both bays
@@ -3622,15 +3633,23 @@ function pegTools(g) {
     teal = '#2a9d8f',
     gry = '#8d9296',
     cs = [red, yel, blu, grn, blk, org];
+  const hook = (x, y) => {
+    B(g, 0.5, 2.4, 0.2, st, X(x), y - 1.4, zp + 0.1);
+    B(g, 0.5, 0.5, 2.6, st, X(x), y, zp + 1.3);
+    B(g, 0.5, 1.2, 0.5, st, X(x), y, zp + 2.35);
+  }; // pegboard hook: plate, prong, upturned tip
   const driver = (x, y, c, L) => {
+    for (const s of [-1, 1]) hook(x + s * 0.9, y - 0.5);
     Cyl(g, 1.2, 1, 7.5, c, X(x), y, zp + 1.4, 10);
     Cyl(g, 0.3, 0.3, L, st, X(x), y - L, zp + 1.4, 6);
   }; // y: where handle and shaft meet
   const plier = (x, y, c, L = 11) => {
+    hook(x, y + L - 1.2);
     for (const sx of [-1, 1]) B(g, 1.1, L, 1, c, X(x) + sx * 1.3, y, zp + 0.9, 0.4).rotation.z = -sx * 0.1;
     B(g, 2.4, 6, 1, st, X(x), y + L - 0.5, zp + 0.9, 0.3);
   }; // y: bottom of the handles
   const blade = (x, y, c, w) => {
+    for (const s of [-1, 1]) hook(x + s * 1, y - 0.5);
     Cyl(g, 1.3, 1.1, 9, c, X(x), y, zp + 1.4, 10);
     B(g, w, 10, 0.4, st, X(x), y - 10, zp + 1.2);
   }; // scraper / trowel, hung by the handle
@@ -3640,6 +3659,19 @@ function pegTools(g) {
     B(g, 10.8, 0.3, 7.4, '#d8d2c4', x, 95, zp + 4.7);
   } // on the counter: parts bins (fittings, wire nuts, screws, anchors)
   // above shelf 1, hung
+  for (const [x, y] of [
+    [11, 138],
+    [17, 138],
+    [27, 139],
+    [33, 139],
+    [53, 138.5],
+    [62, 138.5],
+    [143, s1 + 27.5],
+    [162, s1 + 27.5],
+    [37, 173.5],
+    [66, 173.5],
+  ])
+    hook(x, y);
   B(g, 9, 12, 3.4, gry, X(14), 127, zp + 1.9, 0.8);
   for (const [x, r] of [
     [27, 0.08],
@@ -8137,8 +8169,40 @@ function dShelf(g, inn, y, fixed, x0 = inn.x0, x1 = inn.x1) {
   const d = inn.zf - inn.zb - (fixed ? 0 : 2),
     z = inn.zb + d / 2;
   dBoard(g, x1 - x0, DT.T, d, D3.paint(), (x0 + x1) / 2, y, z);
-  if (!fixed)
-    for (const x of [x0 + 0.3, x1 - 0.3]) for (const zz of [inn.zb + 4, inn.zb + d - 4]) B(g, 0.6, 0.5, 0.6, metalM(), x, y - 0.5, zz);
+  if (!fixed) dPins(g, x0, x1, y, [inn.zb + 4, inn.zb + d - 4]);
+}
+// column of 5 mm shelf-pin holes on a panel face (dir: +1 faces +x), 3.2 cm apart, n above and below y
+function dHoles(g, x, dir, y, zs, n = 4) {
+  const im = new THREE.InstancedMesh(new THREE.CircleGeometry(0.25, 10), holeM(), zs.length * (2 * n + 1)),
+    q = new THREE.Object3D();
+  let i = 0;
+  q.rotation.y = (dir * Math.PI) / 2;
+  for (const z of zs)
+    for (let k = -n; k <= n; k++) {
+      q.position.set(x + dir * 0.04, y - 0.25 + k * 3.2, z);
+      q.updateMatrix();
+      im.setMatrixAt(i++, q.matrix);
+    }
+  g.add(im);
+}
+// four shelf pins under a loose shelf (underside at y) between faces x0 and x1, with their hole columns
+function dPins(g, x0, x1, y, zs) {
+  for (const [x, dir] of [
+    [x0, 1],
+    [x1, -1],
+  ]) {
+    for (const z of zs) B(g, 0.7, 0.5, 0.6, metalM(), x + dir * 0.35, y - 0.5, z);
+    dHoles(g, x, dir, y, zs);
+  }
+}
+// steel L bracket: one leg up the wall (at z, facing +z), one leg under a board whose underside is at y
+function dLBracket(g, x, y, z, len = 30, drop = 20, w = 4) {
+  const m = metalM(),
+    sc = mat('#4a4d50', { roughness: 0.5 });
+  B(g, w, 0.4, len, m, x, y - 0.4, z + len / 2);
+  B(g, w, drop, 0.4, m, x, y - drop, z + 0.2);
+  for (const dz of [len * 0.25, len * 0.6, len * 0.9]) Cyl(g, 0.45, 0.45, 0.2, sc, x, y - 0.6, z + dz, 10);
+  for (const dy of [drop * 0.3, drop * 0.75]) Cyl(g, 0.45, 0.45, 0.2, sc, x, y - dy, z + 0.5, 10).rotation.x = Math.PI / 2;
 }
 function dPartition(g, inn, x, y0 = inn.y0, y1 = inn.y1) {
   dBoard(g, DT.T, y1 - y0, inn.zf - inn.zb, D3.paint(), x, y0, (inn.zb + inn.zf) / 2);
@@ -8386,7 +8450,8 @@ function toolWallDetail() {
   dBoard(g, T, up, CD, p, -a + T / 2, 0, zc);
   dBoard(g, T, low, CD, p, xd, 0, zc);
   dBoard(g, W - T, 2.5, CD, p, (-a + T + a) / 2, low, zc);
-  B(g, 1.5, 3, 34, metalM(), a - 0.75, low - 3, zb + BK + 17); // wall bracket under the open north end
+  dLBracket(g, a - 3, low, zb, 45, 25, 5); // wall bracket under the open north end
+  for (const x of [-a + 12, a - 12]) dLBracket(g, x, H + 0.4, zb, 6, 6, 3); // anti-tip brackets on top
   {
     const m = (gx0 + gx1) / 2,
       w = gx1 - gx0,
@@ -8432,8 +8497,9 @@ function toolWallDetail() {
     g.add(q);
   } // wood cabinet (reused), doors to the living room
   // fixed dummy door and drawer over the wood cabinet's side
-  B(g, a - xd - 2.7, TALL2.drawer - 0.8, DR, p, (xd + a) / 2, 0.5, zf + DR / 2, 0.3);
-  B(g, a - xd - 2.7, low - TALL2.drawer - 0.6, DR, p, (xd + a) / 2, TALL2.drawer + 0.3, zf + DR / 2, 0.3);
+  // one fixed board from the floor to the cross board: it is the leg under the front of this bay; a routed groove imitates the joint
+  dBoard(g, a - xd - 2.7, low, DR, p, (xd + a) / 2, 0, zf + DR / 2);
+  B(g, a - xd - 2.7, 0.3, 0.2, D3.dark(), (xd + a) / 2, TALL2.drawer - 0.15, zf + DR + 0.05);
   B(g, 12, 0.8, 0.8, D3.dark(), (xd + a) / 2, low - 7, zf + DR + 0.4);
   // B, C: upper box 108.5..250
   dBoard(g, T, H - up, CD, p, -a + T / 2, up, zc);
@@ -8511,7 +8577,10 @@ function toolWallDetail() {
     [r0 + T, rm - T / 2, null],
     [rm + T / 2, r1 - T, 38],
   ]) {
-    if (sh) dBoard(g, x1 - x0 - 0.4, 2.5, R.D - DR - BK - 6, p, (x0 + x1) / 2, sh - 1.3, rzc + BK / 2); // 25 mm board shelf on pins
+    if (sh) {
+      dBoard(g, x1 - x0 - 0.4, 2.5, R.D - DR - BK - 6, p, (x0 + x1) / 2, sh - 1.3, rzc + BK / 2); // 25 mm board shelf on pins
+      dPins(g, x0, x1, sh - 1.3, [zb + BK + 6, rzf - 9]);
+    }
   }
   {
     const xl = r0 + T,
@@ -8626,7 +8695,7 @@ function toolWallDetail() {
       name: '高櫃下段（施工圖＋實木鞋櫃）',
       dim: '95.8 × 108.5 × 85',
       box: [-a, 0, zb, a, up, zf + DR],
-      text: '左格（門朝玄關，內寬約 43、深 80）全部用系統櫃板材新做。門 45 × 88，上緣跟旁邊重機器下櫃的檯面切齊；門上面一個抽屜（面板 45 × 18，內高約 13、深 50）放小東西。門裡面下層（離地 5～67）放施工圖本：高 60 × 深 42，書背朝門，約 10 本。上層（69～85）放圖捲，躺著放、頭朝門，兩層約 11 卷。下面 3 cm 內縮踢腳加底板。右格：實木鞋櫃（沿用）轉 90°，門朝客廳，從北側推進去（高 105，開口 106），不推到底，跟隔板之間留約 6 cm；這格沒有底板。正面右邊是固定的假門＋假抽屜，跟左邊一樣大，遮住實木櫃側面。',
+      text: '左格（門朝玄關，內寬約 43、深 80）全部用系統櫃板材新做。門 45 × 88，上緣跟旁邊重機器下櫃的檯面切齊；門上面一個抽屜（面板 45 × 18，內高約 13、深 50）放小東西。門裡面下層（離地 5～67）放施工圖本：高 60 × 深 42，書背朝門，約 10 本。上層（69～85）放圖捲，躺著放、頭朝門，兩層約 11 卷。下面 3 cm 內縮踢腳加底板。右格：實木鞋櫃（沿用）轉 90°，門朝客廳，從北側推進去（高 105，開口 106），不推到底，跟隔板之間留約 6 cm；這格沒有底板。正面右邊是一整片固定板（45 × 106，18 mm），從地板頂到上面的橫板，中間銑一道溝、裝一支把手，看起來跟左邊的門＋抽屜一樣；它同時是這一格前面的「腳」，要落地並鎖進橫板和中間立板，不能只是貼上去的薄面板。',
     },
     {
       key: 'B',
@@ -8781,6 +8850,7 @@ function coatDetail() {
       const cx = (x0 + x1) / 2,
         sw = x1 - x0 - 8.4;
       dBoard(g, sw + 8, T, 50, p, cx, sh + 1.2 - T, -1.4); // loose board shelf on pins
+      dPins(g, x0, x1, sh + 1.2 - T, [-20, 17]);
       for (const [y, r] of [
         [0, 0],
         [sh + 1.2, 1],
@@ -9405,6 +9475,9 @@ const DETAILS = {
       'HINGES',
       '高櫃下段左格：85 深的櫃子放 42 深的圖本，後面會空出約 38 cm，要先拿開圖本才拿得到，只適合放很少用的東西。想把深度用滿，可以把下層改成一個重型全拉式拉籃（滑軌 80 cm、承重 60 公斤以上），圖本封面朝門一本一本往後排，約可放 18 本；要加錢，請屋主決定。',
       '系統櫃廠商不提供的東西：舊實木鞋櫃（業主既有）、工具牆門上的鐵網、照片和玩偶、柚木層板上的擺設、櫃子裡放的工具。細節頁取消「放的東西」後剩下的才是廠商要做的。',
+      '放實木鞋櫃那一格朝客廳的一面沒有側板（櫃子要從那邊推進去、門朝客廳開），上面橫板和上櫃的重量靠四個地方：中間立板、正面那片落地的固定板、後面牆上的 L 型鐵件（鐵件 5 寬，貼牆 25、托板 45，膨脹螺絲鎖實牆）、上櫃背板和頂上兩個防傾 L 鐵片鎖牆。圖上有畫出鐵件和螺絲位置。這是設計上的判斷，沒有做結構計算，請廠商確認。',
+      '活動層板的位置都畫了層板粒和一排孔（5 mm 孔、間距 3.2 cm，圖上只畫層板上下各 4 個）；實際請廠商整排鑽，之後才能調高度。',
+      '洞洞板上掛的工具都畫了掛鉤，掛鉤是買洞洞板時配的現成品，不是廠商做的。',
       '高櫃抽屜用三節式滑軌，深 50（櫃深 85，抽屜後面空著）。面板上一支小把手，右邊假抽屜裝一樣的把手。',
       '高櫃和重機器下櫃的活動層板都用層板粒，3.2 cm 一段可調。重機器下櫃的層板用 25 mm 厚板。',
       '工具牆的門：一組對開 2 片，各 88 × 162，門板 18 mm 正面貼柚木直條（每片 22 條，約 3 寬 × 1.2 厚）。門片 88 寬比一般系統櫃門（60 以內）寬很多、連格柵約 20 公斤：每片至少 5 個鉸鏈，請廠商確認不會下垂，不行就改 4 片。門打開會伸出檯面外約 65 cm；檯面靠門那 23 cm 要留空，門才開得了。門上掛的東西（已定案）：右邊那片（靠高櫃）掛一片 62 × 94 的黑色鐵網夾照片，幾乎不凸出；左邊那片（靠大門）鎖 2 個黑色鐵網層架（長 56／44 × 深 10，凸出門面約 11 cm）放玩偶。每件都鎖在單一片門內，不跨門縫。',

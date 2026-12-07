@@ -105,8 +105,13 @@ function d3TallWood(g) {
     [(gx0 + gx1) / 2, gx1 - gx0 - 0.7],
     [(xd + a) / 2, a - xd - 2.7],
   ]) {
-    B(g, w, TALL2.drawer - 0.8, 1.8, p, x, 0.5, f - 0.9, 0.3);
-    B(g, w, low - TALL2.drawer - 0.6, 1.8, p, x, TALL2.drawer + 0.3, f - 0.9, 0.3);
+    if (x > xd) {
+      B(g, w, low, 1.8, p, x, 0, f - 0.9); // fixed board to the floor: the leg under this bay's front
+      B(g, w, 0.3, 0.2, D3.dark(), x, TALL2.drawer - 0.15, f + 0.05);
+    } else {
+      B(g, w, TALL2.drawer - 0.8, 1.8, p, x, 0.5, f - 0.9, 0.3);
+      B(g, w, low - TALL2.drawer - 0.6, 1.8, p, x, TALL2.drawer + 0.3, f - 0.9, 0.3);
+    }
     B(g, 12, 0.8, 0.8, D3.dark(), x, low - 7, f + 0.3);
   }
   B(g, W - 3.6, H - low - 4.3, D - 2, D3.gap(), 0, low + 2.5, -1);
@@ -467,6 +472,12 @@ function pegFit(g, board = B) {
       if (!f)
         for (const ex of [1.3, bay + 0.5])
           for (const dz of [-d / 2 + 2.5, d / 2 - 3.5]) Cyl(g, 0.25, 0.25, 0.8, pin, sx * ex, y - 2.6, z + dz, 8);
+      if (!f)
+        for (const [ex, dir] of [
+          [0.9, 1],
+          [0.9 + bay, -1],
+        ])
+          dHoles(g, sx * ex, sx * dir, y - 1.8, [z - d / 2 + 2.5, z + d / 2 - 3.5]);
     } // shelf pins under the loose shelves
   for (const sx of [-1, 1]) board(g, 1.8, fixed[0] - 1.8 - y0, d, p, sx * mid, y0, z);
   board(g, 1.8, fixed[1] - 1.8 - fixed[0], d, p, -mid, fixed[0], z); // short uprights: counter to the first fixed shelf in both bays
@@ -488,15 +499,23 @@ function pegTools(g) {
     teal = '#2a9d8f',
     gry = '#8d9296',
     cs = [red, yel, blu, grn, blk, org];
+  const hook = (x, y) => {
+    B(g, 0.5, 2.4, 0.2, st, X(x), y - 1.4, zp + 0.1);
+    B(g, 0.5, 0.5, 2.6, st, X(x), y, zp + 1.3);
+    B(g, 0.5, 1.2, 0.5, st, X(x), y, zp + 2.35);
+  }; // pegboard hook: plate, prong, upturned tip
   const driver = (x, y, c, L) => {
+    for (const s of [-1, 1]) hook(x + s * 0.9, y - 0.5);
     Cyl(g, 1.2, 1, 7.5, c, X(x), y, zp + 1.4, 10);
     Cyl(g, 0.3, 0.3, L, st, X(x), y - L, zp + 1.4, 6);
   }; // y: where handle and shaft meet
   const plier = (x, y, c, L = 11) => {
+    hook(x, y + L - 1.2);
     for (const sx of [-1, 1]) B(g, 1.1, L, 1, c, X(x) + sx * 1.3, y, zp + 0.9, 0.4).rotation.z = -sx * 0.1;
     B(g, 2.4, 6, 1, st, X(x), y + L - 0.5, zp + 0.9, 0.3);
   }; // y: bottom of the handles
   const blade = (x, y, c, w) => {
+    for (const s of [-1, 1]) hook(x + s * 1, y - 0.5);
     Cyl(g, 1.3, 1.1, 9, c, X(x), y, zp + 1.4, 10);
     B(g, w, 10, 0.4, st, X(x), y - 10, zp + 1.2);
   }; // scraper / trowel, hung by the handle
@@ -506,6 +525,19 @@ function pegTools(g) {
     B(g, 10.8, 0.3, 7.4, '#d8d2c4', x, 95, zp + 4.7);
   } // on the counter: parts bins (fittings, wire nuts, screws, anchors)
   // above shelf 1, hung
+  for (const [x, y] of [
+    [11, 138],
+    [17, 138],
+    [27, 139],
+    [33, 139],
+    [53, 138.5],
+    [62, 138.5],
+    [143, s1 + 27.5],
+    [162, s1 + 27.5],
+    [37, 173.5],
+    [66, 173.5],
+  ])
+    hook(x, y);
   B(g, 9, 12, 3.4, gry, X(14), 127, zp + 1.9, 0.8);
   for (const [x, r] of [
     [27, 0.08],
