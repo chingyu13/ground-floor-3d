@@ -1093,6 +1093,14 @@ function buildVersion(v) {
         b => d3Divider(b, [3, 2, 1]),
       ],
       [
+        '系統櫃・隔間（4-3-2，西段ㄇ字塞鋼琴到西牆）',
+        `${DIV.L} × 35 cm（同其他隔間櫃）・開口從西牆到 x −34，寬 160 × 高 133・上面三排格子 3-2-1，各約 28・鋼琴往客廳凸出約 34、西端伸進電視高櫃`,
+        DIV.L / 2 - 196,
+        -49,
+        0,
+        b => d3Divider(b, [4, 3, 2], { x: [-DIV.L / 2 + 1.8, 27.25], deep: 35, piano: 131 }),
+      ],
+      [
         '系統櫃・隔間（4-3-2，下方ㄇ字塞鋼琴）',
         '284 × 35 cm（同其他隔間櫃）・開口寬 161 × 高 133・上面三格各約 26・鋼琴往客廳凸出約 36',
         -54,
@@ -1117,12 +1125,12 @@ function buildVersion(v) {
         b => d3TvWall(b, 'mid'),
       ],
       [
-        '系統櫃・電視牆（高櫃下段挖空放鋼琴）',
-        '高 253・高櫃 82.5 寬：靠隔間櫃那邊下段挖空 67.7 寬 × 154 高 × 整個深度，鋼琴西端推進去；上面兩扇門 156～222＋頂箱；南邊剩 11 cm 做固定面板・展示格 38・懸空矮櫃 228',
+        '系統櫃・電視牆（高櫃北排下段挖空放鋼琴）',
+        '高 253・高櫃 82.5 寬：靠隔間櫃那一排門的下段挖空，淨寬 39.4 × 高 135 × 整個深度，接著隔間櫃的ㄇ字開口，鋼琴西端伸進來；這排上面一扇門 137～222＋頂箱；南邊那排門照常・展示格 38・懸空矮櫃 228',
         -178,
         168,
         W90,
-        b => d3TvWall(b, 'mid', { w: 71.3, h: 156 }),
+        b => d3TvWall(b, 'mid', { w: 41.25, h: 137, open: true }),
       ],
       [
         '系統櫃・工具高櫃（下層施工圖＋實木櫃，上四門）',
@@ -1328,9 +1336,9 @@ function buildVersion(v) {
     pm(
       at(
         '鋼琴（靠隔間櫃客廳那面）',
-        '155 × 66 × 131 cm（實測）・背靠隔間櫃、琴鍵朝客廳・西端推進電視高櫃下段的開口，離西牆約 1',
-        -116,
-        4.5,
+        '155 × 66 × 131 cm（實測）・背面一半塞進隔間櫃西段的ㄇ字開口、西端伸進電視高櫃下段，琴鍵朝客廳',
+        -114.5,
+        -30,
         0,
         d3PianoPlain,
       ),
@@ -1379,7 +1387,7 @@ function buildVersion(v) {
     );
     {
       const o = g.children.find(c => c.userData.name === '黑色皮沙發（沿用・三人座）');
-      o.userData.pianoDz = { east: 28 };
+      o.userData.pianoDz = { east: 28, north: 28 };
     } // clears the piano's south end
     // a white fabric L instead
     sm(at('灰褐色 L 型沙發（布面）', '長邊 312 × 短邊 173 × 深 92 × 高 85 cm・坐 5 人', 191.5, 385.8, 0, d3LSofa), [
@@ -1387,7 +1395,11 @@ function buildVersion(v) {
     ]).userData.sofa = 'lshape';
     {
       const o = g.children.find(c => c.userData.name === '升降茶几' && !c.userData.startHidden);
-      if (o) Object.assign(o.userData, { pianoDz: { black: -12, 'east+black': 22, 'east+fabric': 12 }, pianoDx: { black: -10 } });
+      if (o)
+        Object.assign(o.userData, {
+          pianoDz: { black: -12, 'east+black': 22, 'east+fabric': 12, 'north+black': 22, 'north+fabric': 12 },
+          pianoDx: { black: -10 },
+        });
       const q = g.children.find(c => c.userData.name === '植物（大盆栽）' && !c.userData.startHidden);
       if (q) pm(q, not('east', 'north')).userData.pianoDz = { black: -10, lshape: -10 };
     } // the big plant steps back off the sofa's north arm
@@ -1447,7 +1459,7 @@ function buildVersion(v) {
       if (o)
         Object.assign(o.userData, {
           pianoDx: { study: -177, north: 136 },
-          pianoDz: { study: -4, north: 317 },
+          pianoDz: { study: -4, north: 342, 'north+lshape': -4 },
           pianoRy: { study: Math.PI / 2, north: -Math.PI / 2 },
         });
     } // D: in the north-west corner, trays facing east; F: on the living room's east wall between the windows, north of the sofa
@@ -1459,13 +1471,22 @@ function buildVersion(v) {
       if (/^系統櫃・電視牆（/.test(c.userData.name || '')) pm(c, /挖空/.test(c.userData.name) ? ['front'] : not('front'));
     for (const c of g.children) {
       if (/^系統櫃・隔間（/.test(c.userData.name || ''))
-        pm(c, /塞鋼琴/.test(c.userData.name) ? ['divider'] : /東端縮短/.test(c.userData.name) ? ['east'] : not('divider', 'east'));
+        pm(
+          c,
+          /塞鋼琴到西牆/.test(c.userData.name)
+            ? ['front']
+            : /塞鋼琴/.test(c.userData.name)
+              ? ['divider']
+              : /東端縮短/.test(c.userData.name)
+                ? ['east']
+                : not('divider', 'east', 'front'),
+        );
     } // the step choice applies when the piano is not in the divider
     sm(
       g.children.find(c => c.userData.name === '布沙發' && !c.userData.startHidden),
       ['fabric'],
     ).userData.sofa = 'fabric';
-    g.children.find(c => c.userData.sofa === 'fabric').userData.pianoDz = { east: 12 }; // clears the east piano
+    g.children.find(c => c.userData.sofa === 'fabric').userData.pianoDz = { east: 12, north: 12 }; // clears the east piano (C) or the copier (F)
     for (const [n, modes, sofas] of [
       ['單椅', not('screen'), ['fabric']],
       ['立燈', not('screen'), ['fabric', 'black']],

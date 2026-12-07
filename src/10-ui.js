@@ -539,7 +539,7 @@ function syncScreens() {
   syncPiano();
   const st = stepNow();
   document.getElementById('stepSec').hidden = !world.group.children.some(o => o.userData.step);
-  const inDiv = pianoNow() === 'divider';
+  const inDiv = ['divider', 'front'].includes(pianoNow());
   if (st) world.step = st;
   for (const b of document.querySelectorAll('[data-step]')) {
     b.setAttribute('aria-pressed', !inDiv && b.dataset.step === st);
@@ -585,7 +585,7 @@ document.getElementById('planSec').addEventListener('click', e => {
     if (kp) ss = SOFAS.find(q => sofaOk(pp, q));
     else pp = 'no';
   } // a piano place and a sofa that collide: the other choice gives way
-  if (d && !k && !oc && pianoNow() === 'divider') return;
+  if (d && !k && !oc && ['divider', 'front'].includes(pianoNow())) return;
   const flip = (tag, key) =>
     world.group.children
       .filter(o => o.userData[tag])
@@ -720,7 +720,7 @@ function renderRooms() {
     .join('');
 }
 
-const seatZ = () => SEAT[current][1] + (current === 3 && world.pianoAt === 'divider' ? -10 : 0); // desks move back when the piano is in the divider
+const seatZ = () => SEAT[current][1];
 const SEAT = [
   [-117, -145],
   [-113, -125],

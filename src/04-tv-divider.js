@@ -119,19 +119,22 @@ function d3TvWall(g, k = 'orig', notch) {
   if (notch) {
     const s = b - notch.w,
       h = notch.h,
-      m = (t0 + s) / 2; // the piano's west end goes into the tall cupboard's lower north part
+      m = (t0 + s) / 2,
+      n = (s + b) / 2; // the north door column stops at h: the piano's west end goes in under it
     B(g, s - t0, 8, D - 6, D3.dark(), m, 0, -3);
-    B(g, s - t0, h - 8, D - 2, D3.gap(), m, 8, -1);
-    d3Doors(g, t0, s, 8, h, f, 1); // a fixed panel, too narrow for a door
-    B(g, b - t0, H - h, D - 2, D3.gap(), (t0 + b) / 2, h, -1);
-    d3Doors(g, t0, b, h, TVL.top, f, 2);
-    d3Doors(g, t0, b, TVL.top, H, f, 2);
-    B(g, b - s, 1.8, D, D3.paint(), (s + b) / 2, h - 1.8, 0);
-    for (const [x, y0] of [
-      [s + 0.9, 0],
-      [b - 0.9, 0],
+    B(g, s - t0, H - 8, D - 2, D3.gap(), m, 8, -1);
+    for (const [y0, y1] of [
+      [8, TVL.low],
+      [TVL.low, TVL.top],
+      [TVL.top, H],
     ])
-      B(g, 1.8, h - 1.8, D, D3.paint(), x, y0, 0); // the opening's two legs stand on the floor
+      d3Doors(g, t0, s, y0, y1, f, 1);
+    B(g, b - s, H - h, D - 2, D3.gap(), n, h, -1);
+    d3Doors(g, s, b, h, TVL.top, f, 1);
+    d3Doors(g, s, b, TVL.top, H, f, 1);
+    B(g, b - s, 1.8, D, D3.paint(), n, h - 1.8, 0);
+    B(g, 1.8, h - 1.8, D, D3.paint(), s + 0.9, 0, 0); // the leg between the opening and the south column
+    if (!notch.open) B(g, 1.8, h - 1.8, D, D3.paint(), b - 0.9, 0, 0);
     B(g, b - t0, 1.2, D, D3.paint(), (t0 + b) / 2, H - 0.9, 0);
     B(g, 1.2, H - 8, D, D3.paint(), t0 - 0.1, 8, 0);
     B(g, 1.2, H - h, D, D3.paint(), b + 0.1, h, 0);
@@ -237,6 +240,7 @@ function d3Divider(g, steps = [3, 2, 1], O) {
           [open[1] + 1.8, L / 2],
         ]
       : [[a, L / 2]],
+    corner = open && open[0] < c, // the opening runs through the corner bay behind the TV cupboard
     inOpen = x => open && x > open[0] && x < open[1],
     bridge = open ? O.piano + 2 : 0; // the legs stand beside the base, not inside it
   const yb = bridge + 4,
@@ -244,6 +248,7 @@ function d3Divider(g, steps = [3, 2, 1], O) {
     T = open ? (k, n) => (inOpen(c + t + k * cw + cw - t) ? yb : C) + n * (inOpen(c + t + k * cw + cw - t) ? p2 : S) : (k, n) => top(n);
   const rowsOf = k => (O && inOpen(c + t + k * cw + cw - t) ? 3 - k : steps[k]);
   for (const [s0, s1] of segs) {
+    if (s1 - s0 < 1) continue;
     const m = (s0 + s1) / 2,
       len = s1 - s0;
     B(g, len - (s1 === L / 2 ? 6 : 3), 8, D - 6, D3.dark(), m - (s1 === L / 2 ? 0 : 1.5), 0, 0);
@@ -271,10 +276,13 @@ function d3Divider(g, steps = [3, 2, 1], O) {
     for (let k = 0; k < n; k++) TB(g, bw - 1.1, bridge - 12, 1.6, oak, open[0] + bw * (k + 0.5), 6, f - dd + 0.8); // its own ribbed back, air gaps top and bottom
   }
   {
-    const ct = top(steps[0]) - t; // corner behind the TV-wall tall cupboard
-    TB(g, t, ct - C, D, oak, a + t / 2, C, 0);
-    B(g, c - a - t, ct - C, 1.6, D3.paint(), (a + t + c) / 2, C, f - 0.8);
-    for (let r = 1; r < steps[0]; r++) TB(g, c - a - t, t, D - 1.6, oak, (a + t + c) / 2, C + r * S - t, -0.8);
+    const ct = top(steps[0]) - t, // corner behind the TV-wall tall cupboard
+      y0 = corner ? yb : C,
+      n = corner ? 3 : steps[0],
+      ph = corner ? p2 : S;
+    TB(g, t, ct - y0, D, oak, a + t / 2, y0, 0);
+    B(g, c - a - t, ct - y0, 1.6, D3.paint(), (a + t + c) / 2, y0, f - 0.8);
+    for (let r = 1; r < n; r++) TB(g, c - a - t, t, D - 1.6, oak, (a + t + c) / 2, y0 + r * ph - t, -0.8);
   }
   // open shelves go down like stairs
   const rr = rng(5),
@@ -313,7 +321,7 @@ function d3Divider(g, steps = [3, 2, 1], O) {
     [box, books(7), jar, books(6)],
     [pile, books(5)],
   ];
-  [box, books(6), jar, pile].slice(0, steps[0]).forEach((fn, r) => fn(a + t + 0.5, C + r * S)); // the corner cells
+  [box, books(6), jar, pile].slice(0, corner ? 3 : steps[0]).forEach((fn, r) => fn(a + t + 0.5, corner ? yb + r * p2 : C + r * S)); // the corner cells
   const yc = open ? yb : C;
   TB(g, 36 + cw + t, t, D, oak, a + (36 + cw + t) / 2, top(steps[0]) - t, 0);
   TB(g, t, top(steps[0]) - yc - t, D, oak, c + t / 2, yc, 0); // over the piano the first post starts on the bridge
