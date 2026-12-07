@@ -7178,6 +7178,7 @@ function buildVersion(v) {
       const { W, pal } = TB_CABS[id],
         o = at(`辦公櫃 ${parseInt(id)}（${TB_PAL[pal].label}）`, `${W} × 40 × 200 cm`, -196 + W / 2, -320.5, 0, b => tbCabinet(b, id));
       o.userData.office = id;
+      if (W === 160) o.userData.pianoDx = { study: 89 }; // D: east of the copier, up to where the archway wall begins
       if (id !== '6') {
         o.userData.startHidden = true;
         o.userData.hideGroup = OFFICE_GROUP;
@@ -7357,8 +7358,8 @@ function buildVersion(v) {
     ).userData.pianoDx = { study: 68, back: 34 };
     {
       const o = g.children.find(c => c.userData.name === '多功能影印機');
-      if (o) Object.assign(o.userData, { pianoDx: { study: -177 }, pianoDz: { study: 35 }, pianoRy: { study: Math.PI / 2 } });
-    } // D: against the west wall north of the piano, trays facing east
+      if (o) Object.assign(o.userData, { pianoDx: { study: -177 }, pianoDz: { study: -4 }, pianoRy: { study: Math.PI / 2 } });
+    } // D: in the north-west corner, trays facing east
     {
       const o = g.children.find(c => c.userData.name === '心經書法');
       if (o) pm(o, ['study', 'back']).userData.pianoDz = { study: 36.5, back: -43.5 };
