@@ -1,0 +1,1465 @@
+// ---------- build one version ----------
+const DEF3 = { step: '4-3-2', office: '10b', piano: 'lsofa' };
+const STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' },
+  PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
+  OFFICE_GROUP = { id: 'office', name: '辦公櫃的其他款式' };
+const choiceGroup = o => (o.userData.step ? STEP_GROUP : o.userData.pm ? PIANO_GROUP : OFFICE_GROUP);
+// Option 3's wood floor toward the garage
+function floorEdge3(r, mode) {
+  // mode: 'rounded' (default), 'straight', 'curve'
+  const X = 42,
+    Z1 = 642,
+    Z0 = 448,
+    R = 40,
+    out = [],
+    P2 = (x, z) => out.push(new THREE.Vector2(r[4] - 202 + x, r[5] - 377.5 + z));
+  const line = (x0, z0, x1, z1) => {
+    const n = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / 4));
+    for (let i = 0; i < n; i++) P2(x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * i) / n);
+  };
+  const arc = (cx, cz, a0, a1) => {
+    for (let i = 0; i < 24; i++) {
+      const a = a0 + ((a1 - a0) * i) / 24;
+      P2(cx + Math.cos(a) * R, cz + Math.sin(a) * R);
+    }
+  };
+  if (mode === 'straight') {
+    line(201, Z0, -201, Z0);
+    P2(-201, Z0);
+    return out;
+  }
+  if (mode === 'curve') {
+    // one soft S: flat at the bench's end on the east
+    const XC = -105,
+      k = (201 - XC) * 0.575,
+      c = new THREE.CubicBezierCurve(
+        new THREE.Vector2(201, Z1),
+        new THREE.Vector2(201 - k, Z1),
+        new THREE.Vector2(XC + k, Z0),
+        new THREE.Vector2(XC, Z0),
+      );
+    for (const v of c.getPoints(96)) P2(v.x, v.y);
+    line(XC, Z0, -201, Z0);
+    P2(-201, Z0);
+    return out;
+  }
+  line(201, Z1, X + R, Z1);
+  arc(X + R, Z1 - R, Math.PI / 2, Math.PI);
+  line(X, Z1 - R, X, Z0 + R);
+  arc(X - R, Z0 + R, 0, -Math.PI / 2);
+  line(X - R, Z0, -201, Z0);
+  P2(-201, Z0);
+  return out;
+}
+function buildVersion(v) {
+  const opt3 = v === 3;
+  if (opt3) v = 1; // option 3 = the same shell with its own interior
+  const g = new THREE.Group();
+  const straightPts = new Map(),
+    edges = new Map(); // curved edge of each wood floor
+  const rooms = data.rooms.map(r => {
+    let pts = r[6].map(w => [r[4] + w[1], r[5] + w[2]]);
+    if (r[2] === 'wood_15_2' && r[6].length === 15) {
+      // new wood floor: its edge toward the garage is one smooth curve, NW to SE
+      const curve = new THREE.SplineCurve(
+        [
+          [-1, 304],
+          [-90, 236],
+          [-150, 168],
+          [-230, 116],
+          [-320, 82],
+          [-403, 68],
+        ].map(([x, y]) => new THREE.Vector2(r[4] + x, r[5] + y)),
+      );
+      const edge = opt3 ? floorEdge3(r) : curve.getPoints(32);
+      edges.set(r, edge);
+      if (opt3)
+        straightPts.set(
+          r,
+          Object.fromEntries(
+            ['straight', 'curve'].map(k => [k, [...pts.slice(0, 3), ...floorEdge3(r, k).map(v => [v.x, v.y]), ...pts.slice(12)]]),
+          ),
+        );
+      pts = [...pts.slice(0, 3), [r[4] - 1, r[5] + 148], ...edge.map(v => [v.x, v.y]), ...pts.slice(12)];
+    }
+    const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+    const walls = r[6].map(w => ({
+      t: w[0],
+      a: [r[4] + w[1], r[5] + w[2]],
+      b: [r[4] + w[3], r[5] + w[4]],
+      hidden: w[5],
+      h: r[2] === 'stone_1056' ? 330 : r[1],
+    })); // photos: the garage ceiling is higher than the living room's
+    if (r[2] === 'stone_1056')
+      for (const w of walls) for (const q of [w.a, w.b]) if (q[0] === r[4] - 403 && q[1] === r[5] + 64) q[1] = r[5];
+    // In the ideal options the living room's long side wall
+    if (r[2] === 'wood_15_2')
+      for (const [i, w] of r[6].entries())
+        if (w[5] && w[1] === -403 && w[3] === -403) {
+          const wall = walls[i];
+          wall.hidden = 0;
+          if (w[2] > w[4]) wall.a = [r[4] - 403, r[5]];
+          else wall.b = [r[4] - 403, r[5]];
+        }
+    // living-room outline around the bathroom
+    if (/wood_15_2|stone_1105/.test(r[2])) for (const [i, w] of r[6].entries()) if (w[1] === -146 && w[3] === -146) walls[i].hidden = 1;
+    let floorPts = pts;
+    if (r[2] === 'tile_1142') {
+      // photos: the door wall runs straight up to the stair
+      walls[2].hidden = 1;
+      walls[3].a = [r[4] + 256, r[5] + 280 + 117];
+      walls[3].b = [r[4] + 256, r[5] + 510];
+      walls[3].h = 330;
+      floorPts = [
+        [0, 280],
+        [256, 280],
+        [256, 510],
+        [0, 510],
+      ].map(([x, y]) => [r[4] + x, r[5] + y]);
+    }
+    return { h: r[1], floor: r[2], pts, floorPts, cx, walls, edge: edges.get(r), straight: straightPts.get(r) };
+  });
+  const verOf = x => [3062, 4667, 5770].reduce((best, c, i, arr) => (Math.abs(x - c) < Math.abs(x - arr[best]) ? i : best), 0);
+  const mine = rooms.filter(r => verOf(r.cx) === v);
+  const xs = mine.flatMap(r => r.pts.map(p => p[0])),
+    ys = mine.flatMap(r => r.pts.map(p => p[1]));
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2,
+    cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const items = data.items
+    .filter(i => i[0] === v)
+    .map(i => ({
+      c: i[1],
+      cat: data.cats[i[2]].split('|'),
+      x: i[3],
+      y: i[4],
+      z: i[5],
+      w: i[6],
+      d: i[7],
+      h: i[8],
+      a: i[9],
+      fx: i[10],
+      cols: i.slice(11),
+    }));
+  // option 1, straight
+  if (v === 1) {
+    const X = 4832,
+      Y = 4749,
+      SPOT = {
+        // original x,y -> new [x, y, z]
+        '4790,4747': [X - 14, Y, 71],
+        '4816,4745': [X + 13, Y, 71],
+        '4777,4749': [X - 13, Y + 8, 126],
+        '4816,4739': [X + 12, Y - 1, 126],
+        '4790,4750': [X + 11, Y - 4, 180],
+        '4833,4747': [X - 11, Y + 5, 180],
+        '4814,4725': [X, Y - 2, 235],
+      };
+    for (const it of items) {
+      if (it.c !== 0 || it.x <= 4740 || it.x >= 4865 || it.y <= 4720 || it.y >= 4762 || it.cat[1] === 'Partitions') continue;
+      const to = SPOT[`${it.x},${it.y}`];
+      if (it.cat[1] === 'Wall-mounted') {
+        if (it.h > 100) it.skip = true;
+        else Object.assign(it, { x: X, y: Y, w: 60, label: '層板（I 櫃側面）' });
+      } else if (it.cat[1] === 'Lighting') Object.assign(it, { x: X, y: Y, z: 224, d: 54 });
+      else if (to) Object.assign(it, { x: to[0], y: to[1], z: to[2] });
+      else Object.assign(it, { x: X, y: Y, startHidden: true, label: '植物（層板變窄放不下）' });
+    }
+  }
+
+  // Floors
+  mine.forEach((r, k) => {
+    const shape = new THREE.Shape(r.floorPts.map(p => new THREE.Vector2(p[0] - cx, -(p[1] - cy))));
+    const geo = new THREE.ShapeGeometry(shape);
+    const t = floorTex(r.floor);
+    const m = new THREE.Mesh(geo, t ? new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 }) : mat('#ddd'));
+    m.rotation.x = -Math.PI / 2;
+    // bathroom sits on top of the living room outline
+    m.position.y = r.floor === 'tile_1142' ? 0.6 : r.floor === 'stone_1056' ? 0.12 : 0.2 + k * 0.05;
+    m.receiveShadow = true;
+    if (r.floor === 'wood_15_2') m.userData.woodFloor = true;
+    g.add(m);
+    if (r.straight) {
+      // all three outlines are there, one shows (setFloor)
+      m.userData.floorLine = 'rounded';
+      for (const k in r.straight) {
+        const q = new THREE.Mesh(
+          new THREE.ShapeGeometry(new THREE.Shape(r.straight[k].map(p => new THREE.Vector2(p[0] - cx, -(p[1] - cy))))),
+          m.material,
+        );
+        q.rotation.x = -Math.PI / 2;
+        q.position.y = m.position.y;
+        q.receiveShadow = true;
+        q.userData.floorLine = k;
+        q.userData.woodFloor = true;
+        g.add(q);
+      }
+    }
+  });
+
+  // Walls (deduped), with door / window openings cut out
+  const wallMap = new Map();
+  const wallKey = w =>
+    [w.a, w.b]
+      .map(p => p.map(n => Math.round(n / 4)).join(','))
+      .sort()
+      .join('|');
+  const garage = mine.find(r => r.floor === 'stone_1056'),
+    front = garage && garage.walls[1]; // street-side wall of the garage
+  const sidingKey = garage && wallKey(garage.walls[0]); // inner wall clad in lap siding (photo)
+  for (const r of mine)
+    for (const w of r.walls) {
+      if (w.hidden || (front && wallKey(w) === wallKey(front))) continue;
+      const key = wallKey(w);
+      const prev = wallMap.get(key);
+      if (!prev || prev.h < w.h || prev.t < w.t) wallMap.set(key, w);
+    }
+  // Neighbouring rooms each bring their own copy of a shared wall
+  const coverOf = new Map(),
+    isGarage = w => garage && garage.walls.some(q => wallKey(q) === wallKey(w));
+  for (const [k, w] of wallMap) {
+    if (isGarage(w)) continue;
+    const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]);
+    for (const [K, W] of wallMap) {
+      if (K === k || coverOf.has(K) || W.h < w.h) continue;
+      const dx = W.b[0] - W.a[0],
+        dy = W.b[1] - W.a[1],
+        M = Math.hypot(dx, dy),
+        ux = dx / M,
+        uy = dy / M;
+      if (M < L) continue;
+      const q = [w.a, w.b].map(p => [(p[0] - W.a[0]) * ux + (p[1] - W.a[1]) * uy, Math.abs(-(p[0] - W.a[0]) * uy + (p[1] - W.a[1]) * ux)]);
+      if (q.every(([t, off]) => off < 9 && t > -8 && t < M + 8)) {
+        coverOf.set(k, K);
+        break;
+      }
+    }
+  }
+  for (const k of coverOf.keys()) wallMap.delete(k);
+  const wallGroup = new Map();
+  const openings = items
+    .filter(i => i.c !== 0)
+    .filter(
+      (o, i, arr) => arr.findIndex(q => q.c === o.c && q.x === o.x && q.y === o.y && q.z === o.z && q.w === o.w && q.h === o.h) === i,
+    ); // the file has some doors twice
+  const bathRoom = mine.find(r => r.floor === 'tile_1142'),
+    kitchen = mine.find(r => r.floor === 'tile_1164');
+  for (const o of openings) {
+    if (o.c === 1 && o.w === 70 && o.h === 198) {
+      o.role = 'bath';
+      o.y = Math.max(...bathRoom.pts.map(p => p[1])) - 43;
+    }
+    if (o.c === 1 && o.w === 80 && o.h === 190) o.role = 'kitchen';
+    if (o.c === 2 && o.w === 80 && o.h === 50 && o.z === 190) {
+      o.role = 'transom';
+      o.h = 78;
+    } // tall patterned-glass light above the kitchen door, part of the door frame
+    if (o.c === 1 && o.w === 85 && o.h === 190) o.role = 'back';
+    if (o.c === 2 && o.w === 85 && o.h === 40) o.role = 'backLight';
+  }
+  if (front) {
+    // doors / windows drawn in that wall are replaced by the storefront
+    const dx = front.b[0] - front.a[0],
+      dy = front.b[1] - front.a[1],
+      L = Math.hypot(dx, dy);
+    for (const o of openings) {
+      const px = o.x - front.a[0],
+        py = o.y - front.a[1],
+        t = (px * dx + py * dy) / L;
+      if (Math.abs(-px * dy + py * dx) / L < 16 && t > 0 && t < L) o.onFront = true;
+    }
+  }
+  const wallMat = WALL_M.paint(),
+    capMat = WALL_M.cap(),
+    caps = [];
+  const addCap = (parent, len, depth, x, z) => {
+    const c = new THREE.Mesh(new THREE.BoxGeometry(len, 0.3, depth), capMat);
+    c.position.set(x, CUT_H - 0.3, z);
+    c.visible = false;
+    parent.add(c);
+    caps.push(c);
+    return c;
+  };
+  const roomsOfWall = new Map();
+  for (const r of mine)
+    for (const w of r.walls) {
+      if (w.hidden) continue;
+      const k = coverOf.get(wallKey(w)) || wallKey(w),
+        n = ROOM_BY_FLOOR[r.floor].name;
+      roomsOfWall.set(k, [...new Set([...(roomsOfWall.get(k) || []), n])]);
+    }
+  for (const w of wallMap.values()) {
+    const dx = w.b[0] - w.a[0],
+      dy = w.b[1] - w.a[1],
+      L = Math.hypot(dx, dy);
+    if (L < 1) continue;
+    const wg = new THREE.Group();
+    g.add(wg);
+    wallGroup.set(wallKey(w), { wg, w });
+    structure(
+      wg,
+      `牆・${(roomsOfWall.get(wallKey(w)) || ['外牆']).join('／')}${wallKey(w) === sidingKey ? '（橫條壁板）' : ''}`,
+      `長 ${Math.round(L)} cm`,
+    );
+    const ux = dx / L,
+      uy = dy / L;
+    const holes = [];
+    for (const o of openings) {
+      const px = o.x - w.a[0],
+        py = o.y - w.a[1];
+      const t = px * ux + py * uy,
+        off = Math.abs(-px * uy + py * ux);
+      if (off < Math.max(w.t, 14) && t > -o.w / 2 + 5 && t < L + o.w / 2 - 5) {
+        holes.push({ t0: Math.max(0, t - o.w / 2), t1: Math.min(L, t + o.w / 2), z0: Math.max(0, o.z), z1: Math.min(w.h, o.z + o.h) });
+        o.onWall = true;
+        o.wallT = w.t;
+        o.wallK = wallKey(w);
+        o.wallAng = Math.atan2(dy, dx);
+      }
+    }
+    const cuts = [...new Set([0, L, ...holes.flatMap(h => [h.t0, h.t1])])].sort((p, q) => p - q);
+    const ang = Math.atan2(dy, dx);
+    for (let k = 0; k < cuts.length - 1; k++) {
+      const t0 = cuts[k],
+        t1 = cuts[k + 1],
+        len = t1 - t0;
+      if (len < 0.5) continue;
+      const mid = (t0 + t1) / 2;
+      const over = holes.filter(h => h.t0 <= mid && h.t1 >= mid).sort((p, q) => p.z0 - q.z0);
+      let z = 0;
+      const solid = [];
+      for (const h of over) {
+        if (h.z0 > z) solid.push([z, h.z0]);
+        z = Math.max(z, h.z1);
+      }
+      if (z < w.h) solid.push([z, w.h]);
+      for (const [z0, z1] of solid) {
+        if (z1 - z0 < 0.5) continue;
+        const faces = [wallMat, wallMat, capMat, wallMat, wallMat, wallMat];
+        if (wallKey(w) === sidingKey) {
+          // the face toward the garage gets the siding
+          const mx = w.a[0] + ux * mid,
+            my = w.a[1] + uy * mid;
+          const gx = garage.pts.reduce((t, p) => t + p[0], 0) / garage.pts.length,
+            gy = garage.pts.reduce((t, p) => t + p[1], 0) / garage.pts.length;
+          faces[(gx - mx) * -uy + (gy - my) * ux > 0 ? 4 : 5] = sidingMat(len, z0, z1);
+        }
+        for (const [f, sg] of [
+          [4, 1],
+          [5, -1],
+        ]) {
+          // faces with no room behind them are outside
+          const ox = w.a[0] + ux * mid - uy * sg * 25,
+            oy = w.a[1] + uy * mid + ux * sg * 25;
+          if (!mine.some(r => inPoly([ox, oy], r.pts)))
+            faces[f] = wallKey(w) === sidingKey ? sidingMat(len, z0, z1, true) : WALL_M.outside();
+        }
+        const m = box(len, z1 - z0, w.t, faces, false);
+        m.position.set(w.a[0] + ux * mid - cx, (z0 + z1) / 2, w.a[1] + uy * mid - cy);
+        m.rotation.y = -ang;
+        wg.add(m);
+        if (z0 < CUT_H && z1 > CUT_H) addCap(wg, len, w.t, m.position.x, m.position.z).rotation.y = -ang; // solid top when the walls are lowered
+      }
+    }
+  }
+
+  // Dark maroon skirting along living room and hall
+  const living = mine.find(r => /wood_15_2|stone_1105/.test(r.floor)),
+    yHall = Math.max(...bathRoom.pts.map(p => p[1])) - 25;
+  const trimWall = (w, room, crown) => {
+    const K = coverOf.get(wallKey(w)) || wallKey(w),
+      hit = wallGroup.get(K);
+    if (!hit) return;
+    const dx = w.b[0] - w.a[0],
+      dy = w.b[1] - w.a[1],
+      L = Math.hypot(dx, dy);
+    if (L < 10) return;
+    const ux = dx / L,
+      uy = dy / L;
+    let nx = -uy,
+      ny = ux;
+    if (!inPoly([(w.a[0] + w.b[0]) / 2 + nx * 20, (w.a[1] + w.b[1]) / 2 + ny * 20], room)) {
+      nx = -nx;
+      ny = -ny;
+    }
+    let parts = [[0, L]];
+    for (const o of openings)
+      if (o.c === 1 && o.z < 13) {
+        const t = (o.x - w.a[0]) * ux + (o.y - w.a[1]) * uy,
+          off = Math.abs(-(o.x - w.a[0]) * uy + (o.y - w.a[1]) * ux);
+        if (off < 14 && t > 0 && t < L)
+          parts = parts
+            .flatMap(([a, b]) => [
+              [a, Math.min(b, t - o.w / 2)],
+              [Math.max(a, t + o.w / 2), b],
+            ])
+            .filter(([a, b]) => b - a > 1);
+      }
+    const strip = (t0, t1, y, h, d, m) => {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(t1 - t0, h, d), m),
+        tm = (t0 + t1) / 2,
+        k = hit.w.t / 2 + d / 2;
+      b.position.set(w.a[0] + ux * tm + nx * k - cx, y + h / 2, w.a[1] + uy * tm + ny * k - cy);
+      b.rotation.y = -Math.atan2(dy, dx);
+      b.receiveShadow = true;
+      hit.wg.add(b);
+    };
+    for (const [a, b] of parts) strip(a, b, 0, 13, 1.2, WALL_M.skirt());
+    if (crown) {
+      strip(0, L, w.h - 11, 11, 2.5, WALL_M.crown());
+      strip(0, L, w.h - 5, 5, 7, WALL_M.crown());
+    }
+  };
+  for (const w of living.walls) if (!w.hidden) trimWall(w, living.pts, Math.min(w.a[1], w.b[1]) > yHall);
+  {
+    const w = bathRoom.walls[3],
+      x = w.a[0];
+    trimWall(
+      w,
+      [
+        [x, w.a[1] - 5],
+        [x + 60, w.a[1] - 5],
+        [x + 60, w.b[1] + 5],
+        [x, w.b[1] + 5],
+      ],
+      false,
+    );
+  } // hall side of the bathroom door wall
+
+  // Doors and windows
+  const alu = new THREE.MeshStandardMaterial({ color: 0xb9ae98, roughness: 0.35, metalness: 0.55 });
+  const frosted = new THREE.MeshStandardMaterial({ color: 0xdbe8e1, transparent: true, opacity: 0.62, roughness: 0.3, depthWrite: false });
+  if (front) {
+    // garage front: champagne aluminium folding doors, transom, shutter box
+    const dx = front.b[0] - front.a[0],
+      dy = front.b[1] - front.a[1],
+      L = Math.hypot(dx, dy),
+      H = front.h,
+      t = front.t;
+    const sf = new THREE.Group();
+    sf.position.set((front.a[0] + front.b[0]) / 2 - cx, 0, (front.a[1] + front.b[1]) / 2 - cy);
+    sf.rotation.y = -Math.atan2(dy, dx);
+    realFront(sf, L, H, t, wallMat);
+    sf.traverse(o => {
+      if (o.isMesh) o.castShadow = o.receiveShadow = true;
+    });
+    structure(sf, '大門（六片鋁門・中間兩扇格柵）', `寬 ${Math.round(L)} cm`);
+    sf.userData.front = true;
+    g.add(sf);
+  }
+  // Windows: pieces stacked at the same spot
+  const units = [];
+  for (const o of openings) {
+    if (o.c !== 2 || o.onFront || o.role) continue;
+    const u = units.find(u => Math.hypot(u.src.x - o.x, u.src.y - o.y) < 5 && Math.abs(u.src.w - o.w) < 6);
+    if (!u) units.push({ src: o, parts: [o] });
+    else if (!u.parts.some(p => p.z === o.z && p.h === o.h)) u.parts.push(o);
+  }
+  const grillKey = garage && wallKey(garage.walls[2]); // garage side wall: stainless grille with sunburst arches
+  for (const u of units) {
+    const o = u.src,
+      grp = new THREE.Group();
+    place(grp, o, cx, cy);
+    if (o.wallAng !== undefined) grp.rotation.y = -o.wallAng; // Planner stores opening angles differently from furniture
+    const dx = Math.sin(grp.rotation.y),
+      dz = Math.cos(grp.rotation.y);
+    const inside = mine.some(r => inPoly([o.x + dx * 30, o.y + dz * 30], r.pts)) ? 1 : -1;
+    const grille = o.wallK && o.wallK === grillKey;
+    const oval = o.w === 135 && o.x > cx && o.y - cy < 370; // living-room windows on the lane: stainless guards with nested capsules
+    buildWindow(grp, u.parts, o.wallT || 12, inside, grille, oval);
+    const zs = u.parts.map(p => [p.z, p.z + p.h]).flat();
+    structure(grp, grille ? '窗戶（不鏽鋼窗花）' : '窗戶', `${o.w} × ${Math.round(Math.max(...zs) - Math.max(0, Math.min(...zs)))} cm`);
+    grp.userData.high = Math.min(...zs) > CUT_H + 5; // would float above the lowered walls
+    g.add(grp);
+  }
+  for (const o of openings) {
+    if (o.onFront || o.c === 2) continue;
+    const grp = new THREE.Group();
+    place(grp, o, cx, cy);
+    if (o.wallAng !== undefined) grp.rotation.y = -o.wallAng;
+    if (o.role === 'kitchen') {
+      grp.rotation.y = 0;
+      structure(grp, opt3 ? '門・廚房（霧面玻璃）' : '門・廚房（霧面玻璃，開著）', `${o.w} × ${o.h} cm`);
+      kitchenDoor(grp, o.w, opt3);
+    } else if (o.role === 'back') {
+      grp.rotation.y = 0;
+      structure(grp, '門・廚房後門（不鏽鋼）', `${o.w} × ${o.h} cm`);
+      steelBackDoor(grp, o.w, o.z, o.h);
+    } else if (o.role === 'bath') {
+      grp.rotation.y = 0;
+      structure(grp, opt3 ? '門・廁所（米色）' : '門・廁所（米色，開著）', `${o.w} × ${o.h} cm`);
+      bathDoor(grp, o.w, o.z, o.h, opt3);
+    } else if (o.cat[1] !== 'Arcs') {
+      structure(grp, o.y < Math.max(...kitchen.pts.map(p => p[1])) - 100 ? '門・廚房後門' : '門', `${o.w} × ${o.h} cm`);
+      const leaf = box(o.w - 4, o.h - 2, 4, mat(color(o.cols[0], '#e9e4dc')));
+      leaf.position.y = o.z + o.h / 2;
+      grp.add(leaf);
+    }
+    g.add(grp);
+  }
+
+  // Pieces the plan file used to fake the archway
+  const arc = openings.find(o => o.cat[1] === 'Arcs');
+  for (const it of items) {
+    if (it.c !== 0) continue;
+    if (it.cat[1] === 'Stairs') it.skip = true;
+    if (arc && /Lifestyle|Wall-mounted|Curtains/.test(it.cat[1]) && Math.abs(it.y - arc.y) < 16 && it.x > arc.x - 110 && it.x < arc.x + 60)
+      it.skip = true;
+  }
+
+  // Mirror, clock, calligraphy and calendar are the same objects in every version
+  const MIRROR = { w: 37, d: 2, h: 110, z: 55, a: 0, fx: 0, cols: [], hung: 1.2 },
+    CLOCK = { w: 36, d: 2, h: 36, z: 170, a: 0, fx: 0, cols: [], hung: 0.6 };
+  for (const it of [...items]) {
+    if (it.c !== 0) continue;
+    const en = it.cat[1],
+      s = `${it.w}x${it.d}x${it.h}`;
+    if (en === 'Clocks' && s === '40x10x125') {
+      items.push({ ...it, ...MIRROR, cat: ['鏡子', 'Mirrors'] });
+      Object.assign(it, CLOCK);
+    } // current plan: one piece stood for both
+    else if (en === 'Mirrors' && s === '58x2x116')
+      it.skip = true; // option 1: second mirror drawn on top of the first
+    else if (en === 'Mirrors') Object.assign(it, MIRROR);
+    else if (en === 'Clocks' && s === '45x4x45') {
+      const m = items.find(o => o.cat[1] === 'Mirrors');
+      Object.assign(it, CLOCK, m ? { y: m.y } : {});
+    } // centred over the mirror
+    else if (s === '5x22x23' && it.z === 198)
+      Object.assign(it, CLOCK, { cat: ['鐘', 'Clocks'] }); // option 1: plain white square above the mirror
+    else if (en === 'Halloween' && it.w === 143) Object.assign(it, { fx: 0, hung: 1.6 });
+    else if (en === 'Paintings' && s === '60x1x120') Object.assign(it, { fx: 0, hung: 0.1 });
+    else if (en === 'Christmas' && s === '80x2x145')
+      Object.assign(it, { w: 60, d: 1, h: 120, z: 122, fx: 0, cols: [], hung: 0.1, cat: ['畫', 'Paintings'] }); // option 1: blank panel where the calendar hangs today
+  }
+  // option 1 uses option 2's lift-top table
+  if (v === 1)
+    for (const it of items) if (it.c === 0 && it.w === 60 && ((it.d === 64 && it.h === 61) || (it.d === 62 && it.h === 67))) it.skip = true;
+  if (v === 1)
+    items.push({ c: 0, cat: ['Coffee tables', 'Coffee tables'], x: 4683, y: 4561, z: 1, w: 125, d: 90, h: 40, a: -90, fx: 0, cols: [0] });
+  // ideal options: garage cabinet made narrower and lower than the plan file
+  for (const it of items)
+    if (it.c === 0 && it.cat[1] === 'Floor' && it.w === 278) Object.assign(it, { w: 220, h: 120, y: it.y - (278 - 220) / 2, a: -90 });
+  if (v > 0)
+    for (const it of items)
+      if (
+        it.c === 0 &&
+        it.z > 5 &&
+        it.z < 20 &&
+        (it.cat[1] === 'Office chairs' ||
+          (it.cat[1] === 'Desks' && it.w === 41) ||
+          (it.cat[1] === 'Computers' && it.h === 124) ||
+          (it.cat[1] === 'Kitchenware' && it.w === 40 && it.d === 70))
+      )
+        it.z = 0; // the file has the office corner 12-17 cm off the floor
+  if (opt3)
+    for (const it of items) {
+      // keep what stays in the house, leave option 1's furniture to option 1
+      if (it.c !== 0 || it.skip) continue;
+      const X = it.x - cx,
+        Z = it.y - cy,
+        s = `${it.w}x${it.d}x${it.h}`,
+        en = it.cat[1];
+      if (Z < -341 || Math.abs(X) > 206) continue; // kitchen, bathroom, garden
+      if (s === '68x76x124')
+        Object.assign(it, { x: cx + 20, y: cy - 300, z: 0 }); // copier, down on the floor
+      else if (en === 'Garage') {
+        const big = it.w === 88;
+        Object.assign(it, { x: cx + (big ? -71 : 5), y: cy + (big ? 628 : 634), a: 0, fx: 0 });
+      } // scooters side by side, a clear lane from the door
+      else if (en === 'Coffee tables' && it.w === 125) Object.assign(it, { x: cx + 34, y: cy + 175 });
+      else if (en === 'Paintings' && s === '60x1x120')
+        it.y = cy - 82; // clock and calendar by the desk
+      else if (en === 'Halloween' && it.w === 143)
+        it.y = cy - 184.5; // heart sutra: centred on the free wall between the divider's back
+      else if (en === 'Curtains, blinds') {
+        if (it.h === 140) Object.assign(it, { z: 227, h: 25 });
+      } // blinds up
+      else if (!/Climate|Halloween|Mirrors|Clocks/.test(en) && it.w < 300) it.skip = true;
+    }
+  const hang = (grp, it) => {
+    let best = null;
+    for (const w of wallMap.values()) {
+      const dx = w.b[0] - w.a[0],
+        dy = w.b[1] - w.a[1],
+        L = Math.hypot(dx, dy);
+      if (L < 1) continue;
+      const t = ((it.x - w.a[0]) * dx + (it.y - w.a[1]) * dy) / L,
+        off = (-(it.x - w.a[0]) * dy + (it.y - w.a[1]) * dx) / L;
+      if (t > 0 && t < L && Math.abs(off) < 25 && (!best || Math.abs(off) < Math.abs(best.off)))
+        best = { w, t, off, ux: dx / L, uy: dy / L };
+    }
+    if (!best) return;
+    const { w, t, ux, uy } = best,
+      px = w.a[0] + ux * t,
+      py = w.a[1] + uy * t,
+      side = best.off < 0 ? -1 : 1;
+    let nx = -uy * side,
+      ny = ux * side;
+    if (!mine.some(r => inPoly([px + nx * 20, py + ny * 20], r.pts))) {
+      nx = -nx;
+      ny = -ny;
+    } // face the room, never the garden
+    const k = w.t / 2 + it.hung;
+    grp.position.x = px + nx * k - cx;
+    grp.position.z = py + ny * k - cy;
+    grp.rotation.y = Math.atan2(nx, ny);
+  };
+
+  for (const it of items) {
+    if (it.c !== 0) continue;
+    const X = it.x - cx,
+      Z = it.y - cy,
+      s = `${it.w}x${it.d}x${it.h}`;
+    if ((Z < -573 && Math.abs(X) < 206) || (X > 206 && it.w < 800)) it.skip = true; // kitchen and lane-side plants are rebuilt from the photos
+    if (it.cat[1] === 'Lifestyle' && it.w > 300 && it.w < 800 && it.d === 28) it.skip = true; // the file's stand-in for the shutter box
+    if (v === 0 && (s === '83x45x90' || s === '69x36x96') && Z > 400) it.skip = true;
+    if (v === 0 && Z < -180 && X < 120) {
+      // photo: no wardrobe
+      if (s === '90x55x200') it.skip = true;
+      else if (s === '223x62x203') Object.assign(it, { w: 248, x: cx - 71 });
+      else if (s === '90x5x54') it.x = cx - 45.5;
+      else if (s === '41x39x63') Object.assign(it, X < -100 ? { x: cx - 168, y: cy - 317, z: 203 } : { x: cx - 8, y: cy - 317, z: 187 });
+      else if (s === '86x45x113') it.y += 15; // steel desk, clear of the cabinet
+    }
+    if (v === 0 && it.cat[1] === 'Garage' && it.w < 70) it.y += 26; // bicycles, clear of the jars
+  }
+  // Furniture
+  for (const it of items) {
+    if (it.c !== 0 || it.skip || it.w > 800 || it.w * it.d * it.h === 0) continue; // skip separators between versions
+    const en = it.cat[1];
+    const base = color(it.cols[0]);
+    const grp = new THREE.Group();
+    place(grp, it, cx, cy);
+    const model = modelFor(it, en);
+    grp.userData = { name: model.userData.label || NAME_ZH[en] || it.cat[0] || en || '物件', size: `${it.w} × ${it.d} × ${it.h} cm` };
+    model.position.y = Math.max(it.z, 0); // a few items sit slightly below the floor in the source file
+    // Planner's flip mirrors the plan left/right
+    if (it.fx & 1) {
+      grp.rotation.y = (it.a * Math.PI) / 180;
+      model.scale.x = -1;
+    }
+    if (it.fx & 2 && !model.userData.label) model.scale.x *= -1; // second flip flag: mirror the piece itself
+    if (model.userData.square) {
+      grp.rotation.y = (-Math.round(it.a / 90) * Math.PI) / 2;
+      model.scale.x = 1;
+    } // replaced pieces set square to the room
+    if (it.hung) hang(grp, it);
+    grp.add(model);
+    grp.traverse(o => {
+      o.userData.pick = grp;
+      if (o.isMesh) o.castShadow = o.receiveShadow = true;
+    });
+    // garden = anything outside the house footprint
+    grp.userData.en = en;
+    grp.userData.garden = it.x > Math.max(...xs) + 5 || it.x < Math.min(...xs) - 5;
+    if (grp.userData.garden) {
+      // garden plants are cut at the outer face of the house wall
+      const east = it.x > Math.max(...xs),
+        edge = east ? Math.max(...xs) - cx + 6 : Math.min(...xs) - cx - 6;
+      const plane = east ? new THREE.Plane(new THREE.Vector3(1, 0, 0), -edge) : new THREE.Plane(new THREE.Vector3(-1, 0, 0), edge);
+      grp.traverse(o => {
+        if (o.isMesh) o.material = gardenMat(o.material, plane, `${v}|${east}`);
+      });
+    }
+    grp.userData.high = it.z >= CUT_H - 10; // wall-mounted things, hidden in cutaway mode
+    const sz = `${it.w}x${it.d}x${it.h}`;
+    if (en === 'Lifestyle')
+      grp.userData.name = it.w > 300 ? '車庫大門上方橫樑' : sz === '34x34x30' ? '收納盒' : it.h < 13 ? '鞋子' : grp.userData.name;
+    if (it.label) grp.userData.name = it.label;
+    if (it.startHidden) grp.userData.startHidden = true;
+    // option 1: the L cabinet and the boards over the bench are kept but start hidden
+    if (
+      v === 1 &&
+      ((en === 'Wardrobe' && it.w === 88 && it.h === 299) ||
+        (en === 'Partitions' && it.w === 183 && it.h === 301) ||
+        (en === 'Ottoman' && it.w === 40 && it.d === 85) ||
+        (en === 'Decor' && it.w === 46 && it.d === 29 && it.h === 33) ||
+        (en === 'Lifestyle' && it.x > 4700 && it.x < 4855 && it.y > 4775 && it.y < 4865))
+    )
+      grp.userData.startHidden = true; // coats / shoes of the L cabinet
+    if (v === 1 && en === 'Coffee tables' && it.w === 91) {
+      grp.userData.startHidden = true;
+      grp.userData.name = '小升降茶几（角落）';
+    }
+    if (v === 1 && en === 'Lifestyle' && grp.userData.startHidden) grp.userData.name = it.h > 40 ? '外套（原 L 櫃）' : '鞋子（原 L 櫃）';
+    g.add(grp);
+  }
+
+  const add = (name, size, px, py, rot, build, kind) => {
+    const grp = new THREE.Group();
+    grp.position.set(px - cx, 0, py - cy);
+    grp.rotation.y = rot;
+    build(grp);
+    if (kind === 'wall') structure(grp, name, size);
+    else grp.userData = { name, size };
+    grp.traverse(o => {
+      o.userData.pick = grp;
+      if (o.isMesh) o.castShadow = o.receiveShadow = true;
+    });
+    g.add(grp);
+    return grp;
+  };
+  // Wall outlets the owner photographed
+  {
+    const OUT = [
+      ['插座 1（東牆・電子鐘旁，高）', 196, 263, 213, 'E'],
+      ['插座 2（東牆・插座 6 正對面，有定時器）', 196, 336, 118.5, 'E', 1],
+      opt3 ? ['插座 3（移到電視後面）', -196, 190, 118.5, 'W'] : ['插座 3（西牆・三人座沙發上方）', -196, -26, 118.5, 'W'],
+      ['插座 4（西牆・沙發北端和書桌之間）', -196, -112, 118.5, 'W'],
+      ['插座 5（西牆・灰色電腦桌上方）', -196, -242, 118.5, 'W'],
+      ['插座 6（西牆・影印機後面）', -196, 336, 118.5, 'W'],
+    ];
+    for (const [n, x, z, y, side, timer] of OUT)
+      add(n, '約 12 × 7 cm・位置照照片估計（±10 cm）', x + cx, z + cy, side === 'E' ? -Math.PI / 2 : Math.PI / 2, grp => {
+        B(grp, 12, 7, 0.6, mat('#ece3cf', { roughness: 0.5 }), 0, y - 3.5, 0.3, 0.3);
+        for (const sx of [-2.6, 2.6]) B(grp, 3.4, 3.4, 0.2, mat('#d9cfb9'), sx, y - 1.7, 0.65);
+        if (timer) {
+          B(grp, 8, 12, 4, mat('#eef0f0', { roughness: 0.4 }), 0, y + 7, 2, 0.5);
+          Cyl(grp, 3, 3, 0.4, mat('#3b6aa0'), 0, 0, 0, 20).position.set(0, y + 14, 4.1);
+          grp.children[grp.children.length - 1].rotation.x = Math.PI / 2;
+        }
+      }).userData.outlet = true;
+  }
+  // the white post where the living room's plastered east wall meets the garage's
+  add('牆面交界突起（白色凸條）', '約 9 寬 × 凸出 4 cm・地面到大樑下', cx, cy, 0, grp =>
+    B(grp, 6.5, 284, 8.5, mat('#ebe6dc', { roughness: 0.7 }), 195.25, 0, 381.75),
+  ).userData.post = true;
+  // Stair hall, bathroom and archway (owner's photos): same in every version
+  const bath = mine.find(r => r.floor === 'tile_1142');
+  if (bath) {
+    const bW = Math.min(...bath.pts.map(p => p[0])),
+      bN = Math.min(...bath.pts.map(p => p[1])),
+      bS = Math.max(...bath.pts.map(p => p[1]));
+    const E = Math.max(...xs),
+      bE = bW + 256,
+      xF = bW + 306; // bE: bathroom door wall; xF: first riser of the stair, in the hall
+    // U stair over the bathroom
+    const kS = Math.max(...kitchen.pts.map(p => p[1])) + 5 - bN; // hall face of the kitchen wall
+    const S = { R: 390 / 24, T: 20, n: 11, zA0: kS + 0.2, zA1: 105, zB0: 117, zB1: bS - 5.2 - bN, xW: bW + 5 - xF, free: 50 };
+    add(
+      '樓梯（U 型・磨石子）',
+      `寬 ${Math.round(S.zB1 - S.zA0)} × 長 ${Math.round(-S.xW)} cm・上到 390 cm`,
+      xF,
+      bN,
+      0,
+      grp => uStair(grp, S),
+      'wall',
+    );
+    // archway from the living room into the stair hall, with the noren curtain
+    const aY = bS - 4,
+      L = E - bE,
+      o0 = L - 92,
+      o1 = L - 12;
+    add(
+      '拱門（木框）',
+      `開口 ${o1 - o0} × ${205 + (o1 - o0) / 2} cm`,
+      bE,
+      aY,
+      0,
+      grp => {
+        archway(grp, L, o0, o1, 205, 290, 12);
+        addCap(grp, o0 - 3, 12, (o0 - 3) / 2, 0);
+        addCap(grp, L - o1 - 3, 12, (L + o1 + 3) / 2, 0);
+      },
+      'wall',
+    );
+    const noren = add('門簾', `${o1 - o0} × 82 cm`, bE + (o0 + o1) / 2, aY, 0, grp => norenCurtain(grp, o1 - o0, 163, 245)); // the real one (photo): hem about 163 off the floor
+    // white tiles on the bathroom walls
+    const bd = openings.find(o => o.role === 'bath'),
+      bw = openings.find(o => o.c === 2 && Math.abs(o.y - bN) < 8 && o.x < bE);
+    add(
+      '牆磚・廁所',
+      '20 × 25 cm 白磁磚',
+      xF,
+      bN,
+      0,
+      grp =>
+        bathTiles(grp, S, {
+          xE: -54,
+          zN: kS,
+          zS: bS - 5 - bN,
+          door: [bd.y - 35 - bN, bd.y + 35 - bN, bd.z + bd.h],
+          win: bw && [bw.x - bw.w / 2 - xF, bw.x + bw.w / 2 - xF, bw.z],
+        }),
+      'wall',
+    );
+  }
+  // Ceilings face down only
+  const X0 = Math.min(...xs) - cx,
+    X1 = Math.max(...xs) - cx,
+    gz = garage.walls[0].a[1] - cy,
+    zW = (front.a[0] < front.b[0] ? front.a[1] : front.b[1]) - cy,
+    zE = (front.a[0] < front.b[0] ? front.b[1] : front.a[1]) - cy;
+  const lid = (pts, y) => {
+    const c = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(...p)))), WALL_M.ceiling());
+    c.rotation.x = Math.PI / 2;
+    c.position.y = y;
+    c.castShadow = true;
+    g.add(c);
+  };
+  const hallZ = Math.max(...bathRoom.pts.map(p => p[1])) - 4 - cy,
+    kN = Math.min(...kitchen.pts.map(p => p[1])) + 5 - cy,
+    kS2 = Math.max(...kitchen.pts.map(p => p[1])) - 5 - cy;
+  lid(
+    [
+      [X0, hallZ],
+      [X1, hallZ],
+      [X1, gz - 76],
+      [X0, gz - 76],
+    ],
+    289.5,
+  );
+  lid(
+    [
+      [X0, gz],
+      [X1, gz],
+      [X1, zE],
+      [X0, zW],
+    ],
+    329.5,
+  );
+  lid(
+    [
+      [X0, kN],
+      [X1, kN],
+      [X1, kS2],
+      [X0, kS2],
+    ],
+    389,
+  );
+  const solid = (w, h, d, x, y, z, name) => {
+    const q = new THREE.Group();
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), WALL_M.ceiling());
+    m.position.set(x, y + h / 2, z);
+    m.castShadow = m.receiveShadow = true;
+    q.add(m);
+    structure(q, name, `${Math.round(d)} × ${h} cm`);
+    g.add(q);
+  };
+  solid(X1 - X0 - 10, 46, 76, 0, 284, gz - 38, '大樑（客廳與車庫之間）');
+  solid(X1 - X0 - 10, 45, 42, 0, 344.5, kS2 - 21, '大樑・廚房');
+  const here = (name, size, f, kind) => add(name, size, cx, cy, 0, f, kind);
+  {
+    const tm = bathLike('kitTile', '#e6e6e3', '#77716a', 20, 25),
+      L = X1 - 5,
+      holesOf = z =>
+        openings
+          .filter(o => Math.abs(o.y - cy - z) < 14 && Math.abs(o.x - cx) < 200)
+          .map(o => [o.x - cx - o.w / 2, o.x - cx + o.w / 2, o.z < 13 ? 0 : o.z, o.z + o.h]);
+    here(
+      '牆磚・廚房',
+      '20 × 25 cm 白磁磚',
+      q => {
+        tiledFace(q, tm, -L, L, 389, holesOf(kN - 5), (m, u, y) => m.position.set(u, y, kN + 0.4));
+        tiledFace(q, tm, -L, L, 345, holesOf(kS2 + 5), (m, u, y) => m.position.set(u, y, kS2 - 0.4));
+        for (const s of [-1, 1])
+          tiledFace(q, tm, kN, kS2, 389, [], (m, u, y) => {
+            m.position.set(s * (L - 0.4), y, u);
+            m.rotation.y = -Math.PI / 2;
+          });
+      },
+      'wall',
+    );
+    realKitchen(
+      (name, size, f, high) => {
+        const q = here('廚房・' + name, size, f);
+        if (high) q.userData.high = true;
+      },
+      -L,
+      L,
+      kN,
+      kS2,
+    );
+    const out = X1 + 6,
+      lane = here('巷子側花台與盆栽', '', q => laneGarden(q, out));
+    lane.userData.garden = true;
+    const street = here('門口與巷子路面', '', q => {
+      const pl = (w, d, x, z, m) => {
+        const geo = new THREE.PlaneGeometry(w, d),
+          uv = geo.attributes.uv;
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w, uv.getY(i) * d);
+        const e = P(q, geo, m, x, 0.08, z);
+        e.rotation.x = -Math.PI / 2;
+      };
+      {
+        const zAt = x => zE + ((zW - zE) * (X1 - x)) / (X1 - X0),
+          far = (zE + zW) / 2 + 350,
+          sh = new THREE.Shape(
+            [
+              [-300, -zAt(-300)],
+              [260, -zAt(260)],
+              [260, -far],
+              [-300, -far],
+            ].map(([x, y]) => new THREE.Vector2(x, y)),
+          ); // the apron starts at the slanted garage front
+        const geo = new THREE.ShapeGeometry(sh);
+        const e = P(q, geo, RM.concrete(), 0, 0.08, 0);
+        e.rotation.x = -Math.PI / 2;
+      }
+      pl(330, 1960, out + 260, 120, RM.asphalt());
+      pl(95, zW - 52, out + 47.5, (zW + 652) / 2, RM.concrete());
+    });
+    street.userData.garden = true;
+    for (const [z, hose] of [
+      [268, 0],
+      [14, 60],
+    ])
+      add(
+        '冷氣室外機',
+        '84 × 34 × 62 cm',
+        out + cx,
+        z + cy,
+        Math.PI / 2,
+        b => {
+          const q = new THREE.Group();
+          q.position.y = 216;
+          acUnit(q, hose);
+          b.add(q);
+        },
+        'wall',
+      ).userData.high = true;
+  }
+  here('車庫日光燈', '', q => {
+    B(q, 12, 4, 130, '#e9e7e0', 0, 324, (gz + zE) / 2 + 20);
+    const t = Cyl(q, 1.6, 1.6, 122, mat('#ffffff', { emissive: '#fffdf2', emissiveIntensity: 0.9 }), 0, 0, 0, 10);
+    t.rotation.x = Math.PI / 2;
+    t.position.set(0, 321, (gz + zE) / 2 + 20);
+  }).userData.high = true;
+  const red = q => {
+    const from = mat('#4a4e54', { roughness: 0.32, metalness: 0.45 }),
+      to = mat('#a81d27', { roughness: 0.3, metalness: 0.15 });
+    q.traverse(o => {
+      if (o.material === from) o.material = to;
+    });
+  };
+  for (const c of g.children) if (c.userData.name === '機車' && /^76/.test(c.userData.size)) red(c);
+  add('機車（白天停在門口）', '76 × 204 × 108 cm', -112 + cx, zW + 80 + cy, Math.PI / 2, b => {
+    scooter(b, 76, 204, 108);
+    red(b);
+  });
+  if (bath) {
+    const bW = Math.min(...bath.pts.map(p => p[0])),
+      bN = Math.min(...bath.pts.map(p => p[1]));
+    add('廁所小物（藤圈花盆、垃圾桶）', '', bW + 306, bN, 0, q => {
+      const a = -299,
+        t = P(q, new THREE.TorusGeometry(15, 1.4, 8, 30), '#6d4526', a, 138, 180);
+      t.rotation.y = Math.PI / 2;
+      const u = P(q, new THREE.TorusGeometry(11, 0.8, 8, 26), '#8a5a34', a, 138, 180);
+      u.rotation.y = Math.PI / 2;
+      Cyl(q, 6, 4.6, 9, '#8a5a34', a + 6, 126, 180, 16);
+      bush(q, a + 7, 134, 180, 15, 13, ['#5e9a44', '#3f7431'], 0, 9);
+      Cyl(q, 10, 8, 24, '#b3202a', -284, 0, 208, 18);
+      B(q, 22, 13, 13, '#e6bd3a', -262, 96, 212, 1);
+    });
+    if (v === 0) {
+      add('廁所雜物（衛生紙、椅凳、掃把）', '', bW + 306, bN, 0, bathThings);
+      add('除濕機', '36 × 26 × 60 cm', bW + 306 - 24, bN + 142, 0, q => {
+        B(q, 36, 58, 26, '#cfd4d8', 0, 2, 0, 4);
+        B(q, 30, 24, 0.8, '#bcc3c8', 0, 24, 13);
+        for (let k = 0; k < 9; k++) B(q, 28, 0.8, 0.6, '#98a0a6', 0, 27 + k * 2.3, 13.5);
+      });
+      add('扶手上的衣服', '', bW + 306, bN + 103, 0, q => {
+        for (const [x, y, z, w, h, d, c, r] of [
+          [0, 92, 0, 34, 14, 30, '#23262c', 0.1],
+          [-12, 48, 12, 14, 56, 7, '#24262b', -0.05],
+          [10, 60, 12, 16, 42, 7, '#9db3cf', 0.06],
+          [14, 70, -4, 8, 34, 18, '#a31f30', 0],
+          [-4, 66, 15, 14, 38, 6, '#ece9e2', 0.03],
+          [2, 100, -8, 26, 10, 20, '#cfc6b4', -0.1],
+        ])
+          B(q, w, h, d, mat(c, { roughness: 1 }), x, y - 8, z, 3).rotation.z = r;
+      });
+    }
+  }
+  if (v === 0) {
+    // what is really standing around today
+    here('車庫雜物（紙箱、紙袋、工具箱、影印紙）', '沿牆約 4.4 公尺', q => garageClutter(q, X0 + 5));
+    add('黑色鞋架（安全帽）', '68 × 32 × 92 cm', 176 + cx, 690 + cy, -Math.PI / 2, shoeRack);
+    add('大陶甕', '', 122 + cx, 404 + cy, 0, wallJars);
+    add('黑色拱形鐵架', '38 × 22 × 119 cm', 182 + cx, 396 + cy, -Math.PI / 2, archShelf);
+    add('櫃上擺飾（工程帽公仔、葫蘆瓶）', '', 176 + cx, 322 + cy, 0, b => {
+      const q = new THREE.Group();
+      q.position.y = 102;
+      figurines(q);
+      b.add(q);
+    });
+    add('廟會紅布條與燈籠', '', -20 + cx, gz + 4 + cy, 0, b => {
+      const q = new THREE.Group();
+      q.position.y = 302;
+      banner(q);
+      b.add(q);
+    }).userData.high = true;
+    add('天花板喇叭', '', 118 + cx, 236 + cy, 0.5, b => {
+      Cyl(b, 1.4, 1.4, 14, '#1b1c1e', 0, 276, 0, 10);
+      B(b, 26, 17, 18, '#1b1c1e', 0, 259, 0, 1);
+    }).userData.high = true;
+    add('電風扇', '', -178 + cx, -196 + cy, 0.9, b => {
+      Cyl(b, 11, 12, 3, '#e6e3da', 0, 0, 0, 22);
+      const c = Cyl(b, 12, 12, 16, '#e6e3da', 0, 0, 0, 26);
+      c.rotation.x = Math.PI / 2;
+      c.position.set(0, 24, 0);
+      const f = Cyl(b, 10, 10, 1, '#4a4c4e', 0, 0, 0, 24);
+      f.rotation.x = Math.PI / 2;
+      f.position.set(0, 24, 8.4);
+      B(b, 4, 12, 4, '#e6e3da', 0, 2, -2);
+    });
+  }
+  for (const c of g.children)
+    if (c.userData.kind === 'wall')
+      c.traverse(o => {
+        o.userData.pick = c;
+      });
+  // boards that make up one wall shelf
+  const groupAs = (id, name, test) => {
+    for (const c of g.children) if (c.userData.startHidden && test(c.userData.name)) c.userData.hideGroup = { id, name };
+  };
+  if (v === 1) {
+    groupAs('L', '原 L 櫃整組', n => !/小升降茶几|層板變窄/.test(n));
+    groupAs('P', '層板放不下的植物', n => /層板變窄/.test(n));
+  }
+  const boards = g.children.filter(c => c.userData.en === 'Wall-mounted' && c.children.some(m => m.children.length)); // skip pieces merged into others (empty)
+  boards.forEach((b, i) => {
+    b.userData.groupId = `shelf${v}-${i}`;
+  });
+  for (const b of boards)
+    for (const o of boards)
+      if (
+        o !== b &&
+        o.userData.groupId !== b.userData.groupId &&
+        Math.hypot(o.position.x - b.position.x, o.position.z - b.position.z) < 20
+      ) {
+        const from = o.userData.groupId;
+        for (const q of boards) if (q.userData.groupId === from) q.userData.groupId = b.userData.groupId;
+      }
+  if (v === 0) {
+    // today's layout with the black sofas at their measured widths
+    for (const c of g.children) {
+      const n = c.userData.name || '';
+      if (n.startsWith('黑色皮沙發（二人座')) c.position.x += 20.5;
+      if (n.startsWith('黑色皮沙發（三人座')) c.position.z -= 5.5;
+    }
+  }
+  if (opt3) {
+    const at = (name, size, X, Z, rot, build) => add(name, size, X + cx, Z + cy, rot, build),
+      up = (y, f) => b => {
+        const q = new THREE.Group();
+        q.position.y = y;
+        f(q);
+        b.add(q);
+      };
+    at(
+      '玄關隔屏（細圓木柱＋植栽，下面兩層鞋櫃）',
+      '121 × 28 × 225 cm・西端切齊灰褐色 L 沙發再多 5 cm，東端頂外套櫃・跟外套櫃等高、鞋櫃接成 L',
+      75.5,
+      400.1,
+      0,
+      b => d3DowelScreen(b, 121, 225, true),
+    );
+    at('花槽下鞋櫃門（隱藏可看裡面）', '59.5 × 41 cm × 2 片', 75.5, 400.1, 0, b => d3PlanterDoors(b, 119));
+    const W90 = Math.PI / 2;
+    for (const p of [
+      ['系統櫃・隔間（4-4）', '284 × 35 cm・書架 212・矮櫃 80 cm', -54, -49, 0, b => d3Divider(b, [4, 4])],
+      ['系統櫃・隔間（3-3）', '284 × 35 cm・書架 179・矮櫃 80 cm', -54, -49, 0, b => d3Divider(b, [3, 3])],
+      ['系統櫃・隔間（4-3-2 階梯）', '284 × 35 cm・書架 212／179／146・矮櫃 80 cm', -54, -49, 0, b => d3Divider(b, [4, 3, 2])],
+      [
+        '系統櫃・隔間（4-3-2＋餐桌・收起）',
+        '284 × 35 cm・書架 212／179／146・檯面 80・沒有書架那段的檯面是可旋轉翻開的餐桌，和檯面同高（收起 118 × 35，厚 4）・書架旁一塊 10 × 35 × 4 的活動方塊',
+        -54,
+        -49,
+        0,
+        b => d3Divider(b, [4, 3, 2], { table: 'closed' }),
+      ],
+      [
+        '系統櫃・隔間（4-3-2＋餐桌・打開）',
+        '拿起方塊，桌面往客廳轉 90°，再翻開：餐桌 70 × 118，高 80・一端靠櫃子，另一端有桌腳',
+        -54,
+        -49,
+        0,
+        b => d3Divider(b, [4, 3, 2], { table: 'open' }),
+      ],
+      ['系統櫃・隔間（3-2-1 階梯）', '284 × 35 cm・書架 179／146／113・矮櫃 80 cm', -54, -49, 0, b => d3Divider(b, [3, 2, 1])],
+      [
+        '系統櫃・隔間（4-3-2，下方ㄇ字塞鋼琴）',
+        '284 × 45 cm（整排同深，客廳那面位置不變）・開口寬 156 × 高 127・上面三格各約 27',
+        -54,
+        -49,
+        0,
+        b => d3Divider(b, [4, 3, 2], { x: [-104.2, 51.8], deep: 45, piano: 125 }),
+      ],
+      [
+        '系統櫃・電視牆（高櫃 82.5＋矮櫃 228）',
+        '高 255・高櫃 82.5 寬・展示格 38・懸空矮櫃 228・鋼琴塞隔間時：靠隔間那扇下門固定，下層兩格內部打通從另一扇門伸手拿',
+        -178,
+        168,
+        W90,
+        b => d3TvWall(b, 'mid'),
+      ],
+      [
+        '系統櫃・工具高櫃（下層施工圖＋實木櫃，上四門）',
+        '95.8 × 85 × 250 cm・正面上 45｜45、下 45｜45・下層 106 cm 高・下層左格放施工圖（舊灰櫃不留）・朝客廳那面是一整片側板（掛鶴衝天，或鎖三片柚木橫板）',
+        -153.5,
+        495.9,
+        W90,
+        d3TallWood,
+      ],
+      [
+        '高櫃側面柚木層架（4 片厚板・交錯）',
+        '長 50／46／40／70 × 深 15 × 厚 5 cm・離地 218／186／165／122・四片厚板左右錯開、上下間距故意不一樣・背後是素面側板・鎖在側板外面，不挖凹格',
+        -153.5,
+        448,
+        Math.PI,
+        d3SideBoards,
+      ],
+      [
+        '系統櫃・外套櫃＋穿鞋椅（掛畫版）',
+        '高櫃 112 × 60 × 225 cm・朝客廳那面是整片側板，掛鶴衝天，不挖凹格',
+        166,
+        540.3,
+        -W90,
+        b => d3Entry(b, COAT_NI_FLAT),
+      ],
+      [
+        '系統櫃・外套櫃＋穿鞋椅門片（掛畫版・隱藏可看裡面）',
+        '衣櫃 112 × 225 cm・下方矮櫃 4 片',
+        166,
+        540.3,
+        -W90,
+        b => d3CoatDoors(b, COAT_NI_FLAT),
+      ],
+      [
+        '舊實木鞋櫃（沿用・轉 90 度，門朝客廳）',
+        '81.5 × 39 × 105 cm・門齊高櫃北面，不推到底（後面留約 6 cm）',
+        -155.25,
+        469.7,
+        Math.PI,
+        oldWoodCabinet,
+      ],
+      [
+        '系統櫃・重機器下櫃（落地、層板可拿掉）',
+        '181.2 × 45 × 88 cm・兩格，每格 0～1 片 25 mm 活動層板（可拿掉）',
+        -173.5,
+        634.4,
+        W90,
+        d3RunHeavy,
+      ],
+      ['系統櫃・重機器下櫃門片（隱藏可看裡面）', '181.2 × 88 cm・4 片，每格一組對開', -173.5, 634.4, W90, d3RunHeavyDoors],
+      ['系統櫃・洞洞板工具牆', '176 × 22 × 162 cm', -185, 636.5, W90, b => d3PegWall(b)],
+      [
+        '系統櫃・工具牆格柵對開門（2 片，隱藏可看工具牆）',
+        '176 × 162 cm・2 片各 88 寬，一組對開・柚木直條格柵（貼在門板上）、反彈器',
+        -185,
+        636.5,
+        W90,
+        d3PegHinged,
+      ],
+      [
+        '工具牆門上的照片牆（鐵網夾照片）',
+        '右邊那片門（靠高櫃）一片黑色鐵網（62 × 94），用木夾子夾沒有框的照片，10 張、有大有小（9～22 寬）・四角鎖在格柵上',
+        -185,
+        636.5,
+        W90,
+        d3PegPhotos,
+      ],
+      [
+        '工具牆門上的鐵網層架和玩偶',
+        '左邊那片門（靠大門）2 個黑色鐵網層架（長 56／44 × 深 10，淺木板，離地 182／139）・下面那個比上面那個再往左 6 cm・離鉸鏈邊 12 cm 以上・放玩偶、相框等輕的東西',
+        -185,
+        636.5,
+        W90,
+        d3PegDecor,
+      ],
+    ])
+      at(...p);
+    {
+      const named = n => g.children.find(c => c.userData.name === n),
+        tall = named('系統櫃・工具高櫃（下層施工圖＋實木櫃，上四門）'),
+        sh = named('高櫃側面柚木層架（4 片厚板・交錯）');
+      if (tall && sh) {
+        tall.userData.groupId = sh.userData.groupId = 'tallWood';
+        sh.userData.fixedIn = true;
+      }
+    } // the left/right choice
+    at('龜背芋和傘桶', '', 170, 672, 0, d3DoorCorner);
+    at('布沙發', '220 × 92 × 93 cm', 147, 175, -Math.PI / 2, b => d3Sofa(b, 220, 92));
+    at('單椅', '72 × 74 × 80 cm', 62, 312, Math.PI + 0.35, d3Chair);
+    at('地毯', '200 × 280 cm', 48, 182, 0, b => d3Rug(b, 200, 280));
+    const lantern = at('紙燈籠吊燈', '直徑 60 cm', 34, 175, 0, b => d3Lantern(b, 228));
+    lantern.traverse(o => {
+      o.castShadow = false;
+    });
+    lantern.userData.high = true;
+    at('立燈', '40 × 152 cm', 172, 318, 0, d3Lamp);
+    at('植物（大盆栽）', '55 × 55 × 150 cm', 170, 28, 0, b => plant(b, 55, 55, 148, '#efece6', 9));
+    at('升降桌（白色・媽媽的位置，斜對大門）', '160 × 70 cm・高度可調', 8, -104, 0, b => standDesk(b, 160, 70, 74));
+    at('升降桌（白色）', '120 × 70 cm・高度可調', -134, -104, 0, b => standDesk(b, 120, 70, 74));
+    at('辦公椅', '74 × 65 × 118 cm', 48, -174, 0.18, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
+    at('辦公椅', '74 × 65 × 118 cm', -132, -174, 0, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
+    at(
+      '電腦螢幕（放旁邊，不擋大門）',
+      '56 cm 螢幕',
+      -20,
+      -98,
+      2.4,
+      up(74, q => {
+        q.scale.setScalar(0.85);
+        deskSetup(q, 98, 24, 63);
+      }),
+    );
+    at(
+      '電腦螢幕',
+      '56 cm 螢幕',
+      -140,
+      -94,
+      Math.PI,
+      up(74, q => {
+        q.scale.setScalar(0.85);
+        deskSetup(q, 98, 24, 63);
+      }),
+    );
+    at('活動抽屜櫃', '38 × 50 × 56 cm', -22, -102, 0, d3Drawers);
+    at('活動抽屜櫃', '38 × 50 × 56 cm', -150, -102, 0, d3Drawers);
+    at(
+      '大橋黑白掛畫',
+      '87 × 3 × 100 cm',
+      193.5,
+      296,
+      -Math.PI / 2,
+      up(128, q => canvasArt(q, 87, 3, 100)),
+    ).userData.high = true;
+    for (const c of g.children) {
+      const m = /^系統櫃・隔間（([\d-]+)/.exec(c.userData.name || '');
+      if (m && !/塞鋼琴/.test(c.userData.name)) {
+        c.userData.step = m[1] + (/餐桌・收起/.test(c.userData.name) ? 't' : /餐桌・打開/.test(c.userData.name) ? 'to' : '');
+        c.userData.hideGroup = STEP_GROUP;
+      }
+    }
+    for (const c of g.children) if (/^系統櫃・電視牆（/.test(c.userData.name)) c.userData.groupId = 'tvwall3';
+    {
+      const dr = g.children.find(c => /^系統櫃・工具牆格柵對開門/.test(c.userData.name || ''));
+      for (const c of g.children)
+        if (/^工具牆門上的(照片牆|鐵網層架)/.test(c.userData.name || '')) {
+          c.userData.groupId = dr.userData.groupId = 'pegDoors';
+          c.userData.fixedIn = true;
+        }
+    }
+    // behind the desks: one of the ready-made cabinets, the same choice in both plans
+    for (const id in TB_CABS) {
+      const { W, pal } = TB_CABS[id],
+        o = at(`辦公櫃 ${parseInt(id)}（${TB_PAL[pal].label}）`, `${W} × 40 × 200 cm`, -196 + W / 2, -320.5, 0, b => tbCabinet(b, id));
+      o.userData.office = id;
+      if (id !== '6') {
+        o.userData.startHidden = true;
+        o.userData.hideGroup = OFFICE_GROUP;
+      }
+    }
+    // the mirror and clock on the west wall by the entrance
+    for (const c of g.children)
+      if (/^長圓鏡|^透明壓克力掛鐘/.test(c.userData.name || '')) {
+        c.position.z -= 25;
+        c.position.x += 2;
+      }
+    // with the piano in, the TV corner and the seats move toward the entrance by these
+    for (const [n, wall] of [
+      ['電視矮櫃（現成 120 cm × 2）', 78],
+      ['電視', 30],
+      ['電視櫃擺飾', 218],
+      ['布沙發', 20],
+      ['地毯', 20],
+      ['紙燈籠吊燈', 20],
+      ['立燈', 20],
+      ['升降茶几', 20],
+    ]) {
+      const o = g.children.find(c => c.userData.name === n && !c.userData.startHidden);
+      if (o) o.userData.pianoDz = { wall, screen: 0, no: 0, lsofa: 0 };
+    }
+    for (const c of g.children) if (/^電視(矮櫃|$|櫃擺飾)/.test(c.userData.name || '')) c.userData.groupId = 'tv3';
+    // pm: the piano arrangements in which a piece stands in the room
+    const pm = (o, modes) => {
+      o.userData.pm = modes;
+      if (!modes.includes(DEF3.piano)) {
+        o.userData.startHidden = true;
+        o.userData.hideGroup = PIANO_GROUP;
+      }
+      return o;
+    };
+    pm(at('鋼琴（背靠玄關隔屏，背面加木直條板）', '152 × 63 × 125 cm・椅子收在琴鍵下', 115.5, 353.7, Math.PI, d3PianoBack), [
+      'screen',
+    ]).userData.piano = 'screen';
+    // the family's own two black leather sofas in an L
+    pm(
+      at('黑色皮沙發（沿用・三人座）', '203 × 106 × 103 cm（寬為實測）', 143, 155, -Math.PI / 2, b =>
+        leatherSofa(b, 203, 106, 103, [
+          ['#7d8a72', -0.55],
+          ['#e2dccd', 0.5],
+        ]),
+      ),
+      ['lsofa'],
+    ).userData.piano = 'lsofa';
+    pm(
+      at('黑色皮沙發（沿用・二人座）', '157 × 98 × 99 cm（寬為實測）', 42, 336.8, Math.PI, b =>
+        leatherSofa(b, 157, 98, 99, [['#b5674a', 0.45]]),
+      ),
+      ['lsofa'],
+    );
+    // a white fabric L instead
+    pm(at('灰褐色 L 型沙發（布面）', '長邊 312 × 短邊 173 × 深 92 × 高 85 cm・坐 5 人', 191.5, 385.8, 0, d3LSofa), [
+      'wsofa',
+    ]).userData.piano = 'wsofa';
+    {
+      const o = g.children.find(c => c.userData.name === '升降茶几' && !c.userData.startHidden);
+      if (o) {
+        o.userData.pianoDz.lsofa = -12;
+        o.userData.pianoDx = { lsofa: -10 };
+      }
+      const q = g.children.find(c => c.userData.name === '植物（大盆栽）' && !c.userData.startHidden);
+      if (q) q.userData.pianoDz = { wall: 0, screen: 0, no: 0, lsofa: -10, wsofa: -10 };
+    } // the big plant steps back off the sofa's north arm
+    // on the coat cabinet's entry side
+    at(
+      '掛畫・山水布（沿用）',
+      '48 × 54 cm（實測）・黑色上下桿・掛在外套櫃面向大門那側',
+      166,
+      500.7,
+      0,
+      up(126, b => d3ClothScroll(b, 'fuji', 48, 54)),
+    ); // fills the 60 cm face; the first thing seen from the front door
+    at(
+      '掛畫・涵碧樓花（沿用）',
+      '26.5 × 36 cm（實測）・金色木框・位置未定',
+      166,
+      501.9,
+      0,
+      up(132, b => d3Framed(b, 'cosmos', 26.5, 36)),
+    ).userData.startHidden = true; // replaced here by the cloth landscape; kept in the hidden list
+    // on the coat cabinet's living-room side
+    at(
+      '掛畫・鶴衝天（沿用・外套櫃側面）',
+      '約 28 × 90 cm・掛在外套櫃面向客廳那側（底 128，鋼琴背靠隔屏時也在琴上方）',
+      166,
+      385.35,
+      Math.PI,
+      up(128, d3Crane),
+    );
+    pm(at('鋼琴（推進隔間櫃下方開口）', '152 × 60 × 125 cm・琴身退到電視牆高櫃後面，琴鍵凸出', -80.2, -43, 0, d3PianoPlain), [
+      'divider',
+    ]).userData.piano = 'divider';
+    for (const c of g.children)
+      if (/^(升降桌|辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name || '')) {
+        c.position.z -= 3;
+        c.userData.pianoDz = { ...(c.userData.pianoDz || {}), divider: -10 };
+      } // the divider is 35 deep
+    for (const c of g.children) {
+      if (/^系統櫃・隔間（/.test(c.userData.name || ''))
+        pm(c, /塞鋼琴/.test(c.userData.name) ? ['divider'] : ['screen', 'wall', 'no', 'lsofa', 'wsofa']);
+    } // the step choice applies when the piano is not in the divider
+    pm(
+      g.children.find(c => c.userData.name === '布沙發' && !c.userData.startHidden),
+      ['screen', 'wall', 'no', 'divider'],
+    );
+    for (const [n, modes] of [
+      ['單椅', ['wall', 'no', 'divider']],
+      ['立燈', ['wall', 'no', 'lsofa', 'divider']],
+    ])
+      pm(
+        g.children.find(c => c.userData.name === n && !c.userData.startHidden),
+        modes,
+      ); // the lamp lights the corner between the two black sofas
+    for (const c of g.children) {
+      const u = c.userData;
+      if (!u.pm && !u.step && !u.office) continue;
+      const show = (!u.step || u.step === DEF3.step) && (!u.office || u.office === DEF3.office) && (!u.pm || u.pm.includes(DEF3.piano));
+      if (show) {
+        delete u.startHidden;
+        delete u.hideGroup;
+      } else {
+        u.startHidden = true;
+        u.hideGroup = choiceGroup(c);
+      }
+    }
+    const edge = mine.find(r => r.edge).edge,
+      trim = new THREE.CatmullRomCurve3(edge.map(p => new THREE.Vector3(p.x - cx, 0, p.y - cy)));
+    const tr = new THREE.Mesh(new THREE.TubeGeometry(trim, 260, 0.9, 6), mat('#6b5136', { roughness: 0.4, metalness: 0.3 }));
+    tr.scale.y = 0.45;
+    tr.position.y = 0.35;
+    tr.receiveShadow = true;
+    g.add(tr); // slim bronze strip along the curve
+    tr.userData.floorLine = 'rounded';
+    {
+      const w3 = mine.find(r => r.straight),
+        sc = w3 && new THREE.CatmullRomCurve3(w3.straight.curve.slice(3, -5).map(p => new THREE.Vector3(p[0] - cx, 0, p[1] - cy)));
+      if (sc) {
+        const t2 = new THREE.Mesh(new THREE.TubeGeometry(sc, 200, 0.9, 6), tr.material);
+        t2.scale.y = 0.45;
+        t2.position.y = 0.35;
+        t2.userData.floorLine = 'curve';
+        g.add(t2);
+      }
+    }
+    const st = new THREE.Group();
+    st.userData.floorLine = 'straight';
+    B(st, 306.3, 0.8, 1.8, '#6b5136', 42.85, 0, 448);
+    B(st, 50, 0.3, 31, '#d8cbb4', 171, 0.1, 463.5);
+    g.add(st); // the pad under the coat cabinet continues the wood so the cabinet stands level
+    // the shell follows: off-white walls and skirting, arch casing in the same oak
+    const paint3 = smat(
+        'paint3',
+        () => new THREE.MeshStandardMaterial({ color: 0xcbc6ba, roughness: 0.9, emissive: 0x201e1a, side: THREE.DoubleSide }),
+        true,
+      ),
+      skirt3 = smat('skirt3', () => new THREE.MeshStandardMaterial({ color: 0xd8d4ca, roughness: 0.6 }), true);
+    const swap = new Map([
+      [WALL_M.paint(), paint3],
+      [WALL_M.skirt(), skirt3],
+      [STAIR_M.wellWall(), paint3],
+      // stair: keep the green terrazzo
+      [STAIR_M.pink(), mat('#c3baa9', { roughness: 0.6, side: THREE.DoubleSide })],
+      [STAIR_M.baluster(), mat('#dcd7cb', { roughness: 0.5 })],
+      [STAIR_M.wood(), mat('#ab8f6d', { roughness: 0.45 })],
+      [STAIR_M.strip(), mat('#6f6657', { roughness: 0.85 })],
+    ]);
+    g.traverse(o => {
+      if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(m => swap.get(m) || m) : swap.get(o.material) || o.material;
+    });
+    for (const [x, y, z, i] of [
+      [34, 200, 175, 0.32],
+      [-40, 215, -180, 0.28],
+      [90, 215, 560, 0.25],
+    ]) {
+      const l = new THREE.PointLight(0xffd9a8, i, 520, 1.4);
+      l.position.set(x, y, z);
+      g.add(l);
+    }
+  }
+  const polyArea = pts =>
+    Math.abs(
+      pts.reduce((s, p, i) => {
+        const q = pts[(i + 1) % pts.length];
+        return s + p[0] * q[1] - q[0] * p[1];
+      }, 0),
+    ) /
+    2 /
+    1e4;
+  const wood3 = mine.find(r => r.straight),
+    woodA = wood3 && { rounded: polyArea(wood3.pts), straight: polyArea(wood3.straight.straight), curve: polyArea(wood3.straight.curve) };
+  const roomsInfo = mine
+    .map(r => {
+      const info = { ...ROOM_BY_FLOOR[r.floor], floor: r.floor, area: polyArea(r.pts) };
+      if (r === wood3) info.by = woodA; // the two outlines of option 3: what the wood gains, the garage stone loses
+      if (wood3 && r.floor === 'stone_1056') {
+        const n = Math.min(...r.pts.map(p => p[1])),
+          all = polyArea([
+            [201, 0],
+            [201, r.pts[1][1] - n],
+            [-201, r.pts[2][1] - n],
+            [-201, 0],
+          ]),
+          south = 4.02 * 0.7;
+        info.by = Object.fromEntries(Object.keys(woodA).map(k => [k, all - south - (woodA[k] - woodA.straight)]));
+      }
+      return info;
+    })
+    .sort((p, q) => ROOM_ORDER.indexOf(p.name) - ROOM_ORDER.indexOf(q.name));
+  const size = { w: Math.max(...xs) - Math.min(...xs), d: Math.max(...ys) - Math.min(...ys) };
+  return { group: g, rooms: roomsInfo, size, caps };
+}
+

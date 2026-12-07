@@ -1,0 +1,300 @@
+function toolWallDetail() {
+  const g = new THREE.Group(),
+    stuff = new THREE.Group(),
+    doors = [],
+    oak = D3.oak(),
+    p = D3.paint(),
+    { T, BK, DR } = DT;
+  const { W, D, H, low, wood } = TALL2,
+    a = W / 2,
+    zb = -D / 2,
+    zf = D / 2 - DR,
+    CD = zf - zb,
+    zc = (zb + zf) / 2;
+  const xd = a - T - wood - 0.9,
+    xr = a - T,
+    up = low + 2.5,
+    mid = 178,
+    gx0 = -a + T,
+    gx1 = xd - 0.9;
+  // A: lower box 0..108.5, no bottom board: the old cabinets stand on the floor
+  dBoard(g, T, up, CD, p, -a + T / 2, 0, zc);
+  dBoard(g, T, low, CD, p, xd, 0, zc);
+  dBoard(g, W - T, 2.5, CD, p, (-a + T + a) / 2, low, zc);
+  B(g, 1.5, 3, 34, metalM(), a - 0.75, low - 3, zb + BK + 17); // wall bracket under the open north end
+  {
+    const m = (gx0 + gx1) / 2,
+      w = gx1 - gx0,
+      y1 = TALL2.shelf,
+      r = rng(23),
+      blue = mat('#1f4f8f', { roughness: 0.6 }),
+      paper = '#f1ede4'; // south bay (the old grey unit is not kept)
+    B(g, w, 3, CD - 6, D3.dark(), m, 0, zc);
+    dBoard(g, w, T, CD, p, m, 3, zc);
+    dBoard(g, w, T, CD, p, m, y1, zc);
+    dDoor(g, doors, -a, xd, 0, low, zf, 'L', '高櫃下左（施工圖）', { part: 'A' });
+    for (let x = gx0 + 0.4; ;) {
+      const th = Math.min(2 + Math.round(r() * 8) / 2, 6);
+      if (x + th > gx1 - 0.3) break;
+      B(stuff, th, 60, 42, blue, x + th / 2, 3 + T, zf - 28, 0.3);
+      if (th > 1) B(stuff, th - 0.8, 0.3, 40.6, paper, x + th / 2, 3 + T + 60, zf - 28);
+      B(stuff, th - 0.7, 16, 0.2, paper, x + th / 2, 3 + T + 34, zf - 6.95);
+      x += th + 0.3;
+    } // drawing sets, spine to the door
+    for (let k = 0; k < 3; k++)
+      for (let i = 0; i < 6 - (k % 2); i++) {
+        const q = Cyl(stuff, 3.2, 3.2, 70, (i + k) % 2 ? '#e9e4d8' : '#d8cfbd', 0, 0, 0, 14);
+        q.rotation.x = Math.PI / 2;
+        q.position.set(gx0 + 4 + (k % 2) * 3.4 + i * 6.9, y1 + T + 3.2 + k * 5.9, zf - 40);
+      }
+  } // rolled drawings lie on the shelf, ends to the door
+  {
+    const q = new THREE.Group();
+    q.position.set(a - 2.2 - OLD_WOOD.D / 2, 0, zb + 0.5 + OLD_WOOD.W / 2);
+    q.rotation.y = Math.PI / 2;
+    oldWoodCabinet(q);
+    g.add(q);
+  } // wood cabinet (reused), doors to the living room
+  B(g, a - xd - 2.7, low - 0.6, DR, p, (xd + a) / 2, 0.5, zf + DR / 2, 0.3); // fixed look-alike door over the wood cabinet's side
+  // B, C: upper box 108.5..250
+  dBoard(g, T, H - up, CD, p, -a + T / 2, up, zc);
+  dBoard(g, T, H - up, CD, p, a - T / 2, up, zc);
+  dBoard(g, W - 2 * T, T, CD - BK, p, 0, up, zc + BK / 2);
+  dBoard(g, W - 2 * T, T, CD - BK, p, 0, H - T, zc + BK / 2);
+  dBoard(g, W - 2 * T, H - up - 2 * T, BK, p, 0, up + T, zb + BK / 2);
+  dBoard(g, xr + a - T, T, CD - BK, p, (-a + T + xr) / 2, mid - T, zc + BK / 2); // fixed shelf on the door line
+  const inn = { x0: -a + T, x1: xr, zb: zb + BK, zf };
+  // drawings, 110.3..176.2
+  const xb = xd - 1.5;
+  dBoard(g, T, mid - T - up - T, CD - BK, p, xb + 0.9, up + T, zc + BK / 2); // on the door joint (45 | 45)
+  {
+    const L0 = -a + T,
+      m1 = (L0 + xb) / 2,
+      m2 = (xb + T + xr) / 2,
+      r = rng(17),
+      blue = mat('#1f4f8f', { roughness: 0.6 }),
+      paper = '#f1ede4'; // two more uprights: four bays of about 21.7
+    for (const x of [m1, m2]) dBoard(g, T, mid - T - up - T, CD - BK, p, x, up + T, zc + BK / 2);
+    for (const [x0, x1] of [[L0, m1 - T / 2]]) {
+      let x = x0 + 0.4; // drawing sets stand like books
+      for (;;) {
+        const th = Math.min(2 + Math.round(r() * 8) / 2, 6);
+        if (x + th > x1 - 0.3) break;
+        B(stuff, th, 60, 42, blue, x + th / 2, up + T, zf - 28, 0.3);
+        if (th > 1) B(stuff, th - 0.8, 0.3, 40.6, paper, x + th / 2, up + T + 60, zf - 28);
+        B(stuff, th - 0.7, 16, 0.2, paper, x + th / 2, up + T + 34, zf - 6.95);
+        x += th + 0.3;
+      }
+    }
+    for (const [x, c, h] of [
+      [(m1 + xb) / 2 + 0.45, '#d8d2c4', 30],
+      [(xb + T + m2) / 2, '#cfc7b6', 24],
+      [(m2 + xr) / 2 + 0.45, '#e8e2d4', 34],
+    ]) {
+      B(stuff, 17, h, 34, c, x, up + T, zf - 22, 0.8);
+      B(stuff, 15, 20, 28, '#b9ad97', x, up + T + h, zf - 20, 0.8);
+    }
+  } // the other three bays: storage boxes (the rolls and most books moved down)
+  dShelf(g, inn, 214, false, -a + T, xr); // C: little-used things and gifts
+  for (const [x, y] of [
+    [-30, mid],
+    [2, mid],
+    [-26, 214 + T],
+  ])
+    B(stuff, 26, 22, 30, ['#d8d2c4', '#b5674a', '#e8e2d4'][Math.abs(x) % 3], x, y, -6, 1);
+  // doors: two rows of two over the closed part
+  for (const [y0, y1, part, t] of [
+    [up, mid, 'B', '圖'],
+    [mid, H, 'C', '頂'],
+  ]) {
+    dDoor(g, doors, -a, xd, y0, y1, zf, 'L', `高櫃${t}左`, { part });
+    dDoor(g, doors, xd, a, y0, y1, zf, 'R', `高櫃${t}右`, { part });
+  }
+
+  // E: heavy run south of the tall cabinet
+  const R = RUN,
+    RW = RUN2.W,
+    r1 = -a,
+    r0 = r1 - RW,
+    rm = (r0 + r1) / 2,
+    rzf = zb + R.D - DR,
+    rzc = (zb + rzf) / 2,
+    hb = R.H - R.top;
+  for (const x of [r0 + T / 2, r1 - T / 2]) dBoard(g, T, hb, R.D - DR, p, x, 0, rzc);
+  dBoard(g, T, hb, R.D - DR - BK, p, rm, 0, rzc + BK / 2);
+  dBoard(g, RW - 2 * T, hb, BK, p, rm, 0, zb + BK / 2);
+  TB(g, RW, R.top, R.D + 1, oak, rm, hb, zb + (R.D + 1) / 2);
+  const rail = mat('#6d7276', { roughness: 0.4 }),
+    slot = mat('#2c2f31'),
+    steel = mat('#9aa0a4', { roughness: 0.4, metalness: 0.1 });
+  for (const [x0, x1, sh] of [
+    [r0 + T, rm - T / 2, null],
+    [rm + T / 2, r1 - T, 38],
+  ]) {
+    if (sh) dBoard(g, x1 - x0 - 0.4, 2.5, R.D - DR - BK - 6, p, (x0 + x1) / 2, sh - 1.3, rzc + BK / 2); // 25 mm board shelf on pins
+  }
+  {
+    const xl = r0 + T,
+      xr2 = rm + T / 2,
+      blk = '#26282b',
+      sy = 39.2; // what a plumber-electrician keeps
+    for (const [dz, rr, c] of [
+      [-11.5, 17, '#3a3d40'],
+      [11.5, 17, '#3a3d40'],
+      [0, 12, '#d9773a'],
+    ]) {
+      const d = Cyl(stuff, rr, rr, dz ? 1.6 : 21, c, 0, 0, 0, 28);
+      d.rotation.x = Math.PI / 2;
+      d.position.set(xl + 24, 17, rzc + dz);
+    } // extension cable reel
+    B(stuff, 6, 3, 3, blk, xl + 24, 34, rzc, 1);
+    for (let i = 0; i < 7; i++)
+      Cyl(
+        stuff,
+        i % 3 ? 2.1 : 2.8,
+        i % 3 ? 2.1 : 2.8,
+        62 + ((i * 5) % 16),
+        i % 2 ? '#d9773a' : '#b9bcc0',
+        xl + 46 + (i % 4) * 5.6,
+        0,
+        rzc - 5 + (i > 3 ? 9 : 0),
+        12,
+      ); // PVC pipe and conduit offcuts, standing
+    B(stuff, 23, 36, 26, '#1f6f8b', xl + 73.5, 0, rzc, 2);
+    B(stuff, 23.4, 1, 26.4, blk, xl + 73.5, 24, rzc);
+    B(stuff, 10, 3, 3, blk, xl + 73.5, 36, rzc, 1); // rotary hammer in its case
+    B(stuff, 44, 22, 24, '#c8423a', xr2 + 29, 0, rzc, 2);
+    B(stuff, 44.4, 6, 24.4, blk, xr2 + 29, 22, rzc, 1.5);
+    B(stuff, 16, 2.5, 3, '#8f9396', xr2 + 29, 28, rzc, 1); // tool box
+    B(stuff, 28, 28, 26, '#e0b021', xr2 + 69, 0, rzc, 2);
+    B(stuff, 20, 12, 0.4, blk, xr2 + 69, 10, rzc + 13.2);
+    for (const dx of [-6, 6]) Cyl(stuff, 1.6, 1.6, 1, '#c8423a', xr2 + 69 + dx, 3, rzc + 13.2, 12).rotation.x = Math.PI / 2;
+    B(stuff, 18, 3, 3, blk, xr2 + 69, 28, rzc, 1); // welding machine
+    B(stuff, 38, 13, 27, '#2f5d5a', xr2 + 26, sy, rzc, 1.5);
+    B(stuff, 36, 12, 26, '#1f6f8b', xr2 + 26, sy + 13, rzc, 1.5);
+    B(stuff, 9, 2.5, 2.5, blk, xr2 + 26, sy + 25, rzc, 1); // drill and grinder cases on the shelf
+    B(stuff, 30, 24, 26, '#b98a55', xr2 + 68, sy, rzc, 0.5);
+    B(stuff, 16, 9, 0.3, '#f1ede4', xr2 + 68, sy + 8, rzc + 13.1);
+    P(stuff, new THREE.TorusGeometry(9, 2, 8, 22), '#2f7d4f', xr2 + 68, sy + 26.2, rzc).rotation.x = Math.PI / 2;
+  } // carton of fittings, a coil of hose
+  const q4 = RW / 4;
+  [
+    [r0, r0 + q4, 'L'],
+    [r0 + q4, rm, 'R'],
+    [rm, rm + q4, 'L'],
+    [rm + q4, r1, 'R'],
+  ].forEach(([x0, x1, sd], i) => {
+    const d = dDoor(g, doors, x0, x1, 0.5, hb - 0.5, rzf, sd, `重機器下櫃 ${i + 1}`, { part: 'E' }),
+      w = x1 - x0 - DT.gap,
+      cx = (d.s * w) / 2;
+    B(d.pv, w, 2.5, 0.3, D3.dark(), cx, 0, DR + 0.05);
+    for (let r = 0; r < 4; r++) B(d.pv, 14, 0.7, 0.3, D3.dark(), cx, 74 - 0.5 - r * 2.4, DR + 0.05);
+  });
+  // F: pegboard wall above the counter
+  const px1 = r1 - 4.7,
+    px0 = px1 - PEG.W,
+    pzc = zb + PEG.D / 2;
+  dBoard(g, PEG.W - 2 * T, PEG.y1 - PEG.y0 - T, 1.2, pegBoardM(), (px0 + px1) / 2, PEG.y0, zb + 5.2);
+  for (const x of [px0 + 0.9, px1 - 0.9]) dBoard(g, T, PEG.y1 - PEG.y0, PEG.D, p, x, PEG.y0, pzc);
+  dBoard(g, PEG.W - 2 * T, T, PEG.D, p, (px0 + px1) / 2, PEG.y1 - T, pzc);
+  {
+    const q = new THREE.Group(),
+      q2 = new THREE.Group();
+    for (const o of [q, q2]) o.position.set((px0 + px1) / 2, 0, pzc);
+    pegFit(q, dBoard);
+    pegTools(q2);
+    g.add(q);
+    stuff.add(q2);
+  } // steel uprights, shelves, tools: the same as in the house model
+  {
+    const pm = (px0 + px1) / 2,
+      pzf = zb + PEG.D,
+      w = pm - px0 - DT.gap,
+      h = PEG.y1 - PEG.y0 - DT.gap,
+      n = 22,
+      bw = w / n; // one pair of hinged doors meeting in the middle, teak slats glued on each leaf
+    for (const [x0, x1, sd, t] of [
+      [px0, pm, 'L', '左'],
+      [pm, px1, 'R', '右'],
+    ]) {
+      const d = dDoor(g, doors, x0, x1, PEG.y0, PEG.y1, pzf, sd, `工具牆格柵門${t}`, { part: 'F' });
+      d.leaf.material = mat('#8b7256');
+      for (let i = 0; i < n; i++) TB(d.pv, bw - 0.9, h, 1.2, oak, d.s * bw * (i + 0.5), 0, DR + 0.6);
+      const on = new THREE.Group();
+      on.position.set((d.s * PEG.W) / 2, -(PEG.y0 + DT.gap / 2), DR - PEG.D / 2);
+      (sd === 'R' ? d3PegPhotos : d3PegDecor)(on);
+      d.pv.add(on);
+    }
+  } // right leaf: photo grid
+  TB(g, 4.7, 159, 1.5, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 1);
+  TB(g, 3, 157, 1.5, oak, r1 - 2.35, R.H + 2, zb + 20);
+  TB(g, 4.7, 159, 0.6, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 18.9);
+  dBoard(g, 4.7, 1.8, 16.8, mat('#8b7256'), r1 - 2.35, R.H + 2 + 159 - 1.8, zb + 10.2); // closed strip: board behind the slat, cap on top
+  {
+    const q = new THREE.Group();
+    q.position.set(a, 0, 0);
+    q.rotation.y = Math.PI / 2;
+    d3SideBoards(q);
+    g.add(q);
+  } // G: four floating teak boards on the side panel that faces the living room
+
+  const parts = [
+    {
+      key: 'A',
+      name: '高櫃下段（施工圖＋實木鞋櫃）',
+      dim: '95.8 × 108.5 × 85',
+      box: [-a, 0, zb, a, up, zf + DR],
+      text: '左格（門朝玄關，內寬約 43、深 80）全部用系統櫃板材新做，舊灰櫃不留。一片門 45 × 105。下層（離地 5～67）放施工圖本：高 60 × 深 42，書背朝門，約 10 本，重的放低好拿。上層（69～106）放圖捲，躺著放、頭朝門，約 16 卷。下面 3 cm 內縮踢腳加底板。右格：實木鞋櫃（沿用）轉 90°，門朝客廳，從北側推進去（高 105，開口 106），門跟高櫃北面差 2 cm，不推到底，跟隔板之間留約 6 cm；這格沒有底板，舊櫃直接站在地上。正面右邊是一片固定假門，跟左邊的門一樣大，遮住實木櫃側面。',
+    },
+    {
+      key: 'B',
+      name: '高櫃上段',
+      dim: '92.2 × 66 × 80 內',
+      box: [-a, up, zb, a, mid, zf + DR],
+      text: '三片立板分成四格（每格約 21.7 寬、66 高）。施工圖大部分已經移到下面左格；下面放不完的（約 5 本）放最左一格，其他三格放收納箱。施工圖不到 10 本的話，這三片立板可以不做，改成一般層板。常用的 1～2 本另放辦公桌旁。',
+    },
+    {
+      key: 'C',
+      name: '高櫃頂段',
+      dim: '92.2 × 70 × 80 內',
+      box: [-a, mid, zb, a, H, zf + DR],
+      text: '一片活動層板。禮品、少用的東西。北側（朝客廳）是一整片側板，掛家裡的書法鶴衝天。',
+    },
+    {
+      key: 'E',
+      name: '重機器下櫃',
+      dim: '181.2 × 88 × 45',
+      box: [r0, 0, zb, r1, R.H, rzf + DR],
+      text: '落地、沒有踢腳板和底板，機器直接推進去（示意：延長線輪、PVC 管料、電鎚、工具箱、電焊機、電鑽和砂輪機的箱子、零件箱）。兩格，每格可以放一片 25 mm 厚的活動層板（層板粒，3.2 cm 一段可調；圖上只有右格放一片），要放高的機器就把層板拿掉。四扇門兩兩對開，下緣黑色橫帶到 3 cm。上面 4.5 cm 柚木檯面。',
+    },
+    {
+      key: 'F',
+      name: '工具牆（洞洞板＋層板）＋格柵對開門 2 片',
+      dim: '176 × 162 × 22',
+      box: [px0, PEG.y0, zb, px1, PEG.y1, zb + PEG.D],
+      text: '在不開的窗戶前面。裡面全部用系統櫃板材。背面是洞洞板，中間一片立板從檯面到頂，把 172 寬分成兩格（各約 85）。每格四層層板，深 13：下面兩層（離地 112、150）固定鎖死，底下再加短立板撐在中間（檯面到 112 兩格都有；112 到 150 左格有），放比較重的東西；上面兩層（182、210）是活動的，用層板粒，3.2 cm 一段可調。水電手工具掛在層板之間的洞洞板上或放在層板上（示意）。前面一組對開門（2 片，各 88 寬 × 162 高），門板正面貼柚木直條格柵，反彈器。高櫃旁一條約 5 cm 收邊。門上的東西都掛在鎖進格柵的黑色掛鉤上：右門一片 62 × 94 黑色鐵網夾照片（上 4 個、下 2 個掛鉤），左門 2 個黑色鐵網層架放玩偶（每個 5 個掛鉤）。',
+    },
+    {
+      key: 'G',
+      name: '高櫃側面柚木層板 4 片',
+      dim: '長 50／46／40／70 × 深 15 × 厚 5',
+      box: [a, 122, -42.5, a + 15, H, 42.5],
+      text: '鎖在朝客廳那片側板外面，離地 218／186／165／122，左右錯開、上下間距故意不一樣。空心盒＋隱藏支架，支架從櫃內穿過側板鎖。靠走道的轉角留 14 cm 不裝板。',
+    },
+  ];
+  const dims = [
+    [[r0, H, zf + DR + 2], [a, H, zf + DR + 2], [0, 26, 0], `總寬 ${(a - r0).toFixed(1)}`],
+    [[r0, H, zf + DR + 2], [r1, H, zf + DR + 2], [0, 11, 0], `${RW}`],
+    [[-a, H, zf + DR + 2], [a, H, zf + DR + 2], [0, 11, 0], `${W}`],
+    [[a, 0, zf + DR + 2], [a, H, zf + DR + 2], [34, 0, 0], `總高 ${H}`],
+    [[a, 0, zf + DR + 2], [a, up, zf + DR + 2], [14, 0, 0], `${up}`],
+    [[a, up, zf + DR + 2], [a, mid, zf + DR + 2], [14, 0, 0], `${mid - up}`],
+    [[a, mid, zf + DR + 2], [a, H, zf + DR + 2], [14, 0, 0], `${H - mid}`],
+    [[r0, 0, rzf + DR + 2], [r0, R.H, rzf + DR + 2], [-14, 0, 0], `${R.H}`],
+    [[a, H, zb], [a, H, zf + DR], [8, 8, 0], `深 ${D}`],
+    [[r0, R.H, zb], [r0, R.H, rzf + DR], [-8, 6, 0], `深 ${R.D}`],
+    [[px0, PEG.y1, zb], [px0, PEG.y1, zb + PEG.D], [-8, 8, 0], `深 ${PEG.D}`],
+  ];
+  return { group: g, stuff, doors, parts, dims, center: [(r0 + a) / 2, 125, 0], span: a - r0, wallZ: zb - 0.1 };
+}
+

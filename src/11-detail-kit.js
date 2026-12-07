@@ -1,0 +1,74 @@
+// ---------- detail pages
+const DT = { T: 1.8, BK: 0.8, DR: 1.8, gap: 0.3, open: 1.75 }; // board, back panel, door, door gap (cm), opening angle (100°)
+const metalM = () => mat('#b9bdc1', { metalness: 0.55, roughness: 0.35 });
+const holeM = () => mat('#2a2622', { roughness: 0.9 });
+function dBoard(g, w, h, d, m, x, y, z) {
+  const b = B(g, w, h, d, m, x, y, z);
+  b.add(new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry), edgeMat));
+  return b;
+}
+// carcass x0..x1, y0..y1
+function dCarcass(g, x0, x1, y0, y1, zb, zf, m = D3.paint()) {
+  const { T, BK } = DT,
+    d = zf - zb,
+    w = x1 - x0,
+    zc = (zb + zf) / 2,
+    xm = (x0 + x1) / 2;
+  dBoard(g, T, y1 - y0, d, m, x0 + T / 2, y0, zc);
+  dBoard(g, T, y1 - y0, d, m, x1 - T / 2, y0, zc); // sides
+  dBoard(g, w - 2 * T, T, d - BK, m, xm, y0, zc + BK / 2);
+  dBoard(g, w - 2 * T, T, d - BK, m, xm, y1 - T, zc + BK / 2); // bottom, top
+  dBoard(g, w - 2 * T, y1 - y0 - 2 * T, BK, m, xm, y0 + T, zb + BK / 2); // back
+  return { x0: x0 + T, x1: x1 - T, y0: y0 + T, y1: y1 - T, zb: zb + BK, zf };
+}
+// shelf: fixed ones are full depth and screwed in
+function dShelf(g, inn, y, fixed, x0 = inn.x0, x1 = inn.x1) {
+  const d = inn.zf - inn.zb - (fixed ? 0 : 2),
+    z = inn.zb + d / 2;
+  dBoard(g, x1 - x0, DT.T, d, D3.paint(), (x0 + x1) / 2, y, z);
+  if (!fixed)
+    for (const x of [x0 + 0.3, x1 - 0.3]) for (const zz of [inn.zb + 4, inn.zb + d - 4]) B(g, 0.6, 0.5, 0.6, metalM(), x, y - 0.5, zz);
+}
+function dPartition(g, inn, x, y0 = inn.y0, y1 = inn.y1) {
+  dBoard(g, DT.T, y1 - y0, inn.zf - inn.zb, D3.paint(), x, y0, (inn.zb + inn.zf) / 2);
+}
+// one door on cup hinges
+function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
+  const { gap, DR, T } = DT,
+    w = x1 - x0 - gap,
+    h = y1 - y0 - gap,
+    s = side === 'L' ? 1 : -1,
+    hx = side === 'L' ? x0 + gap / 2 : x1 - gap / 2;
+  const pv = new THREE.Group();
+  pv.position.set(hx, y0 + gap / 2, zf);
+  g.add(pv);
+  const leaf = B(pv, w, h, DR, D3.paint(), (s * w) / 2, 0, DR / 2, 0.2);
+  const n = h > 160 ? 4 : h > 100 ? 3 : 2,
+    ys = Array.from({ length: n }, (_, i) => 9 + (i * (h - 18)) / (n - 1));
+  for (const y of ys) {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 0.5, 18), metalM());
+    cup.rotation.x = Math.PI / 2;
+    cup.position.set(s * 2.4, y, 0.2);
+    pv.add(cup); // 35 mm cup in the door
+    B(g, 1, 4, 6, metalM(), hx + s * (T + 0.5), y0 + y - 2, zf - 3.5); // mounting plate on the side
+  }
+  B(g, 1.4, 1.4, 3.5, mat('#8f9396', { roughness: 0.4 }), hx + s * (w - 2.5), y1 - T - 1.6, zf - 1.75); // push latch at the free edge
+  const rec = { pv, leaf, s, angle: 0, target: 0, fixed: !!opt.fixed, label, hinges: n, part: opt.part, max: opt.max }; // max: a hinge that stops earlier than DT.open (radians)
+  leaf.userData.door = rec;
+  list.push(rec);
+  return rec;
+}
+const dGrommet = (g, x, y, z, axis) => {
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 2.2, 20), holeM());
+  if (axis === 'x') c.rotation.z = Math.PI / 2;
+  c.position.set(x, y, z);
+  g.add(c);
+};
+// things people would keep inside
+const stuffBox = (g, w, h, d, c, x, y, z) => B(g, w, h, d, c, x, y, z, 0.6);
+function stuffFiles(g, x0, x1, y, z, h, seed) {
+  const r = rng(seed),
+    cols = ['#5f6f7a', '#c8423a', '#e2d9c4', '#8a9680', '#3b6aa0', '#c9a56c'];
+  for (let x = x0; x < x1 - 7; x += 8.4) B(g, 7.5, h - r() * 3, 24, cols[(r() * 6) | 0], x + 3.75, y, z);
+}
+
