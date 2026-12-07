@@ -84,12 +84,12 @@ function dividerDetail() {
       skin = TB(d.pv, w + 0.1, yc - 1 - DT.gap + 0.1, DR + 0.1, oak, -w / 2, -0.05, DR / 2); // teak face like the old end panel
     skin.userData.door = d;
   } // the teak end panel is a door: hinged on the office back panel, the chairs go in from the east end
-  // six doors: 1 and 2 hinge on the right
+  // door 1 opens east; 2+3 and 4+5 open as pairs
   const gapM = D3.gap();
   [
     [c, s1, 'R'],
-    [s1, s2, 'R'],
-    [s2, s3, 'L'],
+    [s1, s2, 'L'],
+    [s2, s3, 'R'],
     [s3, s4, 'L'],
     [s4, s5, 'R'],
     [s5, end, 'L'],
@@ -99,7 +99,7 @@ function dividerDetail() {
         ? { s: 1, pv: new THREE.Group() }
         : dDoor(g, doors, x0, x1, 8, yc, zf, sd, `下櫃門 ${i + 1}`, {
             part: i < 3 ? 'A' : 'B',
-            max: i === 1 || i === 2 ? Math.PI / 2 : undefined,
+            max: i < 4 ? Math.PI / 2 : undefined, // back to back on one partition with the next door
           });
     const w = x1 - x0 - DT.gap,
       h = yc - 8 - DT.gap;
@@ -221,10 +221,10 @@ function dividerDetail() {
       y0 = inn.y0,
       y1 = 47 + (w > 60 ? 2.5 : T);
     if (i % 2) {
-      stuffFiles(stuff, x0 + 1, x1, y0, -0.5, 28, 31 + i);
+      stuffFiles(stuff, x0 + 3.2, x1 - 1, y0, -0.5, 28, 31 + i);
       stuffBox(stuff, w - 6, 20, 24, i === 3 ? D3.sage() : D3.linen(), m, y1, -0.5);
     } else {
-      stuffBox(stuff, w - 5, 24, 25, ['#d8d2c4', '#cfc7b6', '#e8e2d4'][i / 2], m, y0, -0.5);
+      stuffBox(stuff, w - 7, 24, 25, ['#d8d2c4', '#cfc7b6', '#e8e2d4'][i / 2], m, y0, -0.5);
       for (let k = 0; k < 4; k++) stuffBox(stuff, 30 - k * 2, 5, 22, ['#b5674a', '#5f6f7a', '#e4dccb', '#8a9680'][k], m, y1 + k * 5, -0.5);
     }
   });
@@ -236,7 +236,7 @@ function dividerDetail() {
       name: '下櫃・書架下面三格（門 1～3）',
       dim: `門 ${n1(s1 - c)}／${n1(s2 - s1)}／${n1(s3 - s2)} × 79`,
       box: [c, 8, -f, s3, yc, f],
-      text: '柚木直條門三扇，沒有把手，按一下彈開。門 1、門 2 的鉸鏈在右邊（靠電視牆高櫃的門 1 往東開，才不會撞到高櫃），門 3 在左邊。每格一片活動層板，內寬約 32.5～34.5、內深 29、內高 75。示意：收納箱、桌遊、文件盒、收納籃。每格的側板或中立板都在書架立板的正下方，書架的重量從這裡往下傳。',
+      text: '柚木直條門三扇，沒有把手，按一下彈開。門 1 的鉸鏈在右邊（靠電視牆高櫃，往東開才不會撞到高櫃）；門 2、門 3 對開（鉸鏈在外側，中間的門縫在書架立板正下方，後面有一片側板把兩格分開）。每格一片活動層板，內寬約 32.5～34.5、內深 29、內高 75。示意：收納箱、桌遊、文件盒、收納籃。每格的側板或中立板都在書架立板的正下方，書架的重量從這裡往下傳。',
     },
     {
       key: 'B',
