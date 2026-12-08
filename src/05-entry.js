@@ -1,5 +1,5 @@
 // Entry along the garage's east wall
-const COAT = { a: -153, t: -48, b: 92, H: 253, D: 60, TW: 35, TH: 88, NI: { y0: 100, y1: 220, d: 20, w: 50 } }; // TW/TH: one-column helmet cabinet under the window sill
+const COAT = { a: -153, t: -48, b: 92, H: 213, D: 60, TW: 35, TH: 88, NI: { y0: 100, y1: 220, d: 20, w: 50 } }; // TW/TH: one-column helmet cabinet under the window sill
 
 const NOT_C3 = ['straight', 'rounded', 'curve', 'curve2']; // garage lines that keep the low door under the helmet cell
 const COAT_NI_FLAT = { y0: 46, y1: 46, d: 0, w: 50, flat: true, sd: 12 }; // chosen instead of the small niche
@@ -96,7 +96,7 @@ function d3Entry(g, NI = COAT.NI) {
   B(g, 1.8, H - 64, D - 2, p, m, 64, -1);
   B(g, 1.8, 62 - 4.8, D - 2, p, m, 4.8, -1); // centre panel through the shoe tiers too (as in the detail page)
   openShoes(g, a + 0.1, t, 3, D, 2, 18.6, cut); // three open tiers: the lower two continue into the screen's box
-  TB(g, w0 - 3 - hc, 2, D - 5, oak, m + hc / 2, 181, -1); // hat shelf: the top box 183..H sits on it
+  TB(g, w0 - 3 - hc, 1.8, D - 5, oak, m + hc / 2, 182, -1); // fixed teak hat shelf; the body is one box 3..213
   const coats = ['#2d3a4a', '#7a5c3e', '#9b9b95', '#b5674a', '#5d6b57', '#3e2f2a', '#c9b38c', '#48545c'];
   for (const s of [0, 1]) {
     const x0 = s ? a + 3 + w0 / 2 : a + 3 + hc,
@@ -110,13 +110,8 @@ function d3Entry(g, NI = COAT.NI) {
       B(g, 4.2, h, 44, c, x0 + 5 + k * 6, 171 - h, 0, 2);
     } // coats end above the 58 shelf
   }
-  for (const [x0, x1] of [
-    [a + 1.7, m - 0.9],
-    [m + 0.9, t - 1.7],
-  ])
-    B(g, x1 - x0 - 0.4, 1.8, 46, p, (x0 + x1) / 2, 214.8, -5.4); // top box: one loose shelf per bay
-  B(g, 30, 22, 24, D3.linen(), a + 18.9, 183, -16, 1); // top box: hats box, helmets and a bag, as in the detail page
-  B(g, 13, 20, 26, mat('#c9b38c', { roughness: 0.9 }), m + 8.4, 183, 0, 3);
+  B(g, 30, 22, 24, D3.linen(), a + 18.9, 183.8, -16, 1); // over the hat shelf: hats box, helmets and a bag, as in the detail page
+  B(g, 13, 20, 26, mat('#c9b38c', { roughness: 0.9 }), m + 8.4, 183.8, 0, 3);
   // helmet column (35 wide, over the first low door; no north side of its own
   const fullHelmet = (x, y, zz, c, dir) => {
     const q = new THREE.Group();
@@ -167,8 +162,8 @@ function d3Entry(g, NI = COAT.NI) {
     B(g, 12, 0.8, 0.8, D3.dark(), xm, 80, D / 2 + 0.3);
     fullHelmet(xm, 44, 13.5, '#1f2226', 1);
     fullHelmet(xm, 44, -14.5, '#f2f2ef', 1);
-    fullHelmet(t - 16.9, 183, 8, '#2c4a7a', 0);
-    openHelmet(a + 35.7, 183, 11, '#c9cdd1');
+    fullHelmet(t - 16.9, 183.8, 8, '#2c4a7a', 0);
+    openHelmet(a + 35.7, 183.8, 11, '#c9cdd1');
   } // wardrobe top cupboard, south half
   // bench, as deep as the coat cabinet
   const w = e - tb,
@@ -290,10 +285,7 @@ function d3CoatDoors(g, N = COAT.NI) {
   } // bench: one pair per bay, vent slots
   const fx = a + 15,
     dw = (t - fx) / 2; // a 15 cm fixed panel at the north end clears the dowels
-  for (const [y0, y1] of [
-    [64, 183],
-    [183, H],
-  ]) {
+  for (const [y0, y1] of [[64, H]]) {
     B(g, 15 - 0.7, y1 - y0 - 0.7, 1.8, D3.paint(), a + 7.5, y0 + 0.35, f - 0.9, 0.3);
     for (const k of [0, 1]) B(g, dw - 0.7, y1 - y0 - 0.7, 1.8, D3.paint(), fx + dw * (k + 0.5), y0 + 0.35, f - 0.9, 0.3);
   } // wardrobe doors

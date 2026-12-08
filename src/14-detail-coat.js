@@ -21,24 +21,20 @@ function coatDetail() {
     xs = t - T,
     wm = (xn + xs) / 2,
     lo = 64,
-    hat = 183,
+    hat = 182,
     rail = 175;
 
-  // wardrobe: recessed dark plinth; a lower body 3..183 and a top box 183..H, so no board is longer than 244
+  // wardrobe: recessed dark plinth; one body 3..H (210, shorter than a 244 board)
   B(g, t - a - 4, 3, D - 6, D3.dark(), mid, 0, -3);
-  for (const [y0, y1] of [
-    [3, hat],
-    [hat, H],
-  ]) {
+  for (const [y0, y1] of [[3, H]]) {
     dBoard(g, T, y1 - y0, CD, p, xn - T / 2, y0, zc);
     dBoard(g, T, y1 - y0, CD, p, xs + T / 2, y0, zc);
     dBoard(g, 1.2, y1 - y0, D, p, a - 0.7, y0, 0);
     dBoard(g, xs - xn, y1 - y0, BK, p, wm, y0, zb + BK / 2);
     dBoard(g, xs - xn, T, CD - BK, p, wm, y1 - T, zc + BK / 2);
   }
-  dBoard(g, 1.2, hat - TH, D, p, t + 0.6, TH, 0);
-  dBoard(g, 1.2, H - hat, D, p, t + 0.6, hat, 0);
-  TB(g, xs - xn, T, CD - BK, oak, wm, hat, zc + BK / 2); // the top box's bottom is the teak hat shelf
+  dBoard(g, 1.2, H - TH, D, p, t + 0.6, TH, 0);
+  TB(g, xs - xn, T, CD - BK, oak, wm, hat, zc + BK / 2); // fixed teak hat shelf
   // A: three open teak shoe tiers
   TB(g, xs - xn, T, D - BK, oak, wm, 3, BK / 2);
   dBoard(g, T, lo - T - 3 - T, CD - BK, p, m, 3 + T, zc + BK / 2);
@@ -51,7 +47,7 @@ function coatDetail() {
   dBoard(g, xs - xn, T, CD - BK, p, wm, lo - T, zc + BK / 2);
   // B, C: centre partition and the stile that carries the left door's hinges, in each box
   for (const [y0, y1] of [
-    [lo, hat - T],
+    [lo, hat],
     [hat + T, H - T],
   ]) {
     dBoard(g, T, y1 - y0, CD - BK, p, m, y0, zc + BK / 2);
@@ -62,28 +58,17 @@ function coatDetail() {
     [m + T / 2, xs],
   ];
   for (const [x0, x1] of bays) {
-    dBoard(g, x1 - x0 - 0.4, T, 46, p, (x0 + x1) / 2, 214.8, -6); // top box: one loose shelf per bay, behind the fixed front's stile
-    dPins(g, x0, x1, 214.8, [-24, 12]);
-  }
-  for (const [x0, x1] of bays) {
     const r = Cyl(g, 1.3, 1.3, x1 - x0 - 1.2, metalM(), 0, 0, 0, 14);
     r.rotation.z = Math.PI / 2;
     r.position.set((x0 + x1) / 2, rail, 0);
     for (const x of [x0 + 0.3, x1 - 0.3]) B(g, 0.6, 4.4, 4.4, metalM(), x, rail - 2.2, 0);
   }
-  for (const [y0, y1] of [
-    [lo, hat],
-    [hat, H],
-  ])
-    B(g, 15 - DT.gap, y1 - y0 - DT.gap, DR, p, a + 7.5, y0 + DT.gap / 2, zf + DR / 2, 0.2); // fixed front, clears the entry screen's dowels
-  for (const [y0, y1, part, n] of [
-    [lo, hat, 'B', '衣櫃'],
-    [hat, H, 'C', '上櫃'],
-  ]) {
-    const dl = dDoor(g, doors, fx, dj, y0, y1, zf, 'L', `${n}左門`, { part, max: 1.658, handle: part === 'B' }),
-      dr = dDoor(g, doors, dj, t, y0, y1, zf, 'R', `${n}右門`, { part, max: part === 'B' ? Math.PI / 2 : undefined, handle: part === 'B' }); // 90° stop: clears the drawer over the helmets
+  for (const [y0, y1] of [[lo, H]]) B(g, 15 - DT.gap, y1 - y0 - DT.gap, DR, p, a + 7.5, y0 + DT.gap / 2, zf + DR / 2, 0.2); // fixed front, clears the entry screen's dowels
+  for (const [y0, y1, part, n] of [[lo, H, ['B', 'C'], '衣櫃']]) {
+    const dl = dDoor(g, doors, fx, dj, y0, y1, zf, 'L', `${n}左門`, { part, max: 1.658, handle: true }),
+      dr = dDoor(g, doors, dj, t, y0, y1, zf, 'R', `${n}右門`, { part, max: Math.PI / 2, handle: true }); // 90° stop: clears the drawer over the helmets
     // the two left doors stop at 95°
-    if (part === 'B') for (const d of [dl, dr]) TB(d.pv, 1.4, 46, 1.6, oak, d.s * (dj - fx - DT.gap - 4), 100 - lo, DR + 0.8); // teak pulls on the two tall doors
+    for (const d of [dl, dr]) TB(d.pv, 1.4, 46, 1.6, oak, d.s * (dj - fx - DT.gap - 4), 100 - lo, DR + 0.8); // teak pulls on the two tall doors
   }
 
   // D, E: the low run (140)
@@ -155,7 +140,7 @@ function coatDetail() {
   // G: the side that faces the living room
   {
     const c = new THREE.Group();
-    c.position.set(a - 1.95, 134, 0);
+    c.position.set(a - 1.95, 116, 0);
     c.rotation.y = -Math.PI / 2;
     d3Crane(c);
     stuff.add(c);
@@ -378,16 +363,16 @@ function coatDetail() {
     {
       key: 'B',
       name: '中段・掛衣區',
-      dim: `門 ${dj - fx} × ${hat - lo} 兩扇，內高 ${hat - lo - 2}`,
+      dim: `門 ${dj - fx} × ${H - lo} 兩扇，掛衣內高 ${hat - lo}`,
       box: [a - 1.3, lo, zb, t, hat, f],
-      text: `門從離地 64 開始，兩扇對開，柚木直把手。中隔板對齊門縫，分成兩格：左格約 ${bw[0]}（含固定面板後面那段）、右格約 ${bw[1]}，掛衣桿離地 175。最左邊 15 cm 是固定面板（避開隔屏的木柱），面板後面不隔開，掛衣桿和層板都通到最左邊。上櫃也一樣。`,
+      text: `門從離地 64 開始，兩扇對開，柚木直把手。中隔板對齊門縫，分成兩格：左格約 ${bw[0]}（含固定面板後面那段）、右格約 ${bw[1]}，掛衣桿離地 175。門從 64 一片到頂 ${H}，不分上下門。最左邊 15 cm 是固定面板（避開隔屏的木柱），面板後面不隔開，掛衣桿和層板都通到最左邊。`,
     },
     {
       key: 'C',
-      name: '上段・頂箱',
-      dim: `門 ${dj - fx} × ${H - hat} 兩扇，內高 ${(H - hat - 2 * T).toFixed(1)}`,
+      name: '上層・柚木帽架',
+      dim: `層板離地 ${hat}，上面淨高 ${f1(H - T - hat - T)}`,
       box: [a - 1.3, hat, zb, t, H, f],
-      text: `上段是另外一個頂箱（${hat}～${H}），疊在下段上面；頂箱的底板就是柚木色的帽架。中間一片立板對齊門縫，兩格各一片活動層板（層板粒，3.2 cm 一段可調，深 46，前緣讓開固定面板後面的立條），預設離地約 216。門用反彈器。`,
+      text: `整座 ${H - 3} 高（離地 3～${H}），比 244 板材短，一個箱體做到頂，不另外疊頂箱。掛衣桿上方 ${hat} 一片固定柚木層板（帽架），兩邊鎖進側板、中間立板上下對齊；上面淨高約 ${Math.floor(H - T - hat - T)}，放帽子和安全帽，跟衣櫃同一對門。`,
     },
     {
       key: 'D',
@@ -415,9 +400,9 @@ function coatDetail() {
     {
       key: 'G',
       name: '朝客廳那面',
-      dim: `${D} × ${H - 3} 素面側板，在 ${hat} 分兩段`,
+      dim: `${D} × ${H - 3} 素面側板，一片到頂`,
       box: [a - 14, 3, zb, a, H, f],
-      text: `素面側板，不挖凹格。下段箱體和上段頂箱的側板＋12 mm 封板在 183 接縫，接縫藏在業主的書法（約 28 × 90，下緣離地 134）後面。下面不裝橫板。`,
+      text: `素面側板，不挖凹格，側板＋12 mm 封板都是一片到頂，沒有接縫。掛業主的書法（約 28 × 90，下緣離地 116）。下面不裝橫板。`,
     },
     {
       key: 'H',
@@ -455,8 +440,7 @@ function coatDetail() {
     [[tb, H, zd], [b, H, zd], [0, 11, 0], `${b - tb}`],
     [[xl, 0, zd], [xl, H, zd], [-80, 0, 0], `總高 ${H}`],
     [[xl, 0, zd], [xl, lo, zd], [-62, 0, 0], `${lo}`],
-    [[xl, lo, zd], [xl, hat, zd], [-62, 0, 0], `${hat - lo}`],
-    [[xl, hat, zd], [xl, H, zd], [-62, 0, 0], `${H - hat}`], // far enough left to stay clear of the entry screen
+    [[xl, lo, zd], [xl, H, zd], [-62, 0, 0], `${H - lo}`], // far enough left to stay clear of the entry screen
     [[b, 0, zd], [b, 40, zd], [14, 0, 0], '40'],
     [[b, 40, zd], [b, 44, zd], [14, 0, 0], '4'],
     [[tb, 0, zd], [tb, TH, zd], [b - tb + 42, 0, 0], `安全帽格頂 ${TH}`],

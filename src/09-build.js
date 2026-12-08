@@ -265,7 +265,8 @@ function buildVersion(v) {
       o.role = 'transom';
       o.h = 78;
     } // tall patterned-glass light above the kitchen door, part of the door frame
-    if (o.c === 2 && o.w === 135 && o.z === 197 && o.h === 37) o.h = 253 - o.z; // garage east window's top light: top measured at 253 (2026-12-07)
+    if (o.c === 2 && o.w === 135 && o.y === 4950 && o.z === 92 && o.h === 105) o.h = 118; // garage east window: transom bar top at 213 (owner, 2026-12-08)
+    if (o.c === 2 && o.w === 135 && o.z === 197 && o.h === 37) Object.assign(o, { z: 210, h: 43 }); // its top light, top measured at 253 (2026-12-07)
     if (o.c === 1 && o.w === 85 && o.h === 190) o.role = 'back';
     if (o.c === 2 && o.w === 85 && o.h === 40) o.role = 'backLight';
   }
@@ -1092,7 +1093,7 @@ function buildVersion(v) {
       };
     at(
       '玄關隔屏（細圓木柱＋植栽，下面兩層鞋櫃）',
-      '121 × 28 × 253 cm・西端切齊灰褐色 L 沙發再多 5 cm，東端頂外套櫃・跟外套櫃等高、鞋櫃接成 L',
+      '121 × 28 × 213 cm・西端切齊灰褐色 L 沙發再多 5 cm，東端頂外套櫃・跟外套櫃等高、鞋櫃接成 L',
       75.5,
       400.1,
       0,
@@ -1177,7 +1178,7 @@ function buildVersion(v) {
       ],
       [
         '系統櫃・外套櫃＋穿鞋椅（掛畫版）',
-        '高櫃 105 × 60 × 253 cm・朝客廳那面是整片側板，掛鶴衝天，不挖凹格',
+        '高櫃 105 × 60 × 213 cm・朝客廳那面是整片側板，掛鶴衝天，不挖凹格',
         166,
         540.3,
         -W90,
@@ -1185,7 +1186,7 @@ function buildVersion(v) {
       ],
       [
         '系統櫃・外套櫃＋穿鞋椅門片（掛畫版・隱藏可看裡面）',
-        '衣櫃 105 × 253 cm・下方矮櫃 4 片各 35',
+        '衣櫃 105 × 213 cm・下方矮櫃 4 片各 35',
         166,
         540.3,
         -W90,
@@ -1450,11 +1451,11 @@ function buildVersion(v) {
     // on the coat cabinet's living-room side
     at(
       '掛畫・鶴衝天（沿用・外套櫃側面）',
-      '約 28 × 90 cm・掛在外套櫃面向客廳那側（底 134，鋼琴背靠隔屏時也在琴上方）',
+      '約 28 × 90 cm・掛在外套櫃面向客廳那側（底 116，鋼琴背靠隔屏時也在琴上方）',
       166,
       385.35,
       Math.PI,
-      up(134, d3Crane),
+      up(116, d3Crane),
     );
     pm(at('鋼琴（推進隔間櫃下方開口）', '155 × 66 × 131 cm（實測）・背靠隔間櫃辦公室那面，往客廳凸出', -80.5, -30, 0, d3PianoPlain), [
       'divider',
