@@ -6,17 +6,6 @@ function d3PianoPlain(g, bx = 0) {
   B(g, 74, 5, 32, D3.linen(), bx, 46, 26.5, 2);
   for (const a of [-1, 1]) for (const b of [-1, 1]) B(g, 4, 41, 4, ink, bx + a * 34, 0, 26.5 + b * 13);
 }
-function d3PianoBack(g) {
-  // free-standing: its raw back faces the entrance
-  d3Piano(g);
-  const n = 43,
-    bw = 155 / n;
-  B(g, 154, 130, 0.8, D3.gap(), 0, 0.5, -33.6);
-  for (let k = 0; k < n; k++) TB(g, bw - 0.9, 131, 1.2, D3.oak(), -77.5 + bw * (k + 0.5), 0, -34.5);
-}
-function d3Piano(g) {
-  d3PianoPlain(g);
-} // same piano, same lace cover, wherever it stands
 function openShoes(g, x0, x1, y0, D, seed, pitch = 18, skip3 = 0) {
   // three open tiers, one row of shoes each
   const cols = ['#2a2a2a', '#efece4', '#7a4a2e', '#8a9680', '#5f6f7a', '#b5674a', '#c9b38c'],
@@ -30,8 +19,12 @@ function openShoes(g, x0, x1, y0, D, seed, pitch = 18, skip3 = 0) {
         for (const q of [-1, 1]) B(g, 7, 8, 27, cols[(k * 3 + t * 2 + seed) % 7], x0 + w * (k + 0.5) + q * 4, y0 + 1.8 + t * pitch, z, 2.8);
   }
 }
-function d3DoorCorner(g) {
-  // by the front door: the family's own monstera and the umbrellas
+function d3Monstera(g) {
+  // the family's own monstera, origin at the pot's centre
+  const q = new THREE.Group();
+  q.position.set(16, 0, -10);
+  g.add(q);
+  g = q;
   Cyl(g, 21, 17, 34, '#e6e3da', -16, 0, 10, 24);
   for (let k = 0; k < 9; k++) {
     const a = k * 0.7,
@@ -47,13 +40,16 @@ function d3DoorCorner(g) {
     const q = Cyl(g, 0.8, 1, 60 + k * 7, '#3f6b35', Math.cos(a) * 10 - 18, 12, 9 + Math.sin(a) * 7, 6);
     q.rotation.set(Math.sin(a) * 0.14, 0, -Math.cos(a) * 0.2);
   }
+}
+function d3UmbrellaStand(g) {
+  // ceramic umbrella stand by the front door, origin at its centre
   const u = new THREE.Mesh(new THREE.CylinderGeometry(11, 10, 46, 24, 1, true), mat('#d9d3c5', { side: THREE.DoubleSide }));
-  u.position.set(12, 23, -16);
+  u.position.set(0, 23, 0);
   g.add(u);
   for (const [x, z, c] of [
-    [8, -19, '#22262b'],
-    [15, -14, '#2c5a8c'],
-    [11, -12, '#c9a43a'],
+    [-4, -3, '#22262b'],
+    [3, 2, '#2c5a8c'],
+    [-1, 4, '#c9a43a'],
   ]) {
     Cyl(g, 2.6, 1.4, 74, c, x, 3, z, 10);
     P(g, new THREE.TorusGeometry(4.6, 0.9, 6, 12, Math.PI), '#1c1a18', x, 79, z);

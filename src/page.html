@@ -233,6 +233,35 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .pltab td.l, .pltab tr td:nth-child(n+2) { text-align: left; }
 .pltext .tbd { color: #c2412d; font-weight: 600; }
 #plans .numc { fill: #fff; stroke: #c2412d; stroke-width: 1.2; }
+.plbody:has(.plrow) { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+.plrow { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; align-items: flex-end; gap: 4mm 10mm; }
+.plrow.top { flex: 0 0 auto; align-items: flex-start; justify-content: space-between; }
+.plrow .plfig { margin: 0; }
+.pl3d { margin: 0; text-align: center; }
+.pl3d img { display: block; height: 92mm; width: auto; border: 1px solid #ddd; }
+.pl3d figcaption { font-size: 10pt; margin-top: 1.5mm; }
+.plsubs { font-size: 9.5pt; line-height: 1.6; align-self: center; }
+.plsubs h4 { margin: 0 0 1mm; font-size: 10pt; color: #c2412d; }
+.plsubs ul { list-style: none; margin: 0; padding: 0; }
+.plsubs b { display: inline-block; min-width: 8mm; color: #c2412d; }
+.plside { display: flex; flex-direction: column; gap: 6mm; align-self: center; }
+.plside .pllist { align-self: flex-start; }
+.plovs { display: flex; gap: 6mm; }
+.plov { margin: 0; text-align: center; }
+.plov img { display: block; width: 125mm; height: auto; border: 1px solid #ddd; }
+.plov figcaption { font-size: 10pt; margin-top: 1.5mm; }
+#plans .sub { fill: none; stroke: #c2412d; stroke-width: 0.7; stroke-dasharray: 4 2.5; }
+#plans .subt { fill: #fff; stroke: #c2412d; stroke-width: 0.6; }
+#plans .subn { fill: #c2412d; font-weight: 700; text-anchor: middle; }
+#plans .reach { fill: rgba(194, 65, 45, 0.12); stroke: #c2412d; stroke-width: 0.6; stroke-dasharray: 2 1.5; }
+#plans .reachl { fill: #c2412d; font-weight: 600; }
+.pllist small, #plans figcaption small { display: block; color: #c2412d; font-size: 8.5pt; }
+.pllist small { margin: -1.5mm 0 1mm 9mm; line-height: 1.4; }
+.pltab.sub { font-size: 9.5pt; }
+.pltab.sub th, .pltab.sub td { padding: 1.2mm 2mm; }
+.pltab.sub td:nth-child(3) { font-size: 8pt; }
+.pltab.sub td:nth-child(n+8) { width: 34mm; }
+.pltab tr.grp th { text-align: left; background: #e4e0d6; }
 #plans .num { fill: #c2412d; font-weight: 700; }
 @media print {
   @page { size: A3 landscape; margin: 0; }
@@ -310,8 +339,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       <div class="seg" role="group" aria-label="木地板和車庫的交界">
         <button type="button" data-floor="straight" aria-pressed="true">直線</button>
         <button type="button" data-floor="rounded" aria-pressed="false">直角圓角</button>
-        <button type="button" data-floor="curve" aria-pressed="false">曲線</button>
-        <button type="button" data-floor="curve2" aria-pressed="false">曲線接外套高櫃</button>
         <button type="button" data-floor="curve3" aria-pressed="false">曲線接安全帽格</button>
       </div>
       <p class="note"><a href="#floor">木地板施工尺寸（給師傅看）→</a></p>
@@ -350,10 +377,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       </div>
       <h2 style="margin-top:16px">鋼琴</h2>
       <div class="seg" role="group" aria-label="鋼琴">
-        <button type="button" data-piano="screen" aria-pressed="false">鋼琴在隔屏後面</button>
         <button type="button" data-piano="divider" aria-pressed="false">鋼琴塞進隔間櫃</button>
-        <button type="button" data-piano="front" aria-pressed="false">B：鋼琴塞進隔間櫃西段＋電視高櫃</button>
-        <button type="button" data-piano="east" aria-pressed="false">C：鋼琴在東牆兩窗中間</button>
         <button type="button" data-piano="study" aria-pressed="false">D：鋼琴放辦公室西牆</button>
         <button type="button" data-piano="back" aria-pressed="false">E：鋼琴背靠隔間櫃（辦公室那面）</button>
         <button type="button" data-piano="north" aria-pressed="false">F：鋼琴靠辦公室北牆（影印機搬到沙發旁）</button>
@@ -365,7 +389,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-sofa="black" aria-pressed="true">黑皮沙發 3＋2（五人座）</button>
         <button type="button" data-sofa="lshape" aria-pressed="false">灰褐色 L 型沙發</button>
       </div>
-      <p class="note">鋼琴在隔屏後面時只能配布沙發（其他沙發會撞到鋼琴），選了會自動換。</p>
     </section>
 
 

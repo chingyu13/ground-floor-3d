@@ -9,7 +9,7 @@ function tvWallDetail() {
   const k = TVW.mid,
     b = 199.5,
     t0 = b - k.tall,
-    c0 = t0 - 38,
+    c0 = t0 - k.disp,
     a = k.a,
     lo = TVL.low,
     hi = TVL.top,
@@ -44,7 +44,7 @@ function tvWallDetail() {
   dGrommet(g, c0 + DT.T / 2, 31, -6, 'x');
   for (let i = 0; i < 5; i++) B(g, 18, 0.8, 0.3, holeM(), (c0 + t0) / 2, 62 + i * 3, Bx.zb + 0.2);
   dDoor(g, doors, c0, t0, 8, lo, zf, 'L', '展示格下門', { part: 'B' });
-  // C: open teak display cells 80..212
+  // C: open teak display cells lo..hi
   TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0);
   TB(g, t0 - 2 - c0, hi - lo, 1.5, oak, (c0 + t0 - 2) / 2, lo, zb + 0.75);
   for (let i = 0; i < 4; i++) {
@@ -53,7 +53,7 @@ function tvWallDetail() {
     B(stuff, t0 - 8 - c0, 0.6, 1, D3.led(), (c0 + t0 - 2) / 2, y + TVL.pitch - 0.6, zf - 3); // owner's battery strip
     d3Deco(stuff, c0 + 3, t0 - 3, y + 2, -1, TVL.pitch - 2, [23, 42, 57, 34][i]);
   }
-  // D: top box 222..253 over A and C
+  // D: top box hi..253 over A and C
   const Dx = dCarcass(g, c0, b, hi, H, zb, zf);
   dPartition(g, Dx, t0);
   dDoor(g, doors, c0, t0, hi, H, zf, 'L', '頂箱左', { part: 'D' });
@@ -133,9 +133,9 @@ function tvWallDetail() {
     {
       key: 'A',
       name: '高櫃主體',
-      dim: '82.5 × 204 × 35',
+      dim: `${f1(b - t0)} × ${hi - 8} × 35`,
       box: [t0, 8, zb, b, hi, D / 2],
-      text: `中立板（在門縫後面）從櫃底到 123，撐住 90 和 123 兩片固定層板，這兩層放文件（較重）。下段每邊一片活動層板；上面兩片活動層板全寬、不加中立板，只承輕物。每格淨高由下往上 ${net
+      text: `中立板（在門縫後面）從櫃底到 ${lo + TVL.pitch}，撐住 ${lo} 和 ${lo + TVL.pitch} 兩片固定層板，這兩層放文件（較重）。下段每邊一片活動層板；上面兩片活動層板全寬、不加中立板，只承輕物。每格淨高由下往上 ${net
         .slice(0, 6)
         .map(([y0, y1]) => f1(y1 - y0))
         .join(
@@ -145,37 +145,37 @@ function tvWallDetail() {
     {
       key: 'B',
       name: '展示格下櫃',
-      dim: '38 × 72 × 35',
+      dim: `${f1(t0 - c0)} × ${lo - 8} × 35`,
       box: [c0, 8, zb, t0, lo, D / 2],
       text: '側板開線孔通到懸空矮櫃，背板開散熱孔。',
     },
     {
       key: 'C',
       name: '柚木展示格',
-      dim: '38 × 132，四格各 33',
+      dim: `${f1(t0 - c0)} × ${hi - lo}，四格各 ${TVL.pitch}`,
       box: [c0, lo, zb, t0, hi, D / 2],
       text: '開放格，每格淨高 31（層板 2 cm）。朝電視那側不加側板。',
     },
     {
       key: 'D',
       name: '頂箱',
-      dim: '120.5 × 43 × 35',
+      dim: `${f1(b - c0)} × ${H - hi} × 35`,
       box: [c0, hi, zb, b, H, D / 2],
       text: `淨高 ${f1(Dx.y1 - Dx.y0)}。另外做一個箱子疊上去，接縫藏在門縫線上。`,
     },
     {
       key: 'E',
       name: '懸空矮櫃',
-      dim: '228 × 27 × 35，離地 18',
+      dim: `${f1(c0 - a)} × 27 × 35，離地 18`,
       box: [a, 18, zb, c0, 48, D / 2],
       text: '上面 3 cm 柚木檯面，後方開兩個線孔（電視、聲霸）。離地 18，掃地機器人進得去。右邊那格（門 3、4 後面，靠路由器那側）放監視器主機，會發熱：底板在主機正下方開一個鋁製通風百葉（約 30 × 10），檯面後緣靠牆開一條鋁格柵出風口（約 40 × 5，離牆 2～7，在電視下方），冷空氣從櫃子下面進、熱空氣從後上方出去。背板在主機後面開線孔（約 12 × 6），中立板開一個 φ6 線孔讓線通到左邊那格。',
     },
   ];
   const dims = [
-    [[a, H, zf + 2], [b, H, zf + 2], [0, 26, 0], `總寬 ${b - a}`],
-    [[a, H, zf + 2], [c0, H, zf + 2], [0, 11, 0], `${c0 - a}`],
-    [[c0, H, zf + 2], [t0, H, zf + 2], [0, 11, 0], '38'],
-    [[t0, H, zf + 2], [b, H, zf + 2], [0, 11, 0], `${b - t0}`],
+    [[a, H, zf + 2], [b, H, zf + 2], [0, 26, 0], `總寬 ${f1(b - a)}`],
+    [[a, H, zf + 2], [c0, H, zf + 2], [0, 11, 0], `${f1(c0 - a)}`],
+    [[c0, H, zf + 2], [t0, H, zf + 2], [0, 11, 0], `${f1(t0 - c0)}`],
+    [[t0, H, zf + 2], [b, H, zf + 2], [0, 11, 0], `${f1(b - t0)}`],
     [[b, 0, zf + 2], [b, H, zf + 2], [34, 0, 0], `總高 ${H}`],
     [[b, 0, zf + 2], [b, 8, zf + 2], [14, 0, 0], '8'],
     [[b, 8, zf + 2], [b, lo, zf + 2], [14, 0, 0], `${lo - 8}`],

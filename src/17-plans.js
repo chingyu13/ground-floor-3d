@@ -1,5 +1,46 @@
 // ---------- 施工圖 (#plans): plan and elevations for the cabinet maker, drawn from the detail models, 1/30 on A3
 const PLANS = ['tv_wall', 'divider', 'tool', 'coat'];
+// sub-items the maker prices one by one (some are options): [letter, name, part keys, needs]
+const PL_SUBS = {
+  tv_wall: [
+    ['a', '懸空矮櫃', ['E']],
+    ['b', '高櫃（含展示格、頂箱）', ['A', 'B', 'C', 'D']],
+  ],
+  divider: [
+    ['a', '矮櫃（下櫃＋柚木檯面）', ['A', 'B', 'C', 'F', 'G']],
+    ['b', '展示格（階梯書架＋轉角格）', ['D', 'E'], '站在 2a 的檯面上，重量經 2a 的立板傳到地'],
+  ],
+  tool: [
+    ['a', '左櫃（重機器下櫃＋工具牆）', ['E', 'F', 'K']],
+    ['b', '右高櫃', ['A', 'B', 'C']],
+    ['c', '橫桿（高櫃側面柚木層板 4 片）', ['G'], '鎖在 3b 朝客廳的側板上'],
+  ],
+  coat: [
+    ['a', '外套櫃本體', ['A', 'B', 'C', 'G']],
+    ['b', '安全帽格＋薄抽屜', ['D'], '用 4a 的側板，站在 4c 的柚木椅面上'],
+    ['c', '坐凳（矮櫃一整排＋柚木椅面）', ['E', 'F']],
+    ['d', '屏風（圓木柱＋上橫桿）', ['J'], '木柱插在 4e 花槽的下橫桿，上橫桿鎖在 4a'],
+    ['e', '屏風下花圃＋鞋櫃', ['H', 'I'], '東端沒有側板，跟 4a 的鞋架連通'],
+  ],
+};
+// the sub-items of one model: id, name, needs, its parts and their boxes, its doors
+function plSubs(k, m) {
+  const n = PLANS.indexOf(k) + 1,
+    subs = (PL_SUBS[k] || [['', '', m.parts.map(p => p.key)]]).map(([l, name, keys, needs]) => ({
+      id: `${n}${l}`,
+      name,
+      keys,
+      needs,
+      parts: [],
+      doors: [],
+    }));
+  const of = key => subs.find(u => u.keys.includes(key)) || subs[0];
+  for (const p of m.parts) of(p.key).parts.push(p);
+  for (const d of m.doors) of([].concat(d.part)[0]).doors.push(d);
+  for (const u of subs)
+    u.boxes = u.parts.map(p => new THREE.Box3(new THREE.Vector3(...p.box.slice(0, 3)), new THREE.Vector3(...p.box.slice(3))));
+  return subs.filter(u => u.parts.length);
+}
 const PL = { s: 30, pad: 34, txt: 6.5, small: 5 }; // scale; margins, dimension text and label sizes in drawing cm
 const plR = v => Math.round(v * 10) / 10;
 const plSvg = (w, h, body, mm = true) =>
@@ -8,16 +49,18 @@ const plLine = (x1, y1, x2, y2, cls = '') => `<line x1="${plR(x1)}" y1="${plR(y1
 const plText = (x, y, t, cls = '', size = PL.txt, rot = 0) =>
   `<text x="${plR(x)}" y="${plR(y)}" font-size="${size}" class="${cls}"${rot ? ` transform="rotate(${rot} ${plR(x)} ${plR(y)})"` : ''}>${esc(t)}</text>`;
 const plUniq = (vs, tol = 0.6) => vs.sort((a, b) => a - b).filter((v, i, a) => !i || v - a[i - 1] > tol);
-// view: 'front' looks along -z (x to the right); 'left' stands at -x (z to the right); 'right' stands at +x
+// view: 'front' looks along -z (x to the right); 'left' stands at -x (z to the right); 'right' stands at +x; 'back' stands at -z
 const plProj = view => b =>
   view === 'left'
     ? { x0: b.min.z, x1: b.max.z, z0: -b.max.x, z1: -b.min.x }
     : view === 'right'
       ? { x0: -b.max.z, x1: -b.min.z, z0: b.min.x, z1: b.max.x }
-      : { x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z };
+      : view === 'back'
+        ? { x0: -b.max.x, x1: -b.min.x, z0: -b.max.z, z1: -b.min.z }
+        : { x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z };
 const plFacing = d => {
   const n = new THREE.Vector3(0, 0, 1).transformDirection(d.pv.matrixWorld);
-  return n.x < -0.7 ? 'left' : n.x > 0.7 ? 'right' : 'front';
+  return n.x < -0.7 ? 'left' : n.x > 0.7 ? 'right' : n.z < -0.7 ? 'back' : 'front';
 };
 // every box-like mesh of a detail model seen from one side (doors closed), farthest first
 function plShapes(m, mode, view = 'front') {
@@ -42,7 +85,7 @@ function plShapes(m, mode, view = 'front') {
     b.setFromObject(o);
     b.getSize(v);
     if (Math.max(v.x, v.y) < 5) return; // hinges, latches, pins
-    if (view !== 'front') for (let q = o; q; q = q.parent) if (q.userData.stuff) return; // side views: no display items
+    for (let q = o; q; q = q.parent) if (q.userData.stuff) return; // no display items
     const c = o.material.color || new THREE.Color(1, 1, 1),
       teak = c.r > c.g * 1.15 && c.g > c.b * 1.1;
     out.push({ ...pj(b), y0: b.min.y, y1: b.max.y, o, teak, cyl: /Cylinder/.test(o.geometry.type), door: doorOf.get(o) });
@@ -89,13 +132,15 @@ function plChain(pts, at, horiz, X, Y, ext) {
   return s;
 }
 // one elevation: 'door' = the front as built (門板), 'in' = doors off (內配)
-function plElevation(m, mode, view = 'front', crop) {
+function plElevation(m, mode, view = 'front', crop, subs = []) {
   m.group.updateMatrixWorld(true);
   const pj = plProj(view);
   let sh = plShapes(m, mode, view);
   if (crop)
     sh = Object.assign(
-      sh.filter(r => Math.min(r.x1, crop[1]) - Math.max(r.x0, crop[0]) > Math.min(20, (r.x1 - r.x0) / 2)),
+      sh
+        .filter(r => Math.min(r.x1, crop[1]) - Math.max(r.x0, crop[0]) > Math.min(20, (r.x1 - r.x0) / 2))
+        .map(r => ({ ...r, x0: Math.max(r.x0, crop[0]), x1: Math.min(r.x1, crop[1]) })),
       { owned: sh.owned },
     ); // mostly inside
   if (mode === 'door') {
@@ -114,10 +159,12 @@ function plElevation(m, mode, view = 'front', crop) {
     y0 = Math.min(...sh.map(r => r.y0)),
     y1 = Math.max(...sh.map(r => r.y1)),
     P = PL.pad,
-    W = x1 - x0 + 2 * P + 12,
-    H = y1 - y0 + 2 * P + 10,
-    X = x => x - x0 + P + 12,
-    Y = y => y1 - y + P;
+    L = Math.max(16, ...own.map(b => x0 - Math.max(b.x0, x0 - 30) + 4)), // left and top margins: room for what sticks out only
+    T = Math.max(10, ...own.map(b => b.y1 - y1 + 10)),
+    W = x1 - x0 + P + L,
+    H = y1 - y0 + P + T + 10,
+    X = x => x - x0 + L,
+    Y = y => y1 - y + T;
   let s = `<rect x="0" y="0" width="${plR(W)}" height="${plR(H)}" class="bg"/>`;
   s += plLine(X(x0) - 15, Y(0), X(x1) + 15, Y(0), 'floor');
   for (const r of sh) {
@@ -190,12 +237,130 @@ function plElevation(m, mode, view = 'front', crop) {
         s += plText(X((b.x0 + b.x1) / 2), Y((b.y0 + b.y1) / 2) + PL.small / 2, `抽 H${plR(b.y1 - b.y0 - 3)}`, 'lbl', PL.small);
       }
     for (const r of hor) if (r.x1 - r.x0 > (x1 - x0) * 0.55 && ys.every(y => Math.abs(y - r.y1) > 5)) ys.push(r.y1); // main levels only
+    if (view === 'front')
+      for (const h of m.reach || []) {
+        s += `<rect x="${plR(X(h.x) - 5)}" y="${plR(Y(h.y1))}" width="10" height="${plR(h.y1 - h.y0)}" class="reach"/>`;
+        h.lines.forEach((t, k) => (s += plText(X(h.x) - 18, Y(h.y0 + 12) + k * (PL.small + 1.5), t, 'reachl', PL.small)));
+      } // a reach-through cut in two side panels, seen edge-on
+  }
+  for (const u of subs) {
+    const fd = u.doors.map(plFacing);
+    if (fd.length && !fd.includes(view)) continue; // drawn where its doors face
+    let rs = u.boxes.map(b => ({ ...pj(b), y0: b.min.y, y1: b.max.y })).filter(r => fd.length || r.x1 - r.x0 >= (r.z1 - r.z0) * 0.6); // no doors: not edge-on
+    if (crop)
+      rs = rs
+        .filter(r => Math.min(r.x1, crop[1]) - Math.max(r.x0, crop[0]) > 2)
+        .map(r => ({ ...r, x0: Math.max(r.x0, crop[0]), x1: Math.min(r.x1, crop[1]) }));
+    if (!rs.length) continue;
+    const U = {
+      x0: Math.min(...rs.map(r => r.x0)),
+      x1: Math.max(...rs.map(r => r.x1)),
+      y0: Math.min(...rs.map(r => r.y0)),
+      y1: Math.max(...rs.map(r => r.y1)),
+    };
+    if (rs.reduce((n, r) => n + (r.x1 - r.x0) * (r.y1 - r.y0), 0) > (U.x1 - U.x0) * (U.y1 - U.y0) * 0.97) rs = [U]; // one rectangle when the parts fill it
+    for (const r of rs)
+      s += `<rect x="${plR(X(r.x0) + 0.8)}" y="${plR(Y(r.y1) + 0.8)}" width="${plR(r.x1 - r.x0 - 1.6)}" height="${plR(r.y1 - r.y0 - 1.6)}" class="sub"/>`;
+    const t = rs.reduce((a, r) => (r.y1 > a.y1 + 1 || (Math.abs(r.y1 - a.y1) <= 1 && r.x0 < a.x0) ? r : a)),
+      w = Math.min(14, t.x1 - t.x0 - 2);
+    s += `<rect x="${plR(X(t.x0) + 1.5)}" y="${plR(Y(t.y1) + 1.5)}" width="${plR(w)}" height="9" rx="1.5" class="subt"/>`;
+    s += plText(X(t.x0) + 1.5 + w / 2, Y(t.y1) + 8.4, u.id, 'subn', 7);
   }
   const by = Y(y0) + 12,
     rx = X(x1) + 12;
   s += plChain(xs, by, true, X, Y, Y(y0) + 2) + plChain([x0, x1], by + 13, true, X, Y, by);
   s += plChain(ys, rx, false, X, Y, X(x1) + 2) + plChain([y0, y1], rx + 13, false, X, Y, rx);
-  return { svg: plSvg(W + 14, H + 14, s), w: x1 - x0, h: y1 - y0 };
+  return { svg: plSvg(W + 14, H + 14, s), w: x1 - x0, h: y1 - y0, mm: ((W + 14) / PL.s) * 10 };
+}
+// a 3/4 view of one cabinet from the front right, doors shut or every door and drawer open
+function plShot(def, open) {
+  const m = def.build(),
+    sc = new THREE.Scene(),
+    sun = new THREE.DirectionalLight(0xfff6e8, 0.75),
+    fill = new THREE.DirectionalLight(0xffffff, 0.3);
+  sc.background = new THREE.Color(0xffffff);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0xb9b2a6, 0.7), sun, fill, m.group);
+  for (const d of m.doors)
+    if (open && !d.fixed) {
+      if (d.slide) {
+        d.pv.position.z = d.z0 + d.slide;
+        for (const q of d.mid || []) q.position.z = d.midZ + d.slide / 2;
+      } else d.pv.rotation.y = -d.s * Math.min(DT.open, d.max || 9);
+    }
+  const drop = [];
+  m.group.traverse(o => {
+    if (o.userData.stuff || o.userData.owned || (o.isMesh && o.geometry.type === 'PlaneGeometry')) drop.push(o);
+    else if (o.isMesh) o.castShadow = o.receiveShadow = true;
+  });
+  for (const o of drop) o.removeFromParent(); // only what the maker builds: no decor, the owner's old cabinets, neighbours or walls
+  m.group.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(m.group),
+    c = bb.getCenter(new THREE.Vector3()),
+    r = bb.getSize(new THREE.Vector3()).length() / 2; // no floor: its shadow reads as a wall
+  sun.position.set(c.x - 150, 420, c.z + 520);
+  sun.target.position.copy(c);
+  sc.add(sun.target);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -r * 1.6, right: r * 1.6, top: r * 1.6, bottom: -r * 1.6, near: 50, far: 2000 });
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 1;
+  fill.position.set(c.x + 300, 150, c.z + 300);
+  const w = 1200,
+    h = 900,
+    cam = new THREE.PerspectiveCamera(28, w / h, 5, 8000);
+  cam.position
+    .copy(c)
+    .addScaledVector(new THREE.Vector3(open ? 0.4 : 0.8, 0.6, 1).normalize(), (r / Math.sin((14 * Math.PI) / 180)) * 0.92); // open: more frontal, the leaves hide less
+  cam.lookAt(c);
+  const sz = renderer.getSize(new THREE.Vector2()),
+    pr = renderer.getPixelRatio();
+  renderer.setPixelRatio(1);
+  renderer.setSize(w, h, false);
+  renderer.render(sc, cam);
+  const url = renderer.domElement.toDataURL('image/jpeg', 0.9);
+  renderer.setPixelRatio(pr);
+  renderer.setSize(sz.x, sz.y, false);
+  render();
+  return url;
+}
+// two eye-level pictures of the whole room for sheet 1: from the front door, and from the living room's south-east corner
+function plOverview() {
+  const cut = document.getElementById('tgCut'),
+    front = document.getElementById('tgFront'),
+    was = [cut.checked, front.checked];
+  cut.checked = false;
+  front.checked = true;
+  applyToggles();
+  const D = world.size.d,
+    w = 1200,
+    h = 900,
+    sz = renderer.getSize(new THREE.Vector2()),
+    pr = renderer.getPixelRatio();
+  renderer.setPixelRatio(1);
+  renderer.setSize(w, h, false);
+  const urls = [
+    [
+      [-10, 158, D * 0.5 - 50],
+      [-25, 112, D * 0.5 - 520],
+    ],
+    [
+      [186, 188, 350],
+      [-105, 95, -50],
+    ],
+  ].map(([p, t]) => {
+    const cam = new THREE.PerspectiveCamera(64, w / h, 5, 20000);
+    cam.position.set(...p);
+    cam.lookAt(...t);
+    renderer.render(scene, cam);
+    return renderer.domElement.toDataURL('image/jpeg', 0.88);
+  });
+  renderer.setPixelRatio(pr);
+  renderer.setSize(sz.x, sz.y, false);
+  [cut.checked, front.checked] = was;
+  applyToggles();
+  render();
+  return urls;
 }
 // top view of the house in 方案 3 with the walls cut at 1.2 m: one picture shared by every sheet
 function plPlanImage() {
@@ -292,53 +457,110 @@ function buildPlans() {
   const img = plPlanImage(),
     sheets = [],
     models = [];
-  const list = PLANS.map((k, i) => {
-    const b = plFoot(k);
-    return `<li><b>${i + 1}</b> ${esc(DETAILS[k].title)}${b ? `　約 ${plR(Math.max(b.max.x - b.min.x, b.max.z - b.min.z))} × ${plR(Math.min(b.max.x - b.min.x, b.max.z - b.min.z))}` : ''}</li>`;
-  }).join('');
-  let html = plSheet(
+  const built = PLANS.map(k => {
+      const m = DETAILS[k].build();
+      return [k, m, plSubs(k, m)];
+    }),
+    subLine = subs => subs.map(u => `${u.id} ${u.name}`).join('　');
+  const sz = []; // overall width × depth of each cabinet, as the elevations measure it
+  built.forEach(([k, m, subs], i) => {
+    const def = DETAILS[k],
+      b = plFoot(k),
+      key = b ? plPlan(img, [k], [b.min.x - 120, b.max.x + 120, b.min.z - 120, b.max.z + 120], 100) : '',
+      views = m.group.updateMatrixWorld(true) || ['front', ...['left', 'right', 'back'].filter(v => m.doors.some(d => plFacing(d) === v))];
+    const fig = (e, cap) => ({
+      html: `<figure class="plfig">${e.svg}<figcaption>${esc(cap)}</figcaption></figure>`,
+      mm: Math.max(e.mm, cap.length * 4.6) + 10,
+    });
+    const groups = views.map((v, j) => {
+      const us = m.doors.filter(d => plFacing(d) === v).map(d => plProj(v)(new THREE.Box3().setFromObject(d.leaf))),
+        crop = j ? [Math.min(...us.map(b => b.x0)) - 1, Math.max(...us.map(b => b.x1)) + 1] : null, // a side view shows only the piece with those doors
+        door = plElevation(m, 'door', v, crop, subs),
+        inn = plElevation(m, 'in', v, crop),
+        lab = j ? { left: '左側面', right: '右側面', back: '背面・朝辦公室' }[v] : '',
+        side = lab ? `${lab}－` : '';
+      if (!j) sz[i] = [door.w];
+      return Object.assign([fig(door, `${side}門板`), fig(inn, `${side}內配`)], { lab });
+    });
+    const xr = plElevation(m, 'door', 'right', null, subs);
+    sz[i].push(xr.w);
+    groups[0].push(fig({ ...xr, svg: xr.svg.replace('<svg ', '<svg class="xray" ') }, '側視（從右側看，透視）')); // boards drawn see-through
+    const pages = []; // drawings side by side, a new sheet when the row is full
+    for (const g of groups) {
+      const w = g.reduce((n, f) => n + f.mm, 0),
+        last = pages.at(-1);
+      if (last && last.w + w <= 395) {
+        last.figs.push(...g);
+        last.w += w;
+        if (g.lab) last.labs.push(g.lab);
+      } else pages.push({ figs: [...g], w, labs: g.lab ? [g.lab] : [] });
+    }
+    const top = `<div class="plrow top"><figure class="plkey">${key}<figcaption>位置 1/100</figcaption></figure>
+       <div class="plsubs"><h4>分項（圖上紅色虛線）</h4><ul>${subs.map(u => `<li><b>${u.id}</b>${esc(u.name)}</li>`).join('')}</ul></div>
+       <figure class="pl3d"><img src="${plShot(def, false)}" alt=""><figcaption>門關起來</figcaption></figure>
+       <figure class="pl3d"><img src="${plShot(def, true)}" alt=""><figcaption>門和抽屜全開</figcaption></figure></div>`;
+    pages.forEach((p, q) =>
+      sheets.push([
+        30,
+        `${i + 1}${pages.length > 1 ? `-${q + 1}` : ''}　${def.title}${q ? `（${p.labs.join('、')}）` : ''}`,
+        `${q ? '' : top}<div class="plrow">${p.figs.map(f => f.html).join('')}</div>`,
+      ]),
+    );
+    models.push([k, def, m, subs]);
+  });
+  const list = built
+    .map(
+      ([k, , subs], i) =>
+        `<li><b>${i + 1}</b> ${esc(DETAILS[k].title)}　約 ${plR(sz[i][0])} × ${plR(sz[i][1])}<small>${esc(subLine(subs))}</small></li>`,
+    )
+    .join('');
+  const fb = PLANS.map(plFoot).filter(Boolean),
+    zc = [img.x0, img.x1, Math.min(...fb.map(b => b.min.z)) - 90, Math.max(...fb.map(b => b.max.z)) + 25]; // only the rooms with cabinets
+  const html = plSheet(
     1,
     '…',
     '一樓平面配置（系統櫃位置）',
-    `<figure class="plfig">${plPlan(img, PLANS, null, 50)}<figcaption>一樓平面配置 1/50（上方為北，牆面切在 120 cm 高）</figcaption></figure><ul class="pllist">${list}</ul>`,
+    `<figure class="plfig">${plPlan(img, PLANS, zc, 50)}<figcaption>一樓平面配置 1/50（上方為北，牆面切在 120 cm 高）</figcaption></figure>
+     <div class="plside"><ul class="pllist">${list}</ul><div class="plovs">${plOverview()
+       .map(
+         (u, q) => `<figure class="plov"><img src="${u}" alt=""><figcaption>${q ? '從客廳東南角看' : '站在大門口看'}</figcaption></figure>`,
+       )
+       .join('')}</div></div>`,
     '50（平面）',
   );
-  PLANS.forEach((k, i) => {
-    const def = DETAILS[k],
-      m = def.build(),
-      b = plFoot(k),
-      key = b ? plPlan(img, [k], [b.min.x - 120, b.max.x + 120, b.min.z - 120, b.max.z + 120], 100) : '',
-      views = m.group.updateMatrixWorld(true) || ['front', ...['left', 'right'].filter(v => m.doors.some(d => plFacing(d) === v))];
-    views.forEach((v, j) => {
-      const us = m.doors.filter(d => plFacing(d) === v).map(d => plProj(v)(new THREE.Box3().setFromObject(d.leaf))),
-        crop = j ? [Math.min(...us.map(b => b.x0)) - 1, Math.max(...us.map(b => b.x1)) + 1] : null, // a side view shows only the piece with those doors
-        door = plElevation(m, 'door', v, crop),
-        inn = plElevation(m, 'in', v, crop),
-        side = j ? '（側面）' : '',
-        sec = j ? '' : plElevation(m, 'door', 'right').svg.replace('<svg ', '<svg class="xray" '); // side view, boards drawn see-through
-      sheets.push([
-        30,
-        `${i + 1}${views.length > 1 ? `-${j + 1}` : ''}　${def.title}${side}`,
-        `<figure class="plkey">${key}<figcaption>位置 1/100</figcaption></figure>
-       <figure class="plfig">${door.svg}<figcaption>${esc(def.short)}${side}－門板</figcaption></figure>
-       <figure class="plfig">${inn.svg}<figcaption>${esc(def.short)}${side}－內配</figcaption></figure>
-       ${sec ? `<figure class="plfig">${sec}<figcaption>${esc(def.short)}－側視（從右側看，透視）</figcaption></figure>` : ''}`,
-      ]);
-    });
-    models.push([k, def, m]);
-  });
   const li = a => a.map(t => `<li>${esc(t)}</li>`).join(''),
     row = ([k, v, h]) =>
       `<tr><th>${esc(k)}</th><td>${v ? esc(v) : '<b class="tbd">待定：＿＿＿＿＿＿</b>'}</td><td>${esc(h || '')}</td></tr>`,
-    count = m => {
-      const hinged = m.doors.filter(d => !d.slide && !d.fixed);
+    count = ds => {
+      const hinged = ds.filter(d => !d.slide && !d.fixed);
       return [
         ['門片', `${hinged.length} 扇`],
-        ['抽屜', `${m.doors.filter(d => d.slide).length} 個`],
-        ['鉸鏈', `${m.doors.reduce((n, d) => n + (d.hinges || 0), 0)} 個`],
-        ['反彈器', `${m.doors.reduce((n, d) => n + (d.latches ? d.latches.length : 0), 0)} 個`],
+        ['抽屜', `${ds.filter(d => d.slide).length} 個`],
+        ['鉸鏈', `${ds.reduce((n, d) => n + (d.hinges || 0), 0)} 個`],
+        ['反彈器', `${ds.reduce((n, d) => n + (d.latches ? d.latches.length : 0), 0)} 個`],
       ];
+    },
+    size = u => {
+      const b = u.boxes.reduce((a, c) => a.union(c), new THREE.Box3()),
+        v = b.getSize(new THREE.Vector3());
+      return `${plR(Math.max(v.x, v.z))} × ${plR(v.y)} × ${plR(Math.min(v.x, v.z))}`;
     };
+  // 分項報價表: every sub-item priced on its own line, so the owner can leave the options out
+  sheets.push([
+    '—',
+    '分項報價表（每一項分開報價）',
+    `<div class="pltext"><h3>分項報價表</h3><p>有些項目業主還沒決定要不要做：請每一項分開報價（每項含它自己的板材、門片、五金、安裝）。某一項不做時，旁邊那項要補的側板或收邊，請寫在「不做時要補」那一欄並另外報價。</p>
+     <table class="pltab sub"><tr><th>編號</th><th>項目</th><th>包含</th><th>約 寬 × 高 × 深</th><th>門／抽屜</th><th>鉸鏈／反彈器</th><th>跟別項的關係</th><th>報價（廠商填）</th><th>不做時要補（廠商填）</th></tr>
+     ${models
+       .flatMap(([, d, , subs], i) => [
+         `<tr class="grp"><th colspan="9">${i + 1}　${esc(d.title)}</th></tr>`,
+         ...subs.map(u => {
+           const c = count(u.doors);
+           return `<tr><th>${u.id}</th><td>${esc(u.name)}</td><td>${u.parts.map(p => esc(p.name)).join('<br>')}</td><td>${size(u)}</td><td>${c[0][1]}／${c[1][1]}</td><td>${c[2][1]}／${c[3][1]}</td><td>${esc(u.needs || '可以單獨做')}</td><td></td><td></td></tr>`;
+         }),
+       ])
+       .join('')}</table></div>`,
+  ]);
   // 規格表: what the quote and the signed drawing must name
   sheets.push([
     '—',
@@ -346,7 +568,7 @@ function buildPlans() {
     `<div class="pltext"><h3>共同規格（四座都一樣）</h3><table class="pltab">${COMMON_SPEC.map(row).join('')}</table>
      <h3>各座尺寸、數量和個別規格</h3><table class="pltab"><tr><th></th>${models.map(([, d], i) => `<th>${i + 1}　${esc(d.short)}</th>`).join('')}</tr>
      ${[...new Set(models.flatMap(([, d, m]) => (m.facts || d.facts).map(x => x[0])))].map(f => `<tr><th>${esc(f)}</th>${models.map(([, d, m]) => `<td>${esc(((m.facts || d.facts).find(x => x[0] === f) || [])[1] || '—')}</td>`).join('')}</tr>`).join('')}
-     ${[0, 1, 2, 3].map(q => `<tr><th>${count(models[0][2])[q][0]}</th>${models.map(([, , m]) => `<td>${count(m)[q][1]}</td>`).join('')}</tr>`).join('')}
+     ${[0, 1, 2, 3].map(q => `<tr><th>${count([])[q][0]}</th>${models.map(([, , m]) => `<td>${count(m.doors)[q][1]}</td>`).join('')}</tr>`).join('')}
      </table>
      </div>`,
   ]);
@@ -354,7 +576,7 @@ function buildPlans() {
     '—',
     '規格表 2（各座個別規格、報價單要記載）',
     `<div class="pltext"><h3>各座個別規格</h3><table class="pltab"><tr><th></th>${models.map(([, d], i) => `<th>${i + 1}　${esc(d.short)}</th>`).join('')}</tr><tr><th>個別規格</th>${models.map(([, d]) => `<td class="l">${(d.spec || []).map(([k, v, h]) => `<p><b>${esc(k)}</b>　${v ? esc(v) : '<b class="tbd">待定</b>'}${h ? `<small>${esc(h)}</small>` : ''}</p>`).join('')}</td>`).join('')}</tr></table>
-     <h3>報價單要記載</h3><ol>${li(QUOTE_NOTES)}</ol></div>`,
+     <h3>報價單要記載</h3><ol>${li(['照「分項報價表」每一項（1a、1b…）分開報價，再加總；業主可能只做其中幾項。', ...QUOTE_NOTES])}</ol></div>`,
   ]);
   // 插座和開孔: wall outlets against the cabinets, and every hole the maker has to cut
   const outs = world.group.children.filter(o => o.userData.outlet && o.visible),
@@ -365,16 +587,16 @@ function buildPlans() {
     `<figure class="plfig">${plPlan(img, PLANS, null, 50, outs)}<figcaption>藍色方塊＝牆上既有插座（編號見右表）</figcaption></figure>
      <div class="pltext half"><h3>牆上插座（櫃內沒有插座和開關；移位由水電做，不在系統櫃報價內）</h3>
      <table class="pltab"><tr><th>#</th><th>位置</th><th>下緣離地</th><th>跟櫃子的關係</th></tr>${PL_OUTLETS.map(r => `<tr>${r.map((c, i) => `<td class="${i === 3 ? 'l' : ''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</table>
-     <h3>櫃子要開的孔</h3>${models.map(([k, d, m], i) => `<h4>${i + 1}　${esc(d.short)}</h4><ul>${li([...new Set([...(PL_HOLES[k] || []), ...m.parts.filter(p => holes.test(p.text)).map(p => `${p.name.split('（')[0]}：${p.text}`), ...[...d.hardware, ...d.notes, ...(m.notes || [])].filter(t => holes.test(t))])].filter((t, q, a) => !a.some((u, r) => r < q && u.endsWith(t)))) || '<li>沒有開孔。</li>'}</ul>`).join('')}
+     <h3>櫃子要開的孔</h3>${models.map(([k, d, m, subs], i) => `<h4>${i + 1}　${esc(d.short)}</h4><ul>${li([...new Set([...(PL_HOLES[k] || []), ...m.parts.filter(p => holes.test(p.text)).map(p => `${subs.find(u => u.parts.includes(p)).id} ${p.name.split('（')[0]}：${p.text}`), ...[...d.hardware, ...d.notes, ...(m.notes || [])].filter(t => holes.test(t))])].filter((t, q, a) => !a.some((u, r) => r < q && u.endsWith(t)))) || '<li>沒有開孔。</li>'}</ul>`).join('')}
      <h3>燈</h3><ul><li>LED 燈條不含在系統櫃內：業主自己貼電池式燈條，櫃子不用預留線路和開關。</li></ul></div>`,
   ]);
   // 做法和注意: the build notes of every detail page
-  models.forEach(([, d, m], i) => {
+  models.forEach(([, d, m, subs], i) => {
     const hinges = m.doors.reduce((n, x) => n + (x.hinges || 0), 0);
     sheets.push([
       '—',
       `${i + 1}　${d.short}－五金做法和施工注意`,
-      `<div class="pltext cols"><h3>${esc(d.title)}</h3><p>${esc(d.sub)}</p><h3>組成</h3><ul>${m.parts.map(p => `<li><b>${esc(p.name)}</b>（${esc(p.dim)}）　${esc(p.text)}</li>`).join('')}</ul>
+      `<div class="pltext cols"><h3>${esc(d.title)}</h3><p>${esc(d.sub)}</p><h3>組成</h3>${subs.map(u => `<h4>${u.id}　${esc(u.name)}</h4><ul>${u.parts.map(p => `<li><b>${esc(p.name)}</b>（${esc(p.dim)}）　${esc(p.text)}</li>`).join('')}</ul>`).join('')}
        <h3>${esc(d.how || '五金與做法')}</h3><ul>${li(d.hardware.map(t => (t === 'HINGES' ? `鉸鏈共 ${hinges} 個：門高 100 以下 2 個、160 以下 3 個、更高 4 個。用反彈器的門配反彈器專用的無緩衝鉸鏈，有把手的門用緩衝鉸鏈。` : t)))}</ul>
        <h3>施工要注意</h3><ul>${li([...(m.notes || []), ...d.notes])}</ul></div>`,
     ]);

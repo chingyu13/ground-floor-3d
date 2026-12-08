@@ -733,13 +733,13 @@ function garageClutter(g, W) {
     [14, '#c9a43a'],
     [21, '#e9e7e0'],
   ]) {
-    Cyl(g, 3, 1.4, 78, c, W + 10, 2, 752 + dz * 0.6, 10);
-    const hk = P(g, new THREE.TorusGeometry(5, 1, 6, 12, Math.PI), '#1c1a18', W + 10, 82, 752 + dz * 0.6);
+    Cyl(g, 3, 1.4, 78, c, W + 10, 2, 722 + dz * 0.6, 10);
+    const hk = P(g, new THREE.TorusGeometry(5, 1, 6, 12, Math.PI), '#1c1a18', W + 10, 82, 722 + dz * 0.6);
     hk.rotation.y = 0.6;
   } // umbrellas
   Cyl(g, 1.2, 1.2, 150, '#8f9496', W + 8, 2, 526, 8).rotation.x = -0.14;
   const px = W + 46,
-    pz = 748;
+    pz = 704; // inside the measured front (2026-12-08)
   Cyl(g, 18, 14, 30, '#e6e3da', px, 0, pz, 20);
   for (let k = 0; k < 9; k++) {
     const a = k * 0.7,

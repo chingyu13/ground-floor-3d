@@ -103,42 +103,20 @@ function d3Deco(g, x0, x1, y, z, hMax, seed) {
   }
 }
 // Living room's west side
-const TVW = { orig: { tall: 105, a: -199.5, tv: -19.5 }, mid: { tall: 82.5, a: -149, tv: -35 } }; // only 'mid' is built now
+const TVW = { orig: { tall: 105, disp: 38, a: -199.5, tv: -19.5 }, mid: { tall: 85.3, disp: 42.7, a: -147.5, tv: -38 } }; // only 'mid' is built now; 347 long, three equal columns (文公尺)
 // horizontal lines shared with the divider beside it
-const TVL = { low: 90, top: 222, pitch: 33, H: 253 }; // back to 90 on 2026-12-07: no dining table
+const TVL = { low: 87, top: 219, pitch: 33, H: 253 }; // 87 / 219 on 2026-12-08 (文公尺)
 // where the lit display column starts
-function d3TvWall(g, k = 'orig', notch) {
+function d3TvWall(g, k = 'orig') {
   const H = TVL.H,
     D = 35,
     oak = D3.oak(),
     f = D / 2,
     b = 199.5,
     t0 = b - TVW[k].tall, // 255: the band over the open cells is one cell high
-    c0 = t0 - 38,
+    c0 = t0 - TVW[k].disp,
     a = TVW[k].a;
-  if (notch) {
-    const s = b - notch.w,
-      h = notch.h,
-      m = (t0 + s) / 2,
-      n = (s + b) / 2; // the north door column stops at h: the piano's west end goes in under it
-    B(g, s - t0, 8, D - 6, D3.dark(), m, 0, -3);
-    B(g, s - t0, H - 8, D - 2, D3.gap(), m, 8, -1);
-    for (const [y0, y1] of [
-      [8, TVL.low],
-      [TVL.low, TVL.top],
-      [TVL.top, H],
-    ])
-      d3Doors(g, t0, s, y0, y1, f, 1);
-    B(g, b - s, H - h, D - 2, D3.gap(), n, h, -1);
-    d3Doors(g, s, b, h, TVL.top, f, 1);
-    d3Doors(g, s, b, TVL.top, H, f, 1);
-    B(g, b - s, 1.8, D, D3.paint(), n, h - 1.8, 0);
-    B(g, 1.8, h - 1.8, D, D3.paint(), s + 0.9, 0, 0); // the leg between the opening and the south column
-    if (!notch.open) B(g, 1.8, h - 1.8, D, D3.paint(), b - 0.9, 0, 0);
-    B(g, b - t0, 1.2, D, D3.paint(), (t0 + b) / 2, H - 0.9, 0);
-    B(g, 1.2, H - 8, D, D3.paint(), t0 - 0.1, 8, 0);
-    B(g, 1.2, H - h, D, D3.paint(), b + 0.1, h, 0);
-  } else d3Tall(g, t0, b, H, D, 2, [TVL.low, TVL.top]);
+  d3Tall(g, t0, b, H, D, 2, [TVL.low, TVL.top]);
   const x = (c0 + t0) / 2,
     w = t0 - c0,
     lo = TVL.low,
@@ -164,7 +142,7 @@ function d3TvWall(g, k = 'orig', notch) {
     B(g, 1.2, h, D, D3.paint(), c0 - 0.1, y, 0);
   const L = c0 - a,
     m = (a + c0) / 2,
-    nd = Math.max(2, Math.round(L / 64)); // floating cabinet
+    nd = 4; // floating cabinet: four doors, as in the detail page
   B(g, L, 27, D - 2, D3.gap(), m, 18, -1);
   d3Doors(g, a, c0, 18, 45, f, nd);
   TB(g, L, 3, D, oak, m, 45, 0);
@@ -286,8 +264,7 @@ function d3Divider(g, steps = [3, 2, 1], O) {
       n = corner ? 3 : steps[0],
       ph = corner ? p2 : S;
     TB(g, t, ct - y0, D, oak, a + t / 2, y0, 0);
-    B(g, c - a - t, ct - y0, 1.6, D3.paint(), (a + t + c) / 2, y0, f - 0.8);
-    for (let r = 1; r < n; r++) TB(g, c - a - t, t, D - 1.6, oak, (a + t + c) / 2, y0 + r * ph - t, -0.8);
+    for (let r = 1; r < n; r++) TB(g, c - a - t, t, D, oak, (a + t + c) / 2, y0 + r * ph - t, 0); // open both ways, like the stairs
   }
   // open shelves go down like stairs
   const rr = rng(5),

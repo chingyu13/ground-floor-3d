@@ -559,7 +559,7 @@ function syncScreens() {
   syncPiano();
   const st = stepNow();
   document.getElementById('stepSec').hidden = !world.group.children.some(o => o.userData.step);
-  const inDiv = ['divider', 'front'].includes(pianoNow());
+  const inDiv = pianoNow() === 'divider';
   if (st) world.step = st;
   for (const b of document.querySelectorAll('[data-step]')) {
     b.setAttribute('aria-pressed', !inDiv && b.dataset.step === st);
@@ -599,13 +599,9 @@ document.getElementById('planSec').addEventListener('click', e => {
     d = e.target.closest('[data-step]'),
     oc = e.target.closest('[data-office]');
   if (!k && !d && !oc) return;
-  let pp = kp ? kp.dataset.piano : pianoNow(),
+  const pp = kp ? kp.dataset.piano : pianoNow(),
     ss = ks ? ks.dataset.sofa : sofaNow();
-  if (!sofaOk(pp, ss)) {
-    if (kp) ss = SOFAS.find(q => sofaOk(pp, q));
-    else pp = 'no';
-  } // a piano place and a sofa that collide: the other choice gives way
-  if (d && !k && !oc && ['divider', 'front'].includes(pianoNow())) return;
+  if (d && !k && !oc && pianoNow() === 'divider') return;
   const flip = (tag, key) =>
     world.group.children
       .filter(o => o.userData[tag])
@@ -884,7 +880,7 @@ function setView(name, instant) {
   const presets = {
     bird: { pos: [-W * 2.4, D * 0.95, D * 0.5], tgt: [0, 40, 0] },
     top: { pos: [0, D * 1.45, 1], tgt: [0, 0, 0] },
-    front: { pos: [-10, 158, D * 0.5 - 50], tgt: [-25, 112, D * 0.5 - 520] }, // standing just inside the front door, eye height
+    front: { pos: [-10, 158, D * 0.5 - 128], tgt: [-25, 112, D * 0.5 - 598] }, // standing just inside the front door (measured 2026-12-08), eye height
     alley: { pos: [760, 250, D * 0.5 + 330], tgt: [80, 110, D * 0.1] },
     inside: { pos: [186, 188, 350], tgt: [-105, 95, -50] }, // standing in the living room's south-east corner behind the sofa
     desk: { pos: [SEAT[current][0], 118, seatZ()], tgt: [SEAT[current][0] + (current === 3 ? -8 : 14), 115, seatZ() + 100] },

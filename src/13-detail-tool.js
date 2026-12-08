@@ -50,7 +50,7 @@ function toolWallDetail() {
       [10, '#e0b021'],
     ])
       B(box, 8, 6, 14, c, x, 2.4, -14, 0.6);
-    for (let x = gx0 + 0.4; ; ) {
+    for (let x = gx0 + 0.4; ;) {
       const th = Math.min(2 + Math.round(r() * 8) / 2, 6);
       if (x + th > gx1 - 0.3) break;
       B(stuff, th, 60, 42, blue, x + th / 2, 3 + T, zf - 28, 0.3);
@@ -87,9 +87,9 @@ function toolWallDetail() {
   dBoard(g, W - 2 * T, H - up - 2 * T, BK, p, 0, up + T, zb + BK / 2);
   dBoard(g, xr + a - T, T, CD - BK, p, (-a + T + xr) / 2, mid - T, zc + BK / 2); // fixed shelf on the door line
   const inn = { x0: -a + T, x1: xr, zb: zb + BK, zf };
-  // drawings, 110.3..176.2
+  // drawings, the right-hand bay
   const xb = xd - 1.5;
-  dBoard(g, T, mid - T - up - T, CD - BK, p, xb + 0.9, up + T, zc + BK / 2); // on the door joint (45 | 45)
+  dBoard(g, T, mid - T - up - T, CD - BK, p, xb + 0.9, up + T, zc + BK / 2); // on the door joint (48.3 | 48.3)
   {
     const L0 = -a + T,
       m1 = (L0 + xb) / 2,
@@ -235,7 +235,7 @@ function toolWallDetail() {
     for (let r = 0; r < 4; r++) B(d.pv, 14, 0.7, 0.3, D3.dark(), cx, 74 - 0.5 - r * 2.4, DR + 0.05);
   });
   // F: pegboard wall above the counter
-  const px1 = r1 - 4.7,
+  const px1 = r1 - (RUN2.fill - 0.5),
     px0 = px1 - PEG.W,
     pzc = zb + PEG.D / 2;
   dBoard(g, PEG.W - 2 * T, PEG.y1 - PEG.y0 - T, 1.2, pegBoardM(), (px0 + px1) / 2, PEG.y0, zb + 5.2);
@@ -274,10 +274,10 @@ function toolWallDetail() {
       d.pv.add(on);
     }
   } // right leaf: photo grid
-  TB(g, 4.7, PEG.y1 - 91, 1.5, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 1);
-  TB(g, 3, PEG.y1 - 93, 1.5, oak, r1 - 2.35, R.H + 2, zb + 20);
-  TB(g, 4.7, PEG.y1 - 91, 0.6, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 18.9);
-  dBoard(g, 4.7, 1.8, 16.8, mat('#8b7256'), r1 - 2.35, R.H + 2 + PEG.y1 - 91 - 1.8, zb + 10.2); // closed strip: board behind the slat, cap on top
+  TB(g, RUN2.fill - 0.5, PEG.y1 - R.H - 3, 1.5, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 1);
+  TB(g, 3, PEG.y1 - R.H - 5, 1.5, oak, r1 - 2.35, R.H + 2, zb + 20);
+  TB(g, RUN2.fill - 0.5, PEG.y1 - R.H - 3, 0.6, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 18.9);
+  dBoard(g, RUN2.fill - 0.5, 1.8, 16.8, mat('#8b7256'), r1 - 2.35, PEG.y1 - 1 - 1.8, zb + 10.2); // closed strip: board behind the slat, cap on top
   {
     const q = new THREE.Group();
     q.position.set(a, 0, 0);
@@ -289,41 +289,42 @@ function toolWallDetail() {
 
   const cord = !!(world && world.cord);
   if (cord) d3ToolCord(g, stuff); // option: the peg is the maker's, the socket and cord are the owner's
+  const f1 = v => +(+v).toFixed(1);
   const parts = [
     {
       key: 'A',
       name: '高櫃下段（新做左格＋實木鞋櫃）',
-      dim: '95.8 × 108.5 × 85',
+      dim: `${W} × ${up} × ${D}`,
       box: [-a, 0, zb, a, up, zf + DR],
-      text: '左格（門朝玄關，內寬約 43、深 80）新做。門 45 × 88，上緣跟重機器下櫃檯面切齊；門上一個抽屜（面板 45 × 18，內高約 13、深 50）。門內一片層板在離地 67。下面 3 cm 內縮踢腳加底板。右格嵌業主既有的實木鞋櫃（從北側推進去，開口高 106），這格沒有底板。正面右邊一整片固定板（45 × 106，18 mm），銑一道溝、裝一支把手，看起來跟左邊的門＋抽屜一樣；它是這一格前面的「腳」，要落地並鎖進橫板和中間立板，不能只是貼上去的薄面板。',
+      text: `左格（門朝玄關，內寬約 ${f1(wood - 2)}、深 80）新做。門 ${wood} × ${TALL2.drawer}，上緣跟重機器下櫃檯面切齊；門上一個抽屜（面板 ${wood} × ${low - TALL2.drawer}，內高約 ${low - TALL2.drawer - 5}、深 50）。門內一片層板在離地 67。下面 3 cm 內縮踢腳加底板。右格嵌業主既有的實木鞋櫃（從北側推進去，開口高 106），這格沒有底板。正面右邊一整片固定板（${wood} × ${low}，18 mm），銑一道溝、裝一支把手，看起來跟左邊的門＋抽屜一樣；它是這一格前面的「腳」，要落地並鎖進橫板和中間立板，不能只是貼上去的薄面板。`,
     },
     {
       key: 'B',
       name: '高櫃上段',
-      dim: '92.2 × 66 × 80 內',
+      dim: `${f1(W - 2 * T)} × ${mid - up - 2 * T} × 80 內`,
       box: [-a, up, zb, a, mid, zf + DR],
-      text: '中間一片立板（對齊門縫）分成左右兩半，高 66。左半再用一片立板分成兩格（各約 21.7 寬）。右半（約 44 寬）兩片活動層板，層板粒 3.2 cm 一段可調。',
+      text: `中間一片立板（對齊門縫）分成左右兩半，高 ${mid - up - 2 * T}。左半再用一片立板分成兩格（各約 ${f1((wood - T) / 2)} 寬）。右半（約 ${f1(wood - 1)} 寬）兩片活動層板，層板粒 3.2 cm 一段可調。`,
     },
     {
       key: 'C',
       name: '高櫃頂段',
-      dim: `92.2 × ${H - mid - 2} × 80 內`,
+      dim: `${f1(W - 2 * T)} × ${H - mid - 2} × 80 內`,
       box: [-a, mid, zb, a, H, zf + DR],
       text: '一片活動層板。北側（朝客廳）是一整片側板，外面鎖四片柚木層板（見下面）。',
     },
     {
       key: 'E',
       name: '重機器下櫃',
-      dim: '181.2 × 88 × 50',
+      dim: `${RW} × ${R.H} × ${R.D}`,
       box: [r0, 0, zb, r1, R.H, rzf + DR],
-      text: '放重機器：落地、沒有踢腳板和底板，機器直接推進去放在地磚上。兩格，每格可放一片 25 mm 厚活動層板（層板粒 3.2 cm 一段可調），放高的機器時拿掉。左格一片可移動的直立隔板（18 mm，高約 82、深約 39）：檯面底下三條鋁 U 槽（靠左側板、正中間、三分之二處），隔板推進槽裡，下面兩支調整腳頂緊地板固定。四扇門兩兩對開，下緣黑色橫帶到 3 cm。上面 4.5 cm 柚木檯面。',
+      text: `放重機器：落地、沒有踢腳板和底板，機器直接推進去放在地磚上。兩格，每格可放一片 25 mm 厚活動層板（層板粒 3.2 cm 一段可調），放高的機器時拿掉。左格一片可移動的直立隔板（18 mm，高約 ${R.H - 6}、深約 39）：檯面底下三條鋁 U 槽（靠左側板、正中間、三分之二處），隔板推進槽裡，下面兩支調整腳頂緊地板固定。四扇門兩兩對開，下緣黑色橫帶到 3 cm。上面 4.5 cm 柚木檯面。`,
     },
     {
       key: 'F',
       name: '工具牆（洞洞板＋層板）＋格柵對開門 2 片',
-      dim: '176 × 165 × 33',
+      dim: `${f1(PEG.W)} × ${PEG.y1 - PEG.y0} × ${PEG.D}`,
       box: [px0, PEG.y0, zb, px1, PEG.y1, zb + PEG.D],
-      text: '在不開的窗戶前面。背面洞洞板，中間一片立板從檯面到頂，分成兩格（各約 85）。每格四層層板，深 24：下面兩層（離地 112、150）固定鎖死，底下加短立板撐在中間（檯面到 112 兩格都有；112 到 150 左格有），放較重的工具，每小格 20 公斤以內；上面兩層（182、210）活動，層板粒 3.2 cm 一段可調，每片 15 公斤以內。前面對開門 2 片（各 88 × 165），正面貼柚木直條格柵，反彈器，每片連格柵約 20 公斤。高櫃旁約 5 cm 收邊。',
+      text: `在不開的窗戶前面。背面洞洞板，中間一片立板從檯面到頂，分成兩格（各約 ${Math.round(PEG.W / 2 - 3)}）。每格四層層板，深 24：下面兩層（離地 112、150）固定鎖死，底下加短立板撐在中間（檯面到 112 兩格都有；112 到 150 左格有），放較重的工具，每小格 20 公斤以內；上面兩層（182、210）活動，層板粒 3.2 cm 一段可調，每片 15 公斤以內。前面對開門 2 片（各 ${f1(PEG.W / 2)} × ${PEG.y1 - PEG.y0}），正面貼柚木直條格柵，反彈器，每片連格柵約 20 公斤。高櫃旁約 5 cm 收邊。`,
     },
     {
       key: 'G',
