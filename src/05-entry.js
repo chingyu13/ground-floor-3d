@@ -444,11 +444,8 @@ function d3DowelScreen(g, L, H, join = false) {
         B(g, 27, 4.5, 8.6, c, x, y, z, 2);
         B(g, 14, 9, 8, c, x - 6, y, z, 2.5);
       }
-  const [so, op] = grilleSets(g);
-  B(so, L - 3, h - T - 3, D - 3, D3.gap(), 0, T, 0);
-  pbRibs(so, L, T, h - T, f - 0.7);
-  B(op, L - 6, h - T - 5, D - 8, mat('#b9bcc0', { roughness: 0.35, metalness: 0.5 }), 0, T + 1, -1); // the stainless tray shows between the slats
-  grilleLeaf(op, -L / 2 + 0.5, L / 2 - 0.5, T, h, f, 1.4, false);
+  B(g, L - 3, h - T - 3, D - 3, D3.gap(), 0, T, 0);
+  pbRibs(g, L, T, h - T, f - 0.7);
   B(g, L - 4, 1, D - 4, '#4a3b2c', 0, h - 3, 0);
   if (join)
     lowPlanting(g, L, h - 2, f, 31); // from the entry: plants first, then the dowels
@@ -511,9 +508,7 @@ function d3ClothScroll(g, key, w, h) {
   B(g, 1.2, 1.2, 1.5, mat('#b9bdc1', { metalness: 0.5, roughness: 0.4 }), 0, h + 13.4, 0.75);
 }
 function d3PlanterDoors(g, L) {
-  const [so, op] = grilleSets(g);
-  B(so, L / 2 - 0.5, PB.T - 4, 0.6, D3.gap(), -L / 4, 3.2, PB.D / 2 - 1.8);
-  B(so, L / 2 - 0.5, PB.T - 4, 0.6, D3.gap(), L / 4, 3.2, PB.D / 2 - 1.8);
-  pbRibs(so, L, 0.6, PB.T - 1.2, PB.D / 2 - 0.7);
-  for (const s of [-1, 1]) grilleLeaf(op, s < 0 ? -L / 2 + 0.25 : 0.25, s < 0 ? -0.25 : L / 2 - 0.25, 0.6, PB.T - 0.6, PB.D / 2, 2); // 2 deep: clear of the shelves
+  B(g, L / 2 - 0.5, PB.T - 4, 0.6, D3.gap(), -L / 4, 3.2, PB.D / 2 - 1.8);
+  B(g, L / 2 - 0.5, PB.T - 4, 0.6, D3.gap(), L / 4, 3.2, PB.D / 2 - 1.8);
+  pbRibs(g, L, 0.6, PB.T - 1.2, PB.D / 2 - 0.7);
 }

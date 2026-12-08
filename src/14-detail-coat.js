@@ -210,18 +210,12 @@ function coatDetail() {
       w = x1 - x0 - DT.gap,
       h = ST - 1 - DT.gap,
       bw = w / 17;
-    dGrille(d, w, h, DR + SC.RT, () => {
-      B(d.pv, w, h, 0.15, gapM, w / 2, 0, DR + 0.075);
-      for (let i = 0; i < 17; i++) TB(d.pv, bw - 0.9, h, SC.RT, oak, bw * (i + 0.5), 0, DR + SC.RT / 2);
-    });
+    B(d.pv, w, h, 0.15, gapM, w / 2, 0, DR + 0.075);
+    for (let i = 0; i < 17; i++) TB(d.pv, bw - 0.9, h, SC.RT, oak, bw * (i + 0.5), 0, DR + SC.RT / 2);
   }
   // I: planter trough 42..58 on the cabinet's top board
-  if (grilleOpen())
-    grilleLeaf(sg, SX, W1, ST, SH, SC.F + T + SC.RT, T + SC.RT, false); // open slats: the tray shows
-  else {
-    B(sg, W1 - SX, SH - ST, T, gapM, (SX + W1) / 2, ST, SC.F + T / 2);
-    sRibs(sg, SX, W1, ST, SH - ST, SC.F + T + SC.RT / 2, 34);
-  }
+  B(sg, W1 - SX, SH - ST, T, gapM, (SX + W1) / 2, ST, SC.F + T / 2);
+  sRibs(sg, SX, W1, ST, SH - ST, SC.F + T + SC.RT / 2, 34);
   TB(sg, T, SH - 4 - ST, SD, oak, W1 - T / 2, ST, 0);
   TB(sg, T, 4, SC.F - SC.RZ, oak, W1 - T / 2, SH - 4, (SC.F + SC.RZ) / 2);
   {

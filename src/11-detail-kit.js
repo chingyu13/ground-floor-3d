@@ -81,14 +81,6 @@ function dPartition(g, inn, x, y0 = inn.y0, y1 = inn.y1, h = null) {
   dBoard(g, DT.T, h[1] - h[0], h[2] - zb, m, x, h[0], (zb + h[2]) / 2);
   dBoard(g, DT.T, h[1] - h[0], zf - h[3], m, x, h[0], (h[3] + zf) / 2);
 }
-const grilleOpen = () => !!(world && world.grille === 'open');
-// a slatted door face: an open grille in place of the leaf, or solid() (teak slats glued on the leaf)
-function dGrille(d, w, h, depth, solid) {
-  if (!grilleOpen()) return solid();
-  if (d.leaf) d.leaf.visible = false; // still there to click
-  const x0 = d.s > 0 ? 0 : -w;
-  grilleLeaf(d.pv, x0, x0 + w, 0, h, depth, depth);
-}
 // one door on cup hinges
 function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
   const { gap, DR, T } = DT,

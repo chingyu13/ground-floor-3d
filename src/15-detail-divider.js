@@ -107,14 +107,12 @@ function dividerDetail() {
     if (fx) {
       d.pv.position.set(x0 + DT.gap / 2, 8 + DT.gap / 2, zf);
       g.add(d.pv);
-      if (!grilleOpen()) dBoard(d.pv, w, h, DR, p, w / 2, 0, DR / 2);
+      dBoard(d.pv, w, h, DR, p, w / 2, 0, DR / 2);
     }
     const n = Math.round(w / 3),
       bw = w / n;
-    dGrille(d, w, h, DR + RT, () => {
-      B(d.pv, w, h, 0.15, gapM, (d.s * w) / 2, 0, DR + 0.075);
-      for (let k = 0; k < n; k++) TB(d.pv, bw - 1.1, h, RT, oak, d.s * bw * (k + 0.5), 0, DR + RT / 2);
-    });
+    B(d.pv, w, h, 0.15, gapM, (d.s * w) / 2, 0, DR + 0.075);
+    for (let k = 0; k < n; k++) TB(d.pv, bw - 1.1, h, RT, oak, d.s * bw * (k + 0.5), 0, DR + RT / 2);
   });
   // counter 77..80, 0.5 proud on both faces and at the free end
   for (const [x0, x1] of [

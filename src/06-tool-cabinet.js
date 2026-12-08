@@ -667,12 +667,10 @@ function d3PegHinged(g) {
     bw = (lw - 0.7) / n,
     oak = D3.oak(),
     h = y1 - 2 - y0 - 0.7;
-  const [so, op] = grilleSets(g);
   for (let k = 0; k < 2; k++) {
     const x0 = -W / 2 + 1.8 + lw * k + 0.35;
-    B(so, lw - 0.7, h, 1.8, mat('#8b7256'), x0 + (lw - 0.7) / 2, y0 + 0.35, D / 2 - 0.9); // leaves inset between the sides, under the top board
-    for (let i = 0; i < n; i++) TB(so, bw - 0.9, h, PEG_RIB, oak, x0 + bw * (i + 0.5), y0 + 0.35, D / 2 + PEG_RIB / 2);
-    grilleLeaf(op, x0, x0 + lw - 0.7, y0 + 0.35, y0 + 0.35 + h, D / 2 + PEG_RIB, 1.8 + PEG_RIB);
+    B(g, lw - 0.7, h, 1.8, mat('#8b7256'), x0 + (lw - 0.7) / 2, y0 + 0.35, D / 2 - 0.9); // leaves inset between the sides, under the top board
+    for (let i = 0; i < n; i++) TB(g, bw - 0.9, h, PEG_RIB, oak, x0 + bw * (i + 0.5), y0 + 0.35, D / 2 + PEG_RIB / 2);
   }
 }
 // things on the doors
