@@ -244,19 +244,26 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .plsubs h4 { margin: 0 0 1mm; font-size: 10pt; color: #c2412d; }
 .plsubs ul { list-style: none; margin: 0; padding: 0; }
 .plsubs b { display: inline-block; min-width: 8mm; color: #c2412d; }
-.plside { display: flex; flex-direction: column; gap: 6mm; align-self: center; }
-.plside .pllist { align-self: flex-start; }
-.plovs { display: flex; gap: 6mm; }
+.plside { flex: 1 1 0; min-width: 0; display: flex; gap: 8mm; align-self: stretch; }
+.plside > div:first-child { flex: 1 1 0; min-width: 0; }
+.plintro { margin: 0 0 6mm; font-size: 12pt; line-height: 1.7; }
+.plside .pllist { font-size: 12.5pt; line-height: 1.8; }
+.pllist .sz { display: block; margin: -1.5mm 0 0 9mm; font-size: 10.5pt; color: #444; }
+.plovs { display: flex; flex-direction: column; justify-content: space-between; width: 128mm; }
 .plov { margin: 0; text-align: center; }
-.plov img { display: block; width: 125mm; height: auto; border: 1px solid #ddd; }
-.plov figcaption { font-size: 10pt; margin-top: 1.5mm; }
+.plov img { display: block; width: 100%; height: auto; border: 1px solid #ddd; }
+.plov figcaption { font-size: 11pt; margin-top: 1.5mm; }
 #plans .sub { fill: none; stroke: #c2412d; stroke-width: 0.7; stroke-dasharray: 4 2.5; }
 #plans .subt { fill: #fff; stroke: #c2412d; stroke-width: 0.6; }
 #plans .subn { fill: #c2412d; font-weight: 700; text-anchor: middle; }
 #plans .reach { fill: rgba(194, 65, 45, 0.12); stroke: #c2412d; stroke-width: 0.6; stroke-dasharray: 2 1.5; }
 #plans .reachl { fill: #c2412d; font-weight: 600; }
 .pllist small, #plans figcaption small { display: block; color: #c2412d; font-size: 8.5pt; }
-.pllist small { margin: -1.5mm 0 1mm 9mm; line-height: 1.4; }
+.pllist small { margin: 0 0 4mm 9mm; line-height: 1.6; font-size: 10.5pt; }
+.pllist small span { display: inline-block; margin-right: 4mm; }
+#plans .go { color: #c2412d; }
+#plans .ask { color: #d98a00; }
+.pltab small.ask { display: block; font-size: 8pt; }
 .pltab.sub { font-size: 9.5pt; }
 .pltab.sub th, .pltab.sub td { padding: 1.2mm 2mm; }
 .pltab.sub td:nth-child(3) { font-size: 8pt; }

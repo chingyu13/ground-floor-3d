@@ -852,6 +852,10 @@ function sofaSeat() {
 }
 let seated = false; // true until the person moves the camera
 let boxesBefore = null;
+const EYE_VIEWS = D => ({
+  front: { pos: [-10, 158, D * 0.5 - 128], tgt: [-25, 112, D * 0.5 - 598] }, // standing just inside the front door (measured 2026-12-08), eye height
+  inside: { pos: [186, 188, 350], tgt: [-105, 95, -50] }, // standing in the living room's south-east corner behind the sofa
+}); // also the two pictures on the plans' first sheet
 function setView(name, instant) {
   seated = name === 'desk';
   view = name;
@@ -861,9 +865,8 @@ function setView(name, instant) {
   const presets = {
     bird: { pos: [-W * 2.4, D * 0.95, D * 0.5], tgt: [0, 40, 0] },
     top: { pos: [0, D * 1.45, 1], tgt: [0, 0, 0] },
-    front: { pos: [-10, 158, D * 0.5 - 128], tgt: [-25, 112, D * 0.5 - 598] }, // standing just inside the front door (measured 2026-12-08), eye height
+    ...EYE_VIEWS(D),
     alley: { pos: [760, 250, D * 0.5 + 330], tgt: [80, 110, D * 0.1] },
-    inside: { pos: [186, 188, 350], tgt: [-105, 95, -50] }, // standing in the living room's south-east corner behind the sofa
     desk: { pos: [SEAT[current][0], 118, seatZ()], tgt: [SEAT[current][0] + (current === 3 ? -8 : 14), 115, seatZ() + 100] },
     sofa: name === 'sofa' ? sofaSeat() : null,
   }[name];

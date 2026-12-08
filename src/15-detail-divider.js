@@ -69,7 +69,7 @@ function dividerDetail() {
       dBoard(g, x1 - x0 - 0.4, 2.5, inn.zf - inn.zb - 2, p, (x0 + x1) / 2, 47, inn.zb + (inn.zf - inn.zb - 2) / 2); // long shelf in 25 mm board
       dPins(g, x0, x1, 47, [inn.zb + 4, inn.zf - 6]);
     }
-  dBoard(g, c - a, yc - 8, T, p, (a + c) / 2, 8, zf + T / 2); // fixed front of the corner box
+  TB(g, c - a, yc - 8, T, oak, (a + c) / 2, 8, zf + T / 2); // fixed front of the corner box, teak like the doors
   for (const [x0, x1] of [
     [a, s2],
     [s2, end],
@@ -270,7 +270,7 @@ function dividerDetail() {
       dim: `36 × ${n1(yc - 8)} × 35，開口約 ${n1(hole[3] - hole[2])} × ${n1(hole[1] - hole[0])}`,
       box: [a, 8, -f, c, yc, f],
       cam: [a + 170, 100, -300],
-      text: `在電視牆高櫃後面，客廳這一面打不開，所以正面是固定面板；辦公室那面也不開門（門打開會撞到辦公桌）。它和門 1 那格之間的兩片側板各挖一個對齊的開口（離地 ${hole[0]}～${n1(hole[1])}，深 ${n1(hole[3] - hole[2])}；前後各留 8 和 6.5 cm 給層板粒），打開門 1 就能伸手進去。上面書架立板的重量從開口前後的板條和上下橫條往下傳。`,
+      text: `在電視牆高櫃後面，客廳這一面打不開，所以正面是一片固定面板，柚木色（跟旁邊的直條門同色，不用奶油白）；辦公室那面也不開門（門打開會撞到辦公桌）。它和門 1 那格之間的兩片側板各挖一個對齊的開口（離地 ${hole[0]}～${n1(hole[1])}，深 ${n1(hole[3] - hole[2])}；前後各留 8 和 6.5 cm 給層板粒），打開門 1 就能伸手進去。上面書架立板的重量從開口前後的板條和上下橫條往下傳。`,
     },
     {
       key: 'G',

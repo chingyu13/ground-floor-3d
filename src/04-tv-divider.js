@@ -244,6 +244,7 @@ function d3Divider(g, steps = [3, 2, 1], O) {
       const bw = (s1 - r0) / n;
       for (let k = 0; k < n; k++) TB(g, bw - 1.1, C - 12, 1.6, oak, r0 + bw * (k + 0.5), 8.5, f - 0.9);
     }
+    if (s0 < c) TB(g, Math.min(c, s1) - s0, C - 12, 1.6, oak, (s0 + Math.min(c, s1)) / 2, 8.5, f - 0.9); // plain teak front of the corner box behind the TV cupboard
   } // ribbed oak front, opens to the living room
   TB(g, 1.6, C - 4, D - 1, oak, L / 2 - 0.3, 1, 0); // end door of the chair bay, to the floor
   if (open) {

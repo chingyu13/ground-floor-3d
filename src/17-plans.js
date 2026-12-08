@@ -23,6 +23,12 @@ const PL_SUBS = {
     ['e', '屏風下花圃＋鞋櫃', ['H', 'I'], '東端沒有側板，跟 4a 的鞋架連通'],
   ],
 };
+// orange on sheet 1: the owner wants the price first, then picks this maker or a ready-made piece (a string: only that part of the item)
+const PL_ASK = { '2a': 1, '2b': 1, '3a': '門片（重機器下櫃門、工具牆格柵門）', '3c': 1, '4a': 1, '4b': 1, '4c': 1, '4d': 1, '4e': 1 };
+const plSubHtml = u =>
+  PL_ASK[u.id] === 1
+    ? `<span class="ask">${u.id} ${esc(u.name)}</span>`
+    : `<span class="go">${u.id} ${esc(u.name)}</span>${PL_ASK[u.id] ? `<span class="ask">${u.id} 的${esc(PL_ASK[u.id])}</span>` : ''}`;
 // the sub-items of one model: id, name, needs, its parts and their boxes, its doors
 function plSubs(k, m) {
   const n = PLANS.indexOf(k) + 1,
@@ -270,7 +276,7 @@ function plElevation(m, mode, view = 'front', crop, subs = []) {
     rx = X(x1) + 12;
   s += plChain(xs, by, true, X, Y, Y(y0) + 2) + plChain([x0, x1], by + 13, true, X, Y, by);
   s += plChain(ys, rx, false, X, Y, X(x1) + 2) + plChain([y0, y1], rx + 13, false, X, Y, rx);
-  return { svg: plSvg(W + 14, H + 14, s), w: x1 - x0, h: y1 - y0, mm: ((W + 14) / PL.s) * 10 };
+  return { svg: plSvg(W + 14, Y(y0) + 32, s), w: x1 - x0, h: y1 - y0, mm: ((W + 14) / PL.s) * 10 }; // bottom cut just under the dimension chains, so the caption sits close
 }
 // a 3/4 view of one cabinet from the front right, doors shut or every door and drawer open
 function plShot(def, open) {
@@ -334,27 +340,19 @@ function plOverview() {
   applyToggles();
   const D = world.size.d,
     w = 1200,
-    h = 900,
+    h = 1000,
     sz = renderer.getSize(new THREE.Vector2()),
     pr = renderer.getPixelRatio();
   renderer.setPixelRatio(1);
   renderer.setSize(w, h, false);
-  const urls = [
-    [
-      [-10, 158, D * 0.5 - 50],
-      [-25, 112, D * 0.5 - 520],
-    ],
-    [
-      [186, 188, 350],
-      [-105, 95, -50],
-    ],
-  ].map(([p, t]) => {
-    const cam = new THREE.PerspectiveCamera(64, w / h, 5, 20000);
-    cam.position.set(...p);
-    cam.lookAt(...t);
-    renderer.render(scene, cam);
-    return renderer.domElement.toDataURL('image/jpeg', 0.88);
-  });
+  const V = EYE_VIEWS(D),
+    urls = [V.front, V.inside].map(({ pos: p, tgt: t }) => {
+      const cam = new THREE.PerspectiveCamera(64, w / h, 5, 20000);
+      cam.position.set(...p);
+      cam.lookAt(...t);
+      renderer.render(scene, cam);
+      return renderer.domElement.toDataURL('image/jpeg', 0.88);
+    });
   renderer.setPixelRatio(pr);
   renderer.setSize(sz.x, sz.y, false);
   [cut.checked, front.checked] = was;
@@ -458,7 +456,7 @@ function buildPlans() {
       const m = DETAILS[k].build();
       return [k, m, plSubs(k, m)];
     }),
-    subLine = subs => subs.map(u => `${u.id} ${u.name}`).join('　');
+    subLine = subs => subs.map(plSubHtml).join('');
   const sz = []; // overall width × depth of each cabinet, as the elevations measure it
   built.forEach(([k, m, subs], i) => {
     const def = DETAILS[k],
@@ -508,7 +506,7 @@ function buildPlans() {
   const list = built
     .map(
       ([k, , subs], i) =>
-        `<li><b>${i + 1}</b> ${esc(DETAILS[k].title)}　約 ${plR(sz[i][0])} × ${plR(sz[i][1])}<small>${esc(subLine(subs))}</small></li>`,
+        `<li><b>${i + 1}</b> ${esc(DETAILS[k].title)}<span class="sz">約 ${plR(sz[i][0])} × ${plR(sz[i][1])}</span><small>${subLine(subs)}</small></li>`,
     )
     .join('');
   const fb = PLANS.map(plFoot).filter(Boolean),
@@ -517,13 +515,13 @@ function buildPlans() {
     1,
     '…',
     '一樓平面配置（系統櫃位置）',
-    `<figure class="plfig">${plPlan(img, PLANS, zc, 50)}<figcaption>一樓平面配置 1/50（上方為北，牆面切在 120 cm 高）</figcaption></figure>
-     <div class="plside"><ul class="pllist">${list}</ul><div class="plovs">${plOverview()
+    `<figure class="plfig">${plPlan(img, PLANS, zc, 40)}<figcaption>一樓平面配置 1/40（上方為北，牆面切在 120 cm 高）</figcaption></figure>
+     <div class="plside"><div><p class="plintro">總共 4 座系統櫃，預計做其中 3～4 座。每座下面的分項：<span class="go">紅字</span>是確定要做的；<span class="ask">橘黃字</span>是想先了解價錢，再決定請貴公司施作，或是買相似的現成品。每一項請分開報價（3a 的門片也跟櫃體分開報）。</p><ul class="pllist">${list}</ul></div><div class="plovs">${plOverview()
        .map(
          (u, q) => `<figure class="plov"><img src="${u}" alt=""><figcaption>${q ? '從客廳東南角看' : '站在大門口看'}</figcaption></figure>`,
        )
        .join('')}</div></div>`,
-    '50（平面）',
+    '40（平面）',
   );
   const li = a => a.map(t => `<li>${esc(t)}</li>`).join(''),
     row = ([k, v, h]) =>
@@ -553,7 +551,8 @@ function buildPlans() {
          `<tr class="grp"><th colspan="9">${i + 1}　${esc(d.title)}</th></tr>`,
          ...subs.map(u => {
            const c = count(u.doors);
-           return `<tr><th>${u.id}</th><td>${esc(u.name)}</td><td>${u.parts.map(p => esc(p.name)).join('<br>')}</td><td>${size(u)}</td><td>${c[0][1]}／${c[1][1]}</td><td>${c[2][1]}／${c[3][1]}</td><td>${esc(u.needs || '可以單獨做')}</td><td></td><td></td></tr>`;
+           const ask = PL_ASK[u.id];
+           return `<tr><th>${u.id}</th><td>${esc(u.name)}${ask ? `<small class="ask">${ask === 1 ? '先問價，再決定做不做' : `${esc(ask)}先問價，請分開報`}</small>` : ''}</td><td>${u.parts.map(p => esc(p.name)).join('<br>')}</td><td>${size(u)}</td><td>${c[0][1]}／${c[1][1]}</td><td>${c[2][1]}／${c[3][1]}</td><td>${esc(u.needs || '可以單獨做')}</td><td></td><td></td></tr>`;
          }),
        ])
        .join('')}</table></div>`,
