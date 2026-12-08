@@ -24,7 +24,7 @@ const PL_SUBS = {
   ],
 };
 // orange on sheet 1: the owner wants the price first, then picks this maker or a ready-made piece (a string: only that part of the item)
-const PL_ASK = { '2a': 1, '2b': 1, '3a': '門片（重機器下櫃門、工具牆格柵門）', '3c': 1, '4a': 1, '4b': 1, '4c': 1, '4d': 1, '4e': 1 };
+const PL_ASK = { '2a': 1, '2b': 1, '3a': '門片（重機器下櫃門、工具牆直條門）', '3c': 1, '4a': 1, '4b': 1, '4c': 1, '4d': 1, '4e': 1 };
 const plSubHtml = u =>
   PL_ASK[u.id] === 1
     ? `<span class="ask">${u.id} ${esc(u.name)}</span>`

@@ -236,6 +236,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .plbody:has(.plrow) { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
 .plrow { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; align-items: flex-end; gap: 4mm 10mm; }
 .plrow.top { flex: 0 0 auto; align-items: flex-start; justify-content: space-between; }
+.plrow:not(.top):last-child { padding-bottom: 10mm; } /* captions clear of the title block */
 .plrow .plfig { margin: 0; }
 .pl3d { margin: 0; text-align: center; }
 .pl3d img { display: block; height: 92mm; width: auto; border: 1px solid #ddd; }
@@ -349,11 +350,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-floor="curve3" aria-pressed="true">曲線接安全帽格</button>
       </div>
       <p class="note"><a href="#floor">木地板施工尺寸（給師傅看）→</a></p>
-      <h2 style="margin-top:16px">柚木直條門（工具牆、隔屏鞋櫃和花槽、隔間櫃）</h2>
-      <div class="seg" role="group" aria-label="柚木直條門">
-        <button type="button" data-grille="solid" aria-pressed="true">直條貼在門板上</button>
-        <button type="button" data-grille="open" aria-pressed="false">鏤空格柵（看得到裡面）</button>
-      </div>
       <div id="stepSec" hidden>
         <h2 style="margin-top:16px">隔間櫃（每排幾格）</h2>
         <div class="seg" role="group" aria-label="隔間櫃每排幾格">
@@ -2980,34 +2976,6 @@ function d3TvWall(g, k = 'orig') {
   }
 }
 // Divider between office and living room
-const GRILLE = { slat: 2.5, gap: 1.8, rail: 5, stile: 4.5 }; // open teak grille (直條門 switch): slats with real gaps in a teak frame, no board behind
-// a slatted front in both versions: [solid, open] groups, the switch shows one
-function grilleSets(g) {
-  const s = new THREE.Group(),
-    o = new THREE.Group();
-  s.userData.grille = 'solid';
-  o.userData.grille = 'open';
-  o.visible = false;
-  g.add(s, o);
-  return [s, o];
-}
-// one open grille x0..x1, y0..y1, front face at z, d deep; frame: rails and stiles round the slats
-function grilleLeaf(g, x0, x1, y0, y1, z, d, frame = true) {
-  const { slat, gap, rail, stile } = GRILLE,
-    oak = D3.oak(),
-    zc = z - d / 2,
-    st = frame ? stile : 0,
-    rl = frame ? rail : 0;
-  if (frame) {
-    for (const y of [y0, y1 - rail]) TB(g, x1 - x0, rail, d, oak, (x0 + x1) / 2, y, zc);
-    for (const x of [x0 + stile / 2, x1 - stile / 2]) TB(g, stile, y1 - y0 - 2 * rail, d, oak, x, y0 + rail, zc);
-  }
-  const a = x0 + st,
-    b = x1 - st,
-    n = Math.max(1, Math.floor((b - a - gap) / (slat + gap))),
-    sp = (b - a - n * slat) / (n + 1);
-  for (let k = 0; k < n; k++) TB(g, slat, y1 - y0 - 2 * rl, d, oak, a + sp + k * (slat + sp) + slat / 2, y0 + rl, zc);
-}
 const DIV = { L: 262, cw: 36 }; // length; shelf column pitch = the 36 corner behind the TV cupboard, so all four columns are equal
 const DIV_CHAIR = { w: 53, cw: 41, ch: 72, ct: 5, n: 5 }; // end bay for folding chairs: length; assumed chair width, folded height and thickness
 function d3Divider(g, steps = [3, 2, 1], O) {
@@ -3047,17 +3015,14 @@ function d3Divider(g, steps = [3, 2, 1], O) {
     const m = (s0 + s1) / 2,
       len = s1 - s0;
     B(g, len - (s1 === L / 2 ? 6 : 3), 8, D - 6, D3.dark(), m - (s1 === L / 2 ? 0 : 1.5), 0, 0);
-    const [so, op] = grilleSets(g);
-    B(so, len, C - 11, D - 3, D3.gap(), m, 8, 0);
-    B(op, len, C - 11, D - 6, D3.paint(), m, 8, -1.5); // the inside shows through the open grille
+    B(g, len, C - 11, D - 3, D3.gap(), m, 8, 0);
     B(g, len, C - 11, 1.6, D3.paint(), m, 8, -f + 0.8);
     TB(g, len + (s1 === L / 2 ? 1 : 0), 3, D + 1, oak, m, C - 3, 0);
     const r0 = Math.max(s0, c),
       n = Math.round((s1 - r0) / 3);
     if (n > 0) {
       const bw = (s1 - r0) / n;
-      for (let k = 0; k < n; k++) TB(so, bw - 1.1, C - 12, 1.6, oak, r0 + bw * (k + 0.5), 8.5, f - 0.9);
-      grilleLeaf(op, r0, s1, 8.5, C - 3.5, f - 0.1, 3);
+      for (let k = 0; k < n; k++) TB(g, bw - 1.1, C - 12, 1.6, oak, r0 + bw * (k + 0.5), 8.5, f - 0.9);
     }
     if (s0 < c) TB(g, Math.min(c, s1) - s0, C - 12, 1.6, oak, (s0 + Math.min(c, s1)) / 2, 8.5, f - 0.9); // plain teak front of the corner box behind the TV cupboard
   } // ribbed oak front, opens to the living room
@@ -3590,11 +3555,8 @@ function d3DowelScreen(g, L, H, join = false) {
         B(g, 27, 4.5, 8.6, c, x, y, z, 2);
         B(g, 14, 9, 8, c, x - 6, y, z, 2.5);
       }
-  const [so, op] = grilleSets(g);
-  B(so, L - 3, h - T - 3, D - 3, D3.gap(), 0, T, 0);
-  pbRibs(so, L, T, h - T, f - 0.7);
-  B(op, L - 6, h - T - 5, D - 8, mat('#b9bcc0', { roughness: 0.35, metalness: 0.5 }), 0, T + 1, -1); // the stainless tray shows between the slats
-  grilleLeaf(op, -L / 2 + 0.5, L / 2 - 0.5, T, h, f, 1.4, false);
+  B(g, L - 3, h - T - 3, D - 3, D3.gap(), 0, T, 0);
+  pbRibs(g, L, T, h - T, f - 0.7);
   B(g, L - 4, 1, D - 4, '#4a3b2c', 0, h - 3, 0);
   if (join)
     lowPlanting(g, L, h - 2, f, 31); // from the entry: plants first, then the dowels
@@ -3657,11 +3619,9 @@ function d3ClothScroll(g, key, w, h) {
   B(g, 1.2, 1.2, 1.5, mat('#b9bdc1', { metalness: 0.5, roughness: 0.4 }), 0, h + 13.4, 0.75);
 }
 function d3PlanterDoors(g, L) {
-  const [so, op] = grilleSets(g);
-  B(so, L / 2 - 0.5, PB.T - 4, 0.6, D3.gap(), -L / 4, 3.2, PB.D / 2 - 1.8);
-  B(so, L / 2 - 0.5, PB.T - 4, 0.6, D3.gap(), L / 4, 3.2, PB.D / 2 - 1.8);
-  pbRibs(so, L, 0.6, PB.T - 1.2, PB.D / 2 - 0.7);
-  for (const s of [-1, 1]) grilleLeaf(op, s < 0 ? -L / 2 + 0.25 : 0.25, s < 0 ? -0.25 : L / 2 - 0.25, 0.6, PB.T - 0.6, PB.D / 2, 2); // 2 deep: clear of the shelves
+  B(g, L / 2 - 0.5, PB.T - 4, 0.6, D3.gap(), -L / 4, 3.2, PB.D / 2 - 1.8);
+  B(g, L / 2 - 0.5, PB.T - 4, 0.6, D3.gap(), L / 4, 3.2, PB.D / 2 - 1.8);
+  pbRibs(g, L, 0.6, PB.T - 1.2, PB.D / 2 - 0.7);
 }
 // Tool cupboard on the solid bit of wall beside the garage window
 const OLD_WOOD = { W: 82, body: 77, D: 46.5, H: 105 }, // owner's tape 2026-12-08: top 82, body 77, deep 46.5
@@ -4332,12 +4292,10 @@ function d3PegHinged(g) {
     bw = (lw - 0.7) / n,
     oak = D3.oak(),
     h = y1 - 2 - y0 - 0.7;
-  const [so, op] = grilleSets(g);
   for (let k = 0; k < 2; k++) {
     const x0 = -W / 2 + 1.8 + lw * k + 0.35;
-    B(so, lw - 0.7, h, 1.8, mat('#8b7256'), x0 + (lw - 0.7) / 2, y0 + 0.35, D / 2 - 0.9); // leaves inset between the sides, under the top board
-    for (let i = 0; i < n; i++) TB(so, bw - 0.9, h, PEG_RIB, oak, x0 + bw * (i + 0.5), y0 + 0.35, D / 2 + PEG_RIB / 2);
-    grilleLeaf(op, x0, x0 + lw - 0.7, y0 + 0.35, y0 + 0.35 + h, D / 2 + PEG_RIB, 1.8 + PEG_RIB);
+    B(g, lw - 0.7, h, 1.8, mat('#8b7256'), x0 + (lw - 0.7) / 2, y0 + 0.35, D / 2 - 0.9); // leaves inset between the sides, under the top board
+    for (let i = 0; i < n; i++) TB(g, bw - 0.9, h, PEG_RIB, oak, x0 + bw * (i + 0.5), y0 + 0.35, D / 2 + PEG_RIB / 2);
   }
 }
 // things on the doors
@@ -6696,7 +6654,7 @@ function gardenMat(m, plane, side) {
   return GARDEN_MATS.get(key);
 }
 // ---------- build one version ----------
-const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black', floor: 'curve3', grille: 'solid' };
+const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black', floor: 'curve3' };
 const STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' },
   PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
   OFFICE_GROUP = { id: 'office', name: '辦公櫃的其他款式' };
@@ -8564,7 +8522,6 @@ function undo(redo) {
   (redo ? world.history || (world.history = []) : world.future || (world.future = [])).push(step);
   select(null);
   if (step.tf) applySnap(step.tf[redo ? 1 : 0]);
-  if (step.grille) setGrille(step.grille[redo ? 1 : 0]);
   if (step.floor) {
     setFloor(step.floor[redo ? 1 : 0]);
     renderRooms();
@@ -8844,17 +8801,8 @@ function setFloor(line) {
   }); // also parts inside a cabinet that change with the line (the helmet cell's shoe tiers)
   for (const b of document.querySelectorAll('[data-floor]')) b.setAttribute('aria-pressed', b.dataset.floor === line);
 }
-function setGrille(mode) {
-  // slatted doors: teak slats glued on a leaf, or an open grille you see through
-  world.grille = mode;
-  world.group.traverse(o => {
-    if (o.userData.grille) o.visible = o.userData.grille === mode;
-  });
-  for (const b of document.querySelectorAll('[data-grille]')) b.setAttribute('aria-pressed', b.dataset.grille === mode);
-}
 function syncScreens() {
   if (world.group.children.some(o => o.userData.floorLine)) setFloor(world.floorLine || DEF3.floor);
-  setGrille(world.grille || DEF3.grille);
   if (current === 3 && !world.toneMats) applyTones();
   syncPiano();
   const st = stepNow();
@@ -8870,17 +8818,6 @@ function syncScreens() {
   document.getElementById('planSec').hidden = !world.group.children.some(o => o.userData.step);
 }
 document.getElementById('planSec').addEventListener('click', e => {
-  const gr = e.target.closest('[data-grille]');
-  if (gr) {
-    const was = world.grille || DEF3.grille,
-      to = gr.dataset.grille;
-    if (to !== was) {
-      setGrille(to);
-      record({ grille: [was, to] });
-      render();
-    }
-    return;
-  }
   const fl = e.target.closest('[data-floor]');
   if (fl) {
     const was = world.floorLine,
@@ -9318,14 +9255,6 @@ function dPartition(g, inn, x, y0 = inn.y0, y1 = inn.y1, h = null) {
   dBoard(g, DT.T, y1 - h[1], zf - zb, m, x, h[1], (zb + zf) / 2);
   dBoard(g, DT.T, h[1] - h[0], h[2] - zb, m, x, h[0], (zb + h[2]) / 2);
   dBoard(g, DT.T, h[1] - h[0], zf - h[3], m, x, h[0], (h[3] + zf) / 2);
-}
-const grilleOpen = () => !!(world && world.grille === 'open');
-// a slatted door face: an open grille in place of the leaf, or solid() (teak slats glued on the leaf)
-function dGrille(d, w, h, depth, solid) {
-  if (!grilleOpen()) return solid();
-  if (d.leaf) d.leaf.visible = false; // still there to click
-  const x0 = d.s > 0 ? 0 : -w;
-  grilleLeaf(d.pv, x0, x0 + w, 0, h, depth, depth);
 }
 // one door on cup hinges
 function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
@@ -9919,14 +9848,12 @@ function toolWallDetail() {
       [px0, pm, 'L', '左'],
       [pm, px1, 'R', '右'],
     ]) {
-      const d = dDoor(g, doors, x0, x1, PEG.y0, PEG.y1, pzf, sd, `工具牆格柵門${t}`, {
+      const d = dDoor(g, doors, x0, x1, PEG.y0, PEG.y1, pzf, sd, `工具牆直條門${t}`, {
         part: 'F',
         max: sd === 'R' ? Math.PI / 2 : undefined,
       });
-      dGrille(d, w, h, DR + 1.2, () => {
-        d.leaf.material = mat('#8b7256');
-        for (let i = 0; i < n; i++) TB(d.pv, bw - 0.9, h, 1.2, oak, d.s * bw * (i + 0.5), 0, DR + 0.6);
-      });
+      d.leaf.material = mat('#8b7256');
+      for (let i = 0; i < n; i++) TB(d.pv, bw - 0.9, h, 1.2, oak, d.s * bw * (i + 0.5), 0, DR + 0.6);
       const on = new THREE.Group();
       on.position.set((d.s * PEG.W) / 2, -(PEG.y0 + DT.gap / 2), DR - PEG.D / 2);
       (sd === 'R' ? d3PegPhotos : d3PegDecor)(on);
@@ -9979,10 +9906,10 @@ function toolWallDetail() {
     },
     {
       key: 'F',
-      name: '工具牆（洞洞板＋層板）＋格柵對開門 2 片',
+      name: '工具牆（洞洞板＋層板）＋直條對開門 2 片',
       dim: `${f1(PEG.W)} × ${PEG.y1 - PEG.y0} × ${PEG.D}`,
       box: [px0, PEG.y0, zb, px1, PEG.y1, zb + PEG.D],
-      text: `在不開的窗戶前面。背面洞洞板，中間一片立板從檯面到頂，分成兩格（各約 ${Math.round(PEG.W / 2 - 3)}）。每格四層層板，深 24：下面兩層（離地 112、150）固定鎖死，底下加短立板撐在中間（檯面到 112 兩格都有；112 到 150 左格有），放較重的工具，每小格 20 公斤以內；上面兩層（182、210）活動，層板粒 3.2 cm 一段可調，每片 15 公斤以內。前面對開門 2 片（各 ${f1(PEG.W / 2)} × ${PEG.y1 - PEG.y0}），正面貼柚木直條格柵，反彈器，每片連格柵約 20 公斤。高櫃旁約 5 cm 收邊。`,
+      text: `在不開的窗戶前面。背面洞洞板，中間一片立板從檯面到頂，分成兩格（各約 ${Math.round(PEG.W / 2 - 3)}）。每格四層層板，深 24：下面兩層（離地 112、150）固定鎖死，底下加短立板撐在中間（檯面到 112 兩格都有；112 到 150 左格有），放較重的工具，每小格 20 公斤以內；上面兩層（182、210）活動，層板粒 3.2 cm 一段可調，每片 15 公斤以內。前面對開門 2 片（各 ${f1(PEG.W / 2)} × ${PEG.y1 - PEG.y0}），正面貼柚木直條（立體木條），反彈器，每片連直條約 20 公斤。高櫃旁約 5 cm 收邊。`,
     },
     {
       key: 'G',
@@ -10219,18 +10146,12 @@ function coatDetail() {
       w = x1 - x0 - DT.gap,
       h = ST - 1 - DT.gap,
       bw = w / 17;
-    dGrille(d, w, h, DR + SC.RT, () => {
-      B(d.pv, w, h, 0.15, gapM, w / 2, 0, DR + 0.075);
-      for (let i = 0; i < 17; i++) TB(d.pv, bw - 0.9, h, SC.RT, oak, bw * (i + 0.5), 0, DR + SC.RT / 2);
-    });
+    B(d.pv, w, h, 0.15, gapM, w / 2, 0, DR + 0.075);
+    for (let i = 0; i < 17; i++) TB(d.pv, bw - 0.9, h, SC.RT, oak, bw * (i + 0.5), 0, DR + SC.RT / 2);
   }
   // I: planter trough 42..58 on the cabinet's top board
-  if (grilleOpen())
-    grilleLeaf(sg, SX, W1, ST, SH, SC.F + T + SC.RT, T + SC.RT, false); // open slats: the tray shows
-  else {
-    B(sg, W1 - SX, SH - ST, T, gapM, (SX + W1) / 2, ST, SC.F + T / 2);
-    sRibs(sg, SX, W1, ST, SH - ST, SC.F + T + SC.RT / 2, 34);
-  }
+  B(sg, W1 - SX, SH - ST, T, gapM, (SX + W1) / 2, ST, SC.F + T / 2);
+  sRibs(sg, SX, W1, ST, SH - ST, SC.F + T + SC.RT / 2, 34);
   TB(sg, T, SH - 4 - ST, SD, oak, W1 - T / 2, ST, 0);
   TB(sg, T, 4, SC.F - SC.RZ, oak, W1 - T / 2, SH - 4, (SC.F + SC.RZ) / 2);
   {
@@ -10617,14 +10538,12 @@ function dividerDetail() {
     if (fx) {
       d.pv.position.set(x0 + DT.gap / 2, 8 + DT.gap / 2, zf);
       g.add(d.pv);
-      if (!grilleOpen()) dBoard(d.pv, w, h, DR, p, w / 2, 0, DR / 2);
+      dBoard(d.pv, w, h, DR, p, w / 2, 0, DR / 2);
     }
     const n = Math.round(w / 3),
       bw = w / n;
-    dGrille(d, w, h, DR + RT, () => {
-      B(d.pv, w, h, 0.15, gapM, (d.s * w) / 2, 0, DR + 0.075);
-      for (let k = 0; k < n; k++) TB(d.pv, bw - 1.1, h, RT, oak, d.s * bw * (k + 0.5), 0, DR + RT / 2);
-    });
+    B(d.pv, w, h, 0.15, gapM, (d.s * w) / 2, 0, DR + 0.075);
+    for (let k = 0; k < n; k++) TB(d.pv, bw - 1.1, h, RT, oak, d.s * bw * (k + 0.5), 0, DR + RT / 2);
   });
   // counter 77..80, 0.5 proud on both faces and at the free end
   for (const [x0, x1] of [
@@ -11135,6 +11054,11 @@ const DETAILS = {
     ],
     spec: [
       ['抽屜', '1 個：三節式鋼珠滑軌，側裝，高 45 mm，深 50', '滑軌品牌見上面'],
+      [
+        '工具牆門的直條',
+        '立體木條，一條一條貼在門板上（約 3 寬 × 1.2 厚，凸出門板）',
+        '系統板裁條（柚木色）就好，不用實木；不要用印刷或壓紋的條紋板',
+      ],
       ['落地板件', '一般板', '重機器下櫃和高櫃下段沒有底板，側板直接站在磁磚上，是承重件'],
       ['櫃頂到天花板', '留空，不封板', '天花板有裝潢'],
     ],
@@ -11144,9 +11068,9 @@ const DETAILS = {
       'HINGES',
       '高櫃抽屜：三節式鋼珠滑軌（側裝，高 45 mm，每邊留 1.3 cm），深 50（櫃深 85，抽屜後面空著）。面板一支柚木小把手（約 12 長），一般滑軌，不用反彈式；右邊固定板裝一支同款把手，左右對稱。',
       '活動層板用層板粒：5 mm 孔、間距 3.2 cm，整排鑽（圖上只畫層板上下各 4 個）。重機器下櫃的活動層板用 25 mm 厚板。',
-      '工具牆的門：對開 2 片，各 85.4 × 167，門板 18 mm，正面貼柚木直條（每片 22 條，約 3 寬 × 1.2 厚），連格柵約 20 公斤。每片至少 5 個鉸鏈；請確認不會下垂，有疑慮先跟業主討論。門打開會伸出檯面外約 62 cm，檯面靠門那 23 cm 要留空。',
+      '工具牆的門：對開 2 片，各 85.4 × 167，門板 18 mm，正面貼柚木直條（每片 22 條，約 3 寬 × 1.2 厚），連直條約 20 公斤。每片至少 5 個鉸鏈；請確認不會下垂，有疑慮先跟業主討論。門打開會伸出檯面外約 62 cm，檯面靠門那 23 cm 要留空。',
       '90° 限位鉸鏈：工具牆右門（靠高櫃那扇）和高櫃上面左邊兩扇門，鉸鏈在同一個角落（圖上畫開到 90°）。工具牆的門連直條 3.3 cm 厚，開超過 90° 會斜到高櫃前面，擋到高櫃的門和抽屜。',
-      '門上的鐵網和掛鉤業主自己裝：掛鉤只鎖進格柵木條，不穿過 18 mm 門板。',
+      '門上的鐵網和掛鉤業主自己裝：掛鉤只鎖進直條木條，不穿過 18 mm 門板。',
       '放實木鞋櫃那一格朝客廳沒有側板（舊櫃從那邊推進去、門朝客廳開）。上面橫板和上櫃的重量靠四個地方：中間立板、正面那片落地的固定板、後面牆上兩支 L 型鐵件（各 5 寬，貼牆 25、托板 45，膨脹螺絲鎖實牆；離開口邊緣 9 和 30 cm）、上櫃背板和頂上兩個防傾 L 鐵片鎖牆。圖上有畫鐵件和螺絲位置。這是設計上的判斷，沒有做結構計算，請廠商確認。',
       '不在施工範圍：圖上勾「放的東西」才出現的都不是（含業主既有的實木鞋櫃）。',
     ],
@@ -11212,6 +11136,12 @@ const DETAILS = {
     ],
     spec: [
       ['抽屜', '1 個（安全帽格的薄抽屜）：三節式鋼珠滑軌，側裝，深 40', '滑軌品牌見上面'],
+      ['隔屏圓木柱＋上下橫桿', null, '實木或其他木料（集成材等）都可以，兩種各自報價'],
+      [
+        '隔屏的直條',
+        '立體木條，一條一條貼在門板、花槽前板和背板上（約 2.6 寬 × 1.2 厚，間隔 0.9）',
+        '系統板裁條（柚木色）就好，不用實木；不要用印刷或壓紋的條紋板',
+      ],
       ['掛衣桿', '橢圓鋁合金衣桿（系統櫃標準款）', '兩頭用桿座鎖在立板上'],
       ['花槽接水盤', '不鏽鋼 304', '約 106 × 18 × 15，不開孔；四個角焊接（不要只折彎黏合），焊道打磨過'],
       [
@@ -11271,6 +11201,11 @@ const DETAILS = {
     ],
     spec: [
       ['檯面', '兩片系統板（柚木色 3 cm）', ''],
+      [
+        '門的直條',
+        '立體木條，一條一條貼在門板上（約 1.9 寬 × 1.2 厚，凸出門板）',
+        '系統板裁條（柚木色）就好，不用實木；不要用印刷或壓紋的條紋板',
+      ],
       ['東端', '不鎖地板', ''],
       ['轉角下櫃', '不開門', '跟門 1 那格之間的兩片側板挖開口，從門 1 伸手拿'],
       ['落地板件', '一般板＋防潮', '東端那格底板直接在地上'],
@@ -11780,7 +11715,7 @@ const PL_SUBS = {
   ],
 };
 // orange on sheet 1: the owner wants the price first, then picks this maker or a ready-made piece (a string: only that part of the item)
-const PL_ASK = { '2a': 1, '2b': 1, '3a': '門片（重機器下櫃門、工具牆格柵門）', '3c': 1, '4a': 1, '4b': 1, '4c': 1, '4d': 1, '4e': 1 };
+const PL_ASK = { '2a': 1, '2b': 1, '3a': '門片（重機器下櫃門、工具牆直條門）', '3c': 1, '4a': 1, '4b': 1, '4c': 1, '4d': 1, '4e': 1 };
 const plSubHtml = u =>
   PL_ASK[u.id] === 1
     ? `<span class="ask">${u.id} ${esc(u.name)}</span>`
