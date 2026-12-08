@@ -49,7 +49,7 @@ function ventSlots(g, x, d, yc, z) {
     B(g, VSLOT.w, VSLOT.h, 0.4, '#1f2124', x + d * (VSLOT.first + k * VSLOT.pitch), yc - VSLOT.h / 2, z - 0.15);
 }
 // floating TV cabinet door fronts (owner 2026-12-08): slot = 4 slots by the middle seam; flute = ribbed face with short slots in the grooves;
-// slat = framed see-through slats; grille = slats glued across a back frame, one continuous grille; white or teak
+// slat = framed see-through slats; grille = one continuous grille, doors 1 and 4 solid behind it, 2 and 3 hollow; white or teak
 const TV_FRONTS = [
     ['slot', '開槽'],
     ['flute', '直紋短槽'],
@@ -66,7 +66,7 @@ const TV_FRONT_TEXT = {
       '四扇門正面做直紋：門板上貼凸條（寬約 1.8、間距 2.4、凸 0.8）；每扇門中間那段每隔一條凹溝開一條短透氣槽（寬 0.6 × 高 8，穿透門板，每扇約 6 條），遠看只看到直紋。',
     slat: '四扇門做成直條鏤空門：外框左右 4.5、上下 3.5（鉸鏈鎖在外框上），中間直條寬約 2.4、空隙 1.6、上下通透，整扇門都透氣，散熱最好；門後貼一層黑色透氣網布，看不到裡面的機器。遙控器的紅外線多半可以直接穿過空隙。',
     grille:
-      '整排直條格柵：每扇門是一個 1.8 厚的黑色外框（左右 5、上下 3，鉸鏈鎖在框上），正面貼直條（寬 2.2、厚 1.2、空隙 1.4），門縫剛好落在空隙裡，四扇門看起來是一整片連續的格柵，整排都透氣，散熱最好；框後貼黑色透氣網布。遙控器的紅外線多半可以直接穿過空隙。',
+      '整排直條格柵：四扇門正面都貼直條（寬 2.2、厚 1.2、空隙 1.4），門縫剛好落在空隙裡，看起來是一整片連續的格柵。最左、最右兩扇（門 1、4）是實心門：直條貼在 1.8 厚的黑色門板上，不透氣，裡面放不怕熱的東西；中間兩扇（門 2、3）是鏤空門：1.8 厚的黑色外框（左右 5、上下 3，鉸鏈鎖在框上），框後貼黑色透氣網布，機上盒、遊戲機和監視器主機就放在這兩扇後面。因為底色都是黑的，從外面看不出哪兩扇是空的。遙控器的紅外線多半可以直接穿過空隙。',
   },
   tvFrontText = () => {
     const [st, cl] = ((world && world.tvFront) || DEF3.tvFront).split('|');
@@ -79,7 +79,8 @@ function tvFace(g, x0, x1, y0, y1, zf, style, col, seam, leaf) {
     w = x1 - x0,
     h = y1 - y0,
     xm = (x0 + x1) / 2,
-    open = style === 'slat' || style === 'grille';
+    open = style === 'slat' || style === 'grille',
+    solid = style === 'grille' && seam == null; // grille: outer doors solid, the two by the middle seam hollow
   if (leaf && !open) bd(w, h, 1.8, xm, y0, zf - 0.9);
   if (style === 'slot' && seam != null) ventSlots(g, seam, seam < xm ? 1 : -1, (y0 + y1) / 2, zf + 0.1);
   if (style === 'flute') {
@@ -89,7 +90,7 @@ function tvFace(g, x0, x1, y0, y1, zf, style, col, seam, leaf) {
     for (let i = 1; i < n; i++)
       if (i % 2 === 0 && Math.abs(x0 + p * i - xm) < w * 0.25) B(g, 0.6, 8, 0.6, '#1f2124', x0 + p * i, (y0 + y1) / 2 - 4, zf + 0.3); // slots in the grooves
   }
-  if (open) B(g, w - 1, h - 1, 0.2, '#16171a', xm, y0 + 0.5, zf - 1.9); // black breathable mesh behind
+  if (open && !solid) B(g, w - 1, h - 1, 0.2, '#16171a', xm, y0 + 0.5, zf - 1.9); // black breathable mesh behind
   if (style === 'slat') {
     const sw = 4.5,
       rh = 3.5,
@@ -102,8 +103,12 @@ function tvFace(g, x0, x1, y0, y1, zf, style, col, seam, leaf) {
   if (style === 'grille') {
     const n = Math.round(w / 3.6),
       p = w / n;
-    for (const x of [x0 + 2.5, x1 - 2.5]) B(g, 5, h, 1.8, D3.dark(), x, y0, zf - 0.9); // back frame, dark so the gaps read as one grille
-    for (const y of [y0, y1 - 3]) B(g, w - 10, 3, 1.8, D3.dark(), xm, y, zf - 0.9);
+    if (solid)
+      B(g, w, h, 1.8, D3.dark(), xm, y0, zf - 0.9); // solid black leaf, reads the same as the mesh
+    else {
+      for (const x of [x0 + 2.5, x1 - 2.5]) B(g, 5, h, 1.8, D3.dark(), x, y0, zf - 0.9); // back frame, dark so the gaps read as one grille
+      for (const y of [y0, y1 - 3]) B(g, w - 10, 3, 1.8, D3.dark(), xm, y, zf - 0.9);
+    }
     for (let i = 0; i < n; i++) bd(p - 1.4, h, 1.2, x0 + p * (i + 0.5), y0, zf + 0.6);
   }
   return !open;
@@ -228,7 +233,7 @@ function d3TvWall(g, k = 'orig') {
     [17.7, 0, 30, 10],
     [48, -f + 4.5, 40, 5],
   ])
-    B(g, w, 0.3, d, '#3a3d40', m + 65, y, z); // NVR vents: bottom grille in, top grille out
+    B(g, w, 0.3, d, '#3a3d40', m + L / 8, y, z); // NVR vents, behind door 3: bottom grille in, top grille out
   const tv = TVW[k].tv;
   B(g, 123, 71, 3.5, '#101113', tv, 80, -f + 2.4, 0.6);
   B(g, 121, 69, 0.2, mat('#171b20', { roughness: 0.15 }), tv, 81, -f + 4.3);

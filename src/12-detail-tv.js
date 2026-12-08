@@ -94,8 +94,8 @@ function tvWallDetail() {
   for (const x of [a + 6, c0 - 6]) B(g, 5, 5, 3, metalM(), x, 45 - DT.T - 5, zb + 1.5); // hanging brackets into the wall, in the channel
   // each bay: louver in the bottom under the box, cutout at the top of the back panel, slot over the channel at the counter's back edge
   for (const [m, x] of [
-    [(a + mE) / 2, a + 30],
-    [(mE + c0) / 2, mE + 65],
+    [(a + mE) / 2, mE - q / 2],
+    [(mE + c0) / 2, mE + q / 2],
   ]) {
     vent(x, 17.7, 0, 30, 10);
     B(g, 60, 6, 0.3, holeM(), m, 36.5, E.zb + 0.2);
@@ -110,7 +110,7 @@ function tvWallDetail() {
   B(stuff, 16, 10, 6, '#2b2d31', a + 70, 0, zb + 3); // robot vacuum dock against the wall
   plate(a - 8, 30, 8.6, 12); // on the wall just south of the floating cabinet
   B(g, 7, 7, 0.6, '#f4f4f2', t0 - 8, lo + TVL.pitch + 4, zb + 1.8); // small spare outlet in display cell 2, through the teak back
-  B(stuff, 38, 6, 26, '#2b2d30', mE + 65, 18 + DT.T, 1.6, 0.8); // monitor recorder
+  B(stuff, 38, 6, 26, '#2b2d30', mE + q / 2, 18 + DT.T, 1.6, 0.8); // monitor recorder
   B(stuff, 2, 1.2, 2.5, '#1c1d20', k.tv + 52, 48, D / 2 - 2); // infrared extender eye on the counter, beside the soundbar
   // television on its own wall bracket, soundbar on the top
   const tv = k.tv;
@@ -137,8 +137,8 @@ function tvWallDetail() {
   stuffBox(stuff, 22, 4, 16, '#f4f4f2', (c0 + t0) / 2, 49 + DT.T, -2);
   for (const s of [-1, 1]) B(stuff, 0.8, 12, 0.8, '#f4f4f2', (c0 + t0) / 2 + s * 8, 53, -9); // router
   stuffBox(stuff, 26, 5, 6, '#e8e8e6', (c0 + t0) / 2, Bx.y0, 4); // power strip
-  stuffBox(stuff, 30, 5, 22, '#1c1d20', a + 30, E.y0, 0);
-  stuffBox(stuff, 30, 6, 22, '#f2f2f0', a + 30, E.y0 + 5, 0); // set-top box, game console
+  stuffBox(stuff, 30, 5, 22, '#1c1d20', mE - q / 2, E.y0, 0);
+  stuffBox(stuff, 30, 6, 22, '#f2f2f0', mE - q / 2, E.y0 + 5, 0); // set-top box, game console: behind door 2
   stuffBox(stuff, 22, 16, 22, '#7c4a36', c0 - 14, E.y0, 0); // remotes basket
   const vac = Cyl(stuff, 17, 17, 9, mat('#2b2d31', { roughness: 0.4 }), a + 70, 0, 6, 28);
   vac.castShadow = true; // robot vacuum fits under (18 cm)
@@ -189,7 +189,7 @@ function tvWallDetail() {
       name: '懸空矮櫃',
       dim: `${f1(c0 - a)} × 27 × 35，離地 18`,
       box: [a, 18, zb, c0, 48, D / 2],
-      text: `上面 3 cm 柚木檯面，離地 18，掃地機器人進得去。左格放機上盒、遊戲機，右格（門 3、4 後面）放監視器主機，都會發熱。背板離牆 4 cm，兩側板和底板做到牆，櫃子後面形成一條封起來的走線散熱通道，兩格的線都在通道裡走，中立板不用開孔。${tvFrontText()}每格：底板在機器正下方開一個鋁通風百葉（約 30 × 10），背板最上面開一條孔（約 60 × 6），檯面後緣對著通道開一條鋁線型出風口（約 80 × 3，離牆 0.5～3.5，藏在聲霸和電視後面）。冷空氣從櫃子下面進、經過機器、從背板上面進通道、從檯面後面出去；聲霸的線也從出風口穿下去。牆上的 HDMI 穿線管從電視後面接到左格後面的通道裡。左格後面牆上一個插座（掃地機器人、監視器主機用，下緣離地約 20），背板對著它開孔（約 14 × 13）；通道底板在插座下面開一個小缺口（約 3 × 2.5），掃地機器人充電座的線從這裡下到地上，充電座放在櫃子下面靠牆。`,
+      text: `上面 3 cm 柚木檯面，離地 18，掃地機器人進得去。機上盒、遊戲機放左格靠中間（門 2 後面），監視器主機放右格靠中間（門 3 後面），都會發熱，放在中間兩扇門後面，門開槽或鏤空的話正好對著機器；門 1、4 後面放遙控器籃等不發熱的東西。背板離牆 4 cm，兩側板和底板做到牆，櫃子後面形成一條封起來的走線散熱通道，兩格的線都在通道裡走，中立板不用開孔。${tvFrontText()}每格：底板在機器正下方開一個鋁通風百葉（約 30 × 10），背板最上面開一條孔（約 60 × 6），檯面後緣對著通道開一條鋁線型出風口（約 80 × 3，離牆 0.5～3.5，藏在聲霸和電視後面）。冷空氣從櫃子下面進、經過機器、從背板上面進通道、從檯面後面出去；聲霸的線也從出風口穿下去。牆上的 HDMI 穿線管從電視後面接到左格後面的通道裡。左格後面牆上一個插座（掃地機器人、監視器主機用，下緣離地約 20），背板對著它開孔（約 14 × 13）；通道底板在插座下面開一個小缺口（約 3 × 2.5），掃地機器人充電座的線從這裡下到地上，充電座放在櫃子下面靠牆。`,
     },
   ];
   const dims = [
