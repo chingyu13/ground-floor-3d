@@ -42,6 +42,12 @@ function d3Doors(g, x0, x1, y0, y1, zf, n, rows = 1) {
   for (let k = 0; k < n; k++)
     for (let r = 0; r < rows; r++) B(g, w - 0.7, h - 0.7, 1.8, D3.paint(), x0 + w * (k + 0.5), y0 + h * r + 0.35, zf - 0.9, 0.3);
 }
+// vertical vent slots routed through a door (owner 2026-12-08): 4 going away from a seam at x, d = -1 or 1
+const VSLOT = { w: 1.2, h: 9, first: 5.5, pitch: 4.2, n: 4 }; // first slot clear of the hinge cups at the seam
+function ventSlots(g, x, d, yc, z) {
+  for (let k = 0; k < VSLOT.n; k++)
+    B(g, VSLOT.w, VSLOT.h, 0.4, '#1f2124', x + d * (VSLOT.first + k * VSLOT.pitch), yc - VSLOT.h / 2, z - 0.15);
+}
 // closed cupboard: recessed dark plinth
 function d3Tall(g, x0, x1, H, D, n, splits = [90, 205]) {
   const x = (x0 + x1) / 2,
@@ -145,6 +151,7 @@ function d3TvWall(g, k = 'orig') {
     nd = 4; // floating cabinet: four doors, as in the detail page
   B(g, L, 27, D - 2, D3.gap(), m, 18, -1);
   d3Doors(g, a, c0, 18, 45, f, nd);
+  for (const d of [-1, 1]) ventSlots(g, m + d * 0.15, d, 31.5, f + 0.05); // doors 2 and 3, from the middle seam
   TB(g, L, 3, D, oak, m, 45, 0);
   B(g, 1.2, 27, D, D3.paint(), a - 0.2, 18, 0);
   B(g, L - 14, 0.8, 1.6, D3.led(), m, 17, f - 10);

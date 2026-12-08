@@ -242,7 +242,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .plrow:not(.top):last-child { padding-bottom: 10mm; } /* captions clear of the title block */
 .plrow .plfig { margin: 0; }
 .pl3d { margin: 0; text-align: center; }
-.pl3d img { display: block; height: 92mm; width: auto; border: 1px solid #ddd; }
+.pl3d img { display: block; height: 84mm; width: auto; border: 1px solid #ddd; }
 .pl3d figcaption { font-size: 10pt; margin-top: 1.5mm; }
 .plsubs { font-size: 9.5pt; line-height: 1.6; align-self: center; }
 .plsubs h4 { margin: 0 0 1mm; font-size: 10pt; color: #c2412d; }
@@ -267,6 +267,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 #plans .subn { fill: #c2412d; font-weight: 700; text-anchor: middle; }
 #plans .reach { fill: rgba(194, 65, 45, 0.12); stroke: #c2412d; stroke-width: 0.6; stroke-dasharray: 2 1.5; }
 #plans .reachl { fill: #c2412d; font-weight: 600; }
+#plans .halo { paint-order: stroke; stroke: #fff; stroke-width: 1.4px; stroke-linejoin: round; }
 .pllist small, #plans figcaption small { display: block; color: #c2412d; font-size: 8.5pt; }
 .pllist small { margin: 0 0 4mm 9mm; line-height: 1.6; font-size: 10.5pt; }
 .pllist small span { display: inline-block; margin-right: 4mm; }
@@ -2830,6 +2831,12 @@ function d3Doors(g, x0, x1, y0, y1, zf, n, rows = 1) {
   for (let k = 0; k < n; k++)
     for (let r = 0; r < rows; r++) B(g, w - 0.7, h - 0.7, 1.8, D3.paint(), x0 + w * (k + 0.5), y0 + h * r + 0.35, zf - 0.9, 0.3);
 }
+// vertical vent slots routed through a door (owner 2026-12-08): 4 going away from a seam at x, d = -1 or 1
+const VSLOT = { w: 1.2, h: 9, first: 5.5, pitch: 4.2, n: 4 }; // first slot clear of the hinge cups at the seam
+function ventSlots(g, x, d, yc, z) {
+  for (let k = 0; k < VSLOT.n; k++)
+    B(g, VSLOT.w, VSLOT.h, 0.4, '#1f2124', x + d * (VSLOT.first + k * VSLOT.pitch), yc - VSLOT.h / 2, z - 0.15);
+}
 // closed cupboard: recessed dark plinth
 function d3Tall(g, x0, x1, H, D, n, splits = [90, 205]) {
   const x = (x0 + x1) / 2,
@@ -2933,6 +2940,7 @@ function d3TvWall(g, k = 'orig') {
     nd = 4; // floating cabinet: four doors, as in the detail page
   B(g, L, 27, D - 2, D3.gap(), m, 18, -1);
   d3Doors(g, a, c0, 18, 45, f, nd);
+  for (const d of [-1, 1]) ventSlots(g, m + d * 0.15, d, 31.5, f + 0.05); // doors 2 and 3, from the middle seam
   TB(g, L, 3, D, oak, m, 45, 0);
   B(g, 1.2, 27, D, D3.paint(), a - 0.2, 18, 0);
   B(g, L - 14, 0.8, 1.6, D3.led(), m, 17, f - 10);
@@ -7407,6 +7415,14 @@ function buildVersion(v) {
         : ['插座 4（西牆・沙發北端和書桌之間）', -196, -53.5, 118.5, 'W'],
       ['插座 5（西牆・灰色電腦桌上方）', -196, -218, 118.5, 'W'],
       ['插座 6（西牆・影印機後面）', -196, 336, 118.5, 'W'],
+      ...(opt3
+        ? [
+            ['插座 7（新增・懸空矮櫃後面通道）', -196, 246, 24, 'W'],
+            ['插座 8（新增・懸空矮櫃南端外面）', -196, 324, 33.5, 'W'],
+            ['插座 9（新增・柚木展示格第 2 格背板）', -196, 62.3, 127.5, 'W'],
+            ['插座 10（新增・隔間櫃轉角格，電視牆高櫃北側板上）', -186.5, -32.4, 94.5, 'N'],
+          ]
+        : []),
     ];
     for (const [n, x, z, y, side, timer] of OUT)
       add(
@@ -7414,7 +7430,7 @@ function buildVersion(v) {
         side === 'W' ? '12 cm 寬・西牆四個的間距是實測（以插座 6 為準）' : '約 12 × 7 cm・位置照照片估計（±10 cm）',
         x + cx,
         z + cy,
-        side === 'E' ? -Math.PI / 2 : Math.PI / 2,
+        side === 'E' ? -Math.PI / 2 : side === 'N' ? Math.PI : Math.PI / 2,
         grp => {
           B(grp, 12, 7, 0.6, mat('#ece3cf', { roughness: 0.5 }), 0, y - 3.5, 0.3, 0.3);
           for (const sx of [-2.6, 2.6]) B(grp, 3.4, 3.4, 0.2, mat('#d9cfb9'), sx, y - 1.7, 0.65);
@@ -9411,7 +9427,17 @@ function tvWallDetail() {
     H = TVL.H,
     mA = (t0 + b) / 2,
     mE = (a + c0) / 2;
-  const piano = !!(world && world.pianoAt === 'divider');
+  const piano = !!(world && world.pianoAt === 'divider'),
+    CAV = 4, // back panels of B and E stand 4 off the wall: one channel for cables and warm air
+    p = D3.paint(),
+    vent = (x, y, z, w, d) => {
+      B(g, w, 0.25, d, metalM(), x, y, z);
+      for (let i = 0; i < Math.floor(w / 2.5); i++) B(g, 1, 0.3, d - 1.5, holeM(), x - w / 2 + 1.5 + i * 2.5, y, z);
+    }, // aluminium louver, slats across
+    cavity = (x0, x1, y0, y1) => {
+      for (const x of [x0 + DT.T / 2, x1 - DT.T / 2]) dBoard(g, DT.T, y1 - y0, CAV, p, x, y0, zb + CAV / 2);
+      dBoard(g, x1 - x0 - 2 * DT.T, DT.T, CAV + DT.BK, p, (x0 + x1) / 2, y0, zb + (CAV + DT.BK) / 2);
+    }; // sides and bottom run on to the wall
   B(g, b - c0, 8, D - 6, D3.dark(), (b + c0) / 2, 0, -3); // recessed plinth under the tall part
 
   // A: tall cupboard body
@@ -9434,17 +9460,19 @@ function tvWallDetail() {
   dDoor(g, doors, t0, mA, lo, hi, zf, 'L', '高櫃左上', { part: 'A' });
   dDoor(g, doors, mA, b, lo, hi, zf, 'R', '高櫃右上', { part: 'A' });
   // B: low cupboard under the display cells
-  const Bx = dCarcass(g, c0, t0, 8, lo, zb, zf);
+  const Bx = dCarcass(g, c0, t0, 8, lo, zb + CAV, zf);
+  cavity(c0, t0, 8, lo);
   dShelf(g, Bx, 49, false);
-  dGrommet(g, c0 + DT.T / 2, 31, -6, 'x');
-  for (let i = 0; i < 5; i++) B(g, 18, 0.8, 0.3, holeM(), (c0 + t0) / 2, 62 + i * 3, Bx.zb + 0.2);
+  B(g, 2 * DT.T + 0.4, 10, 3, holeM(), c0, 22, zb + 2); // B and E share the channel: an opening through both sides
+  for (let i = 0; i < 5; i++) B(g, 18, 0.8, 0.3, holeM(), (c0 + t0) / 2, 62 + i * 3, Bx.zb + 0.2); // warm air from the router into the channel
   dDoor(g, doors, c0, t0, 8, lo, zf, 'L', '展示格下門', { part: 'B' });
   // C: open teak display cells lo..hi
   TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0);
   TB(g, t0 - 2 - c0, hi - lo, 1.5, oak, (c0 + t0 - 2) / 2, lo, zb + 0.75);
   for (let i = 0; i < 4; i++) {
     const y = lo + i * TVL.pitch;
-    TB(g, t0 - 2 - c0, 2, D - 1.5, oak, (c0 + t0 - 2) / 2, y, 0.75);
+    if (i) TB(g, t0 - 2 - c0, 2, D - 1.5, oak, (c0 + t0 - 2) / 2, y, 0.75);
+    else TB(g, t0 - 2 - c0, 2, D - 3, oak, (c0 + t0 - 2) / 2, y, 1.5); // 1.5 gap at the back: warm air out of the channel
     B(stuff, t0 - 8 - c0, 0.6, 1, D3.led(), (c0 + t0 - 2) / 2, y + TVL.pitch - 0.6, zf - 3); // owner's battery strip
     d3Deco(stuff, c0 + 3, t0 - 3, y + 2, -1, TVL.pitch - 2, [23, 42, 57, 34][i]);
   }
@@ -9455,37 +9483,42 @@ function tvWallDetail() {
   dDoor(g, doors, t0, mA, hi, H, zf, 'L', '頂箱中', { part: 'D' });
   dDoor(g, doors, mA, b, hi, H, zf, 'R', '頂箱右', { part: 'D' });
   // E: floating cabinet
-  const E = dCarcass(g, a, c0, 18, 45, zb, zf),
+  const E = dCarcass(g, a, c0, 18, 45, zb + CAV, zf),
     q = (c0 - a) / 4;
+  cavity(a, c0, 18, 45);
   dPartition(g, E, mE);
   for (const [x0, x1, s, n] of [
     [a, a + q, 'L', '矮櫃 1'],
     [a + q, mE, 'R', '矮櫃 2'],
     [mE, mE + q, 'L', '矮櫃 3'],
     [mE + q, c0, 'R', '矮櫃 4'],
-  ])
-    dDoor(g, doors, x0, x1, 18, 45, zf, s, n, { part: 'E' });
+  ]) {
+    const d = dDoor(g, doors, x0, x1, 18, 45, zf, s, n, { part: 'E' });
+    if (x0 === mE || x1 === mE) ventSlots(d.pv, 0, d.s, (45 - 18 - DT.gap) / 2, DT.DR + 0.2); // doors 2 and 3: slots from the hinge seam
+  }
   TB(g, c0 - a, 3, D, oak, mE, 45, 0);
   B(stuff, c0 - a - 14, 0.8, 1.6, D3.led(), mE, 17, zf - 8); // owner's battery strip
-  for (const x of [a + 6, c0 - 6]) B(g, 5, 5, 4, metalM(), x, 45 - DT.T - 5, E.zb + 2); // hanging brackets into the wall
-  for (const x of [k.tv - 30, k.tv + 30]) {
-    const c = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 3.4, 20), holeM());
-    c.position.set(x, 46.5, zb + 6);
-    g.add(c);
+  for (const x of [a + 6, c0 - 6]) B(g, 5, 5, 3, metalM(), x, 45 - DT.T - 5, zb + 1.5); // hanging brackets into the wall, in the channel
+  // each bay: louver in the bottom under the box, cutout at the top of the back panel, slot over the channel at the counter's back edge
+  for (const [m, x] of [
+    [(a + mE) / 2, a + 30],
+    [(mE + c0) / 2, mE + 65],
+  ]) {
+    vent(x, 17.7, 0, 30, 10);
+    B(g, 60, 6, 0.3, holeM(), m, 36.5, E.zb + 0.2);
+    vent(m, 48.05, zb + CAV / 2, 80, 3);
   }
-  {
-    // NVR bay (doors 3-4, next to the router): grille in the bottom, grille at the back of the top, cable holes in the back and the partition
-    const x = mE + 65,
-      vent = (y, z, w, d) => {
-        B(g, w, 0.25, d, metalM(), x, y, z);
-        for (let i = 0; i < Math.floor(w / 2.5); i++) B(g, 1, 0.3, d - 2, holeM(), x - w / 2 + 1.5 + i * 2.5, y, z);
-      };
-    vent(17.7, 0, 30, 10);
-    vent(48, zb + 4.5, 40, 5);
-    B(g, 12, 6, 0.3, holeM(), x - 24, 37, E.zb + 0.2);
-    dGrommet(g, mE, 38, zb + 6, 'x');
-    B(stuff, 38, 6, 28, '#2b2d30', x, 18 + DT.T, -1, 0.8); // monitor recorder
-  }
+  B(g, 8, 8, 0.6, '#f4f4f2', k.tv - 25, 30, zb + 0.3); // HDMI box at the foot of the conduit from behind the TV
+  // owner's outlets (2026-12-08): in the channel behind the left bay (robot vacuum dock, camera recorder), by the south end, display cell 2
+  const plate = (x, y, w, h) => B(g, w, h, 0.6, '#f4f4f2', x, y, zb + 0.3);
+  plate(a + 70, 20.5, 8.6, 12);
+  B(g, 14, 13, 0.3, holeM(), a + 70, 20, E.zb + 0.2); // back panel cutout round it
+  B(g, 3, DT.T + 0.2, 2.5, holeM(), a + 70, 17.9, zb + 2); // notch in the channel bottom: the dock's cord drops to the floor
+  B(stuff, 16, 10, 6, '#2b2d31', a + 70, 0, zb + 3); // robot vacuum dock against the wall
+  plate(a - 8, 30, 8.6, 12); // on the wall just south of the floating cabinet
+  B(g, 7, 7, 0.6, '#f4f4f2', t0 - 8, lo + TVL.pitch + 4, zb + 1.8); // small spare outlet in display cell 2, through the teak back
+  B(stuff, 38, 6, 26, '#2b2d30', mE + 65, 18 + DT.T, 1.6, 0.8); // monitor recorder
+  B(stuff, 2, 1.2, 2.5, '#1c1d20', k.tv + 52, 48, D / 2 - 2); // infrared extender eye on the counter, beside the soundbar
   // television on its own wall bracket, soundbar on the top
   const tv = k.tv;
   B(g, 123, 71, 3.5, '#101113', tv, 80, zb + 2.4, 0.6);
@@ -9511,9 +9544,9 @@ function tvWallDetail() {
   stuffBox(stuff, 22, 4, 16, '#f4f4f2', (c0 + t0) / 2, 49 + DT.T, -2);
   for (const s of [-1, 1]) B(stuff, 0.8, 12, 0.8, '#f4f4f2', (c0 + t0) / 2 + s * 8, 53, -9); // router
   stuffBox(stuff, 26, 5, 6, '#e8e8e6', (c0 + t0) / 2, Bx.y0, 4); // power strip
-  stuffBox(stuff, 30, 5, 22, '#1c1d20', a + 30, E.y0, -2);
-  stuffBox(stuff, 30, 6, 22, '#f2f2f0', a + 30, E.y0 + 5, -2); // set-top box, game console
-  stuffBox(stuff, 22, 16, 22, '#7c4a36', c0 - 14, E.y0, -3); // remotes basket
+  stuffBox(stuff, 30, 5, 22, '#1c1d20', a + 30, E.y0, 0);
+  stuffBox(stuff, 30, 6, 22, '#f2f2f0', a + 30, E.y0 + 5, 0); // set-top box, game console
+  stuffBox(stuff, 22, 16, 22, '#7c4a36', c0 - 14, E.y0, 0); // remotes basket
   const vac = Cyl(stuff, 17, 17, 9, mat('#2b2d31', { roughness: 0.4 }), a + 70, 0, 6, 28);
   vac.castShadow = true; // robot vacuum fits under (18 cm)
   const pl = new THREE.Group();
@@ -9542,7 +9575,7 @@ function tvWallDetail() {
       name: '展示格下櫃',
       dim: `${f1(t0 - c0)} × ${lo - 8} × 35`,
       box: [c0, 8, zb, t0, lo, D / 2],
-      text: '側板開線孔通到懸空矮櫃，背板開散熱孔。',
+      text: '放路由器和延長線。背板離牆 4 cm（跟懸空矮櫃同一條後方走線散熱通道），左側板靠牆那段開孔（約 3 × 10）跟矮櫃的通道接通。背板在路由器高度開 5 條散熱縫。上面柚木展示格最下面那片層板後緣留 1.5 cm 縫，熱氣從這裡出去。',
     },
     {
       key: 'C',
@@ -9563,7 +9596,7 @@ function tvWallDetail() {
       name: '懸空矮櫃',
       dim: `${f1(c0 - a)} × 27 × 35，離地 18`,
       box: [a, 18, zb, c0, 48, D / 2],
-      text: '上面 3 cm 柚木檯面，後方開兩個線孔（電視、聲霸）。離地 18，掃地機器人進得去。右邊那格（門 3、4 後面，靠路由器那側）放監視器主機，會發熱：底板在主機正下方開一個鋁製通風百葉（約 30 × 10），檯面後緣靠牆開一條鋁格柵出風口（約 40 × 5，離牆 2～7，在電視下方），冷空氣從櫃子下面進、熱空氣從後上方出去。背板在主機後面開線孔（約 12 × 6），中立板開一個 φ6 線孔讓線通到左邊那格。',
+      text: `上面 3 cm 柚木檯面，離地 18，掃地機器人進得去。左格放機上盒、遊戲機，右格（門 3、4 後面）放監視器主機，都會發熱。背板離牆 4 cm，兩側板和底板做到牆，櫃子後面形成一條封起來的走線散熱通道，兩格的線都在通道裡走，中立板不用開孔。中間兩扇門（門 2、3）靠中縫各開 4 條直向透氣槽（寬 1.2 × 高 9，間距 4.2，第一條離中縫 5.5，避開鉸鏈，上下置中）。每格：底板在機器正下方開一個鋁通風百葉（約 30 × 10），背板最上面開一條孔（約 60 × 6），檯面後緣對著通道開一條鋁線型出風口（約 80 × 3，離牆 0.5～3.5，藏在聲霸和電視後面）。冷空氣從櫃子下面進、經過機器、從背板上面進通道、從檯面後面出去；聲霸的線也從出風口穿下去。牆上的 HDMI 穿線管從電視後面接到左格後面的通道裡。左格後面牆上一個插座（掃地機器人、監視器主機用，下緣離地約 20），背板對著它開孔（約 14 × 13）；通道底板在插座下面開一個小缺口（約 3 × 2.5），掃地機器人充電座的線從這裡下到地上，充電座放在櫃子下面靠牆。`,
     },
   ];
   const dims = [
@@ -10572,6 +10605,7 @@ function dividerDetail() {
   // corner cells: open both ways like the stairs; the TV-wall tall cupboard's side closes them on the living-room side
   for (let r = 1; r < steps[0]; r++) TB(g, c - a - t, t, D, oak, (a + t + c) / 2, top(r) - t, 0);
   for (const y of [95, 128, 161, 194]) B(g, 0.3, 1.6, 1.6, metalM(), a + t + 0.15, y, -4);
+  B(g, 8.6, 12, 0.8, '#f4f4f2', a + t + 7, C + 4, f + 0.4); // owner's outlet in the lowest corner cell, on the TV cupboard's north side, fed from the wall
   // around it: the west wall
   {
     const q = B(g, 35, TVL.H, 14, mat('#b9b4a8', { transparent: true, opacity: 0.35, depthWrite: false }), a + 18, 0, f + 0.8 + 7);
@@ -10701,7 +10735,7 @@ function dividerDetail() {
       dim: `36 × ${n1(H - C)}，四格`,
       box: [a, C, -f, c, H, f],
       cam: [a + 170, 175, -330],
-      text: `跟階梯書架一樣是開放格，柚木 25 mm 板，兩面都不封板。朝客廳那面緊貼電視牆高櫃的側板（畫面上那塊白色的就是電視牆高櫃，只畫一小段），所以從辦公室拿東西；如果不做電視牆高櫃（1b），這一排從客廳也看得到。每格淨寬 ${n1(c - a - t)}、深 ${D}。整座櫃子防傾倒靠這裡：最西邊的立板鎖進西牆（畫面上的小鐵點是螺絲位置）。`,
+      text: `跟階梯書架一樣是開放格，柚木 25 mm 板，兩面都不封板。朝客廳那面緊貼電視牆高櫃的側板（畫面上那塊白色的就是電視牆高櫃，只畫一小段），所以從辦公室拿東西；如果不做電視牆高櫃（1b），這一排從客廳也看得到。每格淨寬 ${n1(c - a - t)}、深 ${D}。整座櫃子防傾倒靠這裡：最西邊的立板鎖進西牆（畫面上的小鐵點是螺絲位置）。最下面那格有一個插座（屋主 2026-12-08）：裝在電視牆高櫃朝北的側板上、靠牆角，下緣離地約 91；水電在西牆上做出線盒（藏在柚木立板後面），線從牆角穿出接到側板上的明裝插座盒，柚木立板靠牆那一側在插座高度留一個小缺口讓線通過。`,
     },
     {
       key: 'F',
@@ -10744,7 +10778,10 @@ function dividerDetail() {
   const reach = [
     { x: c, y0: hole[0], y1: hole[1], lines: ['側板開口', `${n1(hole[3] - hole[2])} × ${n1(hole[1] - hole[0])}`, '從門 1 伸手'] },
   ]; // drawn on the 施工圖
-  return { group: g, stuff, doors, parts, dims, reach, center: [0, 106, 0], span: L, wallZ: -210, noBackWall: true }; // free-standing: no wall behind it, the floor runs 210 to both sides
+  const noKick = [
+    { box: new THREE.Box3(new THREE.Vector3(s5, 0, -f), new THREE.Vector3(end + T, 8, f)), lines: ['東端這格沒有踢腳台', '底板直接落地'] },
+  ]; // marked on the 施工圖
+  return { group: g, stuff, doors, parts, dims, reach, noKick, center: [0, 106, 0], span: L, wallZ: -210, noBackWall: true }; // free-standing: no wall behind it, the floor runs 210 to both sides
 }
 // Wood floor (SPC) for the flooring installer: top view of the laid area, in world coordinates (x east, +z south, inner wall faces)
 // laid outline north of the garage line, from the east wall's pilaster round to the west wall; notches: arch opening, stair base, newel post
@@ -11123,8 +11160,9 @@ const DETAILS = {
     notes: [
       '高櫃 253 比板材 244 長，分成「高櫃主體 8～219」和「頂箱 219～253」兩段，接縫藏在 219 那條門縫。',
       '展示格朝電視那側沒有側板，層板要用隱藏式鐵件鎖進牆，不能只靠背板。',
-      '展示格下櫃：側板開線孔通到懸空矮櫃，背板開散熱孔。',
-      '電視掛牆，不靠櫃子。施工前水電先在牆裡埋電源和 HDMI 穿線管，從電視後面走到懸空矮櫃的線孔。',
+      '走線散熱通道：懸空矮櫃和展示格下櫃的背板離牆 4 cm，側板和底板做到牆，櫃子後面形成一條封起來的通道，所有電線都在通道裡走，從前面和下面都看不到。懸空矮櫃中間兩扇門靠中縫各開 4 條直向透氣槽。冷空氣從懸空矮櫃底板的百葉和門上的透氣槽進、熱空氣從背板上面的開孔進通道，再從檯面後緣的鋁出風口出去（展示格下櫃從展示格最下層層板後面的縫出去）。開孔位置見圖。',
+      '電視掛牆，不靠櫃子。施工前水電先在牆裡埋 HDMI 穿線管，從電視後面的插座盒走到懸空矮櫃左格後面的通道裡（出線盒離地約 30）。',
+      '機上盒的遙控器是紅外線，門關著會收不到：業主自己買一條紅外線延長線（接收頭貼在檯面上、聲霸旁邊，線從出風口穿下去），櫃子不用另外開孔。遊戲機手把是藍牙，關門也能用。',
       '西牆離地 115 的插座 3 會被柚木展示格蓋住，請水電移到電視後面（往南約 1.1 m，同樣離地 115）。',
       '尺寸是照平面圖換算的，請現場丈量後出施工圖給業主確認。',
     ],
@@ -11948,6 +11986,16 @@ function plElevation(m, mode, view = 'front', crop, subs = []) {
         h.lines.forEach((t, k) => (s += plText(X(h.x) - 18, Y(h.y0 + 12) + k * (PL.small + 1.5), t, 'reachl', PL.small)));
       } // a reach-through cut in two side panels, seen edge-on
   }
+  for (const k of m.noKick || []) {
+    if (mode === 'door' && view === 'front') continue; // the living-room plinth strip runs on there as a trim
+    const r = pj(k.box),
+      yt = k.box.max.y;
+    if (!inside(r.x0, r.x1)) continue;
+    s += `<rect x="${plR(X(r.x0))}" y="${plR(Y(yt))}" width="${plR(r.x1 - r.x0)}" height="${plR(yt)}" class="reach"/>`;
+    k.lines.forEach(
+      (t, j) => (s += plText(X((r.x0 + r.x1) / 2), Y(yt) - 2 - (k.lines.length - 1 - j) * (PL.small + 1.5), t, 'reachl halo', PL.small)),
+    );
+  } // a bay standing on the floor with no plinth
   for (const u of subs) {
     const fd = u.doors.map(plFacing);
     if (fd.length && !fd.includes(view)) continue; // drawn where its doors face
@@ -11973,31 +12021,42 @@ function plElevation(m, mode, view = 'front', crop, subs = []) {
   }
   const by = Y(y0) + 12,
     rx = X(x1) + 12,
-    bodyB = (m.plSubs || [])
-      .filter(u => !PL_EXTRA.includes(u.id))
-      .flatMap(u => u.boxes.map(pj))
-      .filter(r => !crop || Math.min(r.x1, crop[1]) - Math.max(r.x0, crop[0]) > 2),
-    bx0 = bodyB.length ? Math.max(x0, Math.min(...bodyB.map(r => r.x0))) : x0,
-    bx1 = bodyB.length ? Math.min(x1, Math.max(...bodyB.map(r => r.x1))) : x1,
-    split = bx0 - x0 > 1 || x1 - bx1 > 1; // an add-on (3c) sticks out past the cabinet: cabinet total and overall total apart
-  s += plChain(xs, by, true, X, Y, Y(y0) + 2) + plChain(split ? [x0, bx0, bx1, x1] : [x0, x1], by + 13, true, X, Y, by);
+    inCrop = r => !crop || Math.min(r.x1, crop[1]) - Math.max(r.x0, crop[0]) > 2,
+    subB = u => u.boxes.map(pj).filter(inCrop),
+    allB = (m.plSubs || []).flatMap(subB), // dimensions measure the cabinet pieces only, not outlets or things beside them
+    bodyB = (m.plSubs || []).filter(u => !PL_EXTRA.includes(u.id)).flatMap(subB),
+    ext = (bs, a, b) => (bs.length ? [Math.max(x0, Math.min(...bs.map(r => r.x0))), Math.min(x1, Math.max(...bs.map(r => r.x1)))] : [a, b]),
+    [ax0, ax1] = ext(allB, x0, x1),
+    [bx0, bx1] = ext(bodyB, ax0, ax1),
+    split = bx0 - ax0 > 1 || ax1 - bx1 > 1, // an add-on (3c) sticks out past the cabinet: cabinet total and overall total apart
+    dxs = [ax0, ...xs.filter(x => x > ax0 + 0.5 && x < ax1 - 0.5), ax1];
+  s += plChain(dxs, by, true, X, Y, Y(y0) + 2) + plChain(split ? [ax0, bx0, bx1, ax1] : [ax0, ax1], by + 13, true, X, Y, by);
   if (split) {
-    s += plChain([x0, x1], by + 26, true, X, Y, by + 13);
+    s += plChain([ax0, ax1], by + 26, true, X, Y, by + 13);
     s +=
-      plText(X(x0) - 9, by + 13 + PL.small / 2, '櫃子', 'lbl', PL.small) +
-      plText(X(x0) - 9, by + 26 + PL.small / 2, `含 ${PL_EXTRA.join('、')}`, 'lbl', PL.small);
+      plText(X(ax0) - 9, by + 13 + PL.small / 2, '櫃子', 'lbl', PL.small) +
+      plText(X(ax0) - 9, by + 26 + PL.small / 2, `含 ${PL_EXTRA.join('、')}`, 'lbl', PL.small);
   }
   s += plChain(ys, rx, false, X, Y, X(x1) + 2) + plChain([y0, y1], rx + 13, false, X, Y, rx);
-  return { svg: plSvg(W + 14, Y(y0) + 32 + (split ? 15 : 0), s), w: x1 - x0, bw: bx1 - bx0, h: y1 - y0, mm: ((W + 14) / PL.s) * 10 }; // bottom cut just under the dimension chains, so the caption sits close
+  return { svg: plSvg(W + 14, Y(y0) + 32 + (split ? 15 : 0), s), w: ax1 - ax0, bw: bx1 - bx0, h: y1 - y0, mm: ((W + 14) / PL.s) * 10 }; // bottom cut just under the dimension chains, so the caption sits close
 }
-// a 3/4 view of one cabinet from the front right, doors shut or every door and drawer open
-function plShot(def, open) {
-  const m = def.build(),
+// the cabinet in its room, like the detail page: 'shut' (front left, things on), 'empty' (open, front right, things off), 'full' (open, front, things on)
+const PL_SHOTS = {
+  shut: { dir: [-0.6, 0.3, 1], d: 1, w: 1100, cap: '門關起來' },
+  empty: { dir: [0.62, 0.12, 0.8], d: 1, w: 1100, cap: '門全開（不放東西）' },
+  full: { dir: [0, 0.08, 1], d: 1, w: 1500, cap: '門全開（放東西的樣子）' },
+};
+function plShot(def, mode) {
+  const V = PL_SHOTS[mode],
+    open = mode !== 'shut',
+    things = mode !== 'empty',
+    m = def.build(),
     sc = new THREE.Scene(),
     sun = new THREE.DirectionalLight(0xfff6e8, 0.75),
     fill = new THREE.DirectionalLight(0xffffff, 0.3);
   sc.background = new THREE.Color(0xffffff);
   sc.add(new THREE.HemisphereLight(0xffffff, 0xb9b2a6, 0.7), sun, fill, m.group);
+  if (things && m.stuff) sc.add(m.stuff);
   for (const d of m.doors)
     if (open && !d.fixed) {
       if (d.slide) {
@@ -12007,30 +12066,67 @@ function plShot(def, open) {
     }
   const drop = [];
   m.group.traverse(o => {
-    if (o.userData.stuff || o.userData.owned || (o.isMesh && o.geometry.type === 'PlaneGeometry')) drop.push(o);
+    if (!things && o.userData.stuff) drop.push(o);
     else if (o.isMesh) o.castShadow = o.receiveShadow = true;
   });
-  for (const o of drop) o.removeFromParent(); // only what the maker builds: no decor, the owner's old cabinets, neighbours or walls
-  m.group.updateMatrixWorld(true);
-  const bb = new THREE.Box3().setFromObject(m.group),
-    c = bb.getCenter(new THREE.Vector3()),
-    r = bb.getSize(new THREE.Vector3()).length() / 2; // no floor: its shadow reads as a wall
+  for (const o of drop) o.removeFromParent();
+  if (m.stuff)
+    m.stuff.traverse(o => {
+      if (o.isMesh) o.castShadow = true;
+    });
+  sc.updateMatrixWorld(true);
+  const bb = new THREE.Box3(); // the cabinet itself frames the picture, not the walls or the things on it
+  m.group.traverse(o => {
+    if (o.isMesh && o.geometry.type !== 'PlaneGeometry' && !o.userData.stuff && !o.userData.owned) bb.expandByObject(o);
+  });
+  const c = bb.getCenter(new THREE.Vector3()),
+    r = bb.getSize(new THREE.Vector3()).length() / 2,
+    [cx] = m.center || [c.x],
+    half = (m.span || r * 2) / 2 + 160,
+    wz = m.wallZ ?? -17.6;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, 420), mat(tones.floor, { roughness: 0.85 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(cx, 0, 210 + wz);
+  floor.receiveShadow = true;
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, 300), mat('#ece8df', { roughness: 0.9 }));
+  wall.position.set(cx, 150, wz);
+  wall.receiveShadow = true;
+  if (!m.noFloor) sc.add(floor);
+  if (!m.noBackWall) sc.add(wall);
   sun.position.set(c.x - 150, 420, c.z + 520);
   sun.target.position.copy(c);
   sc.add(sun.target);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -r * 1.6, right: r * 1.6, top: r * 1.6, bottom: -r * 1.6, near: 50, far: 2000 });
+  Object.assign(sun.shadow.camera, { left: -r * 2, right: r * 2, top: r * 2, bottom: -r * 2, near: 50, far: 2000 });
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 1;
   fill.position.set(c.x + 300, 150, c.z + 300);
-  const w = 1200,
-    h = 900,
-    cam = new THREE.PerspectiveCamera(28, w / h, 5, 8000);
-  cam.position
-    .copy(c)
-    .addScaledVector(new THREE.Vector3(open ? 0.4 : 0.8, 0.6, 1).normalize(), (r / Math.sin((14 * Math.PI) / 180)) * 0.92); // open: more frontal, the leaves hide less
-  cam.lookAt(c);
+  const w = V.w,
+    h = 1000,
+    cam = new THREE.PerspectiveCamera(32, w / h, 5, 8000),
+    S = bb.getSize(new THREE.Vector3()),
+    dir = new THREE.Vector3(...V.dir).normalize(),
+    corners = [0, 1, 2, 3, 4, 5, 6, 7].map(
+      i => new THREE.Vector3(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z),
+    ),
+    fits = d => {
+      cam.position.copy(c).addScaledVector(dir, d);
+      cam.lookAt(c);
+      cam.updateMatrixWorld();
+      return corners.every(p => {
+        const q = p.clone().project(cam);
+        return Math.abs(q.x) < 0.9 && Math.abs(q.y) < 0.88;
+      });
+    };
+  let lo = S.length() / 2,
+    hi = lo * 8; // closest distance where every corner of the cabinet stays in the frame
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2;
+    if (fits(mid)) hi = mid;
+    else lo = mid;
+  }
+  fits(hi * V.d);
   const sz = renderer.getSize(new THREE.Vector2()),
     pr = renderer.getPixelRatio();
   renderer.setPixelRatio(1);
@@ -12129,7 +12225,7 @@ function plPlan(img, keys, crop, scale, outs = []) {
   });
   outs.forEach(o => {
     const p = o.position,
-      n = (o.userData.name.match(/插座 (\d)/) || [])[1],
+      n = (o.userData.name.match(/插座 (\d+)/) || [])[1],
       dx = p.x < 0 ? 16 : -16;
     s += `<rect x="${plR(p.x - 5)}" y="${plR(p.z - 6)}" width="10" height="12" class="outl"/>` + plText(p.x + dx, p.z + 6, n, 'outn', 18);
   });
@@ -12144,13 +12240,22 @@ const PL_OUTLETS = [
   ['4', '西牆', '90', '原位置會被隔間櫃西端蓋住：業主的水電自己移，往北 30 cm、往下 25 cm（下緣離地 90），圖上畫的是移過去以後的位置'],
   ['5', '西牆', '115', '不受影響'],
   ['6', '西牆', '115', '不受影響（電視牆南端外面）'],
+  ['7', '西牆（新增）', '20', '在懸空矮櫃左格後面的通道裡：掃地機器人充電座、監視器主機用；背板對插座開孔'],
+  ['8', '西牆（新增）', '30', '懸空矮櫃南端外面，緊貼櫃子'],
+  ['9', '西牆（新增）', '124', '柚木展示格第 2 格（由下往上數）的背板後面，備用小插座；背板對插座開孔'],
+  [
+    '10',
+    '隔間櫃轉角格（新增）',
+    '91',
+    '轉角格最下面那格，裝在電視牆高櫃北側板上（明裝插座盒），從辦公室用；水電在西牆、柚木立板後面埋出線盒，線從轉角出來',
+  ],
 ];
 const PL_HOLES = {
   tv_wall: [
-    '1a 懸空矮櫃：後方線孔 2 個（電視、聲霸）。右格放監視器主機：底板鋁通風百葉約 30 × 10，檯面後緣靠牆鋁出風口約 40 × 5，背板線孔約 12 × 6，中立板 φ6 線孔。',
-    '1b 展示格下櫃：側板線孔通到懸空矮櫃，背板散熱孔。',
+    '1a 懸空矮櫃：背板離牆 4 cm（側板、底板做到牆，後面是走線散熱通道）。每格：底板鋁通風百葉約 30 × 10、背板最上面開孔約 60 × 6、檯面後緣鋁線型出風口約 80 × 3（對著通道）。中立板不開孔。背板對插座 7 開孔約 14 × 13，通道底板在插座下開小缺口約 3 × 2.5（充電座的線）。中間兩扇門（門 2、3）靠中縫各開 4 條直向透氣槽：寬 1.2 × 高 9，間距 4.2，第一條離中縫 5.5（避開鉸鏈），上下置中。',
+    '1b 展示格下櫃：背板一樣離牆 4 cm；左側板靠牆那段開孔約 3 × 10 接矮櫃的通道；背板路由器高度 5 條散熱縫。展示格最下層層板後緣留 1.5 cm 縫出風；第 2 格的柚木背板對插座 9 開孔。',
   ],
-  divider: ['沒有開孔。'],
+  divider: ['轉角格最下面那格：西端柚木立板靠客廳那一端，在插座高度（約 91～103）留一個小缺口讓插座 10 的線通過。'],
   tool: ['3a 重機器下櫃四扇門上段各一組透氣百葉（位置見門板圖）。'],
   coat: ['4c 矮櫃門上面兩條透氣縫（位置見門板圖）。'],
 };
@@ -12173,13 +12278,15 @@ const PL_BUILD = {
     '懸空矮櫃離地 18（掃地機器人進得去），用吊碼鎖進西牆（磚牆）。',
     '柚木展示格朝電視那側沒有側板：層板用隱藏鐵件鎖進牆，不能只靠背板。',
     '高櫃中立板從櫃底做到 120，87 和 120 兩片固定層板放文件（較重）。',
-    '電視掛牆，不靠櫃子；電源和 HDMI 穿線管由水電先埋到懸空矮櫃的線孔。',
+    '懸空矮櫃和展示格下櫃的背板離牆 4 cm，側板和底板做到牆，後面圍成一條走線散熱通道（開孔見插座和開孔那頁）。',
+    '電視掛牆，不靠櫃子；電源和 HDMI 穿線管由水電先埋，出線盒在懸空矮櫃左格後面的通道裡（離地約 30）。',
   ],
   divider: [
     '262 比板材 244 長：下櫃拆 4 個箱體，檯面兩片（145.3＋117.3），接縫都壓在書架立板正下方。',
     '書架是柚木色 25 mm 厚板，每支立板正下方都有下櫃的側板或中立板，重量一路傳到地，所以門寬不完全一樣。',
     '轉角下櫃：正面是固定板、不開門；跟門 1 那格之間的兩片側板挖開口（圖上虛線框），從門 1 伸手拿。',
     '固定：書架最西邊的立板鎖進西牆（磚牆）；轉角格層板下面用隱藏 L 鐵件鎖在電視牆高櫃側板上，所以電視牆要先裝好。',
+    '東端摺疊椅那格（圖上紅框）沒有踢腳台：底板直接放在地上（用墊片調水平），側門到地。其他格都站在 8 cm 黑色踢腳台上；朝客廳那面的黑色踢腳在這一段是一片飾板，看起來整排連續。',
     '書架兩面開放、沒有背板：請確認左右方向夠不夠穩，不夠的話提出加隱藏鐵件的做法。',
   ],
   tool: [
@@ -12261,8 +12368,9 @@ function buildPlans() {
     });
     const top = `<div class="plrow top"><div class="plleft"><figure class="plkey">${key}<figcaption>位置 1/100</figcaption></figure>
        <div class="plsubs"><h4>分項（圖上紅色虛線）</h4><p><span class="go">紅字</span>確定要做；<span class="ask">橘黃字</span>先問價</p><ul>${li.join('')}</ul></div></div>
-       <figure class="pl3d"><img src="${plShot(def, false)}" alt=""><figcaption>門關起來</figcaption></figure>
-       <figure class="pl3d"><img src="${plShot(def, true)}" alt=""><figcaption>門和抽屜全開</figcaption></figure></div>`;
+       ${Object.keys(PL_SHOTS)
+         .map(k => `<figure class="pl3d"><img src="${plShot(def, k)}" alt=""><figcaption>${PL_SHOTS[k].cap}</figcaption></figure>`)
+         .join('')}</div>`;
     pages.forEach((p, q) =>
       sheets.push([
         30,

@@ -249,6 +249,16 @@ function plElevation(m, mode, view = 'front', crop, subs = []) {
         h.lines.forEach((t, k) => (s += plText(X(h.x) - 18, Y(h.y0 + 12) + k * (PL.small + 1.5), t, 'reachl', PL.small)));
       } // a reach-through cut in two side panels, seen edge-on
   }
+  for (const k of m.noKick || []) {
+    if (mode === 'door' && view === 'front') continue; // the living-room plinth strip runs on there as a trim
+    const r = pj(k.box),
+      yt = k.box.max.y;
+    if (!inside(r.x0, r.x1)) continue;
+    s += `<rect x="${plR(X(r.x0))}" y="${plR(Y(yt))}" width="${plR(r.x1 - r.x0)}" height="${plR(yt)}" class="reach"/>`;
+    k.lines.forEach(
+      (t, j) => (s += plText(X((r.x0 + r.x1) / 2), Y(yt) - 2 - (k.lines.length - 1 - j) * (PL.small + 1.5), t, 'reachl halo', PL.small)),
+    );
+  } // a bay standing on the floor with no plinth
   for (const u of subs) {
     const fd = u.doors.map(plFacing);
     if (fd.length && !fd.includes(view)) continue; // drawn where its doors face
@@ -274,31 +284,42 @@ function plElevation(m, mode, view = 'front', crop, subs = []) {
   }
   const by = Y(y0) + 12,
     rx = X(x1) + 12,
-    bodyB = (m.plSubs || [])
-      .filter(u => !PL_EXTRA.includes(u.id))
-      .flatMap(u => u.boxes.map(pj))
-      .filter(r => !crop || Math.min(r.x1, crop[1]) - Math.max(r.x0, crop[0]) > 2),
-    bx0 = bodyB.length ? Math.max(x0, Math.min(...bodyB.map(r => r.x0))) : x0,
-    bx1 = bodyB.length ? Math.min(x1, Math.max(...bodyB.map(r => r.x1))) : x1,
-    split = bx0 - x0 > 1 || x1 - bx1 > 1; // an add-on (3c) sticks out past the cabinet: cabinet total and overall total apart
-  s += plChain(xs, by, true, X, Y, Y(y0) + 2) + plChain(split ? [x0, bx0, bx1, x1] : [x0, x1], by + 13, true, X, Y, by);
+    inCrop = r => !crop || Math.min(r.x1, crop[1]) - Math.max(r.x0, crop[0]) > 2,
+    subB = u => u.boxes.map(pj).filter(inCrop),
+    allB = (m.plSubs || []).flatMap(subB), // dimensions measure the cabinet pieces only, not outlets or things beside them
+    bodyB = (m.plSubs || []).filter(u => !PL_EXTRA.includes(u.id)).flatMap(subB),
+    ext = (bs, a, b) => (bs.length ? [Math.max(x0, Math.min(...bs.map(r => r.x0))), Math.min(x1, Math.max(...bs.map(r => r.x1)))] : [a, b]),
+    [ax0, ax1] = ext(allB, x0, x1),
+    [bx0, bx1] = ext(bodyB, ax0, ax1),
+    split = bx0 - ax0 > 1 || ax1 - bx1 > 1, // an add-on (3c) sticks out past the cabinet: cabinet total and overall total apart
+    dxs = [ax0, ...xs.filter(x => x > ax0 + 0.5 && x < ax1 - 0.5), ax1];
+  s += plChain(dxs, by, true, X, Y, Y(y0) + 2) + plChain(split ? [ax0, bx0, bx1, ax1] : [ax0, ax1], by + 13, true, X, Y, by);
   if (split) {
-    s += plChain([x0, x1], by + 26, true, X, Y, by + 13);
+    s += plChain([ax0, ax1], by + 26, true, X, Y, by + 13);
     s +=
-      plText(X(x0) - 9, by + 13 + PL.small / 2, '櫃子', 'lbl', PL.small) +
-      plText(X(x0) - 9, by + 26 + PL.small / 2, `含 ${PL_EXTRA.join('、')}`, 'lbl', PL.small);
+      plText(X(ax0) - 9, by + 13 + PL.small / 2, '櫃子', 'lbl', PL.small) +
+      plText(X(ax0) - 9, by + 26 + PL.small / 2, `含 ${PL_EXTRA.join('、')}`, 'lbl', PL.small);
   }
   s += plChain(ys, rx, false, X, Y, X(x1) + 2) + plChain([y0, y1], rx + 13, false, X, Y, rx);
-  return { svg: plSvg(W + 14, Y(y0) + 32 + (split ? 15 : 0), s), w: x1 - x0, bw: bx1 - bx0, h: y1 - y0, mm: ((W + 14) / PL.s) * 10 }; // bottom cut just under the dimension chains, so the caption sits close
+  return { svg: plSvg(W + 14, Y(y0) + 32 + (split ? 15 : 0), s), w: ax1 - ax0, bw: bx1 - bx0, h: y1 - y0, mm: ((W + 14) / PL.s) * 10 }; // bottom cut just under the dimension chains, so the caption sits close
 }
-// a 3/4 view of one cabinet from the front right, doors shut or every door and drawer open
-function plShot(def, open) {
-  const m = def.build(),
+// the cabinet in its room, like the detail page: 'shut' (front left, things on), 'empty' (open, front right, things off), 'full' (open, front, things on)
+const PL_SHOTS = {
+  shut: { dir: [-0.6, 0.3, 1], d: 1, w: 1100, cap: '門關起來' },
+  empty: { dir: [0.62, 0.12, 0.8], d: 1, w: 1100, cap: '門全開（不放東西）' },
+  full: { dir: [0, 0.08, 1], d: 1, w: 1500, cap: '門全開（放東西的樣子）' },
+};
+function plShot(def, mode) {
+  const V = PL_SHOTS[mode],
+    open = mode !== 'shut',
+    things = mode !== 'empty',
+    m = def.build(),
     sc = new THREE.Scene(),
     sun = new THREE.DirectionalLight(0xfff6e8, 0.75),
     fill = new THREE.DirectionalLight(0xffffff, 0.3);
   sc.background = new THREE.Color(0xffffff);
   sc.add(new THREE.HemisphereLight(0xffffff, 0xb9b2a6, 0.7), sun, fill, m.group);
+  if (things && m.stuff) sc.add(m.stuff);
   for (const d of m.doors)
     if (open && !d.fixed) {
       if (d.slide) {
@@ -308,30 +329,67 @@ function plShot(def, open) {
     }
   const drop = [];
   m.group.traverse(o => {
-    if (o.userData.stuff || o.userData.owned || (o.isMesh && o.geometry.type === 'PlaneGeometry')) drop.push(o);
+    if (!things && o.userData.stuff) drop.push(o);
     else if (o.isMesh) o.castShadow = o.receiveShadow = true;
   });
-  for (const o of drop) o.removeFromParent(); // only what the maker builds: no decor, the owner's old cabinets, neighbours or walls
-  m.group.updateMatrixWorld(true);
-  const bb = new THREE.Box3().setFromObject(m.group),
-    c = bb.getCenter(new THREE.Vector3()),
-    r = bb.getSize(new THREE.Vector3()).length() / 2; // no floor: its shadow reads as a wall
+  for (const o of drop) o.removeFromParent();
+  if (m.stuff)
+    m.stuff.traverse(o => {
+      if (o.isMesh) o.castShadow = true;
+    });
+  sc.updateMatrixWorld(true);
+  const bb = new THREE.Box3(); // the cabinet itself frames the picture, not the walls or the things on it
+  m.group.traverse(o => {
+    if (o.isMesh && o.geometry.type !== 'PlaneGeometry' && !o.userData.stuff && !o.userData.owned) bb.expandByObject(o);
+  });
+  const c = bb.getCenter(new THREE.Vector3()),
+    r = bb.getSize(new THREE.Vector3()).length() / 2,
+    [cx] = m.center || [c.x],
+    half = (m.span || r * 2) / 2 + 160,
+    wz = m.wallZ ?? -17.6;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, 420), mat(tones.floor, { roughness: 0.85 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(cx, 0, 210 + wz);
+  floor.receiveShadow = true;
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, 300), mat('#ece8df', { roughness: 0.9 }));
+  wall.position.set(cx, 150, wz);
+  wall.receiveShadow = true;
+  if (!m.noFloor) sc.add(floor);
+  if (!m.noBackWall) sc.add(wall);
   sun.position.set(c.x - 150, 420, c.z + 520);
   sun.target.position.copy(c);
   sc.add(sun.target);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -r * 1.6, right: r * 1.6, top: r * 1.6, bottom: -r * 1.6, near: 50, far: 2000 });
+  Object.assign(sun.shadow.camera, { left: -r * 2, right: r * 2, top: r * 2, bottom: -r * 2, near: 50, far: 2000 });
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 1;
   fill.position.set(c.x + 300, 150, c.z + 300);
-  const w = 1200,
-    h = 900,
-    cam = new THREE.PerspectiveCamera(28, w / h, 5, 8000);
-  cam.position
-    .copy(c)
-    .addScaledVector(new THREE.Vector3(open ? 0.4 : 0.8, 0.6, 1).normalize(), (r / Math.sin((14 * Math.PI) / 180)) * 0.92); // open: more frontal, the leaves hide less
-  cam.lookAt(c);
+  const w = V.w,
+    h = 1000,
+    cam = new THREE.PerspectiveCamera(32, w / h, 5, 8000),
+    S = bb.getSize(new THREE.Vector3()),
+    dir = new THREE.Vector3(...V.dir).normalize(),
+    corners = [0, 1, 2, 3, 4, 5, 6, 7].map(
+      i => new THREE.Vector3(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z),
+    ),
+    fits = d => {
+      cam.position.copy(c).addScaledVector(dir, d);
+      cam.lookAt(c);
+      cam.updateMatrixWorld();
+      return corners.every(p => {
+        const q = p.clone().project(cam);
+        return Math.abs(q.x) < 0.9 && Math.abs(q.y) < 0.88;
+      });
+    };
+  let lo = S.length() / 2,
+    hi = lo * 8; // closest distance where every corner of the cabinet stays in the frame
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2;
+    if (fits(mid)) hi = mid;
+    else lo = mid;
+  }
+  fits(hi * V.d);
   const sz = renderer.getSize(new THREE.Vector2()),
     pr = renderer.getPixelRatio();
   renderer.setPixelRatio(1);
@@ -430,7 +488,7 @@ function plPlan(img, keys, crop, scale, outs = []) {
   });
   outs.forEach(o => {
     const p = o.position,
-      n = (o.userData.name.match(/插座 (\d)/) || [])[1],
+      n = (o.userData.name.match(/插座 (\d+)/) || [])[1],
       dx = p.x < 0 ? 16 : -16;
     s += `<rect x="${plR(p.x - 5)}" y="${plR(p.z - 6)}" width="10" height="12" class="outl"/>` + plText(p.x + dx, p.z + 6, n, 'outn', 18);
   });
@@ -445,13 +503,22 @@ const PL_OUTLETS = [
   ['4', '西牆', '90', '原位置會被隔間櫃西端蓋住：業主的水電自己移，往北 30 cm、往下 25 cm（下緣離地 90），圖上畫的是移過去以後的位置'],
   ['5', '西牆', '115', '不受影響'],
   ['6', '西牆', '115', '不受影響（電視牆南端外面）'],
+  ['7', '西牆（新增）', '20', '在懸空矮櫃左格後面的通道裡：掃地機器人充電座、監視器主機用；背板對插座開孔'],
+  ['8', '西牆（新增）', '30', '懸空矮櫃南端外面，緊貼櫃子'],
+  ['9', '西牆（新增）', '124', '柚木展示格第 2 格（由下往上數）的背板後面，備用小插座；背板對插座開孔'],
+  [
+    '10',
+    '隔間櫃轉角格（新增）',
+    '91',
+    '轉角格最下面那格，裝在電視牆高櫃北側板上（明裝插座盒），從辦公室用；水電在西牆、柚木立板後面埋出線盒，線從轉角出來',
+  ],
 ];
 const PL_HOLES = {
   tv_wall: [
-    '1a 懸空矮櫃：後方線孔 2 個（電視、聲霸）。右格放監視器主機：底板鋁通風百葉約 30 × 10，檯面後緣靠牆鋁出風口約 40 × 5，背板線孔約 12 × 6，中立板 φ6 線孔。',
-    '1b 展示格下櫃：側板線孔通到懸空矮櫃，背板散熱孔。',
+    '1a 懸空矮櫃：背板離牆 4 cm（側板、底板做到牆，後面是走線散熱通道）。每格：底板鋁通風百葉約 30 × 10、背板最上面開孔約 60 × 6、檯面後緣鋁線型出風口約 80 × 3（對著通道）。中立板不開孔。背板對插座 7 開孔約 14 × 13，通道底板在插座下開小缺口約 3 × 2.5（充電座的線）。中間兩扇門（門 2、3）靠中縫各開 4 條直向透氣槽：寬 1.2 × 高 9，間距 4.2，第一條離中縫 5.5（避開鉸鏈），上下置中。',
+    '1b 展示格下櫃：背板一樣離牆 4 cm；左側板靠牆那段開孔約 3 × 10 接矮櫃的通道；背板路由器高度 5 條散熱縫。展示格最下層層板後緣留 1.5 cm 縫出風；第 2 格的柚木背板對插座 9 開孔。',
   ],
-  divider: ['沒有開孔。'],
+  divider: ['轉角格最下面那格：西端柚木立板靠客廳那一端，在插座高度（約 91～103）留一個小缺口讓插座 10 的線通過。'],
   tool: ['3a 重機器下櫃四扇門上段各一組透氣百葉（位置見門板圖）。'],
   coat: ['4c 矮櫃門上面兩條透氣縫（位置見門板圖）。'],
 };
@@ -474,13 +541,15 @@ const PL_BUILD = {
     '懸空矮櫃離地 18（掃地機器人進得去），用吊碼鎖進西牆（磚牆）。',
     '柚木展示格朝電視那側沒有側板：層板用隱藏鐵件鎖進牆，不能只靠背板。',
     '高櫃中立板從櫃底做到 120，87 和 120 兩片固定層板放文件（較重）。',
-    '電視掛牆，不靠櫃子；電源和 HDMI 穿線管由水電先埋到懸空矮櫃的線孔。',
+    '懸空矮櫃和展示格下櫃的背板離牆 4 cm，側板和底板做到牆，後面圍成一條走線散熱通道（開孔見插座和開孔那頁）。',
+    '電視掛牆，不靠櫃子；電源和 HDMI 穿線管由水電先埋，出線盒在懸空矮櫃左格後面的通道裡（離地約 30）。',
   ],
   divider: [
     '262 比板材 244 長：下櫃拆 4 個箱體，檯面兩片（145.3＋117.3），接縫都壓在書架立板正下方。',
     '書架是柚木色 25 mm 厚板，每支立板正下方都有下櫃的側板或中立板，重量一路傳到地，所以門寬不完全一樣。',
     '轉角下櫃：正面是固定板、不開門；跟門 1 那格之間的兩片側板挖開口（圖上虛線框），從門 1 伸手拿。',
     '固定：書架最西邊的立板鎖進西牆（磚牆）；轉角格層板下面用隱藏 L 鐵件鎖在電視牆高櫃側板上，所以電視牆要先裝好。',
+    '東端摺疊椅那格（圖上紅框）沒有踢腳台：底板直接放在地上（用墊片調水平），側門到地。其他格都站在 8 cm 黑色踢腳台上；朝客廳那面的黑色踢腳在這一段是一片飾板，看起來整排連續。',
     '書架兩面開放、沒有背板：請確認左右方向夠不夠穩，不夠的話提出加隱藏鐵件的做法。',
   ],
   tool: [
@@ -562,8 +631,9 @@ function buildPlans() {
     });
     const top = `<div class="plrow top"><div class="plleft"><figure class="plkey">${key}<figcaption>位置 1/100</figcaption></figure>
        <div class="plsubs"><h4>分項（圖上紅色虛線）</h4><p><span class="go">紅字</span>確定要做；<span class="ask">橘黃字</span>先問價</p><ul>${li.join('')}</ul></div></div>
-       <figure class="pl3d"><img src="${plShot(def, false)}" alt=""><figcaption>門關起來</figcaption></figure>
-       <figure class="pl3d"><img src="${plShot(def, true)}" alt=""><figcaption>門和抽屜全開</figcaption></figure></div>`;
+       ${Object.keys(PL_SHOTS)
+         .map(k => `<figure class="pl3d"><img src="${plShot(def, k)}" alt=""><figcaption>${PL_SHOTS[k].cap}</figcaption></figure>`)
+         .join('')}</div>`;
     pages.forEach((p, q) =>
       sheets.push([
         30,
