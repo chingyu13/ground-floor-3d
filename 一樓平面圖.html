@@ -251,6 +251,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .plsubs p { margin: 0 0 1mm; font-size: 8.5pt; color: #444; }
 .plleft { display: flex; flex-direction: column; gap: 5mm; align-self: flex-start; }
 .plleft .plsubs { align-self: flex-start; }
+.plmain { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
+.pltitle { margin: 0; align-self: flex-start; font-size: 22pt; letter-spacing: 0.06em; }
 .plside { flex: 1 1 0; min-width: 0; display: flex; gap: 8mm; align-self: stretch; }
 .plside > div:first-child { flex: 1 1 0; min-width: 0; }
 .plintro { margin: 0 0 6mm; font-size: 12pt; line-height: 1.7; }
@@ -11973,10 +11975,23 @@ function plElevation(m, mode, view = 'front', crop, subs = []) {
     s += plText(X(t.x0) + 1.5 + w / 2, Y(t.y1) + 8.4, u.id, 'subn', 7);
   }
   const by = Y(y0) + 12,
-    rx = X(x1) + 12;
-  s += plChain(xs, by, true, X, Y, Y(y0) + 2) + plChain([x0, x1], by + 13, true, X, Y, by);
+    rx = X(x1) + 12,
+    bodyB = (m.plSubs || [])
+      .filter(u => !PL_EXTRA.includes(u.id))
+      .flatMap(u => u.boxes.map(pj))
+      .filter(r => !crop || Math.min(r.x1, crop[1]) - Math.max(r.x0, crop[0]) > 2),
+    bx0 = bodyB.length ? Math.max(x0, Math.min(...bodyB.map(r => r.x0))) : x0,
+    bx1 = bodyB.length ? Math.min(x1, Math.max(...bodyB.map(r => r.x1))) : x1,
+    split = bx0 - x0 > 1 || x1 - bx1 > 1; // an add-on (3c) sticks out past the cabinet: cabinet total and overall total apart
+  s += plChain(xs, by, true, X, Y, Y(y0) + 2) + plChain(split ? [x0, bx0, bx1, x1] : [x0, x1], by + 13, true, X, Y, by);
+  if (split) {
+    s += plChain([x0, x1], by + 26, true, X, Y, by + 13);
+    s +=
+      plText(X(x0) - 9, by + 13 + PL.small / 2, '櫃子', 'lbl', PL.small) +
+      plText(X(x0) - 9, by + 26 + PL.small / 2, `含 ${PL_EXTRA.join('、')}`, 'lbl', PL.small);
+  }
   s += plChain(ys, rx, false, X, Y, X(x1) + 2) + plChain([y0, y1], rx + 13, false, X, Y, rx);
-  return { svg: plSvg(W + 14, Y(y0) + 32, s), w: x1 - x0, h: y1 - y0, mm: ((W + 14) / PL.s) * 10 }; // bottom cut just under the dimension chains, so the caption sits close
+  return { svg: plSvg(W + 14, Y(y0) + 32 + (split ? 15 : 0), s), w: x1 - x0, bw: bx1 - bx0, h: y1 - y0, mm: ((W + 14) / PL.s) * 10 }; // bottom cut just under the dimension chains, so the caption sits close
 }
 // a 3/4 view of one cabinet from the front right, doors shut or every door and drawer open
 function plShot(def, open) {
@@ -12142,6 +12157,8 @@ const PL_HOLES = {
   tool: ['3a 重機器下櫃四扇門上段各一組透氣百葉（位置見門板圖）。'],
   coat: ['4c 矮櫃門上面兩條透氣縫（位置見門板圖）。'],
 };
+// sub-items that hang outside the cabinet body: dimensioned apart from the cabinet's own total
+const PL_EXTRA = ['3c'];
 // spec rows left off 規格表 2: structure already in 施工重點, or too fine for a quote
 const PL_SPEC_SKIP = ['高櫃主體中立板', '東端', '轉角下櫃', '隔屏西端', '固定方式'];
 // 施工重點: only what the drawings can't show (the detail pages on the site keep the long notes)
@@ -12192,7 +12209,7 @@ const PL_NOTES = [
 function plSheet(no, total, title, body, scale) {
   const d = new Date();
   return `<section class="plsheet"><div class="plbody">${body}</div>
-    <footer class="pltb"><div><b>工程名稱</b>一樓改造 一樓</div><div><b>圖名</b>${esc(title)}</div><div><b>比例</b>1/${scale}</div><div><b>單位</b>cm</div>
+    <footer class="pltb"><div><b>工程名稱</b>1F 系統櫃</div><div><b>圖名</b>${esc(title)}</div><div><b>比例</b>1/${scale}</div><div><b>單位</b>cm</div>
     <div><b>日期</b>${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}</div><div><b>圖號</b>${no} / ${total}</div>
     <ol class="plnotes">${PL_NOTES.map(t => `<li>${esc(t)}</li>`).join('')}</ol></footer></section>`;
 }
@@ -12202,7 +12219,8 @@ function buildPlans() {
     models = [];
   const built = PLANS.map(k => {
       const m = DETAILS[k].build();
-      return [k, m, plSubs(k, m)];
+      m.plSubs = plSubs(k, m);
+      return [k, m, m.plSubs];
     }),
     subLine = subs => subs.map(plSubHtml).join('');
   const sz = []; // overall width × depth of each cabinet, as the elevations measure it
@@ -12222,11 +12240,11 @@ function buildPlans() {
         inn = plElevation(m, 'in', v, crop),
         lab = j ? { left: '左側面', right: '右側面', back: '背面・朝辦公室' }[v] : '',
         side = lab ? `${lab}－` : '';
-      if (!j) sz[i] = [door.w];
+      if (!j) sz[i] = [door.bw, door.w];
       return Object.assign([fig(door, `${side}門板`), fig(inn, `${side}內配`)], { lab });
     });
     const xr = plElevation(m, 'door', 'right', null, subs);
-    sz[i].push(xr.w);
+    sz[i].splice(1, 0, xr.w);
     groups[0].push(fig({ ...xr, svg: xr.svg.replace('<svg ', '<svg class="xray" ') }, '側視（從右側看，透視）')); // boards drawn see-through
     const pages = []; // drawings side by side, a new sheet when the row is full
     for (const g of groups) {
@@ -12260,7 +12278,7 @@ function buildPlans() {
   const list = built
     .map(
       ([k, , subs], i) =>
-        `<li><b>${i + 1}</b> ${esc(DETAILS[k].title)}<span class="sz">約 ${plR(sz[i][0])} × ${plR(sz[i][1])}</span><small>${subLine(subs)}</small></li>`,
+        `<li><b>${i + 1}</b> ${esc(DETAILS[k].title)}<span class="sz">約 ${plR(sz[i][0])} × ${plR(sz[i][1])}${sz[i][2] - sz[i][0] > 1 ? `（加側面柚木層板，總長 ${plR(sz[i][2])}）` : ''}</span><small>${subLine(subs)}</small></li>`,
     )
     .join('');
   const fb = PLANS.map(plFoot).filter(Boolean),
@@ -12269,8 +12287,8 @@ function buildPlans() {
     1,
     '…',
     '一樓平面配置（系統櫃位置）',
-    `<figure class="plfig">${plPlan(img, PLANS, zc, 40)}<figcaption>一樓平面配置 1/40（上方為北，牆面切在 120 cm 高）</figcaption></figure>
-     <div class="plside"><div><p class="plintro">總共 4 座系統櫃，預計做其中 3～4 座。每座下面的分項：<span class="go">紅字</span>是確定要做的；<span class="ask">橘黃字</span>是想先了解價錢，再決定請貴公司施作，或是買相似的現成品。每一項請分開報價（3a 的門片也跟櫃體分開報）。</p><ul class="pllist">${list}</ul></div><div class="plovs">${plOverview()
+    `<figure class="plfig plmain"><h1 class="pltitle">1F 系統櫃詢價</h1>${plPlan(img, PLANS, zc, 40)}<figcaption>一樓平面配置 1/40（上方為北，牆面切在 120 cm 高）</figcaption></figure>
+     <div class="plside"><div><p class="plintro">總共 4 座系統櫃，預計做其中 3～4 座。每座下面的分項：<span class="go">紅字</span>是確定要做的；<span class="ask">橘黃字</span>是想先了解價錢，再決定請貴公司施作，或是買相似的現成品。每一項分開報價（3a 的門片也跟櫃體分開報），下面有附上項目表，謝謝！</p><ul class="pllist">${list}</ul></div><div class="plovs">${plOverview()
        .map(
          (u, q) => `<figure class="plov"><img src="${u}" alt=""><figcaption>${q ? '從客廳東南角看' : '站在大門口看'}</figcaption></figure>`,
        )
