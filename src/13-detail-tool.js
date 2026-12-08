@@ -288,8 +288,6 @@ function toolWallDetail() {
     g.add(q);
   } // G: four floating teak boards on the side panel that faces the living room
 
-  const cord = !!(world && world.cord);
-  if (cord) d3ToolCord(g, stuff); // option: the peg is the maker's, the socket and cord are the owner's
   const f1 = v => +(+v).toFixed(1);
   const parts = [
     {
@@ -335,14 +333,6 @@ function toolWallDetail() {
       text: '鎖在朝客廳那片側板外面，離地 218／186／165／122，左右錯開。空心盒＋隱藏支架，支架從櫃內穿過側板鎖。靠走道的轉角留 14 cm 不裝板。',
     },
   ];
-  if (cord)
-    parts.push({
-      key: 'K',
-      name: '延長線線孔＋柚木掛線柱（選項）',
-      dim: '線孔約 φ2 cm・掛線柱 φ3 × 4',
-      box: [r0 - 4, 30, zb, xd + 8, 108, 10],
-      text: `插座盒和電線業主自備；請預留線孔：重機器下櫃南端側板（離地 ${CORD.y}、離正面約 12）、下櫃中立板和北端側板、高櫃南側板（離地 ${CORD.top}，靠牆）、施工圖那格抽屜底板的靠牆後角切角、實木鞋櫃那格的隔板（離地 ${CORD.exit}，靠牆）。隔板朝實木鞋櫃那面離地 ${CORD.peg}、離牆 8.5 鎖一支柚木掛線柱（φ3 × 4，前端擋片 φ5）。`,
-    });
   const dims = [
     [[r0, H, zf + DR + 2], [a, H, zf + DR + 2], [0, 26, 0], `總寬 ${(a - r0).toFixed(1)}`],
     [[r0, H, zf + DR + 2], [r1, H, zf + DR + 2], [0, 11, 0], `${RW}`],

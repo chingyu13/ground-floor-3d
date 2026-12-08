@@ -1260,12 +1260,6 @@ function buildVersion(v) {
           o.userData.groupId = 'pegDoors';
           if (!/^系統櫃/.test(o.userData.name)) o.userData.fixedIn = true;
         }
-      const cg = new THREE.Group();
-      cg.position.set(-153.5, 0, c);
-      cg.rotation.y = Math.PI / 2;
-      d3ToolCord(cg);
-      cg.userData.cord = true;
-      g.add(cg); // option: socket on the tool run's south end, cord coiled in the wood cabinet's bay
     }
     at('龜背芋', '盆 42 cm', 162, 666, 0, d3Monstera); // alone in the corner between the bench end and the front (2026-12-08)
     at('傘桶', '22 × 46 cm', 108, 672, 0, d3UmbrellaStand); // west of the bench end, beside the fixed panels, clear of the doors
