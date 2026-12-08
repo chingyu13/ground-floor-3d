@@ -196,6 +196,34 @@ function d3TvWall(g, k = 'orig') {
   }
 }
 // Divider between office and living room
+const GRILLE = { slat: 2.5, gap: 1.8, rail: 5, stile: 4.5 }; // open teak grille (直條門 switch): slats with real gaps in a teak frame, no board behind
+// a slatted front in both versions: [solid, open] groups, the switch shows one
+function grilleSets(g) {
+  const s = new THREE.Group(),
+    o = new THREE.Group();
+  s.userData.grille = 'solid';
+  o.userData.grille = 'open';
+  o.visible = false;
+  g.add(s, o);
+  return [s, o];
+}
+// one open grille x0..x1, y0..y1, front face at z, d deep; frame: rails and stiles round the slats
+function grilleLeaf(g, x0, x1, y0, y1, z, d, frame = true) {
+  const { slat, gap, rail, stile } = GRILLE,
+    oak = D3.oak(),
+    zc = z - d / 2,
+    st = frame ? stile : 0,
+    rl = frame ? rail : 0;
+  if (frame) {
+    for (const y of [y0, y1 - rail]) TB(g, x1 - x0, rail, d, oak, (x0 + x1) / 2, y, zc);
+    for (const x of [x0 + stile / 2, x1 - stile / 2]) TB(g, stile, y1 - y0 - 2 * rail, d, oak, x, y0 + rail, zc);
+  }
+  const a = x0 + st,
+    b = x1 - st,
+    n = Math.max(1, Math.floor((b - a - gap) / (slat + gap))),
+    sp = (b - a - n * slat) / (n + 1);
+  for (let k = 0; k < n; k++) TB(g, slat, y1 - y0 - 2 * rl, d, oak, a + sp + k * (slat + sp) + slat / 2, y0 + rl, zc);
+}
 const DIV = { L: 262, cw: 36 }; // length; shelf column pitch = the 36 corner behind the TV cupboard, so all four columns are equal
 const DIV_CHAIR = { w: 53, cw: 41, ch: 72, ct: 5, n: 5 }; // end bay for folding chairs: length; assumed chair width, folded height and thickness
 function d3Divider(g, steps = [3, 2, 1], O) {
@@ -235,14 +263,17 @@ function d3Divider(g, steps = [3, 2, 1], O) {
     const m = (s0 + s1) / 2,
       len = s1 - s0;
     B(g, len - (s1 === L / 2 ? 6 : 3), 8, D - 6, D3.dark(), m - (s1 === L / 2 ? 0 : 1.5), 0, 0);
-    B(g, len, C - 11, D - 3, D3.gap(), m, 8, 0);
+    const [so, op] = grilleSets(g);
+    B(so, len, C - 11, D - 3, D3.gap(), m, 8, 0);
+    B(op, len, C - 11, D - 6, D3.paint(), m, 8, -1.5); // the inside shows through the open grille
     B(g, len, C - 11, 1.6, D3.paint(), m, 8, -f + 0.8);
     TB(g, len + (s1 === L / 2 ? 1 : 0), 3, D + 1, oak, m, C - 3, 0);
     const r0 = Math.max(s0, c),
       n = Math.round((s1 - r0) / 3);
     if (n > 0) {
       const bw = (s1 - r0) / n;
-      for (let k = 0; k < n; k++) TB(g, bw - 1.1, C - 12, 1.6, oak, r0 + bw * (k + 0.5), 8.5, f - 0.9);
+      for (let k = 0; k < n; k++) TB(so, bw - 1.1, C - 12, 1.6, oak, r0 + bw * (k + 0.5), 8.5, f - 0.9);
+      grilleLeaf(op, r0, s1, 8.5, C - 3.5, f - 0.1, 3);
     }
     if (s0 < c) TB(g, Math.min(c, s1) - s0, C - 12, 1.6, oak, (s0 + Math.min(c, s1)) / 2, 8.5, f - 0.9); // plain teak front of the corner box behind the TV cupboard
   } // ribbed oak front, opens to the living room

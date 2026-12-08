@@ -349,6 +349,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-floor="curve3" aria-pressed="true">曲線接安全帽格</button>
       </div>
       <p class="note"><a href="#floor">木地板施工尺寸（給師傅看）→</a></p>
+      <h2 style="margin-top:16px">柚木直條門（工具牆、隔屏鞋櫃和花槽、隔間櫃）</h2>
+      <div class="seg" role="group" aria-label="柚木直條門">
+        <button type="button" data-grille="solid" aria-pressed="true">直條貼在門板上</button>
+        <button type="button" data-grille="open" aria-pressed="false">鏤空格柵（看得到裡面）</button>
+      </div>
       <div id="stepSec" hidden>
         <h2 style="margin-top:16px">隔間櫃（每排幾格）</h2>
         <div class="seg" role="group" aria-label="隔間櫃每排幾格">
@@ -2975,6 +2980,34 @@ function d3TvWall(g, k = 'orig') {
   }
 }
 // Divider between office and living room
+const GRILLE = { slat: 2.5, gap: 1.8, rail: 5, stile: 4.5 }; // open teak grille (直條門 switch): slats with real gaps in a teak frame, no board behind
+// a slatted front in both versions: [solid, open] groups, the switch shows one
+function grilleSets(g) {
+  const s = new THREE.Group(),
+    o = new THREE.Group();
+  s.userData.grille = 'solid';
+  o.userData.grille = 'open';
+  o.visible = false;
+  g.add(s, o);
+  return [s, o];
+}
+// one open grille x0..x1, y0..y1, front face at z, d deep; frame: rails and stiles round the slats
+function grilleLeaf(g, x0, x1, y0, y1, z, d, frame = true) {
+  const { slat, gap, rail, stile } = GRILLE,
+    oak = D3.oak(),
+    zc = z - d / 2,
+    st = frame ? stile : 0,
+    rl = frame ? rail : 0;
+  if (frame) {
+    for (const y of [y0, y1 - rail]) TB(g, x1 - x0, rail, d, oak, (x0 + x1) / 2, y, zc);
+    for (const x of [x0 + stile / 2, x1 - stile / 2]) TB(g, stile, y1 - y0 - 2 * rail, d, oak, x, y0 + rail, zc);
+  }
+  const a = x0 + st,
+    b = x1 - st,
+    n = Math.max(1, Math.floor((b - a - gap) / (slat + gap))),
+    sp = (b - a - n * slat) / (n + 1);
+  for (let k = 0; k < n; k++) TB(g, slat, y1 - y0 - 2 * rl, d, oak, a + sp + k * (slat + sp) + slat / 2, y0 + rl, zc);
+}
 const DIV = { L: 262, cw: 36 }; // length; shelf column pitch = the 36 corner behind the TV cupboard, so all four columns are equal
 const DIV_CHAIR = { w: 53, cw: 41, ch: 72, ct: 5, n: 5 }; // end bay for folding chairs: length; assumed chair width, folded height and thickness
 function d3Divider(g, steps = [3, 2, 1], O) {
@@ -3014,14 +3047,17 @@ function d3Divider(g, steps = [3, 2, 1], O) {
     const m = (s0 + s1) / 2,
       len = s1 - s0;
     B(g, len - (s1 === L / 2 ? 6 : 3), 8, D - 6, D3.dark(), m - (s1 === L / 2 ? 0 : 1.5), 0, 0);
-    B(g, len, C - 11, D - 3, D3.gap(), m, 8, 0);
+    const [so, op] = grilleSets(g);
+    B(so, len, C - 11, D - 3, D3.gap(), m, 8, 0);
+    B(op, len, C - 11, D - 6, D3.paint(), m, 8, -1.5); // the inside shows through the open grille
     B(g, len, C - 11, 1.6, D3.paint(), m, 8, -f + 0.8);
     TB(g, len + (s1 === L / 2 ? 1 : 0), 3, D + 1, oak, m, C - 3, 0);
     const r0 = Math.max(s0, c),
       n = Math.round((s1 - r0) / 3);
     if (n > 0) {
       const bw = (s1 - r0) / n;
-      for (let k = 0; k < n; k++) TB(g, bw - 1.1, C - 12, 1.6, oak, r0 + bw * (k + 0.5), 8.5, f - 0.9);
+      for (let k = 0; k < n; k++) TB(so, bw - 1.1, C - 12, 1.6, oak, r0 + bw * (k + 0.5), 8.5, f - 0.9);
+      grilleLeaf(op, r0, s1, 8.5, C - 3.5, f - 0.1, 3);
     }
     if (s0 < c) TB(g, Math.min(c, s1) - s0, C - 12, 1.6, oak, (s0 + Math.min(c, s1)) / 2, 8.5, f - 0.9); // plain teak front of the corner box behind the TV cupboard
   } // ribbed oak front, opens to the living room
@@ -3554,8 +3590,11 @@ function d3DowelScreen(g, L, H, join = false) {
         B(g, 27, 4.5, 8.6, c, x, y, z, 2);
         B(g, 14, 9, 8, c, x - 6, y, z, 2.5);
       }
-  B(g, L - 3, h - T - 3, D - 3, D3.gap(), 0, T, 0);
-  pbRibs(g, L, T, h - T, f - 0.7);
+  const [so, op] = grilleSets(g);
+  B(so, L - 3, h - T - 3, D - 3, D3.gap(), 0, T, 0);
+  pbRibs(so, L, T, h - T, f - 0.7);
+  B(op, L - 6, h - T - 5, D - 8, mat('#b9bcc0', { roughness: 0.35, metalness: 0.5 }), 0, T + 1, -1); // the stainless tray shows between the slats
+  grilleLeaf(op, -L / 2 + 0.5, L / 2 - 0.5, T, h, f, 1.4, false);
   B(g, L - 4, 1, D - 4, '#4a3b2c', 0, h - 3, 0);
   if (join)
     lowPlanting(g, L, h - 2, f, 31); // from the entry: plants first, then the dowels
@@ -3618,9 +3657,11 @@ function d3ClothScroll(g, key, w, h) {
   B(g, 1.2, 1.2, 1.5, mat('#b9bdc1', { metalness: 0.5, roughness: 0.4 }), 0, h + 13.4, 0.75);
 }
 function d3PlanterDoors(g, L) {
-  B(g, L / 2 - 0.5, PB.T - 4, 0.6, D3.gap(), -L / 4, 3.2, PB.D / 2 - 1.8);
-  B(g, L / 2 - 0.5, PB.T - 4, 0.6, D3.gap(), L / 4, 3.2, PB.D / 2 - 1.8);
-  pbRibs(g, L, 0.6, PB.T - 1.2, PB.D / 2 - 0.7);
+  const [so, op] = grilleSets(g);
+  B(so, L / 2 - 0.5, PB.T - 4, 0.6, D3.gap(), -L / 4, 3.2, PB.D / 2 - 1.8);
+  B(so, L / 2 - 0.5, PB.T - 4, 0.6, D3.gap(), L / 4, 3.2, PB.D / 2 - 1.8);
+  pbRibs(so, L, 0.6, PB.T - 1.2, PB.D / 2 - 0.7);
+  for (const s of [-1, 1]) grilleLeaf(op, s < 0 ? -L / 2 + 0.25 : 0.25, s < 0 ? -0.25 : L / 2 - 0.25, 0.6, PB.T - 0.6, PB.D / 2, 2); // 2 deep: clear of the shelves
 }
 // Tool cupboard on the solid bit of wall beside the garage window
 const OLD_WOOD = { W: 82, body: 77, D: 46.5, H: 105 }, // owner's tape 2026-12-08: top 82, body 77, deep 46.5
@@ -4291,10 +4332,12 @@ function d3PegHinged(g) {
     bw = (lw - 0.7) / n,
     oak = D3.oak(),
     h = y1 - 2 - y0 - 0.7;
+  const [so, op] = grilleSets(g);
   for (let k = 0; k < 2; k++) {
     const x0 = -W / 2 + 1.8 + lw * k + 0.35;
-    B(g, lw - 0.7, h, 1.8, mat('#8b7256'), x0 + (lw - 0.7) / 2, y0 + 0.35, D / 2 - 0.9); // leaves inset between the sides, under the top board
-    for (let i = 0; i < n; i++) TB(g, bw - 0.9, h, PEG_RIB, oak, x0 + bw * (i + 0.5), y0 + 0.35, D / 2 + PEG_RIB / 2);
+    B(so, lw - 0.7, h, 1.8, mat('#8b7256'), x0 + (lw - 0.7) / 2, y0 + 0.35, D / 2 - 0.9); // leaves inset between the sides, under the top board
+    for (let i = 0; i < n; i++) TB(so, bw - 0.9, h, PEG_RIB, oak, x0 + bw * (i + 0.5), y0 + 0.35, D / 2 + PEG_RIB / 2);
+    grilleLeaf(op, x0, x0 + lw - 0.7, y0 + 0.35, y0 + 0.35 + h, D / 2 + PEG_RIB, 1.8 + PEG_RIB);
   }
 }
 // things on the doors
@@ -6653,7 +6696,7 @@ function gardenMat(m, plane, side) {
   return GARDEN_MATS.get(key);
 }
 // ---------- build one version ----------
-const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black', floor: 'curve3' };
+const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black', floor: 'curve3', grille: 'solid' };
 const STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' },
   PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
   OFFICE_GROUP = { id: 'office', name: '辦公櫃的其他款式' };
@@ -8521,6 +8564,7 @@ function undo(redo) {
   (redo ? world.history || (world.history = []) : world.future || (world.future = [])).push(step);
   select(null);
   if (step.tf) applySnap(step.tf[redo ? 1 : 0]);
+  if (step.grille) setGrille(step.grille[redo ? 1 : 0]);
   if (step.floor) {
     setFloor(step.floor[redo ? 1 : 0]);
     renderRooms();
@@ -8800,8 +8844,17 @@ function setFloor(line) {
   }); // also parts inside a cabinet that change with the line (the helmet cell's shoe tiers)
   for (const b of document.querySelectorAll('[data-floor]')) b.setAttribute('aria-pressed', b.dataset.floor === line);
 }
+function setGrille(mode) {
+  // slatted doors: teak slats glued on a leaf, or an open grille you see through
+  world.grille = mode;
+  world.group.traverse(o => {
+    if (o.userData.grille) o.visible = o.userData.grille === mode;
+  });
+  for (const b of document.querySelectorAll('[data-grille]')) b.setAttribute('aria-pressed', b.dataset.grille === mode);
+}
 function syncScreens() {
   if (world.group.children.some(o => o.userData.floorLine)) setFloor(world.floorLine || DEF3.floor);
+  setGrille(world.grille || DEF3.grille);
   if (current === 3 && !world.toneMats) applyTones();
   syncPiano();
   const st = stepNow();
@@ -8817,6 +8870,17 @@ function syncScreens() {
   document.getElementById('planSec').hidden = !world.group.children.some(o => o.userData.step);
 }
 document.getElementById('planSec').addEventListener('click', e => {
+  const gr = e.target.closest('[data-grille]');
+  if (gr) {
+    const was = world.grille || DEF3.grille,
+      to = gr.dataset.grille;
+    if (to !== was) {
+      setGrille(to);
+      record({ grille: [was, to] });
+      render();
+    }
+    return;
+  }
   const fl = e.target.closest('[data-floor]');
   if (fl) {
     const was = world.floorLine,
@@ -9254,6 +9318,14 @@ function dPartition(g, inn, x, y0 = inn.y0, y1 = inn.y1, h = null) {
   dBoard(g, DT.T, y1 - h[1], zf - zb, m, x, h[1], (zb + zf) / 2);
   dBoard(g, DT.T, h[1] - h[0], h[2] - zb, m, x, h[0], (zb + h[2]) / 2);
   dBoard(g, DT.T, h[1] - h[0], zf - h[3], m, x, h[0], (h[3] + zf) / 2);
+}
+const grilleOpen = () => !!(world && world.grille === 'open');
+// a slatted door face: an open grille in place of the leaf, or solid() (teak slats glued on the leaf)
+function dGrille(d, w, h, depth, solid) {
+  if (!grilleOpen()) return solid();
+  if (d.leaf) d.leaf.visible = false; // still there to click
+  const x0 = d.s > 0 ? 0 : -w;
+  grilleLeaf(d.pv, x0, x0 + w, 0, h, depth, depth);
 }
 // one door on cup hinges
 function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
@@ -9851,8 +9923,10 @@ function toolWallDetail() {
         part: 'F',
         max: sd === 'R' ? Math.PI / 2 : undefined,
       });
-      d.leaf.material = mat('#8b7256');
-      for (let i = 0; i < n; i++) TB(d.pv, bw - 0.9, h, 1.2, oak, d.s * bw * (i + 0.5), 0, DR + 0.6);
+      dGrille(d, w, h, DR + 1.2, () => {
+        d.leaf.material = mat('#8b7256');
+        for (let i = 0; i < n; i++) TB(d.pv, bw - 0.9, h, 1.2, oak, d.s * bw * (i + 0.5), 0, DR + 0.6);
+      });
       const on = new THREE.Group();
       on.position.set((d.s * PEG.W) / 2, -(PEG.y0 + DT.gap / 2), DR - PEG.D / 2);
       (sd === 'R' ? d3PegPhotos : d3PegDecor)(on);
@@ -10145,12 +10219,18 @@ function coatDetail() {
       w = x1 - x0 - DT.gap,
       h = ST - 1 - DT.gap,
       bw = w / 17;
-    B(d.pv, w, h, 0.15, gapM, w / 2, 0, DR + 0.075);
-    for (let i = 0; i < 17; i++) TB(d.pv, bw - 0.9, h, SC.RT, oak, bw * (i + 0.5), 0, DR + SC.RT / 2);
+    dGrille(d, w, h, DR + SC.RT, () => {
+      B(d.pv, w, h, 0.15, gapM, w / 2, 0, DR + 0.075);
+      for (let i = 0; i < 17; i++) TB(d.pv, bw - 0.9, h, SC.RT, oak, bw * (i + 0.5), 0, DR + SC.RT / 2);
+    });
   }
   // I: planter trough 42..58 on the cabinet's top board
-  B(sg, W1 - SX, SH - ST, T, gapM, (SX + W1) / 2, ST, SC.F + T / 2);
-  sRibs(sg, SX, W1, ST, SH - ST, SC.F + T + SC.RT / 2, 34);
+  if (grilleOpen())
+    grilleLeaf(sg, SX, W1, ST, SH, SC.F + T + SC.RT, T + SC.RT, false); // open slats: the tray shows
+  else {
+    B(sg, W1 - SX, SH - ST, T, gapM, (SX + W1) / 2, ST, SC.F + T / 2);
+    sRibs(sg, SX, W1, ST, SH - ST, SC.F + T + SC.RT / 2, 34);
+  }
   TB(sg, T, SH - 4 - ST, SD, oak, W1 - T / 2, ST, 0);
   TB(sg, T, 4, SC.F - SC.RZ, oak, W1 - T / 2, SH - 4, (SC.F + SC.RZ) / 2);
   {
@@ -10537,12 +10617,14 @@ function dividerDetail() {
     if (fx) {
       d.pv.position.set(x0 + DT.gap / 2, 8 + DT.gap / 2, zf);
       g.add(d.pv);
-      dBoard(d.pv, w, h, DR, p, w / 2, 0, DR / 2);
+      if (!grilleOpen()) dBoard(d.pv, w, h, DR, p, w / 2, 0, DR / 2);
     }
     const n = Math.round(w / 3),
       bw = w / n;
-    B(d.pv, w, h, 0.15, gapM, (d.s * w) / 2, 0, DR + 0.075);
-    for (let k = 0; k < n; k++) TB(d.pv, bw - 1.1, h, RT, oak, d.s * bw * (k + 0.5), 0, DR + RT / 2);
+    dGrille(d, w, h, DR + RT, () => {
+      B(d.pv, w, h, 0.15, gapM, (d.s * w) / 2, 0, DR + 0.075);
+      for (let k = 0; k < n; k++) TB(d.pv, bw - 1.1, h, RT, oak, d.s * bw * (k + 0.5), 0, DR + RT / 2);
+    });
   });
   // counter 77..80, 0.5 proud on both faces and at the free end
   for (const [x0, x1] of [

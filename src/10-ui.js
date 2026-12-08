@@ -266,6 +266,7 @@ function undo(redo) {
   (redo ? world.history || (world.history = []) : world.future || (world.future = [])).push(step);
   select(null);
   if (step.tf) applySnap(step.tf[redo ? 1 : 0]);
+  if (step.grille) setGrille(step.grille[redo ? 1 : 0]);
   if (step.floor) {
     setFloor(step.floor[redo ? 1 : 0]);
     renderRooms();
@@ -545,8 +546,17 @@ function setFloor(line) {
   }); // also parts inside a cabinet that change with the line (the helmet cell's shoe tiers)
   for (const b of document.querySelectorAll('[data-floor]')) b.setAttribute('aria-pressed', b.dataset.floor === line);
 }
+function setGrille(mode) {
+  // slatted doors: teak slats glued on a leaf, or an open grille you see through
+  world.grille = mode;
+  world.group.traverse(o => {
+    if (o.userData.grille) o.visible = o.userData.grille === mode;
+  });
+  for (const b of document.querySelectorAll('[data-grille]')) b.setAttribute('aria-pressed', b.dataset.grille === mode);
+}
 function syncScreens() {
   if (world.group.children.some(o => o.userData.floorLine)) setFloor(world.floorLine || DEF3.floor);
+  setGrille(world.grille || DEF3.grille);
   if (current === 3 && !world.toneMats) applyTones();
   syncPiano();
   const st = stepNow();
@@ -562,6 +572,17 @@ function syncScreens() {
   document.getElementById('planSec').hidden = !world.group.children.some(o => o.userData.step);
 }
 document.getElementById('planSec').addEventListener('click', e => {
+  const gr = e.target.closest('[data-grille]');
+  if (gr) {
+    const was = world.grille || DEF3.grille,
+      to = gr.dataset.grille;
+    if (to !== was) {
+      setGrille(to);
+      record({ grille: [was, to] });
+      render();
+    }
+    return;
+  }
   const fl = e.target.closest('[data-floor]');
   if (fl) {
     const was = world.floorLine,
