@@ -17,6 +17,7 @@ function tvWallDetail() {
     mA = (t0 + b) / 2,
     mE = (a + c0) / 2;
   const piano = !!(world && world.pianoAt === 'divider'),
+    [fst, fcl] = ((world && world.tvFront) || DEF3.tvFront).split('|'),
     CAV = 4, // back panels of B and E stand 4 off the wall: one channel for cables and warm air
     p = D3.paint(),
     vent = (x, y, z, w, d) => {
@@ -83,9 +84,10 @@ function tvWallDetail() {
     [mE + q, c0, 'R', '矮櫃 4'],
   ]) {
     const d = dDoor(g, doors, x0, x1, 18, 45, zf, s, n, { part: 'E' }),
-      dw = d.s * (x1 - x0 - DT.gap); // the grille is drawn on the leaf; doors 2 and 3 hinge on the middle seam
-    d.leaf.visible = false;
-    tvFace(d.pv, Math.min(0, dw), Math.max(0, dw), 0, 45 - 18 - DT.gap, DT.DR, x0 === mE || x1 === mE);
+      dw = d.s * (x1 - x0 - DT.gap); // the chosen front (setTvFront), drawn on the leaf; doors 2 and 3 hinge on the middle seam
+    if (!tvFace(d.pv, Math.min(0, dw), Math.max(0, dw), 0, 45 - 18 - DT.gap, DT.DR, fst, fcl, x0 === mE || x1 === mE ? 0 : null, false))
+      d.leaf.visible = false;
+    else if (fcl === 'teak') d.leaf.material = D3.oak();
   }
   TB(g, c0 - a, 3, D, oak, mE, 45, 0);
   B(stuff, c0 - a - 14, 0.8, 1.6, D3.led(), mE, 17, zf - 8); // owner's battery strip
@@ -187,7 +189,7 @@ function tvWallDetail() {
       name: '懸空矮櫃',
       dim: `${f1(c0 - a)} × 27 × 35，離地 18`,
       box: [a, 18, zb, c0, 48, D / 2],
-      text: `上面 3 cm 柚木檯面，離地 18，掃地機器人進得去。機上盒、遊戲機放左格靠中間（門 2 後面），監視器主機放右格靠中間（門 3 後面），都會發熱，所以放在中間兩扇鏤空門後面；門 1、4 後面放遙控器籃等不發熱的東西。背板離牆 4 cm，兩側板和底板做到牆，櫃子後面形成一條封起來的走線散熱通道，兩格的線都在通道裡走，中立板不用開孔。${TV_FRONT_TEXT}每格：底板在機器正下方開一個鋁通風百葉（約 30 × 10），背板最上面開一條孔（約 60 × 6），檯面後緣對著通道開一條鋁線型出風口（約 80 × 3，離牆 0.5～3.5，藏在聲霸和電視後面）。冷空氣從櫃子下面進、經過機器、從背板上面進通道、從檯面後面出去；聲霸的線也從出風口穿下去。牆上的 HDMI 穿線管從電視後面接到左格後面的通道裡。左格後面牆上一個插座（掃地機器人、監視器主機用，下緣離地約 20），背板對著它開孔（約 14 × 13）；通道底板在插座下面開一個小缺口（約 3 × 2.5），掃地機器人充電座的線從這裡下到地上，充電座放在櫃子下面靠牆。`,
+      text: `上面 3 cm 柚木檯面，離地 18，掃地機器人進得去。機上盒、遊戲機放左格靠中間（門 2 後面），監視器主機放右格靠中間（門 3 後面），都會發熱，放在中間兩扇門後面，門開槽或鏤空的話正好對著機器；門 1、4 後面放遙控器籃等不發熱的東西。背板離牆 4 cm，兩側板和底板做到牆，櫃子後面形成一條封起來的走線散熱通道，兩格的線都在通道裡走，中立板不用開孔。${tvFrontText()}每格：底板在機器正下方開一個鋁通風百葉（約 30 × 10），背板最上面開一條孔（約 60 × 6），檯面後緣對著通道開一條鋁線型出風口（約 80 × 3，離牆 0.5～3.5，藏在聲霸和電視後面）。冷空氣從櫃子下面進、經過機器、從背板上面進通道、從檯面後面出去；聲霸的線也從出風口穿下去。牆上的 HDMI 穿線管從電視後面接到左格後面的通道裡。左格後面牆上一個插座（掃地機器人、監視器主機用，下緣離地約 20），背板對著它開孔（約 14 × 13）；通道底板在插座下面開一個小缺口（約 3 × 2.5），掃地機器人充電座的線從這裡下到地上，充電座放在櫃子下面靠牆。`,
     },
   ];
   const dims = [
@@ -212,7 +214,7 @@ function tvWallDetail() {
       `淨 ${TVL.pitch - 2}`,
     ]),
   ];
-  return { group: g, stuff, doors, parts, dims, center: [(a + b) / 2, 125, 0], span: b - a };
+  return { group: g, stuff, doors, parts, dims, center: [(a + b) / 2, 125, 0], span: b - a, mode: ['f:' + fst, 'c:' + fcl] };
 }
 
 // a drawer on runners: the front slides out (+z) by `slide` when opened

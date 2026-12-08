@@ -42,22 +42,78 @@ function d3Doors(g, x0, x1, y0, y1, zf, n, rows = 1) {
   for (let k = 0; k < n; k++)
     for (let r = 0; r < rows; r++) B(g, w - 0.7, h - 0.7, 1.8, D3.paint(), x0 + w * (k + 0.5), y0 + h * r + 0.35, zf - 0.9, 0.3);
 }
-// floating TV cabinet doors (owner 2026-12-08): one white grille across all four; only doors 2 and 3 see-through, 1 and 4 solid
-const TV_FRONT_TEXT =
-  '四扇門正面都貼一樣的白色直條（寬 2.2、厚 1.2、空隙 1.4），門縫剛好落在空隙裡，看起來是一整排格柵。只有中間兩扇（門 2、3）鏤空：直條貼在 1.8 厚的黑色外框上（左右 5、上下 3，鉸鏈鎖在框上），框後貼黑色透氣網布，看不到裡面的機器，遙控器的紅外線多半可以直接穿過空隙；最左、最右兩扇（門 1、4）直條貼在奶油白 1.8 實心門板上，不透氣。';
-function tvFace(g, x0, x1, y0, y1, zf, open) {
-  // one door x0..x1, y0..y1, front at zf; open: see-through (doors 2 and 3)
-  const w = x1 - x0,
+// vertical vent slots routed through a door (owner 2026-12-08): 4 going away from a seam at x, d = -1 or 1
+const VSLOT = { w: 1.2, h: 9, first: 5.5, pitch: 4.2, n: 4 }; // first slot clear of the hinge cups at the seam
+function ventSlots(g, x, d, yc, z) {
+  for (let k = 0; k < VSLOT.n; k++)
+    B(g, VSLOT.w, VSLOT.h, 0.4, '#1f2124', x + d * (VSLOT.first + k * VSLOT.pitch), yc - VSLOT.h / 2, z - 0.15);
+}
+// floating TV cabinet door fronts (owner 2026-12-08): slot = 4 slots by the middle seam; flute = ribbed face with short slots in the grooves;
+// slat = framed slats; grille = slats on a dark frame; see-through on doors 2 and 3 only, doors 1 and 4 the same face but solid; white or teak
+const TV_FRONTS = [
+    ['slot', '開槽'],
+    ['flute', '直紋短槽'],
+    ['slat', '直條鏤空'],
+    ['grille', '整面格柵'],
+  ],
+  TV_COLS = [
+    ['white', '白'],
+    ['teak', '柚木'],
+  ];
+const TV_FRONT_TEXT = {
+    slot: '中間兩扇門（門 2、3）靠中縫各開 4 條直向透氣槽：寬 1.2 × 高 9，間距 4.2，第一條離中縫 5.5（避開鉸鏈），上下置中。',
+    flute:
+      '四扇門正面做直紋：門板上貼凸條（寬約 1.8、間距 2.4、凸 0.8）；每扇門中間那段每隔一條凹溝開一條短透氣槽（寬 0.6 × 高 8，穿透門板，每扇約 6 條），遠看只看到直紋。',
+    slat: '四扇門做成一樣的直條門：外框左右 4.5、上下 3.5（鉸鏈鎖在外框上），中間直條寬約 2.4、空隙 1.6。只有中間兩扇（門 2、3）鏤空：空隙上下通透，門後貼一層黑色透氣網布，看不到裡面的機器；最左、最右兩扇（門 1、4）門後封一片同色實心背板，不透氣。機上盒、遊戲機和監視器主機就放在這兩扇後面。遙控器的紅外線多半可以直接穿過空隙。',
+    grille:
+      '四扇門正面都貼一樣的直條（寬 2.2、厚 1.2、空隙 1.4），門縫剛好落在空隙裡，看起來是一整排格柵。只有中間兩扇（門 2、3）鏤空：直條貼在 1.8 厚的黑色外框上（左右 5、上下 3，鉸鏈鎖在框上），框後貼黑色透氣網布；最左、最右兩扇（門 1、4）直條貼在同色的 1.8 實心門板上，不透氣。機上盒、遊戲機和監視器主機就放在這兩扇後面。遙控器的紅外線多半可以直接穿過空隙。',
+  },
+  tvFrontText = () => {
+    const [st, cl] = ((world && world.tvFront) || DEF3.tvFront).split('|');
+    return TV_FRONT_TEXT[st] + (cl === 'teak' ? '門片柚木色（跟檯面同色）。' : '門片奶油白（跟櫃體同色）。');
+  };
+function tvFace(g, x0, x1, y0, y1, zf, style, col, seam, leaf) {
+  // one door x0..x1, y0..y1, front at zf; seam: x of the middle seam on this door's hinge edge or null; leaf: draw the plain leaf too
+  const teak = col === 'teak',
+    bd = (w, h, d, x, y, z) => (teak ? TB(g, w, h, d, D3.oak(), x, y, z) : B(g, w, h, d, D3.paint(), x, y, z)),
+    w = x1 - x0,
     h = y1 - y0,
     xm = (x0 + x1) / 2,
-    n = Math.round(w / 3.6),
-    p = w / n;
-  if (open) {
+    see = style === 'slat' || style === 'grille',
+    open = see && seam != null; // doors 2 and 3 see-through; doors 1 and 4 the same face but solid
+  if (leaf && !see) bd(w, h, 1.8, xm, y0, zf - 0.9);
+  if (style === 'slot' && seam != null) ventSlots(g, seam, seam < xm ? 1 : -1, (y0 + y1) / 2, zf + 0.1);
+  if (style === 'flute') {
+    const n = Math.floor(w / 2.4),
+      p = w / n;
+    for (let i = 0; i < n; i++) bd(p - 0.6, h, 0.8, x0 + p * (i + 0.5), y0, zf + 0.4); // ribs on the leaf
+    for (let i = 1; i < n; i++)
+      if (i % 2 === 0 && Math.abs(x0 + p * i - xm) < w * 0.25) B(g, 0.6, 8, 0.6, '#1f2124', x0 + p * i, (y0 + y1) / 2 - 4, zf + 0.3); // slots in the grooves
+  }
+  if (open)
     B(g, w - 1, h - 1, 0.2, '#16171a', xm, y0 + 0.5, zf - 1.9); // black breathable mesh behind
-    for (const x of [x0 + 2.5, x1 - 2.5]) B(g, 5, h, 1.8, D3.dark(), x, y0, zf - 0.9); // back frame, dark so the gaps read as one grille
-    for (const y of [y0, y1 - 3]) B(g, w - 10, 3, 1.8, D3.dark(), xm, y, zf - 0.9);
-  } else B(g, w, h, 1.8, D3.paint(), xm, y0, zf - 0.9); // solid leaf under the slats
-  for (let i = 0; i < n; i++) B(g, p - 1.4, h, 1.2, D3.paint(), x0 + p * (i + 0.5), y0, zf + 0.6);
+  else if (style === 'slat') bd(w - 1, h - 1, 0.2, xm, y0 + 0.5, zf - 1.9); // solid back board, door colour
+  if (style === 'slat') {
+    const sw = 4.5,
+      rh = 3.5,
+      n = Math.round((w - 2 * sw) / 4),
+      p = (w - 2 * sw) / n;
+    for (const x of [x0 + sw / 2, x1 - sw / 2]) bd(sw, h, 1.8, x, y0, zf - 0.9);
+    for (const y of [y0, y1 - rh]) bd(w - 2 * sw, rh, 1.8, xm, y, zf - 0.9);
+    for (let i = 0; i < n; i++) bd(p - 1.6, h - 2 * rh, 1.8, x0 + sw + p * (i + 0.5), y0 + rh, zf - 0.9);
+  }
+  if (style === 'grille') {
+    const n = Math.round(w / 3.6),
+      p = w / n;
+    if (!open)
+      bd(w, h, 1.8, xm, y0, zf - 0.9); // solid leaf under the slats, door colour
+    else {
+      for (const x of [x0 + 2.5, x1 - 2.5]) B(g, 5, h, 1.8, D3.dark(), x, y0, zf - 0.9); // back frame, dark so the gaps read as one grille
+      for (const y of [y0, y1 - 3]) B(g, w - 10, 3, 1.8, D3.dark(), xm, y, zf - 0.9);
+    }
+    for (let i = 0; i < n; i++) bd(p - 1.4, h, 1.2, x0 + p * (i + 0.5), y0, zf + 0.6);
+  }
+  return !see;
 }
 // closed cupboard: recessed dark plinth
 function d3Tall(g, x0, x1, H, D, n, splits = [90, 205]) {
@@ -161,10 +217,17 @@ function d3TvWall(g, k = 'orig') {
     m = (a + c0) / 2,
     nd = 4; // floating cabinet: four doors, as in the detail page
   B(g, L, 27, D - 2, D3.gap(), m, 18, -1);
-  for (let i = 0; i < nd; i++) {
-    const x0 = a + (L / nd) * i + 0.35;
-    tvFace(g, x0, x0 + L / nd - 0.7, 18.35, 44.65, f, i === 1 || i === 2);
-  }
+  for (const [st] of TV_FRONTS)
+    for (const [cl] of TV_COLS) {
+      const q = new THREE.Group();
+      q.userData.tvFront = st + '|' + cl;
+      for (let i = 0; i < nd; i++) {
+        const x0 = a + (L / nd) * i + 0.35,
+          x1 = x0 + L / nd - 0.7;
+        tvFace(q, x0, x1, 18.35, 44.65, f, st, cl, i === 1 ? m - 0.15 : i === 2 ? m + 0.15 : null, true);
+      }
+      g.add(q);
+    } // every door front, one shown (setTvFront)
   TB(g, L, 3, D, oak, m, 45, 0);
   B(g, 1.2, 27, D, D3.paint(), a - 0.2, 18, 0);
   B(g, L - 14, 0.8, 1.6, D3.led(), m, 17, f - 10);

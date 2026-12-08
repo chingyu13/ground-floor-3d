@@ -101,6 +101,7 @@ h1 { margin: 6px 0 4px; font-size: 26px; font-weight: 700; letter-spacing: .02em
 h2 { margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .06em; }
 
 .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.dsep { align-self: center; margin-left: 8px; font-size: 12px; color: var(--muted); }
 .versions { display: flex; gap: 6px; }
 .versions button { flex: 1 1 0; min-height: 40px; border: 1px solid var(--line); background: none; color: var(--ink); border-radius: 8px; padding: 6px 10px; cursor: pointer; font: 600 14px var(--font-body); white-space: nowrap; }
 .versions button.minor { flex: none; padding: 6px 9px; font-weight: 400; font-size: 12px; color: var(--muted); }
@@ -369,6 +370,18 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-floor="curve3" aria-pressed="true">曲線接安全帽格</button>
       </div>
       <p class="note"><a href="#floor">木地板施工尺寸（給師傅看）→</a></p>
+      <h2 style="margin-top:16px">電視下懸空矮櫃的門（散熱）</h2>
+      <div class="seg" role="group" aria-label="懸空矮櫃門的散熱款式">
+        <button type="button" data-tvfront="slot" aria-pressed="true">開槽</button>
+        <button type="button" data-tvfront="flute" aria-pressed="false">直紋短槽</button>
+        <button type="button" data-tvfront="slat" aria-pressed="false">直條鏤空</button>
+        <button type="button" data-tvfront="grille" aria-pressed="false">整面格柵</button>
+      </div>
+      <div class="seg" role="group" aria-label="懸空矮櫃門的顏色" style="margin-top:6px">
+        <button type="button" data-tvcol="white" aria-pressed="true">白</button>
+        <button type="button" data-tvcol="teak" aria-pressed="false">柚木</button>
+      </div>
+      <p class="note"><a href="#tv_wall">電視牆細節（門的做法）→</a></p>
       <div id="stepSec" hidden>
         <h2 style="margin-top:16px">隔間櫃（每排幾格）</h2>
         <div class="seg" role="group" aria-label="隔間櫃每排幾格">
@@ -2841,22 +2854,78 @@ function d3Doors(g, x0, x1, y0, y1, zf, n, rows = 1) {
   for (let k = 0; k < n; k++)
     for (let r = 0; r < rows; r++) B(g, w - 0.7, h - 0.7, 1.8, D3.paint(), x0 + w * (k + 0.5), y0 + h * r + 0.35, zf - 0.9, 0.3);
 }
-// floating TV cabinet doors (owner 2026-12-08): one white grille across all four; only doors 2 and 3 see-through, 1 and 4 solid
-const TV_FRONT_TEXT =
-  '四扇門正面都貼一樣的白色直條（寬 2.2、厚 1.2、空隙 1.4），門縫剛好落在空隙裡，看起來是一整排格柵。只有中間兩扇（門 2、3）鏤空：直條貼在 1.8 厚的黑色外框上（左右 5、上下 3，鉸鏈鎖在框上），框後貼黑色透氣網布，看不到裡面的機器，遙控器的紅外線多半可以直接穿過空隙；最左、最右兩扇（門 1、4）直條貼在奶油白 1.8 實心門板上，不透氣。';
-function tvFace(g, x0, x1, y0, y1, zf, open) {
-  // one door x0..x1, y0..y1, front at zf; open: see-through (doors 2 and 3)
-  const w = x1 - x0,
+// vertical vent slots routed through a door (owner 2026-12-08): 4 going away from a seam at x, d = -1 or 1
+const VSLOT = { w: 1.2, h: 9, first: 5.5, pitch: 4.2, n: 4 }; // first slot clear of the hinge cups at the seam
+function ventSlots(g, x, d, yc, z) {
+  for (let k = 0; k < VSLOT.n; k++)
+    B(g, VSLOT.w, VSLOT.h, 0.4, '#1f2124', x + d * (VSLOT.first + k * VSLOT.pitch), yc - VSLOT.h / 2, z - 0.15);
+}
+// floating TV cabinet door fronts (owner 2026-12-08): slot = 4 slots by the middle seam; flute = ribbed face with short slots in the grooves;
+// slat = framed slats; grille = slats on a dark frame; see-through on doors 2 and 3 only, doors 1 and 4 the same face but solid; white or teak
+const TV_FRONTS = [
+    ['slot', '開槽'],
+    ['flute', '直紋短槽'],
+    ['slat', '直條鏤空'],
+    ['grille', '整面格柵'],
+  ],
+  TV_COLS = [
+    ['white', '白'],
+    ['teak', '柚木'],
+  ];
+const TV_FRONT_TEXT = {
+    slot: '中間兩扇門（門 2、3）靠中縫各開 4 條直向透氣槽：寬 1.2 × 高 9，間距 4.2，第一條離中縫 5.5（避開鉸鏈），上下置中。',
+    flute:
+      '四扇門正面做直紋：門板上貼凸條（寬約 1.8、間距 2.4、凸 0.8）；每扇門中間那段每隔一條凹溝開一條短透氣槽（寬 0.6 × 高 8，穿透門板，每扇約 6 條），遠看只看到直紋。',
+    slat: '四扇門做成一樣的直條門：外框左右 4.5、上下 3.5（鉸鏈鎖在外框上），中間直條寬約 2.4、空隙 1.6。只有中間兩扇（門 2、3）鏤空：空隙上下通透，門後貼一層黑色透氣網布，看不到裡面的機器；最左、最右兩扇（門 1、4）門後封一片同色實心背板，不透氣。機上盒、遊戲機和監視器主機就放在這兩扇後面。遙控器的紅外線多半可以直接穿過空隙。',
+    grille:
+      '四扇門正面都貼一樣的直條（寬 2.2、厚 1.2、空隙 1.4），門縫剛好落在空隙裡，看起來是一整排格柵。只有中間兩扇（門 2、3）鏤空：直條貼在 1.8 厚的黑色外框上（左右 5、上下 3，鉸鏈鎖在框上），框後貼黑色透氣網布；最左、最右兩扇（門 1、4）直條貼在同色的 1.8 實心門板上，不透氣。機上盒、遊戲機和監視器主機就放在這兩扇後面。遙控器的紅外線多半可以直接穿過空隙。',
+  },
+  tvFrontText = () => {
+    const [st, cl] = ((world && world.tvFront) || DEF3.tvFront).split('|');
+    return TV_FRONT_TEXT[st] + (cl === 'teak' ? '門片柚木色（跟檯面同色）。' : '門片奶油白（跟櫃體同色）。');
+  };
+function tvFace(g, x0, x1, y0, y1, zf, style, col, seam, leaf) {
+  // one door x0..x1, y0..y1, front at zf; seam: x of the middle seam on this door's hinge edge or null; leaf: draw the plain leaf too
+  const teak = col === 'teak',
+    bd = (w, h, d, x, y, z) => (teak ? TB(g, w, h, d, D3.oak(), x, y, z) : B(g, w, h, d, D3.paint(), x, y, z)),
+    w = x1 - x0,
     h = y1 - y0,
     xm = (x0 + x1) / 2,
-    n = Math.round(w / 3.6),
-    p = w / n;
-  if (open) {
+    see = style === 'slat' || style === 'grille',
+    open = see && seam != null; // doors 2 and 3 see-through; doors 1 and 4 the same face but solid
+  if (leaf && !see) bd(w, h, 1.8, xm, y0, zf - 0.9);
+  if (style === 'slot' && seam != null) ventSlots(g, seam, seam < xm ? 1 : -1, (y0 + y1) / 2, zf + 0.1);
+  if (style === 'flute') {
+    const n = Math.floor(w / 2.4),
+      p = w / n;
+    for (let i = 0; i < n; i++) bd(p - 0.6, h, 0.8, x0 + p * (i + 0.5), y0, zf + 0.4); // ribs on the leaf
+    for (let i = 1; i < n; i++)
+      if (i % 2 === 0 && Math.abs(x0 + p * i - xm) < w * 0.25) B(g, 0.6, 8, 0.6, '#1f2124', x0 + p * i, (y0 + y1) / 2 - 4, zf + 0.3); // slots in the grooves
+  }
+  if (open)
     B(g, w - 1, h - 1, 0.2, '#16171a', xm, y0 + 0.5, zf - 1.9); // black breathable mesh behind
-    for (const x of [x0 + 2.5, x1 - 2.5]) B(g, 5, h, 1.8, D3.dark(), x, y0, zf - 0.9); // back frame, dark so the gaps read as one grille
-    for (const y of [y0, y1 - 3]) B(g, w - 10, 3, 1.8, D3.dark(), xm, y, zf - 0.9);
-  } else B(g, w, h, 1.8, D3.paint(), xm, y0, zf - 0.9); // solid leaf under the slats
-  for (let i = 0; i < n; i++) B(g, p - 1.4, h, 1.2, D3.paint(), x0 + p * (i + 0.5), y0, zf + 0.6);
+  else if (style === 'slat') bd(w - 1, h - 1, 0.2, xm, y0 + 0.5, zf - 1.9); // solid back board, door colour
+  if (style === 'slat') {
+    const sw = 4.5,
+      rh = 3.5,
+      n = Math.round((w - 2 * sw) / 4),
+      p = (w - 2 * sw) / n;
+    for (const x of [x0 + sw / 2, x1 - sw / 2]) bd(sw, h, 1.8, x, y0, zf - 0.9);
+    for (const y of [y0, y1 - rh]) bd(w - 2 * sw, rh, 1.8, xm, y, zf - 0.9);
+    for (let i = 0; i < n; i++) bd(p - 1.6, h - 2 * rh, 1.8, x0 + sw + p * (i + 0.5), y0 + rh, zf - 0.9);
+  }
+  if (style === 'grille') {
+    const n = Math.round(w / 3.6),
+      p = w / n;
+    if (!open)
+      bd(w, h, 1.8, xm, y0, zf - 0.9); // solid leaf under the slats, door colour
+    else {
+      for (const x of [x0 + 2.5, x1 - 2.5]) B(g, 5, h, 1.8, D3.dark(), x, y0, zf - 0.9); // back frame, dark so the gaps read as one grille
+      for (const y of [y0, y1 - 3]) B(g, w - 10, 3, 1.8, D3.dark(), xm, y, zf - 0.9);
+    }
+    for (let i = 0; i < n; i++) bd(p - 1.4, h, 1.2, x0 + p * (i + 0.5), y0, zf + 0.6);
+  }
+  return !see;
 }
 // closed cupboard: recessed dark plinth
 function d3Tall(g, x0, x1, H, D, n, splits = [90, 205]) {
@@ -2960,10 +3029,17 @@ function d3TvWall(g, k = 'orig') {
     m = (a + c0) / 2,
     nd = 4; // floating cabinet: four doors, as in the detail page
   B(g, L, 27, D - 2, D3.gap(), m, 18, -1);
-  for (let i = 0; i < nd; i++) {
-    const x0 = a + (L / nd) * i + 0.35;
-    tvFace(g, x0, x0 + L / nd - 0.7, 18.35, 44.65, f, i === 1 || i === 2);
-  }
+  for (const [st] of TV_FRONTS)
+    for (const [cl] of TV_COLS) {
+      const q = new THREE.Group();
+      q.userData.tvFront = st + '|' + cl;
+      for (let i = 0; i < nd; i++) {
+        const x0 = a + (L / nd) * i + 0.35,
+          x1 = x0 + L / nd - 0.7;
+        tvFace(q, x0, x1, 18.35, 44.65, f, st, cl, i === 1 ? m - 0.15 : i === 2 ? m + 0.15 : null, true);
+      }
+      g.add(q);
+    } // every door front, one shown (setTvFront)
   TB(g, L, 3, D, oak, m, 45, 0);
   B(g, 1.2, 27, D, D3.paint(), a - 0.2, 18, 0);
   B(g, L - 14, 0.8, 1.6, D3.led(), m, 17, f - 10);
@@ -6693,7 +6769,7 @@ function gardenMat(m, plane, side) {
   return GARDEN_MATS.get(key);
 }
 // ---------- build one version ----------
-const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black', floor: 'curve3' };
+const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black', floor: 'curve3', tvFront: 'grille|white' };
 const STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' },
   PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
   OFFICE_GROUP = { id: 'office', name: '辦公櫃的其他款式' };
@@ -8569,6 +8645,7 @@ function undo(redo) {
   (redo ? world.history || (world.history = []) : world.future || (world.future = [])).push(step);
   select(null);
   if (step.tf) applySnap(step.tf[redo ? 1 : 0]);
+  if (step.tvf) setTvFront(step.tvf[redo ? 1 : 0]);
   if (step.floor) {
     setFloor(step.floor[redo ? 1 : 0]);
     renderRooms();
@@ -8848,7 +8925,18 @@ function setFloor(line) {
   }); // also parts inside a cabinet that change with the line (the helmet cell's shoe tiers)
   for (const b of document.querySelectorAll('[data-floor]')) b.setAttribute('aria-pressed', b.dataset.floor === line);
 }
+function setTvFront(v) {
+  // the floating TV cabinet's door front: 'style|colour'
+  world.tvFront = v;
+  const [st, cl] = v.split('|');
+  world.group.traverse(o => {
+    if (o.userData.tvFront) o.visible = o.userData.tvFront === v;
+  });
+  for (const b of document.querySelectorAll('[data-tvfront]')) b.setAttribute('aria-pressed', b.dataset.tvfront === st);
+  for (const b of document.querySelectorAll('[data-tvcol]')) b.setAttribute('aria-pressed', b.dataset.tvcol === cl);
+}
 function syncScreens() {
+  setTvFront(world.tvFront || DEF3.tvFront);
   if (world.group.children.some(o => o.userData.floorLine)) setFloor(world.floorLine || DEF3.floor);
   if (current === 3 && !world.toneMats) applyTones();
   syncPiano();
@@ -8865,6 +8953,18 @@ function syncScreens() {
   document.getElementById('planSec').hidden = !world.group.children.some(o => o.userData.step);
 }
 document.getElementById('planSec').addEventListener('click', e => {
+  const tf = e.target.closest('[data-tvfront], [data-tvcol]');
+  if (tf) {
+    const was = world.tvFront || DEF3.tvFront,
+      [st, cl] = was.split('|'),
+      to = (tf.dataset.tvfront || st) + '|' + (tf.dataset.tvcol || cl);
+    if (to !== was) {
+      setTvFront(to);
+      record({ tvf: [was, to] });
+      render();
+    }
+    return;
+  }
   const fl = e.target.closest('[data-floor]');
   if (fl) {
     const was = world.floorLine,
@@ -9451,6 +9551,7 @@ function tvWallDetail() {
     mA = (t0 + b) / 2,
     mE = (a + c0) / 2;
   const piano = !!(world && world.pianoAt === 'divider'),
+    [fst, fcl] = ((world && world.tvFront) || DEF3.tvFront).split('|'),
     CAV = 4, // back panels of B and E stand 4 off the wall: one channel for cables and warm air
     p = D3.paint(),
     vent = (x, y, z, w, d) => {
@@ -9517,9 +9618,10 @@ function tvWallDetail() {
     [mE + q, c0, 'R', '矮櫃 4'],
   ]) {
     const d = dDoor(g, doors, x0, x1, 18, 45, zf, s, n, { part: 'E' }),
-      dw = d.s * (x1 - x0 - DT.gap); // the grille is drawn on the leaf; doors 2 and 3 hinge on the middle seam
-    d.leaf.visible = false;
-    tvFace(d.pv, Math.min(0, dw), Math.max(0, dw), 0, 45 - 18 - DT.gap, DT.DR, x0 === mE || x1 === mE);
+      dw = d.s * (x1 - x0 - DT.gap); // the chosen front (setTvFront), drawn on the leaf; doors 2 and 3 hinge on the middle seam
+    if (!tvFace(d.pv, Math.min(0, dw), Math.max(0, dw), 0, 45 - 18 - DT.gap, DT.DR, fst, fcl, x0 === mE || x1 === mE ? 0 : null, false))
+      d.leaf.visible = false;
+    else if (fcl === 'teak') d.leaf.material = D3.oak();
   }
   TB(g, c0 - a, 3, D, oak, mE, 45, 0);
   B(stuff, c0 - a - 14, 0.8, 1.6, D3.led(), mE, 17, zf - 8); // owner's battery strip
@@ -9621,7 +9723,7 @@ function tvWallDetail() {
       name: '懸空矮櫃',
       dim: `${f1(c0 - a)} × 27 × 35，離地 18`,
       box: [a, 18, zb, c0, 48, D / 2],
-      text: `上面 3 cm 柚木檯面，離地 18，掃地機器人進得去。機上盒、遊戲機放左格靠中間（門 2 後面），監視器主機放右格靠中間（門 3 後面），都會發熱，所以放在中間兩扇鏤空門後面；門 1、4 後面放遙控器籃等不發熱的東西。背板離牆 4 cm，兩側板和底板做到牆，櫃子後面形成一條封起來的走線散熱通道，兩格的線都在通道裡走，中立板不用開孔。${TV_FRONT_TEXT}每格：底板在機器正下方開一個鋁通風百葉（約 30 × 10），背板最上面開一條孔（約 60 × 6），檯面後緣對著通道開一條鋁線型出風口（約 80 × 3，離牆 0.5～3.5，藏在聲霸和電視後面）。冷空氣從櫃子下面進、經過機器、從背板上面進通道、從檯面後面出去；聲霸的線也從出風口穿下去。牆上的 HDMI 穿線管從電視後面接到左格後面的通道裡。左格後面牆上一個插座（掃地機器人、監視器主機用，下緣離地約 20），背板對著它開孔（約 14 × 13）；通道底板在插座下面開一個小缺口（約 3 × 2.5），掃地機器人充電座的線從這裡下到地上，充電座放在櫃子下面靠牆。`,
+      text: `上面 3 cm 柚木檯面，離地 18，掃地機器人進得去。機上盒、遊戲機放左格靠中間（門 2 後面），監視器主機放右格靠中間（門 3 後面），都會發熱，放在中間兩扇門後面，門開槽或鏤空的話正好對著機器；門 1、4 後面放遙控器籃等不發熱的東西。背板離牆 4 cm，兩側板和底板做到牆，櫃子後面形成一條封起來的走線散熱通道，兩格的線都在通道裡走，中立板不用開孔。${tvFrontText()}每格：底板在機器正下方開一個鋁通風百葉（約 30 × 10），背板最上面開一條孔（約 60 × 6），檯面後緣對著通道開一條鋁線型出風口（約 80 × 3，離牆 0.5～3.5，藏在聲霸和電視後面）。冷空氣從櫃子下面進、經過機器、從背板上面進通道、從檯面後面出去；聲霸的線也從出風口穿下去。牆上的 HDMI 穿線管從電視後面接到左格後面的通道裡。左格後面牆上一個插座（掃地機器人、監視器主機用，下緣離地約 20），背板對著它開孔（約 14 × 13）；通道底板在插座下面開一個小缺口（約 3 × 2.5），掃地機器人充電座的線從這裡下到地上，充電座放在櫃子下面靠牆。`,
     },
   ];
   const dims = [
@@ -9646,7 +9748,7 @@ function tvWallDetail() {
       `淨 ${TVL.pitch - 2}`,
     ]),
   ];
-  return { group: g, stuff, doors, parts, dims, center: [(a + b) / 2, 125, 0], span: b - a };
+  return { group: g, stuff, doors, parts, dims, center: [(a + b) / 2, 125, 0], span: b - a, mode: ['f:' + fst, 'c:' + fcl] };
 }
 
 // a drawer on runners: the front slides out (+z) by `slide` when opened
@@ -11162,6 +11264,11 @@ const DETAILS = {
     title: '電視牆（系統櫃）',
     short: '電視牆',
     match: /^系統櫃・電視牆/,
+    modes: [...TV_FRONTS.map(([k, t]) => ['f:' + k, t]), ['', '門色'], ...TV_COLS.map(([k, t]) => ['c:' + k, t])], // the floating cabinet's door front
+    setMode: k => {
+      const [st, cl] = (world.tvFront || DEF3.tvFront).split('|');
+      setTvFront(k[0] === 'f' ? k.slice(2) + '|' + cl : st + '|' + k.slice(2));
+    },
     sub: '奶油白門片、柚木展示格。拆成 4 個箱體在工廠做好，到現場組裝；電視另外掛牆。',
     facts: [
       ['寬', '347'],
@@ -11533,7 +11640,8 @@ function initDetail() {
     }
     if (b.dataset.dmode) {
       const def = DETAILS[DV.open];
-      setFloor(b.dataset.dmode); // the floor page's versions = the house view's garage line
+      if (def.setMode) def.setMode(b.dataset.dmode);
+      else setFloor(b.dataset.dmode); // the floor page's versions = the house view's garage line
       renderRooms();
       openDetail(DV.open);
       return;
@@ -11679,7 +11787,11 @@ function openDetail(key) {
   const ms = document.getElementById('dModes');
   ms.hidden = !def.modes;
   ms.innerHTML = (def.modes || [])
-    .map(([k, t]) => `<button type="button" data-dmode="${k}" aria-pressed="${k === m.mode}">${t}</button>`)
+    .map(([k, t]) =>
+      k
+        ? `<button type="button" data-dmode="${k}" aria-pressed="${[].concat(m.mode).includes(k)}">${t}</button>`
+        : `<span class="dsep">${t}</span>`,
+    )
     .join('');
   document.getElementById('dHint').textContent = (m.doors.length ? '點門可以開關 · ' : '') + '拖曳旋轉 · 右鍵拖曳平移 · 滾輪縮放';
   dGhost(document.getElementById('dGhost').checked);
@@ -12280,10 +12392,10 @@ const PL_HOLES = {
   get tv_wall() {
     return [
       '1a 懸空矮櫃：背板離牆 4 cm（側板、底板做到牆，後面是走線散熱通道）。每格：底板鋁通風百葉約 30 × 10、背板最上面開孔約 60 × 6、檯面後緣鋁線型出風口約 80 × 3（對著通道）。中立板不開孔。背板對插座 7 開孔約 14 × 13，通道底板在插座下開小缺口約 3 × 2.5（充電座的線）。' +
-        TV_FRONT_TEXT,
+        tvFrontText(),
       '1b 展示格下櫃：背板一樣離牆 4 cm；左側板靠牆那段開孔約 3 × 10 接矮櫃的通道；背板路由器高度 5 條散熱縫。展示格最下層層板後緣留 1.5 cm 縫出風；第 2 格的柚木背板對插座 9 開孔。',
     ];
-  },
+  }, // the door front follows setTvFront
   divider: ['轉角格最下面那格：西端柚木立板靠客廳那一端，在插座高度（約 91～103）留一個小缺口讓插座 10 的線通過。'],
   tool: ['3a 重機器下櫃四扇門上段各一組透氣百葉（位置見門板圖）。'],
   coat: ['4c 矮櫃門上面兩條透氣縫（位置見門板圖）。'],
