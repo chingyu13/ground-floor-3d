@@ -136,6 +136,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   .views { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; pointer-events: auto; scrollbar-width: none; touch-action: pan-x; }
   .views button { flex: none; }
   .hiddenlist { top: calc(58px + env(safe-area-inset-top, 0px)); max-height: 34%; }
+  /* phone: the picked card spans the width and sits above the 量距離／復原／重做 row; its text wraps */
+  .picked { left: 8px; right: 8px; transform: none; max-width: none; bottom: calc(54px + env(safe-area-inset-bottom, 0px)); white-space: normal; }
+  .picked b { flex-basis: 100%; margin-right: 0; }
+  .picked span { flex-basis: 100%; }
+  .picked button { padding: 6px 10px; font-size: 13px; }
 }
 
 /* Detail page (#tv_wall …): one cabinet on its own, full screen, doors that open */
@@ -177,6 +182,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   .detail { grid-template-columns: 1fr; grid-template-rows: 62vh auto; overflow-y: auto; }
   .dpanel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
   .dhint { display: none; }
+  /* phone: the toolbar is one row that scrolls sideways instead of four rows over the cabinet */
+  .dbar { right: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; padding-right: 12px; }
+  .dbar::-webkit-scrollbar { display: none; }
+  .dbar > *, .dbar .seg button, .dbar .dchk { flex: none; white-space: nowrap; }
+  .dbar .seg { flex-wrap: nowrap; }
 }
 /* 施工圖 (#plans) */
 #plans { position: fixed; inset: 0; z-index: 50; overflow: auto; background: #8d9196; padding: 52px 0 40px; }
