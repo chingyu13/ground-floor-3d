@@ -101,6 +101,7 @@ h1 { margin: 6px 0 4px; font-size: 26px; font-weight: 700; letter-spacing: .02em
 h2 { margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .06em; }
 
 .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.dsep { align-self: center; margin-left: 8px; font-size: 12px; color: var(--muted); }
 .versions { display: flex; gap: 6px; }
 .versions button { flex: 1 1 0; min-height: 40px; border: 1px solid var(--line); background: none; color: var(--ink); border-radius: 8px; padding: 6px 10px; cursor: pointer; font: 600 14px var(--font-body); white-space: nowrap; }
 .versions button.minor { flex: none; padding: 6px 9px; font-weight: 400; font-size: 12px; color: var(--muted); }
@@ -359,6 +360,18 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-floor="curve3" aria-pressed="true">曲線接安全帽格</button>
       </div>
       <p class="note"><a href="#floor">木地板施工尺寸（給師傅看）→</a></p>
+      <h2 style="margin-top:16px">電視下懸空矮櫃的門（散熱）</h2>
+      <div class="seg" role="group" aria-label="懸空矮櫃門的散熱款式">
+        <button type="button" data-tvfront="slot" aria-pressed="true">開槽</button>
+        <button type="button" data-tvfront="flute" aria-pressed="false">直紋短槽</button>
+        <button type="button" data-tvfront="slat" aria-pressed="false">直條鏤空</button>
+        <button type="button" data-tvfront="grille" aria-pressed="false">整面格柵</button>
+      </div>
+      <div class="seg" role="group" aria-label="懸空矮櫃門的顏色" style="margin-top:6px">
+        <button type="button" data-tvcol="white" aria-pressed="true">白</button>
+        <button type="button" data-tvcol="teak" aria-pressed="false">柚木</button>
+      </div>
+      <p class="note"><a href="#tv_wall">電視牆細節（門的做法）→</a></p>
       <div id="stepSec" hidden>
         <h2 style="margin-top:16px">隔間櫃（每排幾格）</h2>
         <div class="seg" role="group" aria-label="隔間櫃每排幾格">

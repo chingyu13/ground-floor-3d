@@ -48,6 +48,66 @@ function ventSlots(g, x, d, yc, z) {
   for (let k = 0; k < VSLOT.n; k++)
     B(g, VSLOT.w, VSLOT.h, 0.4, '#1f2124', x + d * (VSLOT.first + k * VSLOT.pitch), yc - VSLOT.h / 2, z - 0.15);
 }
+// floating TV cabinet door fronts (owner 2026-12-08): slot = 4 slots by the middle seam; flute = ribbed face with short slots in the grooves;
+// slat = framed see-through slats; grille = slats glued across a back frame, one continuous grille; white or teak
+const TV_FRONTS = [
+    ['slot', '開槽'],
+    ['flute', '直紋短槽'],
+    ['slat', '直條鏤空'],
+    ['grille', '整面格柵'],
+  ],
+  TV_COLS = [
+    ['white', '白'],
+    ['teak', '柚木'],
+  ];
+const TV_FRONT_TEXT = {
+    slot: '中間兩扇門（門 2、3）靠中縫各開 4 條直向透氣槽：寬 1.2 × 高 9，間距 4.2，第一條離中縫 5.5（避開鉸鏈），上下置中。',
+    flute:
+      '四扇門正面做直紋：門板上貼凸條（寬約 1.8、間距 2.4、凸 0.8）；每扇門中間那段每隔一條凹溝開一條短透氣槽（寬 0.6 × 高 8，穿透門板，每扇約 6 條），遠看只看到直紋。',
+    slat: '四扇門做成直條鏤空門：外框左右 4.5、上下 3.5（鉸鏈鎖在外框上），中間直條寬約 2.4、空隙 1.6、上下通透，整扇門都透氣，散熱最好；門後貼一層黑色透氣網布，看不到裡面的機器。遙控器的紅外線多半可以直接穿過空隙。',
+    grille:
+      '整排直條格柵：每扇門是一個 1.8 厚的黑色外框（左右 5、上下 3，鉸鏈鎖在框上），正面貼直條（寬 2.2、厚 1.2、空隙 1.4），門縫剛好落在空隙裡，四扇門看起來是一整片連續的格柵，整排都透氣，散熱最好；框後貼黑色透氣網布。遙控器的紅外線多半可以直接穿過空隙。',
+  },
+  tvFrontText = () => {
+    const [st, cl] = ((world && world.tvFront) || DEF3.tvFront).split('|');
+    return TV_FRONT_TEXT[st] + (cl === 'teak' ? '門片柚木色（跟檯面同色）。' : '門片奶油白（跟櫃體同色）。');
+  };
+function tvFace(g, x0, x1, y0, y1, zf, style, col, seam, leaf) {
+  // one door x0..x1, y0..y1, front at zf; seam: x of the middle seam on this door's hinge edge or null; leaf: draw the plain leaf too
+  const teak = col === 'teak',
+    bd = (w, h, d, x, y, z) => (teak ? TB(g, w, h, d, D3.oak(), x, y, z) : B(g, w, h, d, D3.paint(), x, y, z)),
+    w = x1 - x0,
+    h = y1 - y0,
+    xm = (x0 + x1) / 2,
+    open = style === 'slat' || style === 'grille';
+  if (leaf && !open) bd(w, h, 1.8, xm, y0, zf - 0.9);
+  if (style === 'slot' && seam != null) ventSlots(g, seam, seam < xm ? 1 : -1, (y0 + y1) / 2, zf + 0.1);
+  if (style === 'flute') {
+    const n = Math.floor(w / 2.4),
+      p = w / n;
+    for (let i = 0; i < n; i++) bd(p - 0.6, h, 0.8, x0 + p * (i + 0.5), y0, zf + 0.4); // ribs on the leaf
+    for (let i = 1; i < n; i++)
+      if (i % 2 === 0 && Math.abs(x0 + p * i - xm) < w * 0.25) B(g, 0.6, 8, 0.6, '#1f2124', x0 + p * i, (y0 + y1) / 2 - 4, zf + 0.3); // slots in the grooves
+  }
+  if (open) B(g, w - 1, h - 1, 0.2, '#16171a', xm, y0 + 0.5, zf - 1.9); // black breathable mesh behind
+  if (style === 'slat') {
+    const sw = 4.5,
+      rh = 3.5,
+      n = Math.round((w - 2 * sw) / 4),
+      p = (w - 2 * sw) / n;
+    for (const x of [x0 + sw / 2, x1 - sw / 2]) bd(sw, h, 1.8, x, y0, zf - 0.9);
+    for (const y of [y0, y1 - rh]) bd(w - 2 * sw, rh, 1.8, xm, y, zf - 0.9);
+    for (let i = 0; i < n; i++) bd(p - 1.6, h - 2 * rh, 1.8, x0 + sw + p * (i + 0.5), y0 + rh, zf - 0.9);
+  }
+  if (style === 'grille') {
+    const n = Math.round(w / 3.6),
+      p = w / n;
+    for (const x of [x0 + 2.5, x1 - 2.5]) B(g, 5, h, 1.8, D3.dark(), x, y0, zf - 0.9); // back frame, dark so the gaps read as one grille
+    for (const y of [y0, y1 - 3]) B(g, w - 10, 3, 1.8, D3.dark(), xm, y, zf - 0.9);
+    for (let i = 0; i < n; i++) bd(p - 1.4, h, 1.2, x0 + p * (i + 0.5), y0, zf + 0.6);
+  }
+  return !open;
+}
 // closed cupboard: recessed dark plinth
 function d3Tall(g, x0, x1, H, D, n, splits = [90, 205]) {
   const x = (x0 + x1) / 2,
@@ -150,8 +210,17 @@ function d3TvWall(g, k = 'orig') {
     m = (a + c0) / 2,
     nd = 4; // floating cabinet: four doors, as in the detail page
   B(g, L, 27, D - 2, D3.gap(), m, 18, -1);
-  d3Doors(g, a, c0, 18, 45, f, nd);
-  for (const d of [-1, 1]) ventSlots(g, m + d * 0.15, d, 31.5, f + 0.05); // doors 2 and 3, from the middle seam
+  for (const [st] of TV_FRONTS)
+    for (const [cl] of TV_COLS) {
+      const q = new THREE.Group();
+      q.userData.tvFront = st + '|' + cl;
+      for (let i = 0; i < nd; i++) {
+        const x0 = a + (L / nd) * i + 0.35,
+          x1 = x0 + L / nd - 0.7;
+        tvFace(q, x0, x1, 18.35, 44.65, f, st, cl, i === 1 ? m - 0.15 : i === 2 ? m + 0.15 : null, true);
+      }
+      g.add(q);
+    } // every door front, one shown (setTvFront)
   TB(g, L, 3, D, oak, m, 45, 0);
   B(g, 1.2, 27, D, D3.paint(), a - 0.2, 18, 0);
   B(g, L - 14, 0.8, 1.6, D3.led(), m, 17, f - 10);
