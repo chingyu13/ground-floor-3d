@@ -16,7 +16,8 @@ function toolWallDetail() {
     up = low + 2.5,
     mid = 178,
     gx0 = -a + T,
-    gx1 = xd - 0.9;
+    gx1 = xd - 0.9,
+    xm = (xd + a) / 2;
   // A: lower box 0..108.5, no bottom board: the old cabinets stand on the floor
   dBoard(g, T, up, CD, p, -a + T / 2, 0, zc);
   dBoard(g, T, low, CD, p, xd, 0, zc);
@@ -59,7 +60,7 @@ function toolWallDetail() {
       x += th + 0.3;
     } // drawing sets, spine to the door
     for (let k = 0; k < 2; k++)
-      for (let i = 0; i < 6 - (k % 2); i++) {
+      for (let i = 0; i < Math.floor((gx1 - gx0 - 1) / 6.9) - (k % 2); i++) {
         const q = Cyl(stuff, 3.2, 3.2, 70, (i + k) % 2 ? '#e9e4d8' : '#d8cfbd', 0, 0, 0, 14);
         q.rotation.x = Math.PI / 2;
         q.position.set(gx0 + 4 + (k % 2) * 3.4 + i * 6.9, y1 + T + 3.2 + k * 5.9, zf - 40);
@@ -67,7 +68,7 @@ function toolWallDetail() {
   } // rolled drawings lie on the shelf, ends to the door
   {
     const q = new THREE.Group();
-    q.position.set(a - 2.2 - OLD_WOOD.D / 2, 0, zb + 0.5 + OLD_WOOD.W / 2);
+    q.position.set(oldWoodFront() - OLD_WOOD.D / 2, 0, zb + 0.5 + OLD_WOOD.W / 2);
     q.rotation.y = Math.PI / 2;
     oldWoodCabinet(q);
     q.userData.owned = '舊實木鞋櫃（業主既有櫃子）';
@@ -78,7 +79,7 @@ function toolWallDetail() {
   // one fixed board from the floor to the cross board: it is the leg under the front of this bay; a routed groove imitates the joint
   dBoard(g, a - xd - 2.7, low, DR, p, (xd + a) / 2, 0, zf + DR / 2);
   B(g, a - xd - 2.7, 0.3, 0.2, D3.dark(), (xd + a) / 2, TALL2.drawer - 0.15, zf + DR + 0.05);
-  B(g, 12, 0.8, 0.8, D3.oak(), (xd + a) / 2, low - 6.15, zf + DR + 0.4); // same teak pull on the fixed panel
+  B(g, 12, 0.8, 0.8, D3.oak(), xm, low - 6.15, zf + DR + 0.4); // same teak pull on the fixed panel
   // B, C: upper box 108.5..H
   dBoard(g, T, H - up, CD, p, -a + T / 2, up, zc);
   dBoard(g, T, H - up, CD, p, a - T / 2, up, zc);
@@ -113,19 +114,19 @@ function toolWallDetail() {
     B(stuff, 17, 30, 34, '#d8d2c4', (m1 + xb) / 2 + 0.45, up + T, zf - 22, 0.8);
     B(stuff, 15, 20, 28, '#b9ad97', (m1 + xb) / 2 + 0.45, up + T + 30, zf - 20, 0.8);
     for (const [y, w, c] of [
-      [up + T, 36, '#cfc7b6'],
-      [132 + T, 30, '#e8e2d4'],
-      [154 + T, 34, '#d8d2c4'],
+      [up + T, Math.min(36, xr - xb - 6), '#cfc7b6'],
+      [132 + T, Math.min(30, xr - xb - 6), '#e8e2d4'],
+      [154 + T, Math.min(34, xr - xb - 6), '#d8d2c4'],
     ])
       B(stuff, w, 15, 34, c, m2, y, zf - 22, 0.8);
   } // the other three bays: storage boxes (the rolls and most books moved down)
   dShelf(g, inn, 214, false, -a + T, xr); // C: little-used things and gifts
-  for (const [x, y] of [
-    [-30, mid],
-    [2, mid],
-    [-26, 214 + T],
+  for (const [x, y, c] of [
+    [-a + 16, mid, '#d8d2c4'],
+    [-a + 46, mid, '#e8e2d4'],
+    [-a + 20, 214 + T, '#b5674a'],
   ])
-    B(stuff, 26, 22, 30, ['#d8d2c4', '#b5674a', '#e8e2d4'][Math.abs(x) % 3], x, y, -6, 1);
+    B(stuff, 26, 22, 30, c, x, y, -6, 1);
   // doors: two rows of two over the closed part
   for (const [y0, y1, part, t] of [
     [up, mid, 'B', '圖'],
@@ -296,14 +297,14 @@ function toolWallDetail() {
       name: '高櫃下段（新做左格＋實木鞋櫃）',
       dim: `${W} × ${up} × ${D}`,
       box: [-a, 0, zb, a, up, zf + DR],
-      text: `左格（門朝玄關，內寬約 ${f1(wood - 2)}、深 80）新做。門 ${wood} × ${TALL2.drawer}，上緣跟重機器下櫃檯面切齊；門上一個抽屜（面板 ${wood} × ${low - TALL2.drawer}，內高約 ${low - TALL2.drawer - 5}、深 50）。門內一片層板在離地 67。下面 3 cm 內縮踢腳加底板。右格嵌業主既有的實木鞋櫃（從北側推進去，開口高 106），這格沒有底板。正面右邊一整片固定板（${wood} × ${low}，18 mm），銑一道溝、裝一支把手，看起來跟左邊的門＋抽屜一樣；它是這一格前面的「腳」，要落地並鎖進橫板和中間立板，不能只是貼上去的薄面板。`,
+      text: `左格（門朝玄關，內寬約 ${f1(gx1 - gx0)}、深 80）新做。門 ${f1(xd + a)} × ${TALL2.drawer}，上緣跟重機器下櫃檯面切齊；門上一個抽屜（面板 ${f1(xd + a)} × ${low - TALL2.drawer}，內高約 ${low - TALL2.drawer - 5}、深 50）。門內一片層板在離地 67。下面 3 cm 內縮踢腳加底板。右格（內寬約 ${f1(a - xd - 0.9)}）嵌業主既有的實木鞋櫃（平台 82、本體 77 × 深 46.5，從北側推進去，開口高 106），這格沒有底板${oldWoodFront() > a + 0.05 ? `；鞋櫃靠到中間立板，前面凸出高櫃北面約 ${f1(oldWoodFront() - a)} cm` : ''}。正面右邊一整片固定板（${f1(a - xd - 2.7)} × ${low}，18 mm），銑溝、裝把手，看起來跟左邊的門＋抽屜一樣；它是這一格前面的「腳」，要落地並鎖進橫板和中間立板，不能只是貼上去的薄面板。`,
     },
     {
       key: 'B',
       name: '高櫃上段',
       dim: `${f1(W - 2 * T)} × ${mid - up - 2 * T} × 80 內`,
       box: [-a, up, zb, a, mid, zf + DR],
-      text: `中間一片立板（對齊門縫）分成左右兩半，高 ${mid - up - 2 * T}。左半再用一片立板分成兩格（各約 ${f1((wood - T) / 2)} 寬）。右半（約 ${f1(wood - 1)} 寬）兩片活動層板，層板粒 3.2 cm 一段可調。`,
+      text: `中間一片立板（對齊門縫）分成左右兩半，高 ${mid - up - 2 * T}。左半再用一片立板分成兩格（各約 ${f1((xd - 1.5 + a - T - T) / 2)} 寬）。右半（約 ${f1(xr - xd + 0.6 - T)} 寬）兩片活動層板，層板粒 3.2 cm 一段可調。`,
     },
     {
       key: 'C',

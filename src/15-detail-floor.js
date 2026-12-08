@@ -43,7 +43,7 @@ function floorLine(mode) {
 }
 const polyArea = p => Math.abs(p.reduce((a, [x0, z0], i) => a + x0 * p[(i + 1) % p.length][1] - p[(i + 1) % p.length][0] * z0, 0)) / 2;
 function floorDetail() {
-  const mode = (world && world.floorLine) || 'straight',
+  const mode = (world && world.floorLine) || DEF3.floor,
     edge = floorLine(mode),
     pts = [...edge, ...FLOOR_N],
     straight = mode === 'straight',

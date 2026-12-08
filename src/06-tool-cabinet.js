@@ -1,15 +1,15 @@
 // Tool cupboard on the solid bit of wall beside the garage window
-const OLD_WOOD = { W: 81.5, body: 77, D: 39, H: 105 },
+const OLD_WOOD = { W: 82, body: 77, D: 46.5, H: 105 }, // owner's tape 2026-12-08: top 82, body 77, deep 46.5
   OLD_GREY = { W: 45, D: 66, H: 83 },
   RUN = { W: 191.5, D: 50, deep: 66, H: 86, grey: 48.1, top: 4.5, fill: 15.5 };
 // The family's solid-wood shoe cabinet
-function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H) {
+function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H, body = W - 5) {
   const wood = mat('#87501f', { roughness: 0.42 }),
     deep = mat('#6f3f17', { roughness: 0.45 }),
     lite = mat('#9a5f2c', { roughness: 0.4 }),
     brass = mat('#a88a52', { roughness: 0.35, metalness: 0.15 }),
     dark = mat('#3a2412', { roughness: 0.6 });
-  const bw = W - 3,
+  const bw = body,
     bd = D - 2.5,
     f = bd / 2 - 1.25,
     top = 7.7,
@@ -79,15 +79,17 @@ function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H) {
 }
 
 // The owner's layout
-const TALL2 = { W: 102, D: 85, H: 253, low: 106, wood: 48.3, shelf: 67, drawer: 86, niche: { y0: 126, y1: 246, d: 22.25 } }, // front symmetric: grey 45 | false door 45 below
-  RUN2 = { W: 176, fill: 5.2 }; // 102 + 176 on 2026-12-08 (文公尺)
+const TALL2 = { W: 90, D: 85, H: 253, low: 106, wood: 42.3, shelf: 67, drawer: 86, niche: { y0: 126, y1: 246, d: 22.25 } }, // 45 | 45 front (2026-12-08)
+  RUN2 = { W: 176, fill: 5.2 }; // 90 + 176 (文公尺)
+const tallXd = () => TALL2.W / 2 - 1.8 - TALL2.wood - 0.9; // the lower divider, tall cabinet's frame (+x north)
+const oldWoodFront = () => Math.max(TALL2.W / 2 - 2.2, tallXd() + 1.4 + OLD_WOOD.D); // flush when it fits, else back to the divider
 function d3TallWood(g) {
   // local +x points north (toward the living room)
-  const { W, D, H, low, wood } = TALL2,
+  const { W, D, H, low } = TALL2,
     p = D3.paint(),
     f = D / 2,
     a = W / 2,
-    xd = a - 1.8 - wood - 0.9,
+    xd = tallXd(),
     gx0 = -a + 1.8,
     gx1 = xd - 0.9;
   // the north side (toward the living room) is one plain panel above the wood
@@ -121,7 +123,7 @@ function d3TallWood(g) {
   ]) {
     d3Doors(g, -a, xd, y0, y1, f, 1);
     d3Doors(g, xd, a, y0, y1, f, 1);
-  } // 48.3 | 48.3, joints on the divider line
+  } // joints on the divider line
 }
 // the other left/right arrangement
 
@@ -798,7 +800,7 @@ function d3PegDecor(g) {
 const CORD = { y: 40, top: 80, exit: 103, peg: 100, z: -40.5 };
 function d3ToolCord(g, s = g) {
   const r0 = -TALL2.W / 2 - RUN2.W,
-    xd = TALL2.W / 2 - 1.8 - TALL2.wood - 0.9,
+    xd = tallXd(),
     { y, top, exit, peg, z } = CORD,
     wire = mat('#f2f1ec', { roughness: 0.5 }),
     oak = D3.oak(),

@@ -1,5 +1,5 @@
 // ---------- build one version ----------
-const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black' };
+const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black', floor: 'curve3' };
 const STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' },
   PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
   OFFICE_GROUP = { id: 'office', name: '辦公櫃的其他款式' };
@@ -1164,22 +1164,6 @@ function buildVersion(v) {
         b => d3TvWall(b, 'mid'),
       ],
       [
-        '系統櫃・工具高櫃（下層施工圖＋實木櫃，上四門）',
-        '102 × 85 × 253 cm・正面上 48.3｜48.3、下 48.3｜48.3・下層 106 cm 高・下層左格放施工圖（舊灰櫃不留）・朝客廳那面是一整片側板（掛鶴衝天，或鎖三片柚木橫板）',
-        -153.5,
-        499,
-        W90,
-        d3TallWood,
-      ],
-      [
-        '高櫃側面柚木層架（4 片厚板・交錯）',
-        '長 50／46／40／70 × 深 15 × 厚 5 cm・離地 218／186／165／122・四片厚板左右錯開、上下間距故意不一樣・背後是素面側板・鎖在側板外面，不挖凹格',
-        -153.5,
-        448,
-        Math.PI,
-        d3SideBoards,
-      ],
-      [
         '系統櫃・外套櫃＋穿鞋椅（掛畫版）',
         '高櫃 105 × 60 × 213 cm・朝客廳那面是整片側板，掛鶴衝天，不挖凹格',
         166,
@@ -1195,59 +1179,94 @@ function buildVersion(v) {
         -W90,
         b => d3CoatDoors(b, COAT_NI_FLAT),
       ],
-      [
-        '舊實木鞋櫃（業主既有櫃子・沿用，轉 90 度門朝客廳）',
-        '81.5 × 39 × 105 cm・門齊高櫃北面，不推到底（後面留約 6 cm）',
-        -155.25,
-        469.7,
-        Math.PI,
-        oldWoodCabinet,
-      ],
-      [
-        '系統櫃・重機器下櫃（落地、層板可拿掉）',
-        '176 × 50 × 86 cm・兩格，每格 0～1 片 25 mm 活動層板（可拿掉）',
-        -171,
-        638,
-        W90,
-        d3RunHeavy,
-      ],
-      ['系統櫃・重機器下櫃門片（隱藏可看裡面）', '176 × 86 cm・4 片，每格一組對開', -171, 638, W90, d3RunHeavyDoors],
-      ['系統櫃・洞洞板工具牆', '170.8 × 33 × 167 cm（內深約 25）', -179.5, 640.1, W90, b => d3PegWall(b)],
-      [
-        '系統櫃・工具牆格柵對開門（2 片，隱藏可看工具牆）',
-        '170.8 × 167 cm・2 片各 85.4 寬，一組對開・柚木直條格柵（貼在門板上）、反彈器',
-        -179.5,
-        640.1,
-        W90,
-        d3PegHinged,
-      ],
-      [
-        '工具牆門上的照片牆（鐵網夾照片）',
-        '右邊那片門（靠高櫃）一片黑色鐵網（62 × 94），用木夾子夾沒有框的照片，10 張、有大有小（9～22 寬）・四角鎖在格柵上',
-        -179.5,
-        640.1,
-        W90,
-        d3PegPhotos,
-      ],
-      [
-        '工具牆門上的鐵網層架和玩偶',
-        '左邊那片門（靠大門）2 個黑色鐵網層架（長 56／44 × 深 10，淺木板，離地 182／139）・下面那個比上面那個再往左 6 cm・離鉸鏈邊 12 cm 以上・放玩偶、相框等輕的東西',
-        -179.5,
-        640.1,
-        W90,
-        d3PegDecor,
-      ],
     ])
       at(...p);
     {
-      const named = n => g.children.find(c => c.userData.name === n),
-        tall = named('系統櫃・工具高櫃（下層施工圖＋實木櫃，上四門）'),
-        sh = named('高櫃側面柚木層架（4 片厚板・交錯）');
-      if (tall && sh) {
-        tall.userData.groupId = sh.userData.groupId = 'tallWood';
-        sh.userData.fixedIn = true;
-      }
-    } // the left/right choice
+      // the tool wall: the tall cabinet's north face on 448, the run and the tool wall south of it
+      const { W } = TALL2,
+        c = 448 + W / 2,
+        r = 448 + W + RUN2.W / 2,
+        xd = tallXd(),
+        ow = c - oldWoodFront() + OLD_WOOD.D / 2,
+        out = +(448 - (ow - OLD_WOOD.D / 2)).toFixed(1),
+        n0 = g.children.length;
+      for (const q of [
+        [
+          '系統櫃・工具高櫃（下層施工圖＋實木櫃，上四門）',
+          `${W} × 85 × 253 cm・正面上下都是 ${W / 2}｜${W / 2}・下層 106 cm 高・下層左格放施工圖（內寬約 ${(-xd - 0.9 + W / 2 - 1.8).toFixed(1)}）・朝客廳那面是一整片側板`,
+          -153.5,
+          c,
+          W90,
+          d3TallWood,
+        ],
+        [
+          '高櫃側面柚木層架（4 片厚板・交錯）',
+          '長 50／46／40／70 × 深 15 × 厚 5 cm・離地 218／186／165／122・鎖在側板外面',
+          -153.5,
+          448,
+          Math.PI,
+          d3SideBoards,
+        ],
+        [
+          '舊實木鞋櫃（業主既有櫃子・沿用，轉 90 度門朝客廳）',
+          `平台 82・本體 77 × 46.5 × 105 cm（實量）・${out > 0 ? `往客廳凸出高櫃約 ${out} cm` : '門齊高櫃北面'}`,
+          -154.5,
+          ow,
+          Math.PI,
+          oldWoodCabinet,
+        ],
+        [
+          '系統櫃・重機器下櫃（落地、層板可拿掉）',
+          '176 × 50 × 86 cm・兩格，每格 0～1 片 25 mm 活動層板（可拿掉）',
+          -171,
+          r,
+          W90,
+          d3RunHeavy,
+        ],
+        ['系統櫃・重機器下櫃門片（隱藏可看裡面）', '176 × 86 cm・4 片，每格一組對開', -171, r, W90, d3RunHeavyDoors],
+        ['系統櫃・洞洞板工具牆', '170.8 × 33 × 167 cm（內深約 25）', -179.5, r + 2.1, W90, b => d3PegWall(b)],
+        [
+          '系統櫃・工具牆格柵對開門（2 片，隱藏可看工具牆）',
+          '170.8 × 167 cm・2 片各 85.4 寬，一組對開・柚木直條格柵（貼在門板上）、反彈器',
+          -179.5,
+          r + 2.1,
+          W90,
+          d3PegHinged,
+        ],
+        [
+          '工具牆門上的照片牆（鐵網夾照片）',
+          '右邊那片門（靠高櫃）一片黑色鐵網（62 × 94），用木夾子夾沒有框的照片，10 張、有大有小（9～22 寬）・四角鎖在格柵上',
+          -179.5,
+          r + 2.1,
+          W90,
+          d3PegPhotos,
+        ],
+        [
+          '工具牆門上的鐵網層架和玩偶',
+          '左邊那片門（靠大門）2 個黑色鐵網層架（長 56／44 × 深 10，淺木板，離地 182／139）・下面那個比上面那個再往左 6 cm・離鉸鏈邊 12 cm 以上・放玩偶、相框等輕的東西',
+          -179.5,
+          r + 2.1,
+          W90,
+          d3PegDecor,
+        ],
+      ])
+        at(...q);
+      const mine = g.children.slice(n0),
+        named = re => mine.find(o => re.test(o.userData.name || ''));
+      named(/^系統櫃・工具高櫃/).userData.groupId = named(/^高櫃側面柚木層架/).userData.groupId = 'tallWood';
+      named(/^高櫃側面柚木層架/).userData.fixedIn = true;
+      for (const o of mine)
+        if (/^系統櫃・工具牆格柵對開門|^工具牆門上的(照片牆|鐵網層架)/.test(o.userData.name)) {
+          o.userData.groupId = 'pegDoors';
+          if (!/^系統櫃/.test(o.userData.name)) o.userData.fixedIn = true;
+        }
+      const cg = new THREE.Group();
+      cg.position.set(-153.5, 0, c);
+      cg.rotation.y = Math.PI / 2;
+      d3ToolCord(cg);
+      cg.userData.cord = true;
+      g.add(cg); // option: socket on the tool run's south end, cord coiled in the wood cabinet's bay
+    }
     at('龜背芋', '盆 42 cm', 162, 666, 0, d3Monstera); // alone in the corner between the bench end and the front (2026-12-08)
     at('傘桶', '22 × 46 cm', 108, 672, 0, d3UmbrellaStand); // west of the bench end, beside the fixed panels, clear of the doors
     at('布沙發', '220 × 92 × 93 cm', 147, 175, -Math.PI / 2, b => d3Sofa(b, 220, 92));
@@ -1306,14 +1325,6 @@ function buildVersion(v) {
       }
     }
     for (const c of g.children) if (/^系統櫃・電視牆（/.test(c.userData.name)) c.userData.groupId = 'tvwall3';
-    {
-      const dr = g.children.find(c => /^系統櫃・工具牆格柵對開門/.test(c.userData.name || ''));
-      for (const c of g.children)
-        if (/^工具牆門上的(照片牆|鐵網層架)/.test(c.userData.name || '')) {
-          c.userData.groupId = dr.userData.groupId = 'pegDoors';
-          c.userData.fixedIn = true;
-        }
-    }
     // behind the desks: one of the ready-made cabinets, the same choice in both plans
     for (const id in TB_CABS) {
       const { W, pal } = TB_CABS[id],
@@ -1525,14 +1536,6 @@ function buildVersion(v) {
     st.userData.floorLine = 'straight';
     B(st, 306.3, 0.8, 1.8, '#6b5136', 42.85, 0, 448);
     B(st, 50, 0.3, 31, '#d8cbb4', 171, 0.1, 463.5);
-    {
-      const cg = new THREE.Group();
-      cg.position.set(-153.5, 0, 499);
-      cg.rotation.y = Math.PI / 2;
-      d3ToolCord(cg);
-      cg.userData.cord = true;
-      g.add(cg);
-    } // option: socket on the tool run's south end, cord coiled in the wood cabinet's bay
     g.add(st); // the pad under the coat cabinet continues the wood so the cabinet stands level
     // the shell follows: off-white walls and skirting, arch casing in the same oak
     const paint3 = smat(

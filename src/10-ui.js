@@ -553,7 +553,7 @@ function setCord(on) {
   for (const b of document.querySelectorAll('[data-cord]')) b.setAttribute('aria-pressed', (b.dataset.cord === 'on') === on);
 }
 function syncScreens() {
-  if (world.group.children.some(o => o.userData.floorLine)) setFloor(world.floorLine || 'straight');
+  if (world.group.children.some(o => o.userData.floorLine)) setFloor(world.floorLine || DEF3.floor);
   if (world.group.children.some(o => o.userData.cord)) setCord(!!world.cord);
   if (current === 3 && !world.toneMats) applyTones();
   syncPiano();
@@ -839,7 +839,7 @@ function showVersion(v) {
   else render();
 }
 function renderRooms() {
-  for (const r of world.rooms) if (r.by) r.area = r.by[world.floorLine || 'straight'];
+  for (const r of world.rooms) if (r.by) r.area = r.by[world.floorLine || DEF3.floor];
   document.getElementById('rooms').innerHTML = world.rooms
     .map(r => {
       const sw = { stone_1105: '#b8705c', wood_15_2: '#dcd1c1', tile_1164: '#c9c3b9', tile_1142: '#e3e7e6', stone_1056: '#c2b8b6' }[
