@@ -812,8 +812,10 @@ function buildVersion(v) {
     gz = garage.walls[0].a[1] - cy,
     zW = (front.a[0] < front.b[0] ? front.a[1] : front.b[1]) - cy,
     zE = (front.a[0] < front.b[0] ? front.b[1] : front.a[1]) - cy;
-  const lid = (pts, y) => {
-    const c = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(...p)))), WALL_M.ceiling());
+  const lid = (pts, y, hole) => {
+    const sh = new THREE.Shape(pts.map(p => new THREE.Vector2(...p)));
+    if (hole) sh.holes.push(new THREE.Path(hole.map(p => new THREE.Vector2(...p))));
+    const c = new THREE.Mesh(new THREE.ShapeGeometry(sh), WALL_M.ceiling());
     c.rotation.x = Math.PI / 2;
     c.position.y = y;
     c.castShadow = true;
@@ -829,7 +831,8 @@ function buildVersion(v) {
       [X1, gz - 76],
       [X0, gz - 76],
     ],
-    289.5,
+    TRAY.y[0],
+    TRAY_OUT(),
   );
   lid(
     [
@@ -858,7 +861,22 @@ function buildVersion(v) {
     structure(q, name, `${Math.round(d)} × ${h} cm`);
     g.add(q);
   };
-  solid(X1 - X0 - 10, 46, 76, 0, 284, gz - 38, '大樑（客廳與車庫之間）');
+  {
+    const q = new THREE.Group();
+    livingTray(q, gz - 76);
+    structure(q, '客廳天花板（兩層跌級・壓花板・花玻璃）', '照片估的：平頂 289.5、跌級 298／306');
+    q.userData.high = true;
+    g.add(q);
+    const s = new THREE.Group();
+    shutterBox(s, X1 - X0 - 10, gz - 76, gz + 8, 284, 330);
+    structure(s, '包起來的鐵捲門箱（原本的大門）', '深 84 × 高 46 cm，西端斜面（照片估的）');
+    g.add(s);
+  }
+  // west wall: crack where the old house meets the garage; south of it the garage wall bends out 2 cm (photos 4, 7)
+  add('牆面裂縫（西牆，新舊牆交界）', '地面到鐵捲門箱下・南邊的牆往外彎約 2 cm', cx, cy, 0, grp => {
+    B(grp, 0.3, 271, 0.5, mat('#9a9286', { roughness: 1 }), -196.15, 13, gz + 0.25);
+    B(grp, 2, 271, 40, mat('#ece7dd', { roughness: 0.8 }), -198, 13, gz + 20).rotation.y = -0.05;
+  }).userData.post = true;
   solid(X1 - X0 - 10, 45, 42, 0, 344.5, kS2 - 21, '大樑・廚房');
   const here = (name, size, f, kind) => add(name, size, cx, cy, 0, f, kind);
   {
@@ -1005,15 +1023,19 @@ function buildVersion(v) {
       figurines(q);
       b.add(q);
     });
-    add('廟會紅布條與燈籠', '', -20 + cx, gz + 4 + cy, 0, b => {
+    add('廟會紅布條與燈籠', '', -20 + cx, gz + 9 + cy, 0, b => {
       const q = new THREE.Group();
       q.position.y = 302;
       banner(q);
       b.add(q);
     }).userData.high = true;
-    add('天花板喇叭', '', 118 + cx, 236 + cy, 0.5, b => {
-      Cyl(b, 1.4, 1.4, 14, '#1b1c1e', 0, 276, 0, 10);
-      B(b, 26, 17, 18, '#1b1c1e', 0, 259, 0, 1);
+    here('天花板喇叭（兩支，花玻璃旁）', '', b => {
+      for (const x of [-172, 172]) ceilSpeaker(b, x, gz - 94, TRAY.y[0]);
+    }).userData.high = true;
+    here('吊扇、日光燈、三燈吸頂燈', '', b => {
+      ceilingFan(b, 0, 20, TRAY.y[2]);
+      tubeLight(b, 0, -130, TRAY.y[2]);
+      bulbLight(b, 0, 140, TRAY.y[2]);
     }).userData.high = true;
     add('電風扇', '', -178 + cx, -196 + cy, 0.9, b => {
       Cyl(b, 11, 12, 3, '#e6e3da', 0, 0, 0, 22);
@@ -1227,7 +1249,7 @@ function buildVersion(v) {
     at('布沙發', '220 × 92 × 93 cm', 147, 175, -Math.PI / 2, b => d3Sofa(b, 220, 92));
     at('單椅', '72 × 74 × 80 cm', 62, 312, Math.PI + 0.35, d3Chair);
     at('地毯', '200 × 280 cm', 48, 182, 0, b => d3Rug(b, 200, 280));
-    const lantern = at('紙燈籠吊燈', '直徑 60 cm', 34, 175, 0, b => d3Lantern(b, 228));
+    const lantern = at('紙燈籠吊燈', '直徑 60 cm', 34, 175, 0, b => d3Lantern(b, 228, trayCeil(34, 175)));
     lantern.traverse(o => {
       o.castShadow = false;
     });

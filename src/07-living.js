@@ -152,7 +152,7 @@ function d3Chair(g) {
   const b = B(g, 60, 44, 13, c, 0, 36, -26, 5.5);
   b.rotation.x = -0.22;
 }
-function d3Lantern(g, y) {
+function d3Lantern(g, y, top = 290) {
   // paper lantern on a cord
   const s = P(
     g,
@@ -168,7 +168,7 @@ function d3Lantern(g, y) {
       t = P(g, new THREE.TorusGeometry(30 * Math.sin(a) + 0.1, 0.25, 5, 40), '#d8ccb4', 0, y + Math.cos(a) * 21.6, 0);
     t.rotation.x = Math.PI / 2;
   }
-  Cyl(g, 0.4, 0.4, 290 - y - 20, D3.ink(), 0, y + 20, 0, 6);
+  Cyl(g, 0.4, 0.4, top - y - 20, D3.ink(), 0, y + 20, 0, 6);
 }
 function d3Rug(g, w, d) {
   const t = canvasTex(
