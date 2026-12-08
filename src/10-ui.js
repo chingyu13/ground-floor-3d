@@ -266,7 +266,6 @@ function undo(redo) {
   (redo ? world.history || (world.history = []) : world.future || (world.future = [])).push(step);
   select(null);
   if (step.tf) applySnap(step.tf[redo ? 1 : 0]);
-  if (step.cord) setCord(step.cord[redo ? 1 : 0]);
   if (step.floor) {
     setFloor(step.floor[redo ? 1 : 0]);
     renderRooms();
@@ -546,20 +545,13 @@ function setFloor(line) {
   }); // also parts inside a cabinet that change with the line (the helmet cell's shoe tiers)
   for (const b of document.querySelectorAll('[data-floor]')) b.setAttribute('aria-pressed', b.dataset.floor === line);
 }
-function setCord(on) {
-  // option 3: the socket and cord on the tool cabinet
-  world.cord = on;
-  for (const o of world.group.children) if (o.userData.cord) o.visible = on;
-  for (const b of document.querySelectorAll('[data-cord]')) b.setAttribute('aria-pressed', (b.dataset.cord === 'on') === on);
-}
 function syncScreens() {
-  if (world.group.children.some(o => o.userData.floorLine)) setFloor(world.floorLine || 'straight');
-  if (world.group.children.some(o => o.userData.cord)) setCord(!!world.cord);
+  if (world.group.children.some(o => o.userData.floorLine)) setFloor(world.floorLine || DEF3.floor);
   if (current === 3 && !world.toneMats) applyTones();
   syncPiano();
   const st = stepNow();
   document.getElementById('stepSec').hidden = !world.group.children.some(o => o.userData.step);
-  const inDiv = ['divider', 'front'].includes(pianoNow());
+  const inDiv = pianoNow() === 'divider';
   if (st) world.step = st;
   for (const b of document.querySelectorAll('[data-step]')) {
     b.setAttribute('aria-pressed', !inDiv && b.dataset.step === st);
@@ -570,17 +562,6 @@ function syncScreens() {
   document.getElementById('planSec').hidden = !world.group.children.some(o => o.userData.step);
 }
 document.getElementById('planSec').addEventListener('click', e => {
-  const cd = e.target.closest('[data-cord]');
-  if (cd) {
-    const was = !!world.cord,
-      to = cd.dataset.cord === 'on';
-    if (to !== was) {
-      setCord(to);
-      record({ cord: [was, to] });
-      render();
-    }
-    return;
-  }
   const fl = e.target.closest('[data-floor]');
   if (fl) {
     const was = world.floorLine,
@@ -599,13 +580,9 @@ document.getElementById('planSec').addEventListener('click', e => {
     d = e.target.closest('[data-step]'),
     oc = e.target.closest('[data-office]');
   if (!k && !d && !oc) return;
-  let pp = kp ? kp.dataset.piano : pianoNow(),
+  const pp = kp ? kp.dataset.piano : pianoNow(),
     ss = ks ? ks.dataset.sofa : sofaNow();
-  if (!sofaOk(pp, ss)) {
-    if (kp) ss = SOFAS.find(q => sofaOk(pp, q));
-    else pp = 'no';
-  } // a piano place and a sofa that collide: the other choice gives way
-  if (d && !k && !oc && ['divider', 'front'].includes(pianoNow())) return;
+  if (d && !k && !oc && pianoNow() === 'divider') return;
   const flip = (tag, key) =>
     world.group.children
       .filter(o => o.userData[tag])
@@ -843,7 +820,7 @@ function showVersion(v) {
   else render();
 }
 function renderRooms() {
-  for (const r of world.rooms) if (r.by) r.area = r.by[world.floorLine || 'straight'];
+  for (const r of world.rooms) if (r.by) r.area = r.by[world.floorLine || DEF3.floor];
   document.getElementById('rooms').innerHTML = world.rooms
     .map(r => {
       const sw = { stone_1105: '#b8705c', wood_15_2: '#dcd1c1', tile_1164: '#c9c3b9', tile_1142: '#e3e7e6', stone_1056: '#c2b8b6' }[
@@ -875,6 +852,10 @@ function sofaSeat() {
 }
 let seated = false; // true until the person moves the camera
 let boxesBefore = null;
+const EYE_VIEWS = D => ({
+  front: { pos: [-10, 158, D * 0.5 - 128], tgt: [-25, 112, D * 0.5 - 598] }, // standing just inside the front door (measured 2026-12-08), eye height
+  inside: { pos: [186, 188, 350], tgt: [-105, 95, -50] }, // standing in the living room's south-east corner behind the sofa
+}); // also the two pictures on the plans' first sheet
 function setView(name, instant) {
   seated = name === 'desk';
   view = name;
@@ -884,9 +865,8 @@ function setView(name, instant) {
   const presets = {
     bird: { pos: [-W * 2.4, D * 0.95, D * 0.5], tgt: [0, 40, 0] },
     top: { pos: [0, D * 1.45, 1], tgt: [0, 0, 0] },
-    front: { pos: [-10, 158, D * 0.5 - 50], tgt: [-25, 112, D * 0.5 - 520] }, // standing just inside the front door, eye height
+    ...EYE_VIEWS(D),
     alley: { pos: [760, 250, D * 0.5 + 330], tgt: [80, 110, D * 0.1] },
-    inside: { pos: [186, 188, 350], tgt: [-105, 95, -50] }, // standing in the living room's south-east corner behind the sofa
     desk: { pos: [SEAT[current][0], 118, seatZ()], tgt: [SEAT[current][0] + (current === 3 ? -8 : 14), 115, seatZ() + 100] },
     sofa: name === 'sofa' ? sofaSeat() : null,
   }[name];

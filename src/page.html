@@ -221,6 +221,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .pltext { align-self: stretch; flex: 1 1 100%; font-size: 8pt; line-height: 1.4; text-align: left; overflow: hidden; }
 .pltext.half { flex: 1 1 150mm; max-width: 215mm; }
 .pltext.cols { column-count: 3; column-gap: 9mm; font-size: 8pt; line-height: 1.45; }
+.pltext.cols.build { column-count: 2; column-gap: 14mm; font-size: 10.5pt; line-height: 1.6; }
+.pltext.build h3 { font-size: 12pt; margin-top: 4mm; }
+.pltext.build li { margin-bottom: 1.5mm; }
 .pltext h3 { font-size: 10pt; margin: 2mm 0 1mm; break-after: avoid; }
 .pltext h4 { font-size: 9.5pt; margin: 2mm 0 0.5mm; }
 .pltext ul, .pltext ol { margin: 0; padding-left: 5mm; }
@@ -233,6 +236,49 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .pltab td.l, .pltab tr td:nth-child(n+2) { text-align: left; }
 .pltext .tbd { color: #c2412d; font-weight: 600; }
 #plans .numc { fill: #fff; stroke: #c2412d; stroke-width: 1.2; }
+.plbody:has(.plrow) { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+.plrow { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; align-items: flex-end; gap: 4mm 10mm; }
+.plrow.top { flex: 0 0 auto; align-items: flex-start; justify-content: space-between; }
+.plrow:not(.top):last-child { padding-bottom: 10mm; } /* captions clear of the title block */
+.plrow .plfig { margin: 0; }
+.pl3d { margin: 0; text-align: center; }
+.pl3d img { display: block; height: 84mm; width: auto; border: 1px solid #ddd; }
+.pl3d figcaption { font-size: 10pt; margin-top: 1.5mm; }
+.plsubs { font-size: 9.5pt; line-height: 1.6; align-self: center; }
+.plsubs h4 { margin: 0 0 1mm; font-size: 10pt; color: #c2412d; }
+.plsubs ul { list-style: none; margin: 0; padding: 0; }
+.plsubs b { display: inline-block; min-width: 8mm; }
+.plsubs p { margin: 0 0 1mm; font-size: 8.5pt; color: #444; }
+.plleft { display: flex; flex-direction: column; gap: 5mm; align-self: flex-start; }
+.plleft .plsubs { align-self: flex-start; }
+.plmain { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
+.pltitle { margin: 0; align-self: flex-start; font-size: 22pt; letter-spacing: 0.06em; }
+.plside { flex: 1 1 0; min-width: 0; display: flex; gap: 8mm; align-self: stretch; }
+.plside > div:first-child { flex: 1 1 0; min-width: 0; }
+.plintro { margin: 0 0 6mm; font-size: 12pt; line-height: 1.7; }
+.plside .pllist { font-size: 12.5pt; line-height: 1.8; }
+.pllist .sz { display: block; margin: -1.5mm 0 0 9mm; font-size: 10.5pt; color: #444; }
+.plovs { display: flex; flex-direction: column; justify-content: space-between; width: 128mm; }
+.plov { margin: 0; text-align: center; }
+.plov img { display: block; width: 100%; height: auto; border: 1px solid #ddd; }
+.plov figcaption { font-size: 11pt; margin-top: 1.5mm; }
+#plans .sub { fill: none; stroke: #c2412d; stroke-width: 0.7; stroke-dasharray: 4 2.5; }
+#plans .subt { fill: #fff; stroke: #c2412d; stroke-width: 0.6; }
+#plans .subn { fill: #c2412d; font-weight: 700; text-anchor: middle; }
+#plans .reach { fill: rgba(194, 65, 45, 0.12); stroke: #c2412d; stroke-width: 0.6; stroke-dasharray: 2 1.5; }
+#plans .reachl { fill: #c2412d; font-weight: 600; }
+#plans .halo { paint-order: stroke; stroke: #fff; stroke-width: 1.4px; stroke-linejoin: round; }
+.pllist small, #plans figcaption small { display: block; color: #c2412d; font-size: 8.5pt; }
+.pllist small { margin: 0 0 4mm 9mm; line-height: 1.6; font-size: 10.5pt; }
+.pllist small span { display: inline-block; margin-right: 4mm; }
+#plans .go { color: #c2412d; }
+#plans .ask { color: #d98a00; }
+.pltab small.ask { display: block; font-size: 8pt; }
+.pltab.sub { font-size: 9.5pt; }
+.pltab.sub th, .pltab.sub td { padding: 1.2mm 2mm; }
+.pltab.sub td:nth-child(3) { font-size: 8pt; }
+.pltab.sub td:nth-child(n+8) { width: 34mm; }
+.pltab tr.grp th { text-align: left; background: #e4e0d6; }
 #plans .num { fill: #c2412d; font-weight: 700; }
 @media print {
   @page { size: A3 landscape; margin: 0; }
@@ -308,18 +354,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       </div>
       <h2 style="margin-top:16px">木地板和車庫的交界</h2>
       <div class="seg" role="group" aria-label="木地板和車庫的交界">
-        <button type="button" data-floor="straight" aria-pressed="true">直線</button>
+        <button type="button" data-floor="straight" aria-pressed="false">直線</button>
         <button type="button" data-floor="rounded" aria-pressed="false">直角圓角</button>
-        <button type="button" data-floor="curve" aria-pressed="false">曲線</button>
-        <button type="button" data-floor="curve2" aria-pressed="false">曲線接外套高櫃</button>
-        <button type="button" data-floor="curve3" aria-pressed="false">曲線接安全帽格</button>
+        <button type="button" data-floor="curve3" aria-pressed="true">曲線接安全帽格</button>
       </div>
       <p class="note"><a href="#floor">木地板施工尺寸（給師傅看）→</a></p>
-      <h2 style="margin-top:16px">工具櫃的延長線（吸塵器用）</h2>
-      <div class="seg" role="group" aria-label="工具櫃的延長線">
-        <button type="button" data-cord="none" aria-pressed="true">無</button>
-        <button type="button" data-cord="on" aria-pressed="false">電線</button>
-      </div>
       <div id="stepSec" hidden>
         <h2 style="margin-top:16px">隔間櫃（每排幾格）</h2>
         <div class="seg" role="group" aria-label="隔間櫃每排幾格">
@@ -350,10 +389,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       </div>
       <h2 style="margin-top:16px">鋼琴</h2>
       <div class="seg" role="group" aria-label="鋼琴">
-        <button type="button" data-piano="screen" aria-pressed="false">鋼琴在隔屏後面</button>
         <button type="button" data-piano="divider" aria-pressed="false">鋼琴塞進隔間櫃</button>
-        <button type="button" data-piano="front" aria-pressed="false">B：鋼琴塞進隔間櫃西段＋電視高櫃</button>
-        <button type="button" data-piano="east" aria-pressed="false">C：鋼琴在東牆兩窗中間</button>
         <button type="button" data-piano="study" aria-pressed="false">D：鋼琴放辦公室西牆</button>
         <button type="button" data-piano="back" aria-pressed="false">E：鋼琴背靠隔間櫃（辦公室那面）</button>
         <button type="button" data-piano="north" aria-pressed="false">F：鋼琴靠辦公室北牆（影印機搬到沙發旁）</button>
@@ -365,7 +401,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-sofa="black" aria-pressed="true">黑皮沙發 3＋2（五人座）</button>
         <button type="button" data-sofa="lshape" aria-pressed="false">灰褐色 L 型沙發</button>
       </div>
-      <p class="note">鋼琴在隔屏後面時只能配布沙發（其他沙發會撞到鋼琴），選了會自動換。</p>
     </section>
 
 

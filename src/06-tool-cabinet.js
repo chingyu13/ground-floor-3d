@@ -1,15 +1,15 @@
 // Tool cupboard on the solid bit of wall beside the garage window
-const OLD_WOOD = { W: 81.5, body: 77, D: 39, H: 105 },
+const OLD_WOOD = { W: 82, body: 77, D: 46.5, H: 105 }, // owner's tape 2026-12-08: top 82, body 77, deep 46.5
   OLD_GREY = { W: 45, D: 66, H: 83 },
-  RUN = { W: 191.5, D: 50, deep: 66, H: 88, grey: 48.1, top: 4.5, fill: 15.5 };
+  RUN = { W: 191.5, D: 50, deep: 66, H: 86, grey: 48.1, top: 4.5, fill: 15.5 };
 // The family's solid-wood shoe cabinet
-function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H) {
+function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H, body = W - 5) {
   const wood = mat('#87501f', { roughness: 0.42 }),
     deep = mat('#6f3f17', { roughness: 0.45 }),
     lite = mat('#9a5f2c', { roughness: 0.4 }),
     brass = mat('#a88a52', { roughness: 0.35, metalness: 0.15 }),
     dark = mat('#3a2412', { roughness: 0.6 });
-  const bw = W - 3,
+  const bw = body,
     bd = D - 2.5,
     f = bd / 2 - 1.25,
     top = 7.7,
@@ -79,15 +79,17 @@ function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H) {
 }
 
 // The owner's layout
-const TALL2 = { W: 95.8, D: 85, H: 253, low: 106, wood: 45, shelf: 67, drawer: 88, niche: { y0: 126, y1: 246, d: 22.25 } }, // front symmetric: grey 45 | false door 45 below
-  RUN2 = { W: 181.2, fill: 5.2 };
+const TALL2 = { W: 90, D: 85, H: 253, low: 106, wood: 42.3, shelf: 67, drawer: 86, niche: { y0: 126, y1: 246, d: 22.25 } }, // 45 | 45 front (2026-12-08)
+  RUN2 = { W: 176, fill: 5.2 }; // 90 + 176 (文公尺)
+const tallXd = () => TALL2.W / 2 - 1.8 - TALL2.wood - 0.9; // the lower divider, tall cabinet's frame (+x north)
+const oldWoodFront = () => Math.max(TALL2.W / 2 - 2.2, tallXd() + 1.4 + OLD_WOOD.D); // flush when it fits, else back to the divider
 function d3TallWood(g) {
   // local +x points north (toward the living room)
-  const { W, D, H, low, wood } = TALL2,
+  const { W, D, H, low } = TALL2,
     p = D3.paint(),
     f = D / 2,
     a = W / 2,
-    xd = a - 1.8 - wood - 0.9,
+    xd = tallXd(),
     gx0 = -a + 1.8,
     gx1 = xd - 0.9;
   // the north side (toward the living room) is one plain panel above the wood
@@ -121,7 +123,7 @@ function d3TallWood(g) {
   ]) {
     d3Doors(g, -a, xd, y0, y1, f, 1);
     d3Doors(g, xd, a, y0, y1, f, 1);
-  } // 45 | 45, joints on the divider line
+  } // joints on the divider line
 }
 // the other left/right arrangement
 
@@ -398,10 +400,10 @@ function d3RunHeavy(g) {
     }
     B(g, 30, 22, 30, yel, x1 - 17, 39.2, -2, 2);
   }
-  TB(g, fill - 0.5, PEG.y1 - 91, 1.5, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2, -f + 1);
-  TB(g, 3, PEG.y1 - 93, 1.5, D3.oak(), a - 2.35, H + 2, -2.5);
-  TB(g, fill - 0.5, PEG.y1 - 91, 0.6, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2, -3.6);
-  B(g, fill - 0.5, 1.8, 16.8, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2 + PEG.y1 - 91 - 1.8, -12.3); // the strip between the tool wall and the tall cabinet is closed
+  TB(g, fill - 0.5, PEG.y1 - H - 3, 1.5, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2, -f + 1);
+  TB(g, 3, PEG.y1 - H - 5, 1.5, D3.oak(), a - 2.35, H + 2, -2.5);
+  TB(g, fill - 0.5, PEG.y1 - H - 3, 0.6, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2, -3.6);
+  B(g, fill - 0.5, 1.8, 16.8, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2 + PEG.y1 - H - 3 - 1.8, -12.3); // the strip between the tool wall and the tall cabinet is closed
 }
 function d3RunHeavyDoors(g) {
   const { D, H, top } = RUN,
@@ -417,7 +419,7 @@ function d3RunHeavyDoors(g) {
   }
 } // two pairs of doors, one pair per bay, meeting with no post between them
 // In front of the window that is never opened
-const PEG = { W: 176, D: 33, y0: 88, y1: 253 };
+const PEG = { W: RUN2.W - RUN2.fill, D: 33, y0: RUN.H, y1: 253 }; // 170.8 × 167
 // powder-coated steel pegboard, graphite
 const pegBoardM = () =>
   new THREE.MeshStandardMaterial({
@@ -793,50 +795,4 @@ function d3PegDecor(g) {
       }
     } // a plush, a frame, a reed diffuser
   });
-}
-// Option: a socket on the heavy run's south end, its cord led inside to the wood cabinet's bay (tall cabinet's frame: +x north, -z the wall)
-const CORD = { y: 40, top: 80, exit: 103, peg: 100, z: -40.5 };
-function d3ToolCord(g, s = g) {
-  const r0 = -TALL2.W / 2 - RUN2.W,
-    xd = TALL2.W / 2 - 1.8 - TALL2.wood - 0.9,
-    { y, top, exit, peg, z } = CORD,
-    wire = mat('#f2f1ec', { roughness: 0.5 }),
-    oak = D3.oak(),
-    V = (...a) => new THREE.Vector3(...a);
-  const seg = (a, b) => {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, a.distanceTo(b), 8), wire);
-    m.position.copy(a).add(b).multiplyScalar(0.5);
-    m.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
-    s.add(m);
-  };
-  const path = [
-    V(r0 - 1, y, -4.5),
-    V(r0 + 2.6, y, -4.5),
-    V(r0 + 2.6, y, z),
-    V(r0 + 2.6, top, z),
-    V(xd - 2.5, top, z),
-    V(xd - 2.5, exit, z),
-    V(xd + 1.5, exit, z),
-  ];
-  for (let i = 1; i < path.length; i++) seg(path[i - 1], path[i]); // through holes in the run's sides and partition, a notch in the drawer shelf, a hole in the bay's partition
-  B(s, 3.5, 14, 7, mat('#f4f3ef', { roughness: 0.4 }), r0 - 1.75, y - 7, -4.5, 0.6); // two-way socket box on the outside, 40 above the floor
-  for (const dy of [-3.2, 3.2]) B(s, 0.2, 4, 4, mat('#cfcac0'), r0 - 3.6, y - 2 + dy, -4.5);
-  const px = xd + 0.9;
-  for (const [r, h, x] of [
-    [1.5, 4, px + 2],
-    [2.4, 0.8, px + 4.4],
-  ]) {
-    const c = Cyl(g, r, r, h, oak, 0, 0, 0, 16);
-    c.rotation.z = Math.PI / 2;
-    c.position.set(x, peg, -34); // teak peg with a cap, on the bay's partition, top corner by the wall
-  }
-  for (let k = 0; k < 3; k++) {
-    const t = new THREE.Mesh(new THREE.TorusGeometry(6, 0.35, 6, 36), wire);
-    t.rotation.y = Math.PI / 2;
-    t.position.set(px + 1.4 + k * 0.8, peg - 4.5, -34); // 120 cm of cord coiled on the peg
-    s.add(t);
-  }
-  seg(V(px + 0.6, exit, z), V(px + 1.4, peg + 1.5, -36));
-  seg(V(px + 3, peg - 10.5, -34), V(px + 3, peg - 17, -34));
-  B(s, 2, 4.5, 3.4, mat('#2b2d31', { roughness: 0.5 }), px + 3, peg - 21.5, -34, 0.4); // plug head
 }

@@ -69,7 +69,7 @@ function dividerDetail() {
       dBoard(g, x1 - x0 - 0.4, 2.5, inn.zf - inn.zb - 2, p, (x0 + x1) / 2, 47, inn.zb + (inn.zf - inn.zb - 2) / 2); // long shelf in 25 mm board
       dPins(g, x0, x1, 47, [inn.zb + 4, inn.zf - 6]);
     }
-  dBoard(g, c - a, yc - 8, T, p, (a + c) / 2, 8, zf + T / 2); // fixed front of the corner box
+  TB(g, c - a, yc - 8, T, oak, (a + c) / 2, 8, zf + T / 2); // fixed front of the corner box, teak like the doors
   for (const [x0, x1] of [
     [a, s2],
     [s2, end],
@@ -130,13 +130,10 @@ function dividerDetail() {
     if (k) TB(g, cw, t, D, oak, x0 + cw / 2, top(rows) - t, 0);
     for (let r = 1; r < rows; r++) TB(g, cw - t, t, D, oak, x0 + (cw - t) / 2, top(r) - t, 0);
   });
-  // corner cells: open toward the office
-  dBoard(g, c - a - t, H - t - C, T, p, (a + t + c) / 2, C, f - T / 2);
-  for (let r = 1; r < steps[0]; r++) TB(g, c - a - t, t, D - T, oak, (a + t + c) / 2, top(r) - t, -T / 2);
-  for (const y of [95, 128, 161, 194]) {
-    B(g, 0.3, 1.6, 1.6, metalM(), a + t + 0.15, y, -4);
-    for (const dx of [-9, 9]) B(g, 1.6, 1.6, 0.3, metalM(), (a + t + c) / 2 + dx, y, f - T - 0.15);
-  }
+  // corner cells: open both ways like the stairs; the TV-wall tall cupboard's side closes them on the living-room side
+  for (let r = 1; r < steps[0]; r++) TB(g, c - a - t, t, D, oak, (a + t + c) / 2, top(r) - t, 0);
+  for (const y of [95, 128, 161, 194]) B(g, 0.3, 1.6, 1.6, metalM(), a + t + 0.15, y, -4);
+  B(g, 8.6, 12, 0.8, '#f4f4f2', a + t + 7, C + 4, f + 0.4); // owner's outlet in the lowest corner cell, on the TV cupboard's north side, fed from the wall
   // around it: the west wall
   {
     const q = B(g, 35, TVL.H, 14, mat('#b9b4a8', { transparent: true, opacity: 0.35, depthWrite: false }), a + 18, 0, f + 0.8 + 7);
@@ -235,23 +232,23 @@ function dividerDetail() {
     {
       key: 'A',
       name: '下櫃・書架下面三格（門 1～3）',
-      dim: `門 ${n1(s1 - c)}／${n1(s2 - s1)}／${n1(s3 - s2)} × 79`,
+      dim: `門 ${n1(s1 - c)}／${n1(s2 - s1)}／${n1(s3 - s2)} × ${C - 11}`,
       box: [c, 8, -f, s3, yc, f],
-      text: '柚木直條門三扇，沒有把手，按一下彈開。門 1 的鉸鏈在右邊（靠電視牆高櫃，往東開才不會撞到高櫃）；門 2、門 3 對開（鉸鏈在外側，中間的門縫在書架立板正下方，後面有一片側板把兩格分開）。每格一片活動層板，內寬約 32.5～34.5、內深 29、內高 75。每格的側板或中立板都在書架立板的正下方，書架的重量從這裡往下傳。',
+      text: `柚木直條門三扇，沒有把手，按一下彈開。門 1 的鉸鏈在右邊（靠電視牆高櫃，往東開才不會撞到高櫃）；門 2、門 3 對開（鉸鏈在外側，中間的門縫在書架立板正下方，後面有一片側板把兩格分開）。每格一片活動層板，內寬約 32.5～34.5、內深 29、內高 ${C - 15}。每格的側板或中立板都在書架立板的正下方，書架的重量從這裡往下傳。`,
     },
     {
       key: 'B',
       name: '下櫃・檯面下面三格（門 4～6）',
-      dim: `門 ${n1(dw)}／${n1(dw)} × 79，固定板 ${n1(end - s5)} × 79，側門 34.5 × 86`,
+      dim: `門 ${n1(dw)}／${n1(dw)} × ${C - 11}，固定板 ${n1(end - s5)} × ${C - 11}，側門 34.5 × ${C - 4}`,
       box: [s3, 8, -f, e, yc, f],
-      text: `門 4、5 是一組對開門（門 4 鉸鏈在左、門 5 在右，從中間開），打開是同一格，中間沒有立板，內寬約 ${n1(s5 - s3 - 2 * T)}，放得下比較寬的東西；一片活動層板，因為跨距約 ${Math.round(s5 - s3 - 2 * T)}，用 25 mm 厚板。最後一段（${DIV_CHAIR.w} 長）是放摺疊椅的格子：從東端開，原本的柚木見光側板改成一扇到地的側門（34.5 × 86，鉸鏈在辦公室那一邊，反彈器）。格子裡面不做踢腳，底板直接在地上，內高約 ${n1(yc - 2 * T)}。朝客廳那面是一片固定的直條板，下面的黑色踢腳照樣整排連續（那一段只是一片飾板）；朝辦公室那面的背板在這 ${DIV_CHAIR.w} cm 直接到地、沒有內縮踢腳。內長 ${n1(end - s5)}，內寬上面 ${n1(zf - zb)}、最下面 8 cm 因為前面的踢腳板是 ${n1(zc9 - zb)}。`,
+      text: `門 4、5 是一組對開門（門 4 鉸鏈在左、門 5 在右，從中間開），打開是同一格，中間沒有立板，內寬約 ${n1(s5 - s3 - 2 * T)}，放得下比較寬的東西；一片活動層板，因為跨距約 ${Math.round(s5 - s3 - 2 * T)}，用 25 mm 厚板。最後一段（${DIV_CHAIR.w} 長）是放摺疊椅的格子：從東端開，原本的柚木見光側板改成一扇到地的側門（34.5 × ${C - 4}，鉸鏈在辦公室那一邊，反彈器）。格子裡面不做踢腳，底板直接在地上，內高約 ${n1(yc - 2 * T)}。朝客廳那面是一片固定的直條板，下面的黑色踢腳照樣整排連續（那一段只是一片飾板）；朝辦公室那面的背板在這 ${DIV_CHAIR.w} cm 直接到地、沒有內縮踢腳。內長 ${n1(end - s5)}，內寬上面 ${n1(zf - zb)}、最下面 8 cm 因為前面的踢腳板是 ${n1(zc9 - zb)}。`,
     },
     {
       key: 'C',
       name: '柚木檯面',
       dim: `${L + 0.5} × 36 × 3，分兩片 ${n1(pc(2) - a)}＋${n1(e + 0.5 - pc(2))}`,
       box: [a, yc, -f - 0.5, e + 0.5, C, f + 0.5],
-      text: `上緣離地 ${C}，跟電視牆的 ${C} 線對齊。前後兩面和東端各凸出 0.5。兩片的接縫壓在書架最後一支立板（156 那一階）正下方。沒有書架那一段長 ${n1(e - px(2) - t)}。`,
+      text: `上緣離地 ${C}，跟電視牆的 ${C} 線對齊。前後兩面和東端各凸出 0.5。兩片的接縫壓在書架最後一支立板（${C + 2 * S} 那一階）正下方。沒有書架那一段長 ${n1(e - px(2) - t)}。`,
     },
     {
       key: 'D',
@@ -266,23 +263,23 @@ function dividerDetail() {
       dim: `36 × ${n1(H - C)}，四格`,
       box: [a, C, -f, c, H, f],
       cam: [a + 170, 175, -330],
-      text: `只朝辦公室開放。朝客廳那面是一片 18 mm 奶油白背板，貼著電視牆高櫃的側面（畫面上那塊白色的就是電視牆高櫃，只畫一小段）。每格淨寬 ${n1(c - a - t)}、深 ${n1(D - T)}。整座櫃子防傾倒靠這裡：最西邊的立板鎖進西牆，背板鎖在高櫃的側板上（畫面上的小鐵點是螺絲位置）。`,
+      text: `跟階梯書架一樣是開放格，柚木 25 mm 板，兩面都不封板。朝客廳那面緊貼電視牆高櫃的側板（畫面上那塊白色的就是電視牆高櫃，只畫一小段），所以從辦公室拿東西；如果不做電視牆高櫃（1b），這一排從客廳也看得到。每格淨寬 ${n1(c - a - t)}、深 ${D}。整座櫃子防傾倒靠這裡：最西邊的立板鎖進西牆（畫面上的小鐵點是螺絲位置）。最下面那格有一個插座（屋主 2026-12-08）：裝在電視牆高櫃朝北的側板上、靠牆角，下緣離地約 91；水電在西牆上做出線盒（藏在柚木立板後面），線從牆角穿出接到側板上的明裝插座盒，柚木立板靠牆那一側在插座高度留一個小缺口讓線通過。`,
     },
     {
       key: 'F',
       name: '轉角下櫃（從門 1 那格伸手進去）',
-      dim: `36 × 69 × 35，開口約 ${n1(hole[3] - hole[2])} × ${n1(hole[1] - hole[0])}`,
+      dim: `36 × ${n1(yc - 8)} × 35，開口約 ${n1(hole[3] - hole[2])} × ${n1(hole[1] - hole[0])}`,
       box: [a, 8, -f, c, yc, f],
       cam: [a + 170, 100, -300],
-      text: `在電視牆高櫃後面，客廳這一面打不開，所以正面是固定面板；辦公室那面也不開門。它和門 1 那格之間的兩片側板各挖一個對齊的開口（離地 ${hole[0]}～${n1(hole[1])}，深 ${n1(hole[3] - hole[2])}；前後各留 8 和 6.5 cm 給層板粒），打開門 1 就能伸手進去。上面書架立板的重量從開口前後的板條和上下橫條往下傳。`,
+      text: `在電視牆高櫃後面，客廳這一面打不開，所以正面是一片固定面板，柚木色（跟旁邊的直條門同色，不用奶油白）；辦公室那面也不開門（門打開會撞到辦公桌）。它和門 1 那格之間的兩片側板各挖一個對齊的開口（離地 ${hole[0]}～${n1(hole[1])}，深 ${n1(hole[3] - hole[2])}；前後各留 8 和 6.5 cm 給層板粒），打開門 1 就能伸手進去。上面書架立板的重量從開口前後的板條和上下橫條往下傳。`,
     },
     {
       key: 'G',
       name: '朝辦公室那面',
-      dim: `奶油白背板 ${n1(s2 - a)}＋${n1(end - s2)} × 79`,
+      dim: `奶油白背板 ${n1(s2 - a)}＋${n1(end - s2)} × ${C - 11}`,
       box: [a, 0, -f - 0.5, e, yc, -f + T],
       cam: [20, 150, -560],
-      text: '整面素面奶油白，沒有門也沒有把手。背板分兩片，接縫在 189 那一階盡頭的立板正下方。下面 8 cm 黑色內縮踢腳，兩面和兩端都縮 3 cm。',
+      text: `整面素面奶油白，沒有門也沒有把手。背板分兩片，接縫在 ${C + 3 * S} 那一階盡頭的立板正下方。下面 8 cm 黑色內縮踢腳，兩面和兩端都縮 3 cm。`,
     },
   ];
   const zd = f + 2,
@@ -306,5 +303,11 @@ function dividerDetail() {
     ]),
     [[e, C, -f], [e, C, f], [8, 6, 0], `深 ${D}`],
   ];
-  return { group: g, stuff, doors, parts, dims, center: [0, 106, 0], span: L, wallZ: -210, noBackWall: true }; // free-standing: no wall behind it, the floor runs 210 to both sides
+  const reach = [
+    { x: c, y0: hole[0], y1: hole[1], lines: ['側板開口', `${n1(hole[3] - hole[2])} × ${n1(hole[1] - hole[0])}`, '從門 1 伸手'] },
+  ]; // drawn on the 施工圖
+  const noKick = [
+    { box: new THREE.Box3(new THREE.Vector3(s5, 0, -f), new THREE.Vector3(end + T, 8, f)), lines: ['東端這格沒有踢腳台', '底板直接落地'] },
+  ]; // marked on the 施工圖
+  return { group: g, stuff, doors, parts, dims, reach, noKick, center: [0, 106, 0], span: L, wallZ: -210, noBackWall: true }; // free-standing: no wall behind it, the floor runs 210 to both sides
 }

@@ -1,7 +1,8 @@
 // Entry along the garage's east wall
-const COAT = { a: -153, t: -48, b: 92, H: 213, D: 60, TW: 35, TH: 88, NI: { y0: 100, y1: 220, d: 20, w: 50 } }; // TW/TH: one-column helmet cabinet under the window sill
+const COAT = { a: -153, t: -48, b: 100, H: 213, D: 60, TW: 37, TH: 88, hat: 178, rail: 171, NI: { y0: 100, y1: 220, d: 20, w: 50 } }; // TW/TH: helmet cell under the window sill, one door wide; b: four doors of 37, 254.3 long (文公尺)
 
-const NOT_C3 = ['straight', 'rounded', 'curve', 'curve2']; // garage lines that keep the low door under the helmet cell
+const NOT_C3 = ['straight', 'rounded']; // garage lines that keep the low door under the helmet cell
+const COAT_SH = [79.8, 99]; // two loose shelves in the south (right) hanging bay, undersides; short jackets above
 const COAT_NI_FLAT = { y0: 46, y1: 46, d: 0, w: 50, flat: true, sd: 12 }; // chosen instead of the small niche
 // the other left/right arrangement
 function d3Entry(g, NI = COAT.NI) {
@@ -96,22 +97,30 @@ function d3Entry(g, NI = COAT.NI) {
   B(g, 1.8, H - 64, D - 2, p, m, 64, -1);
   B(g, 1.8, 62 - 4.8, D - 2, p, m, 4.8, -1); // centre panel through the shoe tiers too (as in the detail page)
   openShoes(g, a + 0.1, t, 3, D, 2, 18.6, cut); // three open tiers: the lower two continue into the screen's box
-  TB(g, w0 - 3 - hc, 1.8, D - 5, oak, m + hc / 2, 182, -1); // fixed teak hat shelf; the body is one box 3..213
+  TB(g, w0 - 3 - hc, 1.8, D - 5, oak, m + hc / 2, COAT.hat, -1); // fixed teak hat shelf; the body is one box 3..213
   const coats = ['#2d3a4a', '#7a5c3e', '#9b9b95', '#b5674a', '#5d6b57', '#3e2f2a', '#c9b38c', '#48545c'];
   for (const s of [0, 1]) {
     const x0 = s ? a + 3 + w0 / 2 : a + 3 + hc,
       rl = s ? w0 / 2 - 5 : w0 / 2 - 5 - hc,
       r = Cyl(g, 1.3, 1.3, rl, mat('#c9cdd1', { roughness: 0.3 }), 0, 0, 0, 10);
     r.rotation.z = Math.PI / 2;
-    r.position.set(x0 + rl / 2 - 0.5, 175, 0);
-    for (let k = 0; k < (s || !big ? 8 : 5); k++) {
-      const h = 64 + ((k * 37) % 5) * 10,
+    r.position.set(x0 + rl / 2 - 0.5, COAT.rail, 0);
+    for (let k = 0; k < (s ? 5 : big ? 5 : 8); k++) {
+      const h = s ? 52 + ((k * 3) % 5) * 2 : 62 + ((k * 37) % 5) * 10,
         c = mat(coats[(k + s * 3) % 8], { roughness: 0.95 });
-      B(g, 4.2, h, 44, c, x0 + 5 + k * 6, 171 - h, 0, 2);
-    } // coats end above the 58 shelf
+      B(g, 4.2, h, 44, c, x0 + 5 + k * (s ? 8 : 6), COAT.rail - 4 - h, 0, 2);
+    } // long coats end above the 64 board, short jackets above the loose shelves
   }
-  B(g, 30, 22, 24, D3.linen(), a + 18.9, 183.8, -16, 1); // over the hat shelf: hats box, helmets and a bag, as in the detail page
-  B(g, 13, 20, 26, mat('#c9b38c', { roughness: 0.9 }), m + 8.4, 183.8, 0, 3);
+  for (const y of COAT_SH) B(g, w0 / 2 - 3.4, 1.8, D - 9, p, m + w0 / 4 - 0.4, y, 0.5); // loose shelves in the south bay
+  for (const [y, h, c, k] of [
+    [64, 12, '#7a5c3e', 0],
+    [64, 11.5, '#2d2b2a', 1],
+    [COAT_SH[0] + 1.8, 12, '#b5674a', 0],
+    [COAT_SH[0] + 1.8, 11.5, '#c9b38c', 1],
+  ])
+    B(g, 16, h, 11, mat(c, { roughness: 0.8 }), m + w0 / 4 + (k ? 10 : -9.5), y, 6, 2.5); // bags under the short jackets
+  B(g, 30, 22, 24, D3.linen(), a + 18.9, COAT.hat + 1.8, -16, 1); // over the hat shelf: hats box, helmets and a bag, as in the detail page
+  B(g, 13, 20, 26, mat('#c9b38c', { roughness: 0.9 }), m + 8.4, COAT.hat + 1.8, 0, 3);
   // helmet column (35 wide, over the first low door; no north side of its own
   const fullHelmet = (x, y, zz, c, dir) => {
     const q = new THREE.Group();
@@ -162,8 +171,8 @@ function d3Entry(g, NI = COAT.NI) {
     B(g, 12, 0.8, 0.8, D3.dark(), xm, 80, D / 2 + 0.3);
     fullHelmet(xm, 44, 13.5, '#1f2226', 1);
     fullHelmet(xm, 44, -14.5, '#f2f2ef', 1);
-    fullHelmet(t - 16.9, 183.8, 8, '#2c4a7a', 0);
-    openHelmet(a + 35.7, 183.8, 11, '#c9cdd1');
+    fullHelmet(t - 16.9, COAT.hat + 1.8, 8, '#2c4a7a', 0);
+    openHelmet(a + 35.7, COAT.hat + 1.8, 11, '#c9cdd1');
   } // wardrobe top cupboard, south half
   // bench, as deep as the coat cabinet
   const w = e - tb,

@@ -221,6 +221,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .pltext { align-self: stretch; flex: 1 1 100%; font-size: 8pt; line-height: 1.4; text-align: left; overflow: hidden; }
 .pltext.half { flex: 1 1 150mm; max-width: 215mm; }
 .pltext.cols { column-count: 3; column-gap: 9mm; font-size: 8pt; line-height: 1.45; }
+.pltext.cols.build { column-count: 2; column-gap: 14mm; font-size: 10.5pt; line-height: 1.6; }
+.pltext.build h3 { font-size: 12pt; margin-top: 4mm; }
+.pltext.build li { margin-bottom: 1.5mm; }
 .pltext h3 { font-size: 10pt; margin: 2mm 0 1mm; break-after: avoid; }
 .pltext h4 { font-size: 9.5pt; margin: 2mm 0 0.5mm; }
 .pltext ul, .pltext ol { margin: 0; padding-left: 5mm; }
@@ -233,6 +236,49 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .pltab td.l, .pltab tr td:nth-child(n+2) { text-align: left; }
 .pltext .tbd { color: #c2412d; font-weight: 600; }
 #plans .numc { fill: #fff; stroke: #c2412d; stroke-width: 1.2; }
+.plbody:has(.plrow) { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+.plrow { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; align-items: flex-end; gap: 4mm 10mm; }
+.plrow.top { flex: 0 0 auto; align-items: flex-start; justify-content: space-between; }
+.plrow:not(.top):last-child { padding-bottom: 10mm; } /* captions clear of the title block */
+.plrow .plfig { margin: 0; }
+.pl3d { margin: 0; text-align: center; }
+.pl3d img { display: block; height: 84mm; width: auto; border: 1px solid #ddd; }
+.pl3d figcaption { font-size: 10pt; margin-top: 1.5mm; }
+.plsubs { font-size: 9.5pt; line-height: 1.6; align-self: center; }
+.plsubs h4 { margin: 0 0 1mm; font-size: 10pt; color: #c2412d; }
+.plsubs ul { list-style: none; margin: 0; padding: 0; }
+.plsubs b { display: inline-block; min-width: 8mm; }
+.plsubs p { margin: 0 0 1mm; font-size: 8.5pt; color: #444; }
+.plleft { display: flex; flex-direction: column; gap: 5mm; align-self: flex-start; }
+.plleft .plsubs { align-self: flex-start; }
+.plmain { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
+.pltitle { margin: 0; align-self: flex-start; font-size: 22pt; letter-spacing: 0.06em; }
+.plside { flex: 1 1 0; min-width: 0; display: flex; gap: 8mm; align-self: stretch; }
+.plside > div:first-child { flex: 1 1 0; min-width: 0; }
+.plintro { margin: 0 0 6mm; font-size: 12pt; line-height: 1.7; }
+.plside .pllist { font-size: 12.5pt; line-height: 1.8; }
+.pllist .sz { display: block; margin: -1.5mm 0 0 9mm; font-size: 10.5pt; color: #444; }
+.plovs { display: flex; flex-direction: column; justify-content: space-between; width: 128mm; }
+.plov { margin: 0; text-align: center; }
+.plov img { display: block; width: 100%; height: auto; border: 1px solid #ddd; }
+.plov figcaption { font-size: 11pt; margin-top: 1.5mm; }
+#plans .sub { fill: none; stroke: #c2412d; stroke-width: 0.7; stroke-dasharray: 4 2.5; }
+#plans .subt { fill: #fff; stroke: #c2412d; stroke-width: 0.6; }
+#plans .subn { fill: #c2412d; font-weight: 700; text-anchor: middle; }
+#plans .reach { fill: rgba(194, 65, 45, 0.12); stroke: #c2412d; stroke-width: 0.6; stroke-dasharray: 2 1.5; }
+#plans .reachl { fill: #c2412d; font-weight: 600; }
+#plans .halo { paint-order: stroke; stroke: #fff; stroke-width: 1.4px; stroke-linejoin: round; }
+.pllist small, #plans figcaption small { display: block; color: #c2412d; font-size: 8.5pt; }
+.pllist small { margin: 0 0 4mm 9mm; line-height: 1.6; font-size: 10.5pt; }
+.pllist small span { display: inline-block; margin-right: 4mm; }
+#plans .go { color: #c2412d; }
+#plans .ask { color: #d98a00; }
+.pltab small.ask { display: block; font-size: 8pt; }
+.pltab.sub { font-size: 9.5pt; }
+.pltab.sub th, .pltab.sub td { padding: 1.2mm 2mm; }
+.pltab.sub td:nth-child(3) { font-size: 8pt; }
+.pltab.sub td:nth-child(n+8) { width: 34mm; }
+.pltab tr.grp th { text-align: left; background: #e4e0d6; }
 #plans .num { fill: #c2412d; font-weight: 700; }
 @media print {
   @page { size: A3 landscape; margin: 0; }
@@ -308,18 +354,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       </div>
       <h2 style="margin-top:16px">木地板和車庫的交界</h2>
       <div class="seg" role="group" aria-label="木地板和車庫的交界">
-        <button type="button" data-floor="straight" aria-pressed="true">直線</button>
+        <button type="button" data-floor="straight" aria-pressed="false">直線</button>
         <button type="button" data-floor="rounded" aria-pressed="false">直角圓角</button>
-        <button type="button" data-floor="curve" aria-pressed="false">曲線</button>
-        <button type="button" data-floor="curve2" aria-pressed="false">曲線接外套高櫃</button>
-        <button type="button" data-floor="curve3" aria-pressed="false">曲線接安全帽格</button>
+        <button type="button" data-floor="curve3" aria-pressed="true">曲線接安全帽格</button>
       </div>
       <p class="note"><a href="#floor">木地板施工尺寸（給師傅看）→</a></p>
-      <h2 style="margin-top:16px">工具櫃的延長線（吸塵器用）</h2>
-      <div class="seg" role="group" aria-label="工具櫃的延長線">
-        <button type="button" data-cord="none" aria-pressed="true">無</button>
-        <button type="button" data-cord="on" aria-pressed="false">電線</button>
-      </div>
       <div id="stepSec" hidden>
         <h2 style="margin-top:16px">隔間櫃（每排幾格）</h2>
         <div class="seg" role="group" aria-label="隔間櫃每排幾格">
@@ -350,10 +389,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       </div>
       <h2 style="margin-top:16px">鋼琴</h2>
       <div class="seg" role="group" aria-label="鋼琴">
-        <button type="button" data-piano="screen" aria-pressed="false">鋼琴在隔屏後面</button>
         <button type="button" data-piano="divider" aria-pressed="false">鋼琴塞進隔間櫃</button>
-        <button type="button" data-piano="front" aria-pressed="false">B：鋼琴塞進隔間櫃西段＋電視高櫃</button>
-        <button type="button" data-piano="east" aria-pressed="false">C：鋼琴在東牆兩窗中間</button>
         <button type="button" data-piano="study" aria-pressed="false">D：鋼琴放辦公室西牆</button>
         <button type="button" data-piano="back" aria-pressed="false">E：鋼琴背靠隔間櫃（辦公室那面）</button>
         <button type="button" data-piano="north" aria-pressed="false">F：鋼琴靠辦公室北牆（影印機搬到沙發旁）</button>
@@ -365,7 +401,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-sofa="black" aria-pressed="true">黑皮沙發 3＋2（五人座）</button>
         <button type="button" data-sofa="lshape" aria-pressed="false">灰褐色 L 型沙發</button>
       </div>
-      <p class="note">鋼琴在隔屏後面時只能配布沙發（其他沙發會撞到鋼琴），選了會自動換。</p>
     </section>
 
 
@@ -1020,6 +1055,392 @@ function stairs(g, w, d, h, c) {
     const sh = (h * (k + 1)) / n;
     B(g, w, sh, d / n, shade(c, k % 2 ? 1 : 0.94), 0, 0, -d / 2 + (d / n) * (k + 0.5));
   }
+}
+// ---------- the family's wall pieces, drawn (no photos); same proportions as the old photo crops
+const BRUSH = '"Kaiti TC", "STKaiti", "BiauKai", "DFKai-SB", "KaiTi", "Songti TC", serif';
+function artCanvas(w, h, draw) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  draw(c.getContext('2d'), w, h);
+  return c;
+}
+function speckle(g, x, y, w, h, n, cols, size, seed) {
+  const r = rng(seed);
+  for (let i = 0; i < n; i++) {
+    g.fillStyle = cols[(r() * cols.length) | 0];
+    g.globalAlpha = 0.25 + r() * 0.5;
+    g.beginPath();
+    g.arc(x + r() * w, y + r() * h, size * (0.3 + r()), 0, Math.PI * 2);
+    g.fill();
+  }
+  g.globalAlpha = 1;
+}
+function seal(g, x, y, s, text) {
+  g.fillStyle = '#b3261e';
+  g.fillRect(x, y, s, s);
+  g.fillStyle = '#f4e9dc';
+  g.font = `${s * 0.42}px ${BRUSH}`;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  [...text].forEach((ch, i) => g.fillText(ch, x + s * (i < 2 ? 0.72 : 0.28), y + s * (i % 2 ? 0.72 : 0.28)));
+}
+// columns of characters, right to left
+function columns(g, text, x0, y0, colW, rowH, perCol, font, color) {
+  g.font = font;
+  g.fillStyle = color;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  [...text].forEach((ch, i) => g.fillText(ch, x0 - Math.floor(i / perCol) * colW, y0 + (i % perCol) * rowH));
+}
+const SUTRA =
+  '觀自在菩薩行深般若波羅蜜多時照見五蘊皆空度一切苦厄舍利子色不異空空不異色色即是空空即是色受想行識亦復如是舍利子是諸法空相不生不滅不垢不淨不增不減是故空中無色無受想行識無眼耳鼻舌身意無色聲香味觸法無眼界乃至無意識界無無明亦無無明盡乃至無老死亦無老死盡無苦集滅道無智亦無得以無所得故菩提薩埵依般若波羅蜜多故心無罣礙無罣礙故無有恐怖遠離顛倒夢想究竟涅槃三世諸佛依般若波羅蜜多故得阿耨多羅三藐三菩提故知般若波羅蜜多是大神咒是大明咒是無上咒是無等等咒能除一切苦真實不虛故說般若波羅蜜多咒即說咒曰揭諦揭諦波羅揭諦波羅僧揭諦菩提薩婆訶';
+function artSutra() {
+  // 心經: red script on cream paper, a beige cloth mount with gold flecks
+  return artCanvas(1536, 584, (g, w, h) => {
+    g.fillStyle = '#e9e3d6';
+    g.fillRect(0, 0, w, h);
+    speckle(g, 0, 0, w, h, 1400, ['#c9ab7c', '#b8956a', '#d8c4a0'], 2.2, 3);
+    g.fillStyle = '#e2d3bd';
+    g.fillRect(165, 30, w - 330, h - 60);
+    g.fillStyle = '#f5f0e4';
+    g.fillRect(170, 68, w - 340, h - 150);
+    speckle(g, 170, 68, w - 340, h - 150, 260, ['#d9b98c', '#e3cfae'], 2, 5);
+    g.strokeStyle = '#8f8a80';
+    g.lineWidth = 1.5;
+    g.strokeRect(170, 68, w - 340, h - 150);
+    const red = '#c8452d';
+    columns(g, '般若波羅蜜多心經', 1300, 108, 0, 31, 99, `bold 30px ${BRUSH}`, red);
+    columns(g, SUTRA, 1252, 108, 46, 31, 13, `bold 28px ${BRUSH}`, red);
+    columns(g, '歲在癸未年夏', 1252 - 46 * 21, 140, 0, 30, 99, `24px ${BRUSH}`, red);
+    seal(g, 1310, 395, 30, '心經印記');
+    seal(g, 198, 448, 26, '書者之印');
+  });
+}
+function artCrane() {
+  // 鶴衝天: black brush on tan flecked paper, a small inscription and seal
+  return artCanvas(386, 2048, (g, w, h) => {
+    g.fillStyle = '#c9b48d';
+    g.fillRect(0, 0, w, h);
+    speckle(g, 0, 0, w, h, 420, ['#f6f1e6', '#ffffff'], 2.2, 7);
+    g.fillStyle = '#16110e';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = `bold 300px ${BRUSH}`;
+    g.lineWidth = 14;
+    g.strokeStyle = '#16110e';
+    for (const [ch, y] of [
+      ['鶴', 340],
+      ['衝', 760],
+      ['天', 1150],
+    ]) {
+      g.strokeText(ch, w / 2, y);
+      g.fillText(ch, w / 2, y);
+    }
+    columns(g, '鶴立雞群一飛衝天', 300, 1390, 62, 62, 4, `bold 54px ${BRUSH}`, '#1d1712');
+    columns(g, '庚辰仲夏', 120, 1440, 0, 46, 9, `40px ${BRUSH}`, '#1d1712');
+    seal(g, 98, 1650, 44, '鶴天之印');
+  });
+}
+function petal(g, len, wid) {
+  g.beginPath();
+  g.moveTo(0, 0);
+  g.bezierCurveTo(wid, -len * 0.3, wid * 1.1, -len * 0.85, 0, -len);
+  g.bezierCurveTo(-wid * 1.1, -len * 0.85, -wid, -len * 0.3, 0, 0);
+}
+function artCosmos() {
+  // a framed cosmos print: gilt frame with a rope moulding, dark garden behind one pink flower
+  return artCanvas(495, 640, (g, w, h) => {
+    const fr = g.createLinearGradient(0, 0, w, h);
+    fr.addColorStop(0, '#c08a43');
+    fr.addColorStop(0.5, '#8d5a26');
+    fr.addColorStop(1, '#b07a3a');
+    g.fillStyle = fr;
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#5e3a17';
+    g.lineWidth = 3;
+    g.setLineDash([7, 5]);
+    g.strokeRect(40, 42, w - 80, h - 84);
+    g.setLineDash([]);
+    const x0 = 58,
+      y0 = 62,
+      pw = w - 116,
+      ph = h - 124;
+    const bg = g.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, 360);
+    bg.addColorStop(0, '#2f4532');
+    bg.addColorStop(1, '#151f18');
+    g.fillStyle = bg;
+    g.fillRect(x0, y0, pw, ph);
+    const r = rng(11);
+    for (let i = 0; i < 26; i++) {
+      g.fillStyle = ['#7a4560', '#d7d1c8', '#5d7a4f', '#a85a77'][(r() * 4) | 0];
+      g.globalAlpha = 0.18 + r() * 0.25;
+      g.beginPath();
+      g.arc(x0 + r() * pw, y0 + r() * ph, 6 + r() * 16, 0, Math.PI * 2);
+      g.fill();
+    } // out-of-focus flowers
+    g.globalAlpha = 1;
+    g.strokeStyle = '#41633a';
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(w / 2 + 4, 330);
+    g.quadraticCurveTo(w / 2 - 30, 450, w / 2 - 50, y0 + ph);
+    g.stroke();
+    g.save();
+    g.translate(w / 2 + 2, 312);
+    for (let i = 0; i < 8; i++) {
+      g.save();
+      g.rotate((i / 8) * Math.PI * 2 + 0.2);
+      const pg = g.createLinearGradient(0, 0, 0, -140);
+      pg.addColorStop(0, '#f4dbe9');
+      pg.addColorStop(0.6, '#d88bb8');
+      pg.addColorStop(1, '#a9457f');
+      g.fillStyle = pg;
+      petal(g, 135 + (i % 3) * 8, 44);
+      g.fill();
+      g.restore();
+    }
+    g.fillStyle = '#b07a2a';
+    g.beginPath();
+    g.arc(0, 0, 28, 0, Math.PI * 2);
+    g.fill();
+    speckle(g, -22, -22, 44, 44, 70, ['#e2b64a', '#7a4a17'], 2.2, 13);
+    g.restore();
+    g.fillStyle = '#e9e4da';
+    g.font = 'italic 22px Georgia, serif';
+    g.textAlign = 'left';
+    g.fillText('2026', 86, 140);
+  });
+}
+function artFuji() {
+  // the cloth landscape: snowy mountain over a lake, cherry blossom, a red pagoda on the right
+  return artCanvas(640, 709, (g, w, h) => {
+    g.fillStyle = '#e6e3dc';
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#cfcbc2';
+    g.lineWidth = 1;
+    for (let x = 0; x < w; x += 12)
+      for (let y = 0; y < h; y += 12) {
+        g.strokeRect(x + 3, y + 3, 6, 6);
+      } // woven border pattern
+    const x0 = 50,
+      y0 = 45,
+      pw = 530,
+      ph = 605;
+    g.save();
+    g.beginPath();
+    g.rect(x0, y0, pw, ph);
+    g.clip();
+    const sky = g.createLinearGradient(0, y0, 0, 330);
+    sky.addColorStop(0, '#6fa3cf');
+    sky.addColorStop(1, '#d9e4ea');
+    g.fillStyle = sky;
+    g.fillRect(x0, y0, pw, ph);
+    const mt = g.createLinearGradient(0, 180, 0, 330);
+    mt.addColorStop(0, '#5f7f9c');
+    mt.addColorStop(1, '#3d5f7a');
+    g.fillStyle = mt;
+    g.beginPath();
+    g.moveTo(x0, 300);
+    g.lineTo(215, 186);
+    g.lineTo(285, 184);
+    g.lineTo(470, 290);
+    g.lineTo(x0 + pw, 300);
+    g.lineTo(x0 + pw, 340);
+    g.lineTo(x0, 340);
+    g.fill();
+    g.fillStyle = '#f4f6f8';
+    g.beginPath();
+    g.moveTo(150, 242);
+    g.lineTo(215, 186);
+    g.lineTo(285, 184);
+    g.lineTo(370, 236);
+    for (let x = 370; x > 150; x -= 22) g.lineTo(x - 11, 244 + ((x / 22) % 2) * 14);
+    g.fill(); // snow cap
+    g.fillStyle = '#7fa3b4';
+    g.fillRect(x0, 330, pw, 95); // lake
+    g.fillStyle = '#2f3f3a';
+    for (const [x, y, s] of [
+      [110, 360, 40],
+      [240, 348, 20],
+      [320, 352, 26],
+      [200, 378, 18],
+    ])
+      g.fillRect(x, y, s, 5);
+    const r = rng(21);
+    g.fillStyle = '#2f5a3b';
+    for (let i = 0; i < 7; i++) {
+      const x = 390 + i * 26,
+        tH = 70 + r() * 40;
+      g.beginPath();
+      g.moveTo(x, 470);
+      g.lineTo(x + 14, 470 - tH);
+      g.lineTo(x + 28, 470);
+      g.fill();
+    } // cypress behind the pagoda
+    const px = 530; // the pagoda's axis, cut by the right edge
+    for (const [y, bw] of [
+      [140, 110],
+      [255, 135],
+      [365, 160],
+    ]) {
+      g.fillStyle = '#f1ebe0';
+      g.fillRect(px - bw / 2, y + 8, bw, 70);
+      g.fillStyle = '#c23b22';
+      for (let x = px - bw / 2 + 8; x < px + bw / 2; x += 22) g.fillRect(x, y + 12, 5, 62); // red posts
+      g.fillRect(px - bw / 2, y + 46, bw, 7); // railing
+      g.fillStyle = '#3a3d42';
+      g.beginPath();
+      g.moveTo(px - bw / 2 - 45, y - 6);
+      g.quadraticCurveTo(px - bw / 2 - 10, y + 6, px - bw / 2 + 10, y - 22);
+      g.lineTo(px + bw / 2 - 10, y - 22);
+      g.quadraticCurveTo(px + bw / 2 + 10, y + 6, px + bw / 2 + 45, y - 6);
+      g.lineTo(px + bw / 2 + 30, y + 10);
+      g.lineTo(px - bw / 2 - 30, y + 10);
+      g.fill(); // roof with upswept eaves
+      g.fillStyle = '#c23b22';
+      g.fillRect(px - bw / 2 - 30, y + 9, bw + 60, 4);
+    }
+    for (let i = 0; i < 1600; i++) {
+      const x = x0 + r() * pw * 0.8,
+        y = 420 + r() * 230;
+      g.fillStyle = ['#f2c6d8', '#e9a6c2', '#f7dce7', '#d987ab'][(r() * 4) | 0];
+      g.globalAlpha = 0.8;
+      g.beginPath();
+      g.arc(x, y, 4 + r() * 7, 0, Math.PI * 2);
+      g.fill();
+    } // cherry blossom
+    g.globalAlpha = 1;
+    g.strokeStyle = '#4a3328';
+    g.lineWidth = 4;
+    for (const [x, y] of [
+      [150, 640],
+      [330, 640],
+      [470, 640],
+    ]) {
+      g.beginPath();
+      g.moveTo(x, y);
+      g.quadraticCurveTo(x + 10, y - 60, x - 30, y - 110);
+      g.stroke();
+    }
+    g.restore();
+  });
+}
+function artCalendar() {
+  // the wall calendar on December 2026: a snowy park photo over the month grid
+  return artCanvas(400, 660, (g, w, h) => {
+    g.fillStyle = '#eceae6';
+    g.fillRect(0, 0, w, h);
+    const sky = g.createLinearGradient(0, 60, 0, 280);
+    sky.addColorStop(0, '#3f6fb2');
+    sky.addColorStop(0.7, '#f0c48a');
+    g.fillStyle = sky;
+    g.fillRect(10, 62, 345, 360);
+    g.fillStyle = '#9b6f5d';
+    const r = rng(31);
+    for (let x = 20; x < 340; x += 18) {
+      const bh = 25 + r() * 60;
+      g.fillRect(x, 255 - bh, 15, bh);
+    } // skyline
+    g.fillRect(222, 160, 10, 95);
+    g.fillRect(240, 160, 10, 95); // twin towers
+    g.fillStyle = '#eef1f5';
+    g.fillRect(10, 255, 345, 167); // snow
+    g.fillStyle = '#b9c4d6';
+    g.beginPath();
+    g.moveTo(150, 422);
+    g.lineTo(200, 270);
+    g.lineTo(225, 270);
+    g.lineTo(300, 422);
+    g.fill(); // path
+    g.strokeStyle = '#3a2c25';
+    g.lineWidth = 3;
+    for (const x of [40, 90, 300]) {
+      g.beginPath();
+      g.moveTo(x, 300);
+      g.lineTo(x + 8, 120);
+      g.stroke();
+    }
+    g.fillStyle = '#fafafa';
+    g.fillRect(10, 422, 380, 200);
+    g.fillStyle = '#555';
+    g.textAlign = 'center';
+    g.font = '24px Georgia, serif';
+    g.fillText('2026', 200, 446);
+    g.textAlign = 'left';
+    g.font = '18px Georgia, serif';
+    g.fillText('12  December', 30, 472);
+    const days = ['日', '一', '二', '三', '四', '五', '六'];
+    g.font = '13px sans-serif';
+    days.forEach((d, i) => {
+      g.fillStyle = i ? '#555' : '#c0392b';
+      g.fillText(d, 36 + i * 50, 496);
+    });
+    g.font = '15px sans-serif';
+    for (let d = 1; d <= 31; d++) {
+      const k = d + 1,
+        c = k % 7; // 2026-12-01 is a Tuesday
+      g.fillStyle = c ? '#444' : '#c0392b';
+      g.fillText(String(d), 34 + c * 50, 520 + Math.floor(k / 7) * 22);
+    }
+  });
+}
+function artLedClock() {
+  // the LED calendar clock: red digits in black windows on a grey oval
+  return artCanvas(400, 370, (g, w, h) => {
+    g.fillStyle = '#3c3d40';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#c9cbcd';
+    g.beginPath();
+    g.ellipse(w / 2, h / 2 + 5, 180, 140, -0.08, 0, Math.PI * 2);
+    g.fill();
+    const led = (x, y, ww, hh, txt, size) => {
+      g.fillStyle = '#1a1112';
+      g.fillRect(x, y, ww, hh);
+      g.fillStyle = '#ff3b30';
+      g.shadowColor = '#ff3b30';
+      g.shadowBlur = 6;
+      g.font = `bold ${size}px "Courier New", monospace`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(txt, x + ww / 2, y + hh / 2 + 1);
+      g.shadowBlur = 0;
+    };
+    const label = (x, y, t, c = '#333') => {
+      g.fillStyle = c;
+      g.font = '15px sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(t, x, y);
+    };
+    led(118, 96, 56, 24, '2026', 20);
+    label(186, 108, '年');
+    led(206, 96, 30, 24, '12', 20);
+    label(248, 108, '月');
+    led(266, 96, 30, 24, '08', 20);
+    label(308, 108, '日');
+    g.fillStyle = '#1a1112';
+    g.fillRect(70, 145, 260, 66);
+    label(98, 178, '時間', '#e8e8e8');
+    led(132, 152, 84, 52, '20', 46);
+    led(230, 152, 84, 52, '26', 46);
+    label(150, 245, '星期');
+    led(176, 233, 24, 24, '2', 20);
+    label(240, 245, '溫度');
+    led(264, 233, 30, 24, '22', 20);
+    label(306, 245, '度');
+  });
+}
+// stand in for the old photo files under the same keys
+function drawArt() {
+  Object.assign(PHOTOS, {
+    sutra: artSutra(),
+    crane: artCrane(),
+    cosmos: artCosmos(),
+    fuji: artFuji(),
+    calendar: artCalendar(),
+    ledclock: artLedClock(),
+  });
 }
 // ---------- stair hall, bathroom, archway (owner's photos) ----------
 const SM = {};
@@ -2410,6 +2831,12 @@ function d3Doors(g, x0, x1, y0, y1, zf, n, rows = 1) {
   for (let k = 0; k < n; k++)
     for (let r = 0; r < rows; r++) B(g, w - 0.7, h - 0.7, 1.8, D3.paint(), x0 + w * (k + 0.5), y0 + h * r + 0.35, zf - 0.9, 0.3);
 }
+// vertical vent slots routed through a door (owner 2026-12-08): 4 going away from a seam at x, d = -1 or 1
+const VSLOT = { w: 1.2, h: 9, first: 5.5, pitch: 4.2, n: 4 }; // first slot clear of the hinge cups at the seam
+function ventSlots(g, x, d, yc, z) {
+  for (let k = 0; k < VSLOT.n; k++)
+    B(g, VSLOT.w, VSLOT.h, 0.4, '#1f2124', x + d * (VSLOT.first + k * VSLOT.pitch), yc - VSLOT.h / 2, z - 0.15);
+}
 // closed cupboard: recessed dark plinth
 function d3Tall(g, x0, x1, H, D, n, splits = [90, 205]) {
   const x = (x0 + x1) / 2,
@@ -2471,42 +2898,20 @@ function d3Deco(g, x0, x1, y, z, hMax, seed) {
   }
 }
 // Living room's west side
-const TVW = { orig: { tall: 105, a: -199.5, tv: -19.5 }, mid: { tall: 82.5, a: -149, tv: -35 } }; // only 'mid' is built now
+const TVW = { orig: { tall: 105, disp: 38, a: -199.5, tv: -19.5 }, mid: { tall: 85.3, disp: 42.7, a: -147.5, tv: -38 } }; // only 'mid' is built now; 347 long, three equal columns (文公尺)
 // horizontal lines shared with the divider beside it
-const TVL = { low: 90, top: 222, pitch: 33, H: 253 }; // back to 90 on 2026-12-07: no dining table
+const TVL = { low: 87, top: 219, pitch: 33, H: 253 }; // 87 / 219 on 2026-12-08 (文公尺)
 // where the lit display column starts
-function d3TvWall(g, k = 'orig', notch) {
+function d3TvWall(g, k = 'orig') {
   const H = TVL.H,
     D = 35,
     oak = D3.oak(),
     f = D / 2,
     b = 199.5,
     t0 = b - TVW[k].tall, // 255: the band over the open cells is one cell high
-    c0 = t0 - 38,
+    c0 = t0 - TVW[k].disp,
     a = TVW[k].a;
-  if (notch) {
-    const s = b - notch.w,
-      h = notch.h,
-      m = (t0 + s) / 2,
-      n = (s + b) / 2; // the north door column stops at h: the piano's west end goes in under it
-    B(g, s - t0, 8, D - 6, D3.dark(), m, 0, -3);
-    B(g, s - t0, H - 8, D - 2, D3.gap(), m, 8, -1);
-    for (const [y0, y1] of [
-      [8, TVL.low],
-      [TVL.low, TVL.top],
-      [TVL.top, H],
-    ])
-      d3Doors(g, t0, s, y0, y1, f, 1);
-    B(g, b - s, H - h, D - 2, D3.gap(), n, h, -1);
-    d3Doors(g, s, b, h, TVL.top, f, 1);
-    d3Doors(g, s, b, TVL.top, H, f, 1);
-    B(g, b - s, 1.8, D, D3.paint(), n, h - 1.8, 0);
-    B(g, 1.8, h - 1.8, D, D3.paint(), s + 0.9, 0, 0); // the leg between the opening and the south column
-    if (!notch.open) B(g, 1.8, h - 1.8, D, D3.paint(), b - 0.9, 0, 0);
-    B(g, b - t0, 1.2, D, D3.paint(), (t0 + b) / 2, H - 0.9, 0);
-    B(g, 1.2, H - 8, D, D3.paint(), t0 - 0.1, 8, 0);
-    B(g, 1.2, H - h, D, D3.paint(), b + 0.1, h, 0);
-  } else d3Tall(g, t0, b, H, D, 2, [TVL.low, TVL.top]);
+  d3Tall(g, t0, b, H, D, 2, [TVL.low, TVL.top]);
   const x = (c0 + t0) / 2,
     w = t0 - c0,
     lo = TVL.low,
@@ -2532,9 +2937,10 @@ function d3TvWall(g, k = 'orig', notch) {
     B(g, 1.2, h, D, D3.paint(), c0 - 0.1, y, 0);
   const L = c0 - a,
     m = (a + c0) / 2,
-    nd = Math.max(2, Math.round(L / 64)); // floating cabinet
+    nd = 4; // floating cabinet: four doors, as in the detail page
   B(g, L, 27, D - 2, D3.gap(), m, 18, -1);
   d3Doors(g, a, c0, 18, 45, f, nd);
+  for (const d of [-1, 1]) ventSlots(g, m + d * 0.15, d, 31.5, f + 0.05); // doors 2 and 3, from the middle seam
   TB(g, L, 3, D, oak, m, 45, 0);
   B(g, 1.2, 27, D, D3.paint(), a - 0.2, 18, 0);
   B(g, L - 14, 0.8, 1.6, D3.led(), m, 17, f - 10);
@@ -2634,6 +3040,7 @@ function d3Divider(g, steps = [3, 2, 1], O) {
       const bw = (s1 - r0) / n;
       for (let k = 0; k < n; k++) TB(g, bw - 1.1, C - 12, 1.6, oak, r0 + bw * (k + 0.5), 8.5, f - 0.9);
     }
+    if (s0 < c) TB(g, Math.min(c, s1) - s0, C - 12, 1.6, oak, (s0 + Math.min(c, s1)) / 2, 8.5, f - 0.9); // plain teak front of the corner box behind the TV cupboard
   } // ribbed oak front, opens to the living room
   TB(g, 1.6, C - 4, D - 1, oak, L / 2 - 0.3, 1, 0); // end door of the chair bay, to the floor
   if (open) {
@@ -2654,8 +3061,7 @@ function d3Divider(g, steps = [3, 2, 1], O) {
       n = corner ? 3 : steps[0],
       ph = corner ? p2 : S;
     TB(g, t, ct - y0, D, oak, a + t / 2, y0, 0);
-    B(g, c - a - t, ct - y0, 1.6, D3.paint(), (a + t + c) / 2, y0, f - 0.8);
-    for (let r = 1; r < n; r++) TB(g, c - a - t, t, D - 1.6, oak, (a + t + c) / 2, y0 + r * ph - t, -0.8);
+    for (let r = 1; r < n; r++) TB(g, c - a - t, t, D, oak, (a + t + c) / 2, y0 + r * ph - t, 0); // open both ways, like the stairs
   }
   // open shelves go down like stairs
   const rr = rng(5),
@@ -2720,9 +3126,10 @@ function d3Divider(g, steps = [3, 2, 1], O) {
   } else Cyl(g, 11, 6, 6, mat('#8a9680', { roughness: 0.4 }), open ? 90 : 40, C, 0, 24);
 }
 // Entry along the garage's east wall
-const COAT = { a: -153, t: -48, b: 92, H: 213, D: 60, TW: 35, TH: 88, NI: { y0: 100, y1: 220, d: 20, w: 50 } }; // TW/TH: one-column helmet cabinet under the window sill
+const COAT = { a: -153, t: -48, b: 100, H: 213, D: 60, TW: 37, TH: 88, hat: 178, rail: 171, NI: { y0: 100, y1: 220, d: 20, w: 50 } }; // TW/TH: helmet cell under the window sill, one door wide; b: four doors of 37, 254.3 long (文公尺)
 
-const NOT_C3 = ['straight', 'rounded', 'curve', 'curve2']; // garage lines that keep the low door under the helmet cell
+const NOT_C3 = ['straight', 'rounded']; // garage lines that keep the low door under the helmet cell
+const COAT_SH = [79.8, 99]; // two loose shelves in the south (right) hanging bay, undersides; short jackets above
 const COAT_NI_FLAT = { y0: 46, y1: 46, d: 0, w: 50, flat: true, sd: 12 }; // chosen instead of the small niche
 // the other left/right arrangement
 function d3Entry(g, NI = COAT.NI) {
@@ -2817,22 +3224,30 @@ function d3Entry(g, NI = COAT.NI) {
   B(g, 1.8, H - 64, D - 2, p, m, 64, -1);
   B(g, 1.8, 62 - 4.8, D - 2, p, m, 4.8, -1); // centre panel through the shoe tiers too (as in the detail page)
   openShoes(g, a + 0.1, t, 3, D, 2, 18.6, cut); // three open tiers: the lower two continue into the screen's box
-  TB(g, w0 - 3 - hc, 1.8, D - 5, oak, m + hc / 2, 182, -1); // fixed teak hat shelf; the body is one box 3..213
+  TB(g, w0 - 3 - hc, 1.8, D - 5, oak, m + hc / 2, COAT.hat, -1); // fixed teak hat shelf; the body is one box 3..213
   const coats = ['#2d3a4a', '#7a5c3e', '#9b9b95', '#b5674a', '#5d6b57', '#3e2f2a', '#c9b38c', '#48545c'];
   for (const s of [0, 1]) {
     const x0 = s ? a + 3 + w0 / 2 : a + 3 + hc,
       rl = s ? w0 / 2 - 5 : w0 / 2 - 5 - hc,
       r = Cyl(g, 1.3, 1.3, rl, mat('#c9cdd1', { roughness: 0.3 }), 0, 0, 0, 10);
     r.rotation.z = Math.PI / 2;
-    r.position.set(x0 + rl / 2 - 0.5, 175, 0);
-    for (let k = 0; k < (s || !big ? 8 : 5); k++) {
-      const h = 64 + ((k * 37) % 5) * 10,
+    r.position.set(x0 + rl / 2 - 0.5, COAT.rail, 0);
+    for (let k = 0; k < (s ? 5 : big ? 5 : 8); k++) {
+      const h = s ? 52 + ((k * 3) % 5) * 2 : 62 + ((k * 37) % 5) * 10,
         c = mat(coats[(k + s * 3) % 8], { roughness: 0.95 });
-      B(g, 4.2, h, 44, c, x0 + 5 + k * 6, 171 - h, 0, 2);
-    } // coats end above the 58 shelf
+      B(g, 4.2, h, 44, c, x0 + 5 + k * (s ? 8 : 6), COAT.rail - 4 - h, 0, 2);
+    } // long coats end above the 64 board, short jackets above the loose shelves
   }
-  B(g, 30, 22, 24, D3.linen(), a + 18.9, 183.8, -16, 1); // over the hat shelf: hats box, helmets and a bag, as in the detail page
-  B(g, 13, 20, 26, mat('#c9b38c', { roughness: 0.9 }), m + 8.4, 183.8, 0, 3);
+  for (const y of COAT_SH) B(g, w0 / 2 - 3.4, 1.8, D - 9, p, m + w0 / 4 - 0.4, y, 0.5); // loose shelves in the south bay
+  for (const [y, h, c, k] of [
+    [64, 12, '#7a5c3e', 0],
+    [64, 11.5, '#2d2b2a', 1],
+    [COAT_SH[0] + 1.8, 12, '#b5674a', 0],
+    [COAT_SH[0] + 1.8, 11.5, '#c9b38c', 1],
+  ])
+    B(g, 16, h, 11, mat(c, { roughness: 0.8 }), m + w0 / 4 + (k ? 10 : -9.5), y, 6, 2.5); // bags under the short jackets
+  B(g, 30, 22, 24, D3.linen(), a + 18.9, COAT.hat + 1.8, -16, 1); // over the hat shelf: hats box, helmets and a bag, as in the detail page
+  B(g, 13, 20, 26, mat('#c9b38c', { roughness: 0.9 }), m + 8.4, COAT.hat + 1.8, 0, 3);
   // helmet column (35 wide, over the first low door; no north side of its own
   const fullHelmet = (x, y, zz, c, dir) => {
     const q = new THREE.Group();
@@ -2883,8 +3298,8 @@ function d3Entry(g, NI = COAT.NI) {
     B(g, 12, 0.8, 0.8, D3.dark(), xm, 80, D / 2 + 0.3);
     fullHelmet(xm, 44, 13.5, '#1f2226', 1);
     fullHelmet(xm, 44, -14.5, '#f2f2ef', 1);
-    fullHelmet(t - 16.9, 183.8, 8, '#2c4a7a', 0);
-    openHelmet(a + 35.7, 183.8, 11, '#c9cdd1');
+    fullHelmet(t - 16.9, COAT.hat + 1.8, 8, '#2c4a7a', 0);
+    openHelmet(a + 35.7, COAT.hat + 1.8, 11, '#c9cdd1');
   } // wardrobe top cupboard, south half
   // bench, as deep as the coat cabinet
   const w = e - tb,
@@ -3225,17 +3640,17 @@ function d3PlanterDoors(g, L) {
   pbRibs(g, L, 0.6, PB.T - 1.2, PB.D / 2 - 0.7);
 }
 // Tool cupboard on the solid bit of wall beside the garage window
-const OLD_WOOD = { W: 81.5, body: 77, D: 39, H: 105 },
+const OLD_WOOD = { W: 82, body: 77, D: 46.5, H: 105 }, // owner's tape 2026-12-08: top 82, body 77, deep 46.5
   OLD_GREY = { W: 45, D: 66, H: 83 },
-  RUN = { W: 191.5, D: 50, deep: 66, H: 88, grey: 48.1, top: 4.5, fill: 15.5 };
+  RUN = { W: 191.5, D: 50, deep: 66, H: 86, grey: 48.1, top: 4.5, fill: 15.5 };
 // The family's solid-wood shoe cabinet
-function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H) {
+function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H, body = W - 5) {
   const wood = mat('#87501f', { roughness: 0.42 }),
     deep = mat('#6f3f17', { roughness: 0.45 }),
     lite = mat('#9a5f2c', { roughness: 0.4 }),
     brass = mat('#a88a52', { roughness: 0.35, metalness: 0.15 }),
     dark = mat('#3a2412', { roughness: 0.6 });
-  const bw = W - 3,
+  const bw = body,
     bd = D - 2.5,
     f = bd / 2 - 1.25,
     top = 7.7,
@@ -3305,15 +3720,17 @@ function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H) {
 }
 
 // The owner's layout
-const TALL2 = { W: 95.8, D: 85, H: 253, low: 106, wood: 45, shelf: 67, drawer: 88, niche: { y0: 126, y1: 246, d: 22.25 } }, // front symmetric: grey 45 | false door 45 below
-  RUN2 = { W: 181.2, fill: 5.2 };
+const TALL2 = { W: 90, D: 85, H: 253, low: 106, wood: 42.3, shelf: 67, drawer: 86, niche: { y0: 126, y1: 246, d: 22.25 } }, // 45 | 45 front (2026-12-08)
+  RUN2 = { W: 176, fill: 5.2 }; // 90 + 176 (文公尺)
+const tallXd = () => TALL2.W / 2 - 1.8 - TALL2.wood - 0.9; // the lower divider, tall cabinet's frame (+x north)
+const oldWoodFront = () => Math.max(TALL2.W / 2 - 2.2, tallXd() + 1.4 + OLD_WOOD.D); // flush when it fits, else back to the divider
 function d3TallWood(g) {
   // local +x points north (toward the living room)
-  const { W, D, H, low, wood } = TALL2,
+  const { W, D, H, low } = TALL2,
     p = D3.paint(),
     f = D / 2,
     a = W / 2,
-    xd = a - 1.8 - wood - 0.9,
+    xd = tallXd(),
     gx0 = -a + 1.8,
     gx1 = xd - 0.9;
   // the north side (toward the living room) is one plain panel above the wood
@@ -3347,7 +3764,7 @@ function d3TallWood(g) {
   ]) {
     d3Doors(g, -a, xd, y0, y1, f, 1);
     d3Doors(g, xd, a, y0, y1, f, 1);
-  } // 45 | 45, joints on the divider line
+  } // joints on the divider line
 }
 // the other left/right arrangement
 
@@ -3624,10 +4041,10 @@ function d3RunHeavy(g) {
     }
     B(g, 30, 22, 30, yel, x1 - 17, 39.2, -2, 2);
   }
-  TB(g, fill - 0.5, PEG.y1 - 91, 1.5, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2, -f + 1);
-  TB(g, 3, PEG.y1 - 93, 1.5, D3.oak(), a - 2.35, H + 2, -2.5);
-  TB(g, fill - 0.5, PEG.y1 - 91, 0.6, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2, -3.6);
-  B(g, fill - 0.5, 1.8, 16.8, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2 + PEG.y1 - 91 - 1.8, -12.3); // the strip between the tool wall and the tall cabinet is closed
+  TB(g, fill - 0.5, PEG.y1 - H - 3, 1.5, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2, -f + 1);
+  TB(g, 3, PEG.y1 - H - 5, 1.5, D3.oak(), a - 2.35, H + 2, -2.5);
+  TB(g, fill - 0.5, PEG.y1 - H - 3, 0.6, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2, -3.6);
+  B(g, fill - 0.5, 1.8, 16.8, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2 + PEG.y1 - H - 3 - 1.8, -12.3); // the strip between the tool wall and the tall cabinet is closed
 }
 function d3RunHeavyDoors(g) {
   const { D, H, top } = RUN,
@@ -3643,7 +4060,7 @@ function d3RunHeavyDoors(g) {
   }
 } // two pairs of doors, one pair per bay, meeting with no post between them
 // In front of the window that is never opened
-const PEG = { W: 176, D: 33, y0: 88, y1: 253 };
+const PEG = { W: RUN2.W - RUN2.fill, D: 33, y0: RUN.H, y1: 253 }; // 170.8 × 167
 // powder-coated steel pegboard, graphite
 const pegBoardM = () =>
   new THREE.MeshStandardMaterial({
@@ -4020,52 +4437,6 @@ function d3PegDecor(g) {
     } // a plush, a frame, a reed diffuser
   });
 }
-// Option: a socket on the heavy run's south end, its cord led inside to the wood cabinet's bay (tall cabinet's frame: +x north, -z the wall)
-const CORD = { y: 40, top: 80, exit: 103, peg: 100, z: -40.5 };
-function d3ToolCord(g, s = g) {
-  const r0 = -TALL2.W / 2 - RUN2.W,
-    xd = TALL2.W / 2 - 1.8 - TALL2.wood - 0.9,
-    { y, top, exit, peg, z } = CORD,
-    wire = mat('#f2f1ec', { roughness: 0.5 }),
-    oak = D3.oak(),
-    V = (...a) => new THREE.Vector3(...a);
-  const seg = (a, b) => {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, a.distanceTo(b), 8), wire);
-    m.position.copy(a).add(b).multiplyScalar(0.5);
-    m.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
-    s.add(m);
-  };
-  const path = [
-    V(r0 - 1, y, -4.5),
-    V(r0 + 2.6, y, -4.5),
-    V(r0 + 2.6, y, z),
-    V(r0 + 2.6, top, z),
-    V(xd - 2.5, top, z),
-    V(xd - 2.5, exit, z),
-    V(xd + 1.5, exit, z),
-  ];
-  for (let i = 1; i < path.length; i++) seg(path[i - 1], path[i]); // through holes in the run's sides and partition, a notch in the drawer shelf, a hole in the bay's partition
-  B(s, 3.5, 14, 7, mat('#f4f3ef', { roughness: 0.4 }), r0 - 1.75, y - 7, -4.5, 0.6); // two-way socket box on the outside, 40 above the floor
-  for (const dy of [-3.2, 3.2]) B(s, 0.2, 4, 4, mat('#cfcac0'), r0 - 3.6, y - 2 + dy, -4.5);
-  const px = xd + 0.9;
-  for (const [r, h, x] of [
-    [1.5, 4, px + 2],
-    [2.4, 0.8, px + 4.4],
-  ]) {
-    const c = Cyl(g, r, r, h, oak, 0, 0, 0, 16);
-    c.rotation.z = Math.PI / 2;
-    c.position.set(x, peg, -34); // teak peg with a cap, on the bay's partition, top corner by the wall
-  }
-  for (let k = 0; k < 3; k++) {
-    const t = new THREE.Mesh(new THREE.TorusGeometry(6, 0.35, 6, 36), wire);
-    t.rotation.y = Math.PI / 2;
-    t.position.set(px + 1.4 + k * 0.8, peg - 4.5, -34); // 120 cm of cord coiled on the peg
-    s.add(t);
-  }
-  seg(V(px + 0.6, exit, z), V(px + 1.4, peg + 1.5, -36));
-  seg(V(px + 3, peg - 10.5, -34), V(px + 3, peg - 17, -34));
-  B(s, 2, 4.5, 3.4, mat('#2b2d31', { roughness: 0.5 }), px + 3, peg - 21.5, -34, 0.4); // plug head
-}
 function d3PianoPlain(g, bx = 0) {
   // the family's upright with its white lace cover; bx slides the bench along the keys
   lacePiano(g, 155, 66, 131); // measured 2026-12-07
@@ -4074,17 +4445,6 @@ function d3PianoPlain(g, bx = 0) {
   B(g, 74, 5, 32, D3.linen(), bx, 46, 26.5, 2);
   for (const a of [-1, 1]) for (const b of [-1, 1]) B(g, 4, 41, 4, ink, bx + a * 34, 0, 26.5 + b * 13);
 }
-function d3PianoBack(g) {
-  // free-standing: its raw back faces the entrance
-  d3Piano(g);
-  const n = 43,
-    bw = 155 / n;
-  B(g, 154, 130, 0.8, D3.gap(), 0, 0.5, -33.6);
-  for (let k = 0; k < n; k++) TB(g, bw - 0.9, 131, 1.2, D3.oak(), -77.5 + bw * (k + 0.5), 0, -34.5);
-}
-function d3Piano(g) {
-  d3PianoPlain(g);
-} // same piano, same lace cover, wherever it stands
 function openShoes(g, x0, x1, y0, D, seed, pitch = 18, skip3 = 0) {
   // three open tiers, one row of shoes each
   const cols = ['#2a2a2a', '#efece4', '#7a4a2e', '#8a9680', '#5f6f7a', '#b5674a', '#c9b38c'],
@@ -4098,8 +4458,12 @@ function openShoes(g, x0, x1, y0, D, seed, pitch = 18, skip3 = 0) {
         for (const q of [-1, 1]) B(g, 7, 8, 27, cols[(k * 3 + t * 2 + seed) % 7], x0 + w * (k + 0.5) + q * 4, y0 + 1.8 + t * pitch, z, 2.8);
   }
 }
-function d3DoorCorner(g) {
-  // by the front door: the family's own monstera and the umbrellas
+function d3Monstera(g) {
+  // the family's own monstera, origin at the pot's centre
+  const q = new THREE.Group();
+  q.position.set(16, 0, -10);
+  g.add(q);
+  g = q;
   Cyl(g, 21, 17, 34, '#e6e3da', -16, 0, 10, 24);
   for (let k = 0; k < 9; k++) {
     const a = k * 0.7,
@@ -4115,13 +4479,16 @@ function d3DoorCorner(g) {
     const q = Cyl(g, 0.8, 1, 60 + k * 7, '#3f6b35', Math.cos(a) * 10 - 18, 12, 9 + Math.sin(a) * 7, 6);
     q.rotation.set(Math.sin(a) * 0.14, 0, -Math.cos(a) * 0.2);
   }
+}
+function d3UmbrellaStand(g) {
+  // ceramic umbrella stand by the front door, origin at its centre
   const u = new THREE.Mesh(new THREE.CylinderGeometry(11, 10, 46, 24, 1, true), mat('#d9d3c5', { side: THREE.DoubleSide }));
-  u.position.set(12, 23, -16);
+  u.position.set(0, 23, 0);
   g.add(u);
   for (const [x, z, c] of [
-    [8, -19, '#22262b'],
-    [15, -14, '#2c5a8c'],
-    [11, -12, '#c9a43a'],
+    [-4, -3, '#22262b'],
+    [3, 2, '#2c5a8c'],
+    [-1, 4, '#c9a43a'],
   ]) {
     Cyl(g, 2.6, 1.4, 74, c, x, 3, z, 10);
     P(g, new THREE.TorusGeometry(4.6, 0.9, 6, 12, Math.PI), '#1c1a18', x, 79, z);
@@ -5762,13 +6129,13 @@ function garageClutter(g, W) {
     [14, '#c9a43a'],
     [21, '#e9e7e0'],
   ]) {
-    Cyl(g, 3, 1.4, 78, c, W + 10, 2, 752 + dz * 0.6, 10);
-    const hk = P(g, new THREE.TorusGeometry(5, 1, 6, 12, Math.PI), '#1c1a18', W + 10, 82, 752 + dz * 0.6);
+    Cyl(g, 3, 1.4, 78, c, W + 10, 2, 722 + dz * 0.6, 10);
+    const hk = P(g, new THREE.TorusGeometry(5, 1, 6, 12, Math.PI), '#1c1a18', W + 10, 82, 722 + dz * 0.6);
     hk.rotation.y = 0.6;
   } // umbrellas
   Cyl(g, 1.2, 1.2, 150, '#8f9496', W + 8, 2, 526, 8).rotation.x = -0.14;
   const px = W + 46,
-    pz = 748;
+    pz = 704; // inside the measured front (2026-12-08)
   Cyl(g, 18, 14, 30, '#e6e3da', px, 0, pz, 20);
   for (let k = 0; k < 9; k++) {
     const a = k * 0.7,
@@ -5993,7 +6360,7 @@ function realPiece(g, it, en) {
   if (en === 'TV stands' && d === 62 && h === 203) return (wallUnit(g, w, d, h), '實木電視牆櫃');
   if (en === 'TV stands' && s === '138x55x26') return '電視牆櫃上層'; // part of the wall unit above
   if (/Closets/.test(en) && s === '86x45x113' && it.z === 0) return (metalDesk(g, w, d, h), '灰色鐵製電腦桌');
-  if (/Closets/.test(en) && s === '82x40x110') return (oldWoodCabinet(g), '實木鞋櫃（沿用）');
+  if (/Closets/.test(en) && s === '82x40x110') return (oldWoodCabinet(g, 81.5, 39, 105, 78.5), '實木鞋櫃（沿用）'); // 現況 unchanged: drawn as before
   if (/Closets/.test(en) && s === '80x40x102') return (sideboard(g, w, d, h, 1, 1), '實木矮櫃');
   if (en === 'Curtains, blinds' && d >= 12) return (romanShade(g, w, d, h), h < 60 ? '羅馬簾（收起）' : '羅馬簾（放下）');
   if (en === 'Garage' && w >= 70) return (turned(g, s => scooter(s, w, d, h)), '機車');
@@ -6303,19 +6670,17 @@ function gardenMat(m, plane, side) {
   return GARDEN_MATS.get(key);
 }
 // ---------- build one version ----------
-const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black' };
+const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black', floor: 'curve3' };
 const STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' },
   PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
   OFFICE_GROUP = { id: 'office', name: '辦公櫃的其他款式' };
 const choiceGroup = o => (o.userData.step ? STEP_GROUP : o.userData.pm || o.userData.sm ? PIANO_GROUP : OFFICE_GROUP);
-const PIANOS = ['screen', 'divider', 'front', 'east', 'study', 'back', 'north', 'no'],
+const PIANOS = ['divider', 'study', 'back', 'north', 'no'],
   SOFAS = ['fabric', 'black', 'lshape'],
-  SOFA_OK = { screen: ['fabric'] }, // the piano behind the screen stands where the other sofas go
-  sofaOk = (p, s) => !SOFA_OK[p] || SOFA_OK[p].includes(s),
   planFits = (u, p, s) => (!u.pm || u.pm.includes(p)) && (!u.sm || u.sm.includes(s)); // pm: piano places, sm: sofas
 // Option 3's wood floor toward the garage
 function floorEdge3(r, mode) {
-  // mode: 'rounded' (default), 'straight', 'curve'; the same S ending at the tall coat cabinet's south end ('curve2') or the helmet cell's ('curve3')
+  // mode: 'rounded' (default), 'straight', or 'curve3': one soft S ending at the helmet cell's south edge
   const X = 42,
     Z1b = 540.3 + COAT.b, // the bench's south end
     XB = 166 - COAT.D / 2, // the bench's front
@@ -6338,9 +6703,9 @@ function floorEdge3(r, mode) {
     P2(-201, Z0);
     return out;
   }
-  if (mode === 'curve' || mode === 'curve2' || mode === 'curve3') {
-    // one soft S: straight along the bench's (or tall cabinet's) south end, then the curve starts at its front corner
-    const Z1 = { curve2: 540.3 + COAT.t, curve3: 540.3 + COAT.t + COAT.TW }[mode] || Z1b,
+  if (mode === 'curve3') {
+    // straight along the helmet cell's south edge, then the curve starts at the bench's front
+    const Z1 = 540.3 + COAT.t + COAT.TW,
       XC = -105,
       k = (XB - XC) * 0.575,
       c = new THREE.CubicBezierCurve(
@@ -6364,6 +6729,20 @@ function floorEdge3(r, mode) {
   P2(-201, Z0);
   return out;
 }
+// owner's tape, 2026-12-08 (既有區域/門口尺寸): east post to the front 321.5, crack to the front 359, crack to the post 390, front 395 end to end
+const GARAGE_E = 322, // front's east end, south of the east-wall junction
+  GARAGE_W = 371, // front's west end: 405 long wall = 395 doors + posts
+  JUNCTION_W = GARAGE_W - 359, // the crack on the west wall, south of the east-wall junction
+  SHUTTER_TILT = Math.atan(JUNCTION_W / 392),
+  tiltZ = x => (196 - x) * Math.tan(SHUTTER_TILT);
+function tilted(parent, child) {
+  const p = new THREE.Group(),
+    k = Math.tan(SHUTTER_TILT);
+  p.matrixAutoUpdate = false;
+  p.matrix.makeShear(0, -k, 0, 0, 0, 0).premultiply(new THREE.Matrix4().makeTranslation(0, 0, 196 * k));
+  p.add(child);
+  parent.add(p);
+} // shears a piece so it follows the shutter-box line, its ends still along the side walls
 function buildVersion(v) {
   const opt3 = v === 3;
   if (opt3) v = 1; // option 3 = the same shell with its own interior
@@ -6390,10 +6769,7 @@ function buildVersion(v) {
         straightPts.set(
           r,
           Object.fromEntries(
-            ['straight', 'curve', 'curve2', 'curve3'].map(k => [
-              k,
-              [...pts.slice(0, 3), ...floorEdge3(r, k).map(v => [v.x, v.y]), ...pts.slice(12)],
-            ]),
+            ['straight', 'curve3'].map(k => [k, [...pts.slice(0, 3), ...floorEdge3(r, k).map(v => [v.x, v.y]), ...pts.slice(12)]]),
           ),
         );
       pts = [...pts.slice(0, 3), [r[4] - 1, r[5] + 148], ...edge.map(v => [v.x, v.y]), ...pts.slice(12)];
@@ -6406,20 +6782,29 @@ function buildVersion(v) {
       hidden: w[5],
       h: r[2] === 'stone_1056' ? 330 : r[1],
     })); // photos: the garage ceiling is higher than the living room's
-    if (r[2] === 'stone_1056')
-      for (const w of walls) for (const q of [w.a, w.b]) if (q[0] === r[4] - 403 && q[1] === r[5] + 64) q[1] = r[5];
+    const measured = q => {
+      if (!/^stone_1(056|105)$/.test(r[2])) return q;
+      const [x, y] = [q[0] - r[4], q[1] - r[5]];
+      if (x === -403 && (y === 64 || y === 2)) return [q[0], r[5] + JUNCTION_W];
+      if (r[2] === 'stone_1056' && x === -403 && y === 430) return [q[0], r[5] + GARAGE_W];
+      if (r[2] === 'stone_1056' && x === -1 && (y === 351 || y === 348)) return [q[0], r[5] + GARAGE_E];
+      return q;
+    }; // the garage outline from the owner's tape
+    const raw = walls.map(w => ({ a: w.a, b: w.b }));
+    for (const w of walls) [w.a, w.b] = [measured(w.a), measured(w.b)];
     // In the ideal options the living room's long side wall
     if (r[2] === 'wood_15_2')
       for (const [i, w] of r[6].entries())
         if (w[5] && w[1] === -403 && w[3] === -403) {
           const wall = walls[i];
           wall.hidden = 0;
-          if (w[2] > w[4]) wall.a = [r[4] - 403, r[5]];
-          else wall.b = [r[4] - 403, r[5]];
+          if (w[2] > w[4]) wall.a = [r[4] - 403, r[5] + JUNCTION_W];
+          else wall.b = [r[4] - 403, r[5] + JUNCTION_W];
         }
     // living-room outline around the bathroom
     if (/wood_15_2|stone_1105/.test(r[2])) for (const [i, w] of r[6].entries()) if (w[1] === -146 && w[3] === -146) walls[i].hidden = 1;
     let floorPts = pts;
+    if (/^stone_1(056|105)$/.test(r[2])) floorPts = pts.map(measured);
     if (r[2] === 'tile_1142') {
       // photos: the door wall runs straight up to the stair
       walls[2].hidden = 1;
@@ -6433,7 +6818,7 @@ function buildVersion(v) {
         [0, 510],
       ].map(([x, y]) => [r[4] + x, r[5] + y]);
     }
-    return { h: r[1], floor: r[2], pts, floorPts, cx, walls, edge: edges.get(r), straight: straightPts.get(r) };
+    return { h: r[1], floor: r[2], pts, floorPts, cx, walls, raw, edge: edges.get(r), straight: straightPts.get(r) };
   });
   const verOf = x => [3062, 4667, 5770].reduce((best, c, i, arr) => (Math.abs(x - c) < Math.abs(x - arr[best]) ? i : best), 0);
   const mine = rooms.filter(r => verOf(r.cx) === v);
@@ -6575,13 +6960,14 @@ function buildVersion(v) {
     if (o.c === 2 && o.w === 85 && o.h === 40) o.role = 'backLight';
   }
   if (front) {
-    // doors / windows drawn in that wall are replaced by the storefront
-    const dx = front.b[0] - front.a[0],
-      dy = front.b[1] - front.a[1],
+    // doors / windows drawn in that wall (where the plan file had it) are replaced by the storefront
+    const f0 = garage.raw[1],
+      dx = f0.b[0] - f0.a[0],
+      dy = f0.b[1] - f0.a[1],
       L = Math.hypot(dx, dy);
     for (const o of openings) {
-      const px = o.x - front.a[0],
-        py = o.y - front.a[1],
+      const px = o.x - f0.a[0],
+        py = o.y - f0.a[1],
         t = (px * dx + py * dy) / L;
       if (Math.abs(-px * dy + py * dx) / L < 16 && t > 0 && t < L) o.onFront = true;
     }
@@ -7024,9 +7410,19 @@ function buildVersion(v) {
       ['插座 1（東牆・電子鐘旁，高）', 196, 263, 213, 'E'],
       ['插座 2（東牆・插座 6 正對面，有定時器）', 196, 336, 118.5, 'E', 1],
       opt3 ? ['插座 3（移到電視後面）', -196, 190, 118.5, 'W'] : ['插座 3（西牆・三人座沙發上方）', -196, 82, 118.5, 'W'],
-      ['插座 4（西牆・沙發北端和書桌之間）', -196, -53.5, 118.5, 'W'],
+      opt3
+        ? ['插座 4（業主水電往北 30、往下 25）', -196, -83.5, 93.5, 'W']
+        : ['插座 4（西牆・沙發北端和書桌之間）', -196, -53.5, 118.5, 'W'],
       ['插座 5（西牆・灰色電腦桌上方）', -196, -218, 118.5, 'W'],
       ['插座 6（西牆・影印機後面）', -196, 336, 118.5, 'W'],
+      ...(opt3
+        ? [
+            ['插座 7（新增・懸空矮櫃後面通道）', -196, 246, 24, 'W'],
+            ['插座 8（新增・懸空矮櫃南端外面）', -196, 324, 33.5, 'W'],
+            ['插座 9（新增・柚木展示格第 2 格背板）', -196, 62.3, 127.5, 'W'],
+            ['插座 10（新增・隔間櫃轉角格，電視牆高櫃北側板上）', -186.5, -32.4, 94.5, 'N'],
+          ]
+        : []),
     ];
     for (const [n, x, z, y, side, timer] of OUT)
       add(
@@ -7034,7 +7430,7 @@ function buildVersion(v) {
         side === 'W' ? '12 cm 寬・西牆四個的間距是實測（以插座 6 為準）' : '約 12 × 7 cm・位置照照片估計（±10 cm）',
         x + cx,
         z + cy,
-        side === 'E' ? -Math.PI / 2 : Math.PI / 2,
+        side === 'E' ? -Math.PI / 2 : side === 'N' ? Math.PI : Math.PI / 2,
         grp => {
           B(grp, 12, 7, 0.6, mat('#ece3cf', { roughness: 0.5 }), 0, y - 3.5, 0.3, 0.3);
           for (const sx of [-2.6, 2.6]) B(grp, 3.4, 3.4, 0.2, mat('#d9cfb9'), sx, y - 1.7, 0.65);
@@ -7132,16 +7528,16 @@ function buildVersion(v) {
     [
       [X0, hallZ],
       [X1, hallZ],
-      [X1, gz - 76],
-      [X0, gz - 76],
+      [X1, gz - 76 + tiltZ(X1)],
+      [X0, gz - 76 + tiltZ(X0)],
     ],
     TRAY.y[0],
     TRAY_OUT(),
   );
   lid(
     [
-      [X0, gz],
-      [X1, gz],
+      [X0, gz + tiltZ(X0)],
+      [X1, gz + tiltZ(X1)],
       [X1, zE],
       [X0, zW],
     ],
@@ -7171,15 +7567,16 @@ function buildVersion(v) {
     structure(q, '客廳天花板（兩層跌級・壓花板・花玻璃）', '照片估的：平頂 289.5、跌級 298／306');
     q.userData.high = true;
     g.add(q);
-    const s = new THREE.Group();
-    shutterBox(s, X1 - X0 - 10, gz - 76, gz + 8, 284, 330);
-    structure(s, '包起來的鐵捲門箱（原本的大門）', '深 84 × 高 46 cm，西端斜面（照片估的）');
+    const s = new THREE.Group(),
+      t = new THREE.Group();
+    shutterBox(t, X1 - X0 - 10, gz - 76, gz + 8, 284, 330);
+    tilted(s, t);
+    structure(s, '包起來的鐵捲門箱（原本的大門）', `深 84 × 高 46 cm，西端斜面；整條線西端比東端偏南約 ${JUNCTION_W} cm（屋主實量推算）`);
     g.add(s);
   }
-  // west wall: crack where the old house meets the garage; south of it the garage wall bends out 2 cm (photos 4, 7)
-  add('牆面裂縫（西牆，新舊牆交界）', '地面到鐵捲門箱下・南邊的牆往外彎約 2 cm', cx, cy, 0, grp => {
-    B(grp, 0.3, 271, 0.5, mat('#9a9286', { roughness: 1 }), -196.15, 13, gz + 0.25);
-    B(grp, 2, 271, 40, mat('#ece7dd', { roughness: 0.8 }), -198, 13, gz + 20).rotation.y = -0.05;
+  // west wall: crack where the old house meets the garage (photos 4, 7)
+  add('牆面裂縫（西牆，新舊牆交界）', '地面到鐵捲門箱下・離車庫大門 359（實量）', cx, cy, 0, grp => {
+    B(grp, 0.3, 271, 0.5, mat('#9a9286', { roughness: 1 }), -196.15, 13, gz + JUNCTION_W + 0.25);
   }).userData.post = true;
   solid(X1 - X0 - 10, 45, 42, 0, 344.5, kS2 - 21, '大樑・廚房');
   const here = (name, size, f, kind) => add(name, size, cx, cy, 0, f, kind);
@@ -7318,7 +7715,7 @@ function buildVersion(v) {
   if (v === 0) {
     // what is really standing around today
     here('車庫雜物（紙箱、紙袋、工具箱、影印紙）', '沿牆約 4.4 公尺', q => garageClutter(q, X0 + 5));
-    add('黑色鞋架（安全帽）', '68 × 32 × 92 cm', 176 + cx, 690 + cy, -Math.PI / 2, shoeRack);
+    add('黑色鞋架（安全帽）', '68 × 32 × 92 cm', 176 + cx, 660 + cy, -Math.PI / 2, shoeRack);
     add('大陶甕', '', 122 + cx, 404 + cy, 0, wallJars);
     add('黑色拱形鐵架', '38 × 22 × 119 cm', 182 + cx, 396 + cy, -Math.PI / 2, archShelf);
     add('櫃上擺飾（工程帽公仔、葫蘆瓶）', '', 176 + cx, 322 + cy, 0, b => {
@@ -7327,7 +7724,7 @@ function buildVersion(v) {
       figurines(q);
       b.add(q);
     });
-    add('廟會紅布條與燈籠', '', -20 + cx, gz + 9 + cy, 0, b => {
+    add('廟會紅布條與燈籠', '', -20 + cx, gz + 9 + tiltZ(-20) + cy, SHUTTER_TILT, b => {
       const q = new THREE.Group();
       q.position.y = 302;
       banner(q);
@@ -7397,20 +7794,27 @@ function buildVersion(v) {
       };
     at(
       '玄關隔屏（細圓木柱＋植栽，下面兩層鞋櫃）',
-      '121 × 28 × 213 cm・西端切齊灰褐色 L 沙發再多 5 cm，東端頂外套櫃・跟外套櫃等高、鞋櫃接成 L',
-      75.5,
+      '112 × 28 × 213 cm・東端頂外套櫃・跟外套櫃等高、鞋櫃接成 L・長度照文公尺（富貴）',
+      80,
       400.1,
       0,
-      b => d3DowelScreen(b, 121, COAT.H, true),
+      b => d3DowelScreen(b, 112, COAT.H, true),
     );
-    at('花槽下鞋櫃門（隱藏可看裡面）', '59.5 × 41 cm × 2 片', 75.5, 400.1, 0, b => d3PlanterDoors(b, 119));
+    at('花槽下鞋櫃門（隱藏可看裡面）', '55 × 41 cm × 2 片', 80, 400.1, 0, b => d3PlanterDoors(b, 110));
     const W90 = Math.PI / 2;
     for (const p of [
-      ['系統櫃・隔間（4-4）', `${DIV.L} × 35 cm・書架 222・矮櫃 90 cm`, DIV.L / 2 - 196, -49, 0, b => d3Divider(b, [4, 4])],
-      ['系統櫃・隔間（3-3）', `${DIV.L} × 35 cm・書架 189・矮櫃 90 cm`, DIV.L / 2 - 196, -49, 0, b => d3Divider(b, [3, 3])],
+      ['系統櫃・隔間（4-4）', `${DIV.L} × 35 cm・書架 ${TVL.top}・矮櫃 ${TVL.low} cm`, DIV.L / 2 - 196, -49, 0, b => d3Divider(b, [4, 4])],
+      [
+        '系統櫃・隔間（3-3）',
+        `${DIV.L} × 35 cm・書架 ${TVL.top - TVL.pitch}・矮櫃 ${TVL.low} cm`,
+        DIV.L / 2 - 196,
+        -49,
+        0,
+        b => d3Divider(b, [3, 3]),
+      ],
       [
         '系統櫃・隔間（4-3-2 階梯）',
-        `${DIV.L} × 35 cm・書架 222／189／156・矮櫃 90 cm`,
+        `${DIV.L} × 35 cm・書架 ${TVL.top}／${TVL.top - TVL.pitch}／${TVL.top - 2 * TVL.pitch}・矮櫃 ${TVL.low} cm`,
         DIV.L / 2 - 196,
         -49,
         0,
@@ -7418,19 +7822,11 @@ function buildVersion(v) {
       ],
       [
         '系統櫃・隔間（3-2-1 階梯）',
-        `${DIV.L} × 35 cm・書架 189／156／123・矮櫃 90 cm`,
+        `${DIV.L} × 35 cm・書架 ${TVL.top - TVL.pitch}／${TVL.top - 2 * TVL.pitch}／${TVL.top - 3 * TVL.pitch}・矮櫃 ${TVL.low} cm`,
         DIV.L / 2 - 196,
         -49,
         0,
         b => d3Divider(b, [3, 2, 1]),
-      ],
-      [
-        '系統櫃・隔間（4-3-2，西段ㄇ字塞鋼琴到西牆）',
-        `${DIV.L} × 35 cm（同其他隔間櫃）・開口從西牆到 x −34，寬 160 × 高 133・上面三排格子 3-2-1，各約 28・鋼琴往客廳凸出約 34、西端伸進電視高櫃`,
-        DIV.L / 2 - 196,
-        -49,
-        0,
-        b => d3Divider(b, [4, 3, 2], { x: [-DIV.L / 2 + 1.8, 162 - DIV.L / 2], deep: 35, piano: 131 }),
       ],
       [
         '系統櫃・隔間（4-3-2，下方ㄇ字塞鋼琴）',
@@ -7441,44 +7837,12 @@ function buildVersion(v) {
         b => d3Divider(b, [4, 3, 2], { x: [-107, 54], deep: 35, piano: 131, L: 284, cw: 39 }),
       ],
       [
-        '系統櫃・隔間（4-3-2，東端縮短）',
-        `${DIV.L - DIV_CHAIR.w} × 35 cm・少掉東端放摺疊椅那格・書架 222／189／156・矮櫃 90 cm`,
-        (DIV.L - DIV_CHAIR.w) / 2 - 196,
-        -49,
-        0,
-        b => d3Divider(b, [4, 3, 2], { L: DIV.L - DIV_CHAIR.w }),
-      ],
-      [
-        '系統櫃・電視牆（高櫃 82.5＋矮櫃 228）',
-        '高 253・高櫃 82.5 寬・展示格 38・懸空矮櫃 228・鋼琴塞隔間時：靠隔間那扇下門固定，下層兩格內部打通從另一扇門伸手拿',
+        '系統櫃・電視牆（高櫃 85.3＋矮櫃 219）',
+        '高 253・總長 347・高櫃 85.3 寬・展示格 42.7・懸空矮櫃 219・鋼琴塞隔間時：靠隔間那扇下門固定，下層兩格內部打通從另一扇門伸手拿',
         -178,
         168,
         W90,
         b => d3TvWall(b, 'mid'),
-      ],
-      [
-        '系統櫃・電視牆（高櫃北排下段挖空放鋼琴）',
-        '高 253・高櫃 82.5 寬：靠隔間櫃那一排門的下段挖空，淨寬 39.4 × 高 135 × 整個深度，接著隔間櫃的ㄇ字開口，鋼琴西端伸進來；這排上面一扇門 137～222＋頂箱；南邊那排門照常・展示格 38・懸空矮櫃 228',
-        -178,
-        168,
-        W90,
-        b => d3TvWall(b, 'mid', { w: 41.25, h: 137, open: true }),
-      ],
-      [
-        '系統櫃・工具高櫃（下層施工圖＋實木櫃，上四門）',
-        '95.8 × 85 × 253 cm・正面上 45｜45、下 45｜45・下層 106 cm 高・下層左格放施工圖（舊灰櫃不留）・朝客廳那面是一整片側板（掛鶴衝天，或鎖三片柚木橫板）',
-        -153.5,
-        495.9,
-        W90,
-        d3TallWood,
-      ],
-      [
-        '高櫃側面柚木層架（4 片厚板・交錯）',
-        '長 50／46／40／70 × 深 15 × 厚 5 cm・離地 218／186／165／122・四片厚板左右錯開、上下間距故意不一樣・背後是素面側板・鎖在側板外面，不挖凹格',
-        -153.5,
-        448,
-        Math.PI,
-        d3SideBoards,
       ],
       [
         '系統櫃・外套櫃＋穿鞋椅（掛畫版）',
@@ -7490,66 +7854,96 @@ function buildVersion(v) {
       ],
       [
         '系統櫃・外套櫃＋穿鞋椅門片（掛畫版・隱藏可看裡面）',
-        '衣櫃 105 × 213 cm・下方矮櫃 4 片各 35',
+        '衣櫃 105 × 213 cm・下方矮櫃 4 片各 37（安全帽格同寬）・整座 254.3 長',
         166,
         540.3,
         -W90,
         b => d3CoatDoors(b, COAT_NI_FLAT),
       ],
-      [
-        '舊實木鞋櫃（業主既有櫃子・沿用，轉 90 度門朝客廳）',
-        '81.5 × 39 × 105 cm・門齊高櫃北面，不推到底（後面留約 6 cm）',
-        -155.25,
-        469.7,
-        Math.PI,
-        oldWoodCabinet,
-      ],
-      [
-        '系統櫃・重機器下櫃（落地、層板可拿掉）',
-        '181.2 × 50 × 88 cm・兩格，每格 0～1 片 25 mm 活動層板（可拿掉）',
-        -171,
-        634.4,
-        W90,
-        d3RunHeavy,
-      ],
-      ['系統櫃・重機器下櫃門片（隱藏可看裡面）', '181.2 × 88 cm・4 片，每格一組對開', -171, 634.4, W90, d3RunHeavyDoors],
-      ['系統櫃・洞洞板工具牆', '176 × 33 × 165 cm（內深約 25）', -179.5, 636.5, W90, b => d3PegWall(b)],
-      [
-        '系統櫃・工具牆格柵對開門（2 片，隱藏可看工具牆）',
-        '176 × 165 cm・2 片各 88 寬，一組對開・柚木直條格柵（貼在門板上）、反彈器',
-        -179.5,
-        636.5,
-        W90,
-        d3PegHinged,
-      ],
-      [
-        '工具牆門上的照片牆（鐵網夾照片）',
-        '右邊那片門（靠高櫃）一片黑色鐵網（62 × 94），用木夾子夾沒有框的照片，10 張、有大有小（9～22 寬）・四角鎖在格柵上',
-        -179.5,
-        636.5,
-        W90,
-        d3PegPhotos,
-      ],
-      [
-        '工具牆門上的鐵網層架和玩偶',
-        '左邊那片門（靠大門）2 個黑色鐵網層架（長 56／44 × 深 10，淺木板，離地 182／139）・下面那個比上面那個再往左 6 cm・離鉸鏈邊 12 cm 以上・放玩偶、相框等輕的東西',
-        -179.5,
-        636.5,
-        W90,
-        d3PegDecor,
-      ],
     ])
       at(...p);
     {
-      const named = n => g.children.find(c => c.userData.name === n),
-        tall = named('系統櫃・工具高櫃（下層施工圖＋實木櫃，上四門）'),
-        sh = named('高櫃側面柚木層架（4 片厚板・交錯）');
-      if (tall && sh) {
-        tall.userData.groupId = sh.userData.groupId = 'tallWood';
-        sh.userData.fixedIn = true;
-      }
-    } // the left/right choice
-    at('龜背芋和傘桶', '', 170, 672, 0, d3DoorCorner);
+      // the tool wall: the tall cabinet's north face on 448, the run and the tool wall south of it
+      const { W } = TALL2,
+        c = 448 + W / 2,
+        r = 448 + W + RUN2.W / 2,
+        xd = tallXd(),
+        ow = c - oldWoodFront() + OLD_WOOD.D / 2,
+        out = +(448 - (ow - OLD_WOOD.D / 2)).toFixed(1),
+        n0 = g.children.length;
+      for (const q of [
+        [
+          '系統櫃・工具高櫃（下層施工圖＋實木櫃，上四門）',
+          `${W} × 85 × 253 cm・正面上下都是 ${W / 2}｜${W / 2}・下層 106 cm 高・下層左格放施工圖（內寬約 ${(-xd - 0.9 + W / 2 - 1.8).toFixed(1)}）・朝客廳那面是一整片側板`,
+          -153.5,
+          c,
+          W90,
+          d3TallWood,
+        ],
+        [
+          '高櫃側面柚木層架（4 片厚板・交錯）',
+          '長 50／46／40／70 × 深 15 × 厚 5 cm・離地 218／186／165／122・鎖在側板外面',
+          -153.5,
+          448,
+          Math.PI,
+          d3SideBoards,
+        ],
+        [
+          '舊實木鞋櫃（業主既有櫃子・沿用，轉 90 度門朝客廳）',
+          `平台 82・本體 77 × 46.5 × 105 cm（實量）・${out > 0 ? `往客廳凸出高櫃約 ${out} cm` : '門齊高櫃北面'}`,
+          -154.5,
+          ow,
+          Math.PI,
+          oldWoodCabinet,
+        ],
+        [
+          '系統櫃・重機器下櫃（落地、層板可拿掉）',
+          '176 × 50 × 86 cm・兩格，每格 0～1 片 25 mm 活動層板（可拿掉）',
+          -171,
+          r,
+          W90,
+          d3RunHeavy,
+        ],
+        ['系統櫃・重機器下櫃門片（隱藏可看裡面）', '176 × 86 cm・4 片，每格一組對開', -171, r, W90, d3RunHeavyDoors],
+        ['系統櫃・洞洞板工具牆', '170.8 × 33 × 167 cm（內深約 25）', -179.5, r + 2.1, W90, b => d3PegWall(b)],
+        [
+          '系統櫃・工具牆格柵對開門（2 片，隱藏可看工具牆）',
+          '170.8 × 167 cm・2 片各 85.4 寬，一組對開・柚木直條格柵（貼在門板上）、反彈器',
+          -179.5,
+          r + 2.1,
+          W90,
+          d3PegHinged,
+        ],
+        [
+          '工具牆門上的照片牆（鐵網夾照片）',
+          '右邊那片門（靠高櫃）一片黑色鐵網（62 × 94），用木夾子夾沒有框的照片，10 張、有大有小（9～22 寬）・四角鎖在格柵上',
+          -179.5,
+          r + 2.1,
+          W90,
+          d3PegPhotos,
+        ],
+        [
+          '工具牆門上的鐵網層架和玩偶',
+          '左邊那片門（靠大門）2 個黑色鐵網層架（長 56／44 × 深 10，淺木板，離地 182／139）・下面那個比上面那個再往左 6 cm・離鉸鏈邊 12 cm 以上・放玩偶、相框等輕的東西',
+          -179.5,
+          r + 2.1,
+          W90,
+          d3PegDecor,
+        ],
+      ])
+        at(...q);
+      const mine = g.children.slice(n0),
+        named = re => mine.find(o => re.test(o.userData.name || ''));
+      named(/^系統櫃・工具高櫃/).userData.groupId = named(/^高櫃側面柚木層架/).userData.groupId = 'tallWood';
+      named(/^高櫃側面柚木層架/).userData.fixedIn = true;
+      for (const o of mine)
+        if (/^系統櫃・工具牆格柵對開門|^工具牆門上的(照片牆|鐵網層架)/.test(o.userData.name)) {
+          o.userData.groupId = 'pegDoors';
+          if (!/^系統櫃/.test(o.userData.name)) o.userData.fixedIn = true;
+        }
+    }
+    at('龜背芋', '盆 42 cm', 162, 666, 0, d3Monstera); // alone in the corner between the bench end and the front (2026-12-08)
+    at('傘桶', '22 × 46 cm', 108, 672, 0, d3UmbrellaStand); // west of the bench end, beside the fixed panels, clear of the doors
     at('布沙發', '220 × 92 × 93 cm', 147, 175, -Math.PI / 2, b => d3Sofa(b, 220, 92));
     at('單椅', '72 × 74 × 80 cm', 62, 312, Math.PI + 0.35, d3Chair);
     at('地毯', '200 × 280 cm', 48, 182, 0, b => d3Rug(b, 200, 280));
@@ -7560,11 +7954,11 @@ function buildVersion(v) {
     lantern.userData.high = true;
     at('立燈', '40 × 152 cm', 172, 318, 0, d3Lamp);
     at('植物（大盆栽）', '55 × 55 × 150 cm', 170, 28, 0, b => plant(b, 55, 55, 148, '#efece6', 9));
-    at('升降桌（白色・媽媽的位置，斜對大門）', '160 × 70 cm・高度可調', 8, -104, 0, b => standDesk(b, 160, 70, 74));
+    at('升降桌（白色・媽媽的位置，斜對大門）', '150 × 70 cm・高度可調', 3, -104, 0, b => standDesk(b, 150, 70, 74));
     at('升降桌（白色・媽媽的位置，140 cm）', '140 × 70 cm・高度可調・鋼琴在東牆時', -2, -104, 0, b => standDesk(b, 140, 70, 74));
     at('升降桌（白色・媽媽的位置，120 cm）', '120 × 70 cm・高度可調・鋼琴靠辦公室西牆時', 56, -104, 0, b => standDesk(b, 120, 70, 74));
     at('升降桌（白色）', '120 × 70 cm・高度可調', -134, -104, 0, b => standDesk(b, 120, 70, 74));
-    at('辦公椅', '74 × 65 × 118 cm', 48, -174, 0.18, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
+    at('辦公椅', '74 × 65 × 118 cm', 38, -174, 0.18, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
     at('辦公椅', '74 × 65 × 118 cm', -132, -174, 0, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
     at(
       '電腦螢幕（放旁邊，不擋大門）',
@@ -7600,20 +7994,12 @@ function buildVersion(v) {
     ).userData.high = true;
     for (const c of g.children) {
       const m = /^系統櫃・隔間（([\d-]+)/.exec(c.userData.name || '');
-      if (m && !/塞鋼琴|東端縮短/.test(c.userData.name)) {
+      if (m && !/塞鋼琴/.test(c.userData.name)) {
         c.userData.step = m[1];
         c.userData.hideGroup = STEP_GROUP;
       }
     }
     for (const c of g.children) if (/^系統櫃・電視牆（/.test(c.userData.name)) c.userData.groupId = 'tvwall3';
-    {
-      const dr = g.children.find(c => /^系統櫃・工具牆格柵對開門/.test(c.userData.name || ''));
-      for (const c of g.children)
-        if (/^工具牆門上的(照片牆|鐵網層架)/.test(c.userData.name || '')) {
-          c.userData.groupId = dr.userData.groupId = 'pegDoors';
-          c.userData.fixedIn = true;
-        }
-    }
     // behind the desks: one of the ready-made cabinets, the same choice in both plans
     for (const id in TB_CABS) {
       const { W, pal } = TB_CABS[id],
@@ -7644,13 +8030,6 @@ function buildVersion(v) {
     const pm = (o, modes) => ((o.userData.pm = modes), plan(o)),
       sm = (o, sofas) => ((o.userData.sm = sofas), plan(o)),
       not = (...m) => PIANOS.filter(k => !m.includes(k));
-    pm(at('鋼琴（背靠玄關隔屏，背面加木直條板）', '155 × 66 × 131 cm（實測）・椅子收在琴鍵下', 115.5, 350.4, Math.PI, d3PianoBack), [
-      'screen',
-    ]).userData.piano = 'screen';
-    pm(at('鋼琴（東牆兩窗中間）', '155 × 66 × 131 cm（實測）・背靠東牆・椅子收在琴鍵下', 161, -3.5, -Math.PI / 2, d3PianoPlain), [
-      'east',
-    ]).userData.piano = 'east'; // in the wall between the two east windows
-    g.children[g.children.length - 1].userData.pianoDz = { 'east+lshape': -2 }; // clear of the L sofa's arm
     pm(
       at(
         '鋼琴（辦公室西牆）',
@@ -7665,17 +8044,6 @@ function buildVersion(v) {
     pm(at('鋼琴（背靠隔間櫃辦公室那面）', '155 × 66 × 131 cm（實測）・背靠隔間櫃西段・不彈，留著', -116.5, -103, Math.PI, d3PianoPlain), [
       'back',
     ]).userData.piano = 'back';
-    pm(
-      at(
-        '鋼琴（靠隔間櫃客廳那面）',
-        '155 × 66 × 131 cm（實測）・背面一半塞進隔間櫃西段的ㄇ字開口、西端伸進電視高櫃下段，琴鍵朝客廳',
-        -114.5,
-        -30,
-        0,
-        d3PianoPlain,
-      ),
-      ['front'],
-    ).userData.piano = 'front';
     pm(at('鋼琴（辦公室北牆）', '155 × 66 × 131 cm（實測）・背靠北牆、琴鍵朝南・東端停在拱門木框前', -27, -298.5, 0, d3PianoPlain), [
       'north',
     ]).userData.piano = 'north';
@@ -7719,7 +8087,7 @@ function buildVersion(v) {
     );
     {
       const o = g.children.find(c => c.userData.name === '黑色皮沙發（沿用・三人座）');
-      o.userData.pianoDz = { east: 28, north: 28 };
+      o.userData.pianoDz = { north: 28 };
     } // clears the piano's south end
     // a white fabric L instead
     sm(at('灰褐色 L 型沙發（布面）', '長邊 312 × 短邊 173 × 深 92 × 高 85 cm・坐 5 人', 191.5, 385.8, 0, d3LSofa), [
@@ -7729,11 +8097,11 @@ function buildVersion(v) {
       const o = g.children.find(c => c.userData.name === '升降茶几' && !c.userData.startHidden);
       if (o)
         Object.assign(o.userData, {
-          pianoDz: { black: -12, 'east+black': 22, 'east+fabric': 12, 'north+black': 22, 'north+fabric': 12 },
+          pianoDz: { black: -12, 'north+black': 22, 'north+fabric': 12 },
           pianoDx: { black: -10 },
         });
       const q = g.children.find(c => c.userData.name === '植物（大盆栽）' && !c.userData.startHidden);
-      if (q) pm(q, not('east', 'north')).userData.pianoDz = { black: -10, lshape: -10 };
+      if (q) pm(q, not('north')).userData.pianoDz = { black: -10, lshape: -10 };
     } // the big plant steps back off the sofa's north arm
     // on the coat cabinet's entry side
     at(
@@ -7753,14 +8121,7 @@ function buildVersion(v) {
       up(132, b => d3Framed(b, 'cosmos', 26.5, 36)),
     ).userData.startHidden = true; // replaced here by the cloth landscape; kept in the hidden list
     // on the coat cabinet's living-room side
-    at(
-      '掛畫・鶴衝天（沿用・外套櫃側面）',
-      '約 28 × 90 cm・掛在外套櫃面向客廳那側（底 116，鋼琴背靠隔屏時也在琴上方）',
-      166,
-      385.35,
-      Math.PI,
-      up(116, d3Crane),
-    );
+    at('掛畫・鶴衝天（沿用・外套櫃側面）', '約 28 × 90 cm・掛在外套櫃面向客廳那側（底 116）', 166, 385.35, Math.PI, up(116, d3Crane));
     pm(at('鋼琴（推進隔間櫃下方開口）', '155 × 66 × 131 cm（實測）・背靠隔間櫃辦公室那面，往客廳凸出', -80.5, -30, 0, d3PianoPlain), [
       'divider',
     ]).userData.piano = 'divider';
@@ -7768,7 +8129,7 @@ function buildVersion(v) {
       if (/^(升降桌|辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name || '')) {
         c.position.z -= 3;
         if (/^(辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name) && c.position.x > -70 && !c.userData.pm)
-          c.userData.pianoDx = { east: -10, study: 48, back: 24, north: 16 };
+          c.userData.pianoDx = c.userData.name === '辦公椅' ? { study: 58, back: 34, north: 16 } : { study: 48, back: 24, north: 16 };
         if (c.position.x < -70 && !c.userData.pm && /^(升降桌（白色）|辦公椅|電腦螢幕|活動抽屜櫃)$/.test(c.userData.name)) {
           c.userData.pianoDx = { study: 68, north: 16 };
           pm(c, not('back'));
@@ -7776,11 +8137,11 @@ function buildVersion(v) {
       } // the divider is 35 deep; mom's things follow her 140 desk
     pm(
       g.children.find(c => c.userData.name === '升降桌（白色・媽媽的位置，斜對大門）'),
-      not('east', 'study', 'back'),
+      not('study', 'back'),
     ).userData.pianoDx = { north: 16 }; // F: the desks clear the cabinet on the west wall
     pm(
       g.children.find(c => c.userData.name === '升降桌（白色・媽媽的位置，140 cm）'),
-      ['east', 'back'],
+      ['back'],
     ).userData.pianoDx = { back: 34 };
     pm(
       g.children.find(c => c.userData.name === '升降桌（白色・媽媽的位置，120 cm）'),
@@ -7799,35 +8160,20 @@ function buildVersion(v) {
       const o = g.children.find(c => c.userData.name === '心經書法');
       if (o) pm(o, ['study', 'back']).userData.pianoDz = { study: 36.5, back: -43.5 };
     } // over the piano (D) or the west-wall desk (E)
-    for (const c of g.children)
-      if (/^系統櫃・電視牆（/.test(c.userData.name || '')) pm(c, /挖空/.test(c.userData.name) ? ['front'] : not('front'));
     for (const c of g.children) {
-      if (/^系統櫃・隔間（/.test(c.userData.name || ''))
-        pm(
-          c,
-          /塞鋼琴到西牆/.test(c.userData.name)
-            ? ['front']
-            : /塞鋼琴/.test(c.userData.name)
-              ? ['divider']
-              : /東端縮短/.test(c.userData.name)
-                ? ['east']
-                : not('divider', 'east', 'front'),
-        );
+      if (/^系統櫃・隔間（/.test(c.userData.name || '')) pm(c, /塞鋼琴/.test(c.userData.name) ? ['divider'] : not('divider'));
     } // the step choice applies when the piano is not in the divider
     sm(
       g.children.find(c => c.userData.name === '布沙發' && !c.userData.startHidden),
       ['fabric'],
     ).userData.sofa = 'fabric';
-    g.children.find(c => c.userData.sofa === 'fabric').userData.pianoDz = { east: 12, north: 12 }; // clears the east piano (C) or the copier (F)
-    for (const [n, modes, sofas] of [
-      ['單椅', not('screen'), ['fabric']],
-      ['立燈', not('screen'), ['fabric', 'black']],
+    g.children.find(c => c.userData.sofa === 'fabric').userData.pianoDz = { north: 12 }; // clears the copier (F)
+    for (const [n, sofas] of [
+      ['單椅', ['fabric']],
+      ['立燈', ['fabric', 'black']],
     ])
       sm(
-        pm(
-          g.children.find(c => c.userData.name === n && !c.userData.startHidden),
-          modes,
-        ),
+        g.children.find(c => c.userData.name === n && !c.userData.startHidden),
         sofas,
       ); // the lamp lights the corner between the two black sofas
     for (const c of g.children) {
@@ -7852,7 +8198,7 @@ function buildVersion(v) {
     tr.userData.floorLine = 'rounded';
     {
       const w3 = mine.find(r => r.straight);
-      for (const k of w3 ? ['curve', 'curve2', 'curve3'] : []) {
+      for (const k of w3 ? ['curve3'] : []) {
         const sc = new THREE.CatmullRomCurve3(w3.straight[k].slice(3, -5).map(p => new THREE.Vector3(p[0] - cx, 0, p[1] - cy))),
           t2 = new THREE.Mesh(new THREE.TubeGeometry(sc, 200, 0.9, 6), tr.material);
         t2.scale.y = 0.45;
@@ -7865,14 +8211,6 @@ function buildVersion(v) {
     st.userData.floorLine = 'straight';
     B(st, 306.3, 0.8, 1.8, '#6b5136', 42.85, 0, 448);
     B(st, 50, 0.3, 31, '#d8cbb4', 171, 0.1, 463.5);
-    {
-      const cg = new THREE.Group();
-      cg.position.set(-153.5, 0, 495.9);
-      cg.rotation.y = Math.PI / 2;
-      d3ToolCord(cg);
-      cg.userData.cord = true;
-      g.add(cg);
-    } // option: socket on the tool run's south end, cord coiled in the wood cabinet's bay
     g.add(st); // the pad under the coat cabinet continues the wood so the cabinet stands level
     // the shell follows: off-white walls and skirting, arch casing in the same oak
     const paint3 = smat(
@@ -7917,8 +8255,6 @@ function buildVersion(v) {
     woodA = wood3 && {
       rounded: polyArea(wood3.pts),
       straight: polyArea(wood3.straight.straight),
-      curve: polyArea(wood3.straight.curve),
-      curve2: polyArea(wood3.straight.curve2),
       curve3: polyArea(wood3.straight.curve3),
     };
   const roomsInfo = mine
@@ -8210,7 +8546,6 @@ function undo(redo) {
   (redo ? world.history || (world.history = []) : world.future || (world.future = [])).push(step);
   select(null);
   if (step.tf) applySnap(step.tf[redo ? 1 : 0]);
-  if (step.cord) setCord(step.cord[redo ? 1 : 0]);
   if (step.floor) {
     setFloor(step.floor[redo ? 1 : 0]);
     renderRooms();
@@ -8490,20 +8825,13 @@ function setFloor(line) {
   }); // also parts inside a cabinet that change with the line (the helmet cell's shoe tiers)
   for (const b of document.querySelectorAll('[data-floor]')) b.setAttribute('aria-pressed', b.dataset.floor === line);
 }
-function setCord(on) {
-  // option 3: the socket and cord on the tool cabinet
-  world.cord = on;
-  for (const o of world.group.children) if (o.userData.cord) o.visible = on;
-  for (const b of document.querySelectorAll('[data-cord]')) b.setAttribute('aria-pressed', (b.dataset.cord === 'on') === on);
-}
 function syncScreens() {
-  if (world.group.children.some(o => o.userData.floorLine)) setFloor(world.floorLine || 'straight');
-  if (world.group.children.some(o => o.userData.cord)) setCord(!!world.cord);
+  if (world.group.children.some(o => o.userData.floorLine)) setFloor(world.floorLine || DEF3.floor);
   if (current === 3 && !world.toneMats) applyTones();
   syncPiano();
   const st = stepNow();
   document.getElementById('stepSec').hidden = !world.group.children.some(o => o.userData.step);
-  const inDiv = ['divider', 'front'].includes(pianoNow());
+  const inDiv = pianoNow() === 'divider';
   if (st) world.step = st;
   for (const b of document.querySelectorAll('[data-step]')) {
     b.setAttribute('aria-pressed', !inDiv && b.dataset.step === st);
@@ -8514,17 +8842,6 @@ function syncScreens() {
   document.getElementById('planSec').hidden = !world.group.children.some(o => o.userData.step);
 }
 document.getElementById('planSec').addEventListener('click', e => {
-  const cd = e.target.closest('[data-cord]');
-  if (cd) {
-    const was = !!world.cord,
-      to = cd.dataset.cord === 'on';
-    if (to !== was) {
-      setCord(to);
-      record({ cord: [was, to] });
-      render();
-    }
-    return;
-  }
   const fl = e.target.closest('[data-floor]');
   if (fl) {
     const was = world.floorLine,
@@ -8543,13 +8860,9 @@ document.getElementById('planSec').addEventListener('click', e => {
     d = e.target.closest('[data-step]'),
     oc = e.target.closest('[data-office]');
   if (!k && !d && !oc) return;
-  let pp = kp ? kp.dataset.piano : pianoNow(),
+  const pp = kp ? kp.dataset.piano : pianoNow(),
     ss = ks ? ks.dataset.sofa : sofaNow();
-  if (!sofaOk(pp, ss)) {
-    if (kp) ss = SOFAS.find(q => sofaOk(pp, q));
-    else pp = 'no';
-  } // a piano place and a sofa that collide: the other choice gives way
-  if (d && !k && !oc && ['divider', 'front'].includes(pianoNow())) return;
+  if (d && !k && !oc && pianoNow() === 'divider') return;
   const flip = (tag, key) =>
     world.group.children
       .filter(o => o.userData[tag])
@@ -8787,7 +9100,7 @@ function showVersion(v) {
   else render();
 }
 function renderRooms() {
-  for (const r of world.rooms) if (r.by) r.area = r.by[world.floorLine || 'straight'];
+  for (const r of world.rooms) if (r.by) r.area = r.by[world.floorLine || DEF3.floor];
   document.getElementById('rooms').innerHTML = world.rooms
     .map(r => {
       const sw = { stone_1105: '#b8705c', wood_15_2: '#dcd1c1', tile_1164: '#c9c3b9', tile_1142: '#e3e7e6', stone_1056: '#c2b8b6' }[
@@ -8819,6 +9132,10 @@ function sofaSeat() {
 }
 let seated = false; // true until the person moves the camera
 let boxesBefore = null;
+const EYE_VIEWS = D => ({
+  front: { pos: [-10, 158, D * 0.5 - 128], tgt: [-25, 112, D * 0.5 - 598] }, // standing just inside the front door (measured 2026-12-08), eye height
+  inside: { pos: [186, 188, 350], tgt: [-105, 95, -50] }, // standing in the living room's south-east corner behind the sofa
+}); // also the two pictures on the plans' first sheet
 function setView(name, instant) {
   seated = name === 'desk';
   view = name;
@@ -8828,9 +9145,8 @@ function setView(name, instant) {
   const presets = {
     bird: { pos: [-W * 2.4, D * 0.95, D * 0.5], tgt: [0, 40, 0] },
     top: { pos: [0, D * 1.45, 1], tgt: [0, 0, 0] },
-    front: { pos: [-10, 158, D * 0.5 - 50], tgt: [-25, 112, D * 0.5 - 520] }, // standing just inside the front door, eye height
+    ...EYE_VIEWS(D),
     alley: { pos: [760, 250, D * 0.5 + 330], tgt: [80, 110, D * 0.1] },
-    inside: { pos: [186, 188, 350], tgt: [-105, 95, -50] }, // standing in the living room's south-east corner behind the sofa
     desk: { pos: [SEAT[current][0], 118, seatZ()], tgt: [SEAT[current][0] + (current === 3 ? -8 : 14), 115, seatZ() + 100] },
     sofa: name === 'sofa' ? sofaSeat() : null,
   }[name];
@@ -9104,14 +9420,24 @@ function tvWallDetail() {
   const k = TVW.mid,
     b = 199.5,
     t0 = b - k.tall,
-    c0 = t0 - 38,
+    c0 = t0 - k.disp,
     a = k.a,
     lo = TVL.low,
     hi = TVL.top,
     H = TVL.H,
     mA = (t0 + b) / 2,
     mE = (a + c0) / 2;
-  const piano = !!(world && world.pianoAt === 'divider');
+  const piano = !!(world && world.pianoAt === 'divider'),
+    CAV = 4, // back panels of B and E stand 4 off the wall: one channel for cables and warm air
+    p = D3.paint(),
+    vent = (x, y, z, w, d) => {
+      B(g, w, 0.25, d, metalM(), x, y, z);
+      for (let i = 0; i < Math.floor(w / 2.5); i++) B(g, 1, 0.3, d - 1.5, holeM(), x - w / 2 + 1.5 + i * 2.5, y, z);
+    }, // aluminium louver, slats across
+    cavity = (x0, x1, y0, y1) => {
+      for (const x of [x0 + DT.T / 2, x1 - DT.T / 2]) dBoard(g, DT.T, y1 - y0, CAV, p, x, y0, zb + CAV / 2);
+      dBoard(g, x1 - x0 - 2 * DT.T, DT.T, CAV + DT.BK, p, (x0 + x1) / 2, y0, zb + (CAV + DT.BK) / 2);
+    }; // sides and bottom run on to the wall
   B(g, b - c0, 8, D - 6, D3.dark(), (b + c0) / 2, 0, -3); // recessed plinth under the tall part
 
   // A: tall cupboard body
@@ -9134,58 +9460,65 @@ function tvWallDetail() {
   dDoor(g, doors, t0, mA, lo, hi, zf, 'L', '高櫃左上', { part: 'A' });
   dDoor(g, doors, mA, b, lo, hi, zf, 'R', '高櫃右上', { part: 'A' });
   // B: low cupboard under the display cells
-  const Bx = dCarcass(g, c0, t0, 8, lo, zb, zf);
+  const Bx = dCarcass(g, c0, t0, 8, lo, zb + CAV, zf);
+  cavity(c0, t0, 8, lo);
   dShelf(g, Bx, 49, false);
-  dGrommet(g, c0 + DT.T / 2, 31, -6, 'x');
-  for (let i = 0; i < 5; i++) B(g, 18, 0.8, 0.3, holeM(), (c0 + t0) / 2, 62 + i * 3, Bx.zb + 0.2);
+  B(g, 2 * DT.T + 0.4, 10, 3, holeM(), c0, 22, zb + 2); // B and E share the channel: an opening through both sides
+  for (let i = 0; i < 5; i++) B(g, 18, 0.8, 0.3, holeM(), (c0 + t0) / 2, 62 + i * 3, Bx.zb + 0.2); // warm air from the router into the channel
   dDoor(g, doors, c0, t0, 8, lo, zf, 'L', '展示格下門', { part: 'B' });
-  // C: open teak display cells 80..212
+  // C: open teak display cells lo..hi
   TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0);
   TB(g, t0 - 2 - c0, hi - lo, 1.5, oak, (c0 + t0 - 2) / 2, lo, zb + 0.75);
   for (let i = 0; i < 4; i++) {
     const y = lo + i * TVL.pitch;
-    TB(g, t0 - 2 - c0, 2, D - 1.5, oak, (c0 + t0 - 2) / 2, y, 0.75);
+    if (i) TB(g, t0 - 2 - c0, 2, D - 1.5, oak, (c0 + t0 - 2) / 2, y, 0.75);
+    else TB(g, t0 - 2 - c0, 2, D - 3, oak, (c0 + t0 - 2) / 2, y, 1.5); // 1.5 gap at the back: warm air out of the channel
     B(stuff, t0 - 8 - c0, 0.6, 1, D3.led(), (c0 + t0 - 2) / 2, y + TVL.pitch - 0.6, zf - 3); // owner's battery strip
     d3Deco(stuff, c0 + 3, t0 - 3, y + 2, -1, TVL.pitch - 2, [23, 42, 57, 34][i]);
   }
-  // D: top box 222..253 over A and C
+  // D: top box hi..253 over A and C
   const Dx = dCarcass(g, c0, b, hi, H, zb, zf);
   dPartition(g, Dx, t0);
   dDoor(g, doors, c0, t0, hi, H, zf, 'L', '頂箱左', { part: 'D' });
   dDoor(g, doors, t0, mA, hi, H, zf, 'L', '頂箱中', { part: 'D' });
   dDoor(g, doors, mA, b, hi, H, zf, 'R', '頂箱右', { part: 'D' });
   // E: floating cabinet
-  const E = dCarcass(g, a, c0, 18, 45, zb, zf),
+  const E = dCarcass(g, a, c0, 18, 45, zb + CAV, zf),
     q = (c0 - a) / 4;
+  cavity(a, c0, 18, 45);
   dPartition(g, E, mE);
   for (const [x0, x1, s, n] of [
     [a, a + q, 'L', '矮櫃 1'],
     [a + q, mE, 'R', '矮櫃 2'],
     [mE, mE + q, 'L', '矮櫃 3'],
     [mE + q, c0, 'R', '矮櫃 4'],
-  ])
-    dDoor(g, doors, x0, x1, 18, 45, zf, s, n, { part: 'E' });
+  ]) {
+    const d = dDoor(g, doors, x0, x1, 18, 45, zf, s, n, { part: 'E' });
+    if (x0 === mE || x1 === mE) ventSlots(d.pv, 0, d.s, (45 - 18 - DT.gap) / 2, DT.DR + 0.2); // doors 2 and 3: slots from the hinge seam
+  }
   TB(g, c0 - a, 3, D, oak, mE, 45, 0);
   B(stuff, c0 - a - 14, 0.8, 1.6, D3.led(), mE, 17, zf - 8); // owner's battery strip
-  for (const x of [a + 6, c0 - 6]) B(g, 5, 5, 4, metalM(), x, 45 - DT.T - 5, E.zb + 2); // hanging brackets into the wall
-  for (const x of [k.tv - 30, k.tv + 30]) {
-    const c = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 3.4, 20), holeM());
-    c.position.set(x, 46.5, zb + 6);
-    g.add(c);
+  for (const x of [a + 6, c0 - 6]) B(g, 5, 5, 3, metalM(), x, 45 - DT.T - 5, zb + 1.5); // hanging brackets into the wall, in the channel
+  // each bay: louver in the bottom under the box, cutout at the top of the back panel, slot over the channel at the counter's back edge
+  for (const [m, x] of [
+    [(a + mE) / 2, a + 30],
+    [(mE + c0) / 2, mE + 65],
+  ]) {
+    vent(x, 17.7, 0, 30, 10);
+    B(g, 60, 6, 0.3, holeM(), m, 36.5, E.zb + 0.2);
+    vent(m, 48.05, zb + CAV / 2, 80, 3);
   }
-  {
-    // NVR bay (doors 3-4, next to the router): grille in the bottom, grille at the back of the top, cable holes in the back and the partition
-    const x = mE + 65,
-      vent = (y, z, w, d) => {
-        B(g, w, 0.25, d, metalM(), x, y, z);
-        for (let i = 0; i < Math.floor(w / 2.5); i++) B(g, 1, 0.3, d - 2, holeM(), x - w / 2 + 1.5 + i * 2.5, y, z);
-      };
-    vent(17.7, 0, 30, 10);
-    vent(48, zb + 4.5, 40, 5);
-    B(g, 12, 6, 0.3, holeM(), x - 24, 37, E.zb + 0.2);
-    dGrommet(g, mE, 38, zb + 6, 'x');
-    B(stuff, 38, 6, 28, '#2b2d30', x, 18 + DT.T, -1, 0.8); // monitor recorder
-  }
+  B(g, 8, 8, 0.6, '#f4f4f2', k.tv - 25, 30, zb + 0.3); // HDMI box at the foot of the conduit from behind the TV
+  // owner's outlets (2026-12-08): in the channel behind the left bay (robot vacuum dock, camera recorder), by the south end, display cell 2
+  const plate = (x, y, w, h) => B(g, w, h, 0.6, '#f4f4f2', x, y, zb + 0.3);
+  plate(a + 70, 20.5, 8.6, 12);
+  B(g, 14, 13, 0.3, holeM(), a + 70, 20, E.zb + 0.2); // back panel cutout round it
+  B(g, 3, DT.T + 0.2, 2.5, holeM(), a + 70, 17.9, zb + 2); // notch in the channel bottom: the dock's cord drops to the floor
+  B(stuff, 16, 10, 6, '#2b2d31', a + 70, 0, zb + 3); // robot vacuum dock against the wall
+  plate(a - 8, 30, 8.6, 12); // on the wall just south of the floating cabinet
+  B(g, 7, 7, 0.6, '#f4f4f2', t0 - 8, lo + TVL.pitch + 4, zb + 1.8); // small spare outlet in display cell 2, through the teak back
+  B(stuff, 38, 6, 26, '#2b2d30', mE + 65, 18 + DT.T, 1.6, 0.8); // monitor recorder
+  B(stuff, 2, 1.2, 2.5, '#1c1d20', k.tv + 52, 48, D / 2 - 2); // infrared extender eye on the counter, beside the soundbar
   // television on its own wall bracket, soundbar on the top
   const tv = k.tv;
   B(g, 123, 71, 3.5, '#101113', tv, 80, zb + 2.4, 0.6);
@@ -9211,9 +9544,9 @@ function tvWallDetail() {
   stuffBox(stuff, 22, 4, 16, '#f4f4f2', (c0 + t0) / 2, 49 + DT.T, -2);
   for (const s of [-1, 1]) B(stuff, 0.8, 12, 0.8, '#f4f4f2', (c0 + t0) / 2 + s * 8, 53, -9); // router
   stuffBox(stuff, 26, 5, 6, '#e8e8e6', (c0 + t0) / 2, Bx.y0, 4); // power strip
-  stuffBox(stuff, 30, 5, 22, '#1c1d20', a + 30, E.y0, -2);
-  stuffBox(stuff, 30, 6, 22, '#f2f2f0', a + 30, E.y0 + 5, -2); // set-top box, game console
-  stuffBox(stuff, 22, 16, 22, '#7c4a36', c0 - 14, E.y0, -3); // remotes basket
+  stuffBox(stuff, 30, 5, 22, '#1c1d20', a + 30, E.y0, 0);
+  stuffBox(stuff, 30, 6, 22, '#f2f2f0', a + 30, E.y0 + 5, 0); // set-top box, game console
+  stuffBox(stuff, 22, 16, 22, '#7c4a36', c0 - 14, E.y0, 0); // remotes basket
   const vac = Cyl(stuff, 17, 17, 9, mat('#2b2d31', { roughness: 0.4 }), a + 70, 0, 6, 28);
   vac.castShadow = true; // robot vacuum fits under (18 cm)
   const pl = new THREE.Group();
@@ -9228,9 +9561,9 @@ function tvWallDetail() {
     {
       key: 'A',
       name: '高櫃主體',
-      dim: '82.5 × 204 × 35',
+      dim: `${f1(b - t0)} × ${hi - 8} × 35`,
       box: [t0, 8, zb, b, hi, D / 2],
-      text: `中立板（在門縫後面）從櫃底到 123，撐住 90 和 123 兩片固定層板，這兩層放文件（較重）。下段每邊一片活動層板；上面兩片活動層板全寬、不加中立板，只承輕物。每格淨高由下往上 ${net
+      text: `中立板（在門縫後面）從櫃底到 ${lo + TVL.pitch}，撐住 ${lo} 和 ${lo + TVL.pitch} 兩片固定層板，這兩層放文件（較重）。下段每邊一片活動層板；上面兩片活動層板全寬、不加中立板，只承輕物。每格淨高由下往上 ${net
         .slice(0, 6)
         .map(([y0, y1]) => f1(y1 - y0))
         .join(
@@ -9240,37 +9573,37 @@ function tvWallDetail() {
     {
       key: 'B',
       name: '展示格下櫃',
-      dim: '38 × 72 × 35',
+      dim: `${f1(t0 - c0)} × ${lo - 8} × 35`,
       box: [c0, 8, zb, t0, lo, D / 2],
-      text: '側板開線孔通到懸空矮櫃，背板開散熱孔。',
+      text: '放路由器和延長線。背板離牆 4 cm（跟懸空矮櫃同一條後方走線散熱通道），左側板靠牆那段開孔（約 3 × 10）跟矮櫃的通道接通。背板在路由器高度開 5 條散熱縫。上面柚木展示格最下面那片層板後緣留 1.5 cm 縫，熱氣從這裡出去。',
     },
     {
       key: 'C',
       name: '柚木展示格',
-      dim: '38 × 132，四格各 33',
+      dim: `${f1(t0 - c0)} × ${hi - lo}，四格各 ${TVL.pitch}`,
       box: [c0, lo, zb, t0, hi, D / 2],
       text: '開放格，每格淨高 31（層板 2 cm）。朝電視那側不加側板。',
     },
     {
       key: 'D',
       name: '頂箱',
-      dim: '120.5 × 43 × 35',
+      dim: `${f1(b - c0)} × ${H - hi} × 35`,
       box: [c0, hi, zb, b, H, D / 2],
       text: `淨高 ${f1(Dx.y1 - Dx.y0)}。另外做一個箱子疊上去，接縫藏在門縫線上。`,
     },
     {
       key: 'E',
       name: '懸空矮櫃',
-      dim: '228 × 27 × 35，離地 18',
+      dim: `${f1(c0 - a)} × 27 × 35，離地 18`,
       box: [a, 18, zb, c0, 48, D / 2],
-      text: '上面 3 cm 柚木檯面，後方開兩個線孔（電視、聲霸）。離地 18，掃地機器人進得去。右邊那格（門 3、4 後面，靠路由器那側）放監視器主機，會發熱：底板在主機正下方開一個鋁製通風百葉（約 30 × 10），檯面後緣靠牆開一條鋁格柵出風口（約 40 × 5，離牆 2～7，在電視下方），冷空氣從櫃子下面進、熱空氣從後上方出去。背板在主機後面開線孔（約 12 × 6），中立板開一個 φ6 線孔讓線通到左邊那格。',
+      text: `上面 3 cm 柚木檯面，離地 18，掃地機器人進得去。左格放機上盒、遊戲機，右格（門 3、4 後面）放監視器主機，都會發熱。背板離牆 4 cm，兩側板和底板做到牆，櫃子後面形成一條封起來的走線散熱通道，兩格的線都在通道裡走，中立板不用開孔。中間兩扇門（門 2、3）靠中縫各開 4 條直向透氣槽（寬 1.2 × 高 9，間距 4.2，第一條離中縫 5.5，避開鉸鏈，上下置中）。每格：底板在機器正下方開一個鋁通風百葉（約 30 × 10），背板最上面開一條孔（約 60 × 6），檯面後緣對著通道開一條鋁線型出風口（約 80 × 3，離牆 0.5～3.5，藏在聲霸和電視後面）。冷空氣從櫃子下面進、經過機器、從背板上面進通道、從檯面後面出去；聲霸的線也從出風口穿下去。牆上的 HDMI 穿線管從電視後面接到左格後面的通道裡。左格後面牆上一個插座（掃地機器人、監視器主機用，下緣離地約 20），背板對著它開孔（約 14 × 13）；通道底板在插座下面開一個小缺口（約 3 × 2.5），掃地機器人充電座的線從這裡下到地上，充電座放在櫃子下面靠牆。`,
     },
   ];
   const dims = [
-    [[a, H, zf + 2], [b, H, zf + 2], [0, 26, 0], `總寬 ${b - a}`],
-    [[a, H, zf + 2], [c0, H, zf + 2], [0, 11, 0], `${c0 - a}`],
-    [[c0, H, zf + 2], [t0, H, zf + 2], [0, 11, 0], '38'],
-    [[t0, H, zf + 2], [b, H, zf + 2], [0, 11, 0], `${b - t0}`],
+    [[a, H, zf + 2], [b, H, zf + 2], [0, 26, 0], `總寬 ${f1(b - a)}`],
+    [[a, H, zf + 2], [c0, H, zf + 2], [0, 11, 0], `${f1(c0 - a)}`],
+    [[c0, H, zf + 2], [t0, H, zf + 2], [0, 11, 0], `${f1(t0 - c0)}`],
+    [[t0, H, zf + 2], [b, H, zf + 2], [0, 11, 0], `${f1(b - t0)}`],
     [[b, 0, zf + 2], [b, H, zf + 2], [34, 0, 0], `總高 ${H}`],
     [[b, 0, zf + 2], [b, 8, zf + 2], [14, 0, 0], '8'],
     [[b, 8, zf + 2], [b, lo, zf + 2], [14, 0, 0], `${lo - 8}`],
@@ -9310,7 +9643,8 @@ function toolWallDetail() {
     up = low + 2.5,
     mid = 178,
     gx0 = -a + T,
-    gx1 = xd - 0.9;
+    gx1 = xd - 0.9,
+    xm = (xd + a) / 2;
   // A: lower box 0..108.5, no bottom board: the old cabinets stand on the floor
   dBoard(g, T, up, CD, p, -a + T / 2, 0, zc);
   dBoard(g, T, low, CD, p, xd, 0, zc);
@@ -9344,7 +9678,7 @@ function toolWallDetail() {
       [10, '#e0b021'],
     ])
       B(box, 8, 6, 14, c, x, 2.4, -14, 0.6);
-    for (let x = gx0 + 0.4; ; ) {
+    for (let x = gx0 + 0.4; ;) {
       const th = Math.min(2 + Math.round(r() * 8) / 2, 6);
       if (x + th > gx1 - 0.3) break;
       B(stuff, th, 60, 42, blue, x + th / 2, 3 + T, zf - 28, 0.3);
@@ -9353,7 +9687,7 @@ function toolWallDetail() {
       x += th + 0.3;
     } // drawing sets, spine to the door
     for (let k = 0; k < 2; k++)
-      for (let i = 0; i < 6 - (k % 2); i++) {
+      for (let i = 0; i < Math.floor((gx1 - gx0 - 1) / 6.9) - (k % 2); i++) {
         const q = Cyl(stuff, 3.2, 3.2, 70, (i + k) % 2 ? '#e9e4d8' : '#d8cfbd', 0, 0, 0, 14);
         q.rotation.x = Math.PI / 2;
         q.position.set(gx0 + 4 + (k % 2) * 3.4 + i * 6.9, y1 + T + 3.2 + k * 5.9, zf - 40);
@@ -9361,7 +9695,7 @@ function toolWallDetail() {
   } // rolled drawings lie on the shelf, ends to the door
   {
     const q = new THREE.Group();
-    q.position.set(a - 2.2 - OLD_WOOD.D / 2, 0, zb + 0.5 + OLD_WOOD.W / 2);
+    q.position.set(oldWoodFront() - OLD_WOOD.D / 2, 0, zb + 0.5 + OLD_WOOD.W / 2);
     q.rotation.y = Math.PI / 2;
     oldWoodCabinet(q);
     q.userData.owned = '舊實木鞋櫃（業主既有櫃子）';
@@ -9372,7 +9706,7 @@ function toolWallDetail() {
   // one fixed board from the floor to the cross board: it is the leg under the front of this bay; a routed groove imitates the joint
   dBoard(g, a - xd - 2.7, low, DR, p, (xd + a) / 2, 0, zf + DR / 2);
   B(g, a - xd - 2.7, 0.3, 0.2, D3.dark(), (xd + a) / 2, TALL2.drawer - 0.15, zf + DR + 0.05);
-  B(g, 12, 0.8, 0.8, D3.oak(), (xd + a) / 2, low - 6.15, zf + DR + 0.4); // same teak pull on the fixed panel
+  B(g, 12, 0.8, 0.8, D3.oak(), xm, low - 6.15, zf + DR + 0.4); // same teak pull on the fixed panel
   // B, C: upper box 108.5..H
   dBoard(g, T, H - up, CD, p, -a + T / 2, up, zc);
   dBoard(g, T, H - up, CD, p, a - T / 2, up, zc);
@@ -9381,9 +9715,9 @@ function toolWallDetail() {
   dBoard(g, W - 2 * T, H - up - 2 * T, BK, p, 0, up + T, zb + BK / 2);
   dBoard(g, xr + a - T, T, CD - BK, p, (-a + T + xr) / 2, mid - T, zc + BK / 2); // fixed shelf on the door line
   const inn = { x0: -a + T, x1: xr, zb: zb + BK, zf };
-  // drawings, 110.3..176.2
+  // drawings, the right-hand bay
   const xb = xd - 1.5;
-  dBoard(g, T, mid - T - up - T, CD - BK, p, xb + 0.9, up + T, zc + BK / 2); // on the door joint (45 | 45)
+  dBoard(g, T, mid - T - up - T, CD - BK, p, xb + 0.9, up + T, zc + BK / 2); // on the door joint (48.3 | 48.3)
   {
     const L0 = -a + T,
       m1 = (L0 + xb) / 2,
@@ -9407,25 +9741,25 @@ function toolWallDetail() {
     B(stuff, 17, 30, 34, '#d8d2c4', (m1 + xb) / 2 + 0.45, up + T, zf - 22, 0.8);
     B(stuff, 15, 20, 28, '#b9ad97', (m1 + xb) / 2 + 0.45, up + T + 30, zf - 20, 0.8);
     for (const [y, w, c] of [
-      [up + T, 36, '#cfc7b6'],
-      [132 + T, 30, '#e8e2d4'],
-      [154 + T, 34, '#d8d2c4'],
+      [up + T, Math.min(36, xr - xb - 6), '#cfc7b6'],
+      [132 + T, Math.min(30, xr - xb - 6), '#e8e2d4'],
+      [154 + T, Math.min(34, xr - xb - 6), '#d8d2c4'],
     ])
       B(stuff, w, 15, 34, c, m2, y, zf - 22, 0.8);
   } // the other three bays: storage boxes (the rolls and most books moved down)
   dShelf(g, inn, 214, false, -a + T, xr); // C: little-used things and gifts
-  for (const [x, y] of [
-    [-30, mid],
-    [2, mid],
-    [-26, 214 + T],
+  for (const [x, y, c] of [
+    [-a + 16, mid, '#d8d2c4'],
+    [-a + 46, mid, '#e8e2d4'],
+    [-a + 20, 214 + T, '#b5674a'],
   ])
-    B(stuff, 26, 22, 30, ['#d8d2c4', '#b5674a', '#e8e2d4'][Math.abs(x) % 3], x, y, -6, 1);
+    B(stuff, 26, 22, 30, c, x, y, -6, 1);
   // doors: two rows of two over the closed part
   for (const [y0, y1, part, t] of [
     [up, mid, 'B', '圖'],
     [mid, H, 'C', '頂'],
   ]) {
-    dDoor(g, doors, -a, xd, y0, y1, zf, 'L', `高櫃${t}左`, { part, max: Math.PI / 2 }); // 90° stop: the tool wall's door opens in the same corner
+    dDoor(g, doors, -a, xd, y0, y1, zf, 'L', `高櫃${t}左`, { part, max: Math.PI / 2 }); // drawn to 90°: the tool wall's door opens in the same corner
     dDoor(g, doors, xd, a, y0, y1, zf, 'R', `高櫃${t}右`, { part });
   }
 
@@ -9529,7 +9863,7 @@ function toolWallDetail() {
     for (let r = 0; r < 4; r++) B(d.pv, 14, 0.7, 0.3, D3.dark(), cx, 74 - 0.5 - r * 2.4, DR + 0.05);
   });
   // F: pegboard wall above the counter
-  const px1 = r1 - 4.7,
+  const px1 = r1 - (RUN2.fill - 0.5),
     px0 = px1 - PEG.W,
     pzc = zb + PEG.D / 2;
   dBoard(g, PEG.W - 2 * T, PEG.y1 - PEG.y0 - T, 1.2, pegBoardM(), (px0 + px1) / 2, PEG.y0, zb + 5.2);
@@ -9555,7 +9889,7 @@ function toolWallDetail() {
       [px0, pm, 'L', '左'],
       [pm, px1, 'R', '右'],
     ]) {
-      const d = dDoor(g, doors, x0, x1, PEG.y0, PEG.y1, pzf, sd, `工具牆格柵門${t}`, {
+      const d = dDoor(g, doors, x0, x1, PEG.y0, PEG.y1, pzf, sd, `工具牆直條門${t}`, {
         part: 'F',
         max: sd === 'R' ? Math.PI / 2 : undefined,
       });
@@ -9568,10 +9902,10 @@ function toolWallDetail() {
       d.pv.add(on);
     }
   } // right leaf: photo grid
-  TB(g, 4.7, PEG.y1 - 91, 1.5, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 1);
-  TB(g, 3, PEG.y1 - 93, 1.5, oak, r1 - 2.35, R.H + 2, zb + 20);
-  TB(g, 4.7, PEG.y1 - 91, 0.6, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 18.9);
-  dBoard(g, 4.7, 1.8, 16.8, mat('#8b7256'), r1 - 2.35, R.H + 2 + PEG.y1 - 91 - 1.8, zb + 10.2); // closed strip: board behind the slat, cap on top
+  TB(g, RUN2.fill - 0.5, PEG.y1 - R.H - 3, 1.5, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 1);
+  TB(g, 3, PEG.y1 - R.H - 5, 1.5, oak, r1 - 2.35, R.H + 2, zb + 20);
+  TB(g, RUN2.fill - 0.5, PEG.y1 - R.H - 3, 0.6, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 18.9);
+  dBoard(g, RUN2.fill - 0.5, 1.8, 16.8, mat('#8b7256'), r1 - 2.35, PEG.y1 - 1 - 1.8, zb + 10.2); // closed strip: board behind the slat, cap on top
   {
     const q = new THREE.Group();
     q.position.set(a, 0, 0);
@@ -9581,43 +9915,42 @@ function toolWallDetail() {
     g.add(q);
   } // G: four floating teak boards on the side panel that faces the living room
 
-  const cord = !!(world && world.cord);
-  if (cord) d3ToolCord(g, stuff); // option: the peg is the maker's, the socket and cord are the owner's
+  const f1 = v => +(+v).toFixed(1);
   const parts = [
     {
       key: 'A',
       name: '高櫃下段（新做左格＋實木鞋櫃）',
-      dim: '95.8 × 108.5 × 85',
+      dim: `${W} × ${up} × ${D}`,
       box: [-a, 0, zb, a, up, zf + DR],
-      text: '左格（門朝玄關，內寬約 43、深 80）新做。門 45 × 88，上緣跟重機器下櫃檯面切齊；門上一個抽屜（面板 45 × 18，內高約 13、深 50）。門內一片層板在離地 67。下面 3 cm 內縮踢腳加底板。右格嵌業主既有的實木鞋櫃（從北側推進去，開口高 106），這格沒有底板。正面右邊一整片固定板（45 × 106，18 mm），銑一道溝、裝一支把手，看起來跟左邊的門＋抽屜一樣；它是這一格前面的「腳」，要落地並鎖進橫板和中間立板，不能只是貼上去的薄面板。',
+      text: `左格（門朝玄關，內寬約 ${f1(gx1 - gx0)}、深 80）新做。門 ${f1(xd + a)} × ${TALL2.drawer}，上緣跟重機器下櫃檯面切齊；門上一個抽屜（面板 ${f1(xd + a)} × ${low - TALL2.drawer}，內高約 ${low - TALL2.drawer - 5}、深 50）。門內一片層板在離地 67。下面 3 cm 內縮踢腳加底板。右格（內寬約 ${f1(a - xd - 0.9)}）嵌業主既有的實木鞋櫃（平台 82、本體 77 × 深 46.5，從北側推進去，開口高 106），這格沒有底板${oldWoodFront() > a + 0.05 ? `；鞋櫃靠到中間立板，前面凸出高櫃北面約 ${f1(oldWoodFront() - a)} cm` : ''}。正面右邊一整片固定板（${f1(a - xd - 2.7)} × ${low}，18 mm），銑溝、裝把手，看起來跟左邊的門＋抽屜一樣；它是這一格前面的「腳」，要落地並鎖進橫板和中間立板，不能只是貼上去的薄面板。`,
     },
     {
       key: 'B',
       name: '高櫃上段',
-      dim: '92.2 × 66 × 80 內',
+      dim: `${f1(W - 2 * T)} × ${mid - up - 2 * T} × 80 內`,
       box: [-a, up, zb, a, mid, zf + DR],
-      text: '中間一片立板（對齊門縫）分成左右兩半，高 66。左半再用一片立板分成兩格（各約 21.7 寬）。右半（約 44 寬）兩片活動層板，層板粒 3.2 cm 一段可調。',
+      text: `中間一片立板（對齊門縫）分成左右兩半，高 ${mid - up - 2 * T}。左半再用一片立板分成兩格（各約 ${f1((xd - 1.5 + a - T - T) / 2)} 寬）。右半（約 ${f1(xr - xd + 0.6 - T)} 寬）兩片活動層板，層板粒 3.2 cm 一段可調。`,
     },
     {
       key: 'C',
       name: '高櫃頂段',
-      dim: `92.2 × ${H - mid - 2} × 80 內`,
+      dim: `${f1(W - 2 * T)} × ${H - mid - 2} × 80 內`,
       box: [-a, mid, zb, a, H, zf + DR],
       text: '一片活動層板。北側（朝客廳）是一整片側板，外面鎖四片柚木層板（見下面）。',
     },
     {
       key: 'E',
       name: '重機器下櫃',
-      dim: '181.2 × 88 × 50',
+      dim: `${RW} × ${R.H} × ${R.D}`,
       box: [r0, 0, zb, r1, R.H, rzf + DR],
-      text: '放重機器：落地、沒有踢腳板和底板，機器直接推進去放在地磚上。兩格，每格可放一片 25 mm 厚活動層板（層板粒 3.2 cm 一段可調），放高的機器時拿掉。左格一片可移動的直立隔板（18 mm，高約 82、深約 39）：檯面底下三條鋁 U 槽（靠左側板、正中間、三分之二處），隔板推進槽裡，下面兩支調整腳頂緊地板固定。四扇門兩兩對開，下緣黑色橫帶到 3 cm。上面 4.5 cm 柚木檯面。',
+      text: `放重機器：落地、沒有踢腳板和底板，機器直接推進去放在地磚上。兩格，每格可放一片 25 mm 厚活動層板（層板粒 3.2 cm 一段可調），放高的機器時拿掉。左格一片可移動的直立隔板（18 mm，高約 ${R.H - 6}、深約 39）：檯面底下三條鋁 U 槽（靠左側板、正中間、三分之二處），隔板推進槽裡，下面兩支調整腳頂緊地板固定。四扇門兩兩對開，下緣黑色橫帶到 3 cm。上面 4.5 cm 柚木檯面。`,
     },
     {
       key: 'F',
-      name: '工具牆（洞洞板＋層板）＋格柵對開門 2 片',
-      dim: '176 × 165 × 33',
+      name: '工具牆（洞洞板＋層板）＋直條對開門 2 片',
+      dim: `${f1(PEG.W)} × ${PEG.y1 - PEG.y0} × ${PEG.D}`,
       box: [px0, PEG.y0, zb, px1, PEG.y1, zb + PEG.D],
-      text: '在不開的窗戶前面。背面洞洞板，中間一片立板從檯面到頂，分成兩格（各約 85）。每格四層層板，深 24：下面兩層（離地 112、150）固定鎖死，底下加短立板撐在中間（檯面到 112 兩格都有；112 到 150 左格有），放較重的工具，每小格 20 公斤以內；上面兩層（182、210）活動，層板粒 3.2 cm 一段可調，每片 15 公斤以內。前面對開門 2 片（各 88 × 165），正面貼柚木直條格柵，反彈器，每片連格柵約 20 公斤。高櫃旁約 5 cm 收邊。',
+      text: `在不開的窗戶前面。背面洞洞板，中間一片立板從檯面到頂，分成兩格（各約 ${Math.round(PEG.W / 2 - 3)}）。每格四層層板，深 24：下面兩層（離地 112、150）固定鎖死，底下加短立板撐在中間（檯面到 112 兩格都有；112 到 150 左格有），放較重的工具，每小格 20 公斤以內；上面兩層（182、210）活動，層板粒 3.2 cm 一段可調，每片 15 公斤以內。前面對開門 2 片（各 ${f1(PEG.W / 2)} × ${PEG.y1 - PEG.y0}），正面貼柚木直條（立體木條），反彈器，每片連直條約 20 公斤。高櫃旁約 5 cm 收邊。`,
     },
     {
       key: 'G',
@@ -9627,14 +9960,6 @@ function toolWallDetail() {
       text: '鎖在朝客廳那片側板外面，離地 218／186／165／122，左右錯開。空心盒＋隱藏支架，支架從櫃內穿過側板鎖。靠走道的轉角留 14 cm 不裝板。',
     },
   ];
-  if (cord)
-    parts.push({
-      key: 'K',
-      name: '延長線線孔＋柚木掛線柱（選項）',
-      dim: '線孔約 φ2 cm・掛線柱 φ3 × 4',
-      box: [r0 - 4, 30, zb, xd + 8, 108, 10],
-      text: `插座盒和電線業主自備；請預留線孔：重機器下櫃南端側板（離地 ${CORD.y}、離正面約 12）、下櫃中立板和北端側板、高櫃南側板（離地 ${CORD.top}，靠牆）、施工圖那格抽屜底板的靠牆後角切角、實木鞋櫃那格的隔板（離地 ${CORD.exit}，靠牆）。隔板朝實木鞋櫃那面離地 ${CORD.peg}、離牆 8.5 鎖一支柚木掛線柱（φ3 × 4，前端擋片 φ5）。`,
-    });
   const dims = [
     [[r0, H, zf + DR + 2], [a, H, zf + DR + 2], [0, 26, 0], `總寬 ${(a - r0).toFixed(1)}`],
     [[r0, H, zf + DR + 2], [r1, H, zf + DR + 2], [0, 11, 0], `${RW}`],
@@ -9673,8 +9998,7 @@ function coatDetail() {
     xs = t - T,
     wm = (xn + xs) / 2,
     lo = 64,
-    hat = 182,
-    rail = 175;
+    { hat, rail } = COAT;
 
   // wardrobe: recessed dark plinth; one body 3..H (210, shorter than a 244 board)
   B(g, t - a - 4, 3, D - 6, D3.dark(), mid, 0, -3);
@@ -9695,7 +10019,12 @@ function coatDetail() {
       [xn, m - T / 2],
       [m + T / 2, xs],
     ])
-      TB(g, x1 - x0, T, D - BK, oak, (x0 + x1) / 2, y, BK / 2);
+      if (y > 30)
+        TB(g, x1 - x0, T, D - BK, oak, (x0 + x1) / 2, y, BK / 2); // 40.2 stays fixed: it ties the centre panel
+      else {
+        TB(g, x1 - x0 - 0.4, T, D - BK - 1, oak, (x0 + x1) / 2, y, BK / 2 - 0.5); // loose, on pins
+        dPins(g, x0, x1, y, [zb + BK + 4, f - 6]);
+      }
   dBoard(g, xs - xn, T, CD - BK, p, wm, lo - T, zc + BK / 2);
   // B, C: centre partition and the stile that carries the left door's hinges, in each box
   for (const [y0, y1] of [
@@ -9718,12 +10047,12 @@ function coatDetail() {
   for (const [y0, y1] of [[lo, H]]) B(g, 15 - DT.gap, y1 - y0 - DT.gap, DR, p, a + 7.5, y0 + DT.gap / 2, zf + DR / 2, 0.2); // fixed front, clears the entry screen's dowels
   for (const [y0, y1, part, n] of [[lo, H, ['B', 'C'], '衣櫃']]) {
     const dl = dDoor(g, doors, fx, dj, y0, y1, zf, 'L', `${n}左門`, { part, max: 1.658, handle: true }),
-      dr = dDoor(g, doors, dj, t, y0, y1, zf, 'R', `${n}右門`, { part, max: Math.PI / 2, handle: true }); // 90° stop: clears the drawer over the helmets
-    // the two left doors stop at 95°
+      dr = dDoor(g, doors, dj, t, y0, y1, zf, 'R', `${n}右門`, { part, max: Math.PI / 2, handle: true }); // drawn to 90°: it touches the drawer over the helmets
+    // the left door is drawn to 95°, where it touches the screen's dowels
     for (const d of [dl, dr]) TB(d.pv, 1.4, 46, 1.6, oak, d.s * (dj - fx - DT.gap - 4), 100 - lo, DR + 0.8); // teak pulls on the two tall doors
   }
 
-  // D, E: the low run (140)
+  // D, E: the low run, four equal doors
   const open1 = !!(world && world.floorLine === 'curve3'), // garage line at the helmet cell's south edge: no door under it, open shoe tiers
     cl = (t + b) / 2,
     q4 = (b - t) / 4,
@@ -9738,7 +10067,9 @@ function coatDetail() {
       x1 = t + q4 - T / 2,
       cx = (x0 + x1) / 2;
     B(g, x1 - x0, 3, D - BK - 6, D3.dark(), cx, 0, BK / 2 - 3);
-    for (const y of [3, 21.6]) TB(g, x1 - x0, T, D - BK, oak, cx, y, BK / 2); // same tiers as the wardrobe's shoe rack
+    TB(g, x1 - x0, T, D - BK, oak, cx, 3, BK / 2); // same tiers as the wardrobe's shoe rack
+    TB(g, x1 - x0 - 0.4, T, D - BK - 1, oak, cx, 21.6, BK / 2 - 0.5); // loose, on pins
+    dPins(g, x0, x1, 21.6, [zb + BK + 4, f - 6]);
     for (const [y, c1] of [
       [3 + T, '#2d2b2a'],
       [21.6 + T, '#b5674a'],
@@ -9806,7 +10137,7 @@ function coatDetail() {
   }
 
   // H, I, J: the entry screen
-  const SC = { L: 121, x: -140.2, z: 90.5, F: 11, B: -11, RT: 1.2, RZ: -8.2, dz: -10.7, n: 17 },
+  const SC = { L: 112, x: -140.2, z: 86, F: 11, B: -11, RT: 1.2, RZ: -8.2, dz: -10.7, n: 16 },
     sg = new THREE.Group(),
     ss = new THREE.Group();
   for (const q of [sg, ss]) {
@@ -9841,7 +10172,12 @@ function coatDetail() {
     [SI, SJ],
     [SJ + T, W1],
   ])
-    TB(sg, x1 - x0, T, SD, oak, (x0 + x1) / 2, 21.6, 0);
+    if (x1 === W1)
+      TB(sg, x1 - x0, T, SD, oak, (x0 + x1) / 2, 21.6, 0); // fixed: the east end is open to the wardrobe, no side for pins
+    else {
+      TB(sg, x1 - x0 - 0.4, T, SD - 1, oak, (x0 + x1) / 2, 21.6, -0.5); // west bay: loose, on pins
+      dPins(sg, x0, x1, 21.6, [SC.B + 3, SC.F - 5]);
+    }
   for (const [x0, x1, n] of [
     [SX, SJ, '隔屏鞋櫃左門'],
     [SJ, W1, '隔屏鞋櫃右門'],
@@ -9917,16 +10253,32 @@ function coatDetail() {
     const hk = P(stuff, new THREE.TorusGeometry(1.6, 0.25, 6, 12, Math.PI), metalM(), x, rail, 0);
     hk.rotation.y = Math.PI / 2;
   };
-  [3.2, 9.6, 18.5, 25.5, 32.5, 39.5, 46.5, 53.5].forEach((dx, k) => coat(bays[0][0] + dx, 62 + ((k * 37) % 5) * 10, coatCols[k]));
-  for (let k = 0; k < 3; k++) coat(bays[1][0] + 5.1 + k * 7, 62 + (((k + 2) * 37) % 5) * 10, coatCols[(k + 3) % 8]);
-  for (const k of [0, 1]) coat(xs - 15.2 + k * 6.5, 60, coatCols[(k + 6) % 8]); // two short jackets, a bag under them, a long umbrella on the rail
-  B(stuff, 16, 28, 36, mat('#7a5c3e', { roughness: 0.8 }), xs - 9.7, lo, 0, 3);
-  B(stuff, 1.2, 8, 20, mat('#5a4330', { roughness: 0.8 }), xs - 9.7, lo + 28, 0, 0.5);
+  [3.2, 9.6, 18.5, 25.5, 32.5, 39.5, 46.5].forEach((dx, k) => coat(bays[0][0] + dx, 62 + ((k * 37) % 5) * 10, coatCols[k]));
+  for (let k = 0; k < 5; k++) coat(bays[1][0] + 4.6 + k * 8, 52 + ((k * 3) % 5) * 2, coatCols[(k + 3) % 8]); // short jackets end above the upper loose shelf
   {
-    const x = xs - 3.4,
+    const [x0, x1] = bays[1],
+      cx = (x0 + x1) / 2,
+      sd = zf - 3 - (zb + BK + 0.5);
+    for (const y of COAT_SH) {
+      dBoard(g, x1 - x0 - 0.4, T, sd, p, cx, y, zf - 3 - sd / 2); // loose shelf, 3 back from the front: clears the hinge plates
+      dPins(g, x0, x1, y, [zb + BK + 4, zf - 7]);
+    }
+    const bag = (x, y, w, h, c) => {
+      B(stuff, w, h, 11, mat(c, { roughness: 0.8 }), x, y, 6, 2.5);
+      const hd = P(stuff, new THREE.TorusGeometry(w / 4, 0.5, 6, 14, Math.PI), mat(c, { roughness: 0.7 }), x, y + h - 0.5, 6);
+      hd.scale.y = 4 / (w / 4); // handle 4 high
+    }; // bags on all three levels under the short jackets
+    bag(cx - 9.5, lo, 18, 12, '#7a5c3e');
+    bag(cx + 10, lo, 16, 11.5, '#2d2b2a');
+    bag(cx - 9.5, COAT_SH[0] + T, 17, 12, '#b5674a');
+    bag(cx + 10, COAT_SH[0] + T, 16, 11.5, '#c9b38c');
+    B(stuff, 22, 4, 13, mat('#3e2f2a', { roughness: 0.8 }), cx - 6, COAT_SH[1] + T, 4, 1.5); // flat clutch under the jacket hems
+  }
+  {
+    const x = bays[0][1] - 3.4, // the long umbrella hangs with the long coats
       c = mat('#22262b', { roughness: 0.6 });
-    Cyl(stuff, 1.2, 2, 68, c, x, 90, 4.6, 10);
-    Cyl(stuff, 0.4, 0.4, 14.8, D3.ink(), x, 158, 4.6, 6);
+    Cyl(stuff, 1.2, 2, 68, c, x, rail - 85, 4.6, 10);
+    Cyl(stuff, 0.4, 0.4, 14.8, D3.ink(), x, rail - 17, 4.6, 6);
     const hk = P(stuff, new THREE.TorusGeometry(4.6, 0.5, 6, 14, Math.PI), D3.ink(), x, rail - 2.2, 0);
     hk.rotation.y = Math.PI / 2;
   }
@@ -10010,14 +10362,14 @@ function coatDetail() {
       name: '下段・開放鞋架三層',
       dim: `${f1(xs - xn)} × ${D} × ${lo}，層板離地 3／21.6／40.2`,
       box: [a - 1.3, 0, zb, t, lo, f],
-      text: `柚木層板三層，正面開放、不做門，北端跟玄關隔屏的鞋櫃在轉角連通。朝客廳那面側板封到地。一片立板（對齊上面兩扇門的門縫）把 ${f1(xs - xn)} 寬分成兩格（約 ${bw[0]} 和 ${bw[1]}），層板才不會下垂。下面 3 cm 黑色內縮踢腳。`,
+      text: `柚木層板三層，正面開放、不做門。左右兩格 21.6 那片是活動的（層板粒，3.2 cm 一段可調，放高筒靴時往上調）；40.2 那片固定，撐住中間立板，也跟隔屏鞋櫃的頂板在轉角接平；北端跟玄關隔屏的鞋櫃在轉角連通。朝客廳那面側板封到地。一片立板（對齊上面兩扇門的門縫）把 ${f1(xs - xn)} 寬分成兩格（約 ${bw[0]} 和 ${bw[1]}），層板才不會下垂。下面 3 cm 黑色內縮踢腳。`,
     },
     {
       key: 'B',
       name: '中段・掛衣區',
       dim: `門 ${dj - fx} × ${H - lo} 兩扇，掛衣內高 ${hat - lo}`,
       box: [a - 1.3, lo, zb, t, hat, f],
-      text: `門從離地 64 開始，兩扇對開，柚木直把手。中隔板對齊門縫，分成兩格：左格約 ${bw[0]}（含固定面板後面那段）、右格約 ${bw[1]}，掛衣桿離地 175。門從 64 一片到頂 ${H}，不分上下門。最左邊 15 cm 是固定面板（避開隔屏的木柱），面板後面不隔開，掛衣桿和層板都通到最左邊。`,
+      text: `門從離地 64 開始，兩扇對開，柚木直把手。中隔板對齊門縫，分成兩格：左格約 ${bw[0]}（含固定面板後面那段）、右格約 ${bw[1]}，掛衣桿離地 ${rail}（桿中心）。左格掛長大衣（${rail - 4.5 - lo} 以內）和長雨傘；右格掛短外套（60 以內），下面兩片活動層板（離地 ${COAT_SH[0] + T}、${COAT_SH[1] + T}，層板粒 3.2 cm 一段可調，避開 73 和 138 的鉸鏈高度），三層都放包包：下面兩格淨高約 ${f1(COAT_SH[0] - lo)}、${f1(COAT_SH[1] - COAT_SH[0] - T)}，放得下站著的小包和斜背包，最上面一層只剩約 ${f1(rail - 4.5 - 60 - COAT_SH[1] - T)} cm（上面是外套下襬），放手拿包、皮夾；要放 30 公分高的大包，拿掉一片層板就好。層板前緣退 3 cm 讓開鉸鏈座。門從 64 一片到頂 ${H}，不分上下門。最左邊 15 cm 是固定面板（避開隔屏的木柱），面板後面不隔開，掛衣桿和層板都通到最左邊。`,
     },
     {
       key: 'C',
@@ -10036,16 +10388,16 @@ function coatDetail() {
     {
       key: 'E',
       name: '矮櫃一整排（安全帽格和椅子下面）',
-      dim: open1 ? `${b - t} × 40 × ${D}，開放鞋架 ${q4}＋門 3 片各 ${q4}` : `${b - t} × 40 × ${D}，門 4 片各 ${q4}`,
+      dim: open1 ? `${f1(b - t)} × 40 × ${D}，開放鞋架 ${f1(q4)}＋門 3 片各 ${f1(q4)}` : `${f1(b - t)} × 40 × ${D}，門 4 片各 ${f1(q4)}`,
       box: [t, 0, zb, b, 40, f],
       text: open1
-        ? `安全帽格正下方那 ${q4} 不做門：做成開放鞋架，柚木層板離地 3／21.6，跟外套櫃下段鞋架同高、同樣內縮黑底座，看起來像鞋架延伸過來；旁邊一片立板隔開，立板剛好壓在木地板和車庫石材的交界線上（開放格站木地板，其餘站石材，各自調平）。其餘三扇門：第二扇單開，後兩扇對開。門下緣一條黑色橫帶到離地 3，上面兩條透氣縫。門後是一般有底板的櫃子：底板離地 3（前緣下面一條 3 cm 拉條，藏在門後），每格一片活動層板（層板粒，3.2 cm 一段可調），預設離地約 22，上下各放一層鞋。`
+        ? `安全帽格正下方那 ${q4} 不做門：做成開放鞋架，柚木層板離地 3／21.6（21.6 那片活動，層板粒），跟外套櫃下段鞋架同高、同樣內縮黑底座，看起來像鞋架延伸過來；旁邊一片立板隔開，立板剛好壓在木地板和車庫石材的交界線上（開放格站木地板，其餘站石材，各自調平）。其餘三扇門：第二扇單開，後兩扇對開。門下緣一條黑色橫帶到離地 3，上面兩條透氣縫。門後是一般有底板的櫃子：底板離地 3（前緣下面一條 3 cm 拉條，藏在門後），每格一片活動層板（層板粒，3.2 cm 一段可調），預設離地約 22，上下各放一層鞋。`
         : '四扇等寬的門兩兩對開。門下緣一條黑色橫帶到離地 3，上面兩條透氣縫。門後是一般有底板的櫃子：兩個箱體，底板離地 3（前緣下面一條 3 cm 拉條，藏在門後），每格一片活動層板（層板粒，3.2 cm 一段可調），預設離地約 22，上下各放一層鞋。',
     },
     {
       key: 'F',
       name: '穿鞋椅・柚木椅面＋坐墊',
-      dim: `椅面 ${b - t} × ${D} × 4，坐墊 ${b - tb - 2} × 52 × 5`,
+      dim: `椅面 ${f1(b - t)} × ${D} × 4，坐墊 ${f1(b - tb - 2)} × 52 × 5`,
       box: [tb, 40, zb, b, 86, f],
       text: `一片柚木從安全帽格下面連到椅子末端，上緣離地 44，60 深。坐墊和靠背墊不在施工範圍。`,
     },
@@ -10059,15 +10411,15 @@ function coatDetail() {
     {
       key: 'H',
       name: '隔屏下段・兩層鞋櫃＋柚木直條門',
-      dim: '121 × 42 × 28，門 2 片各 60.2 × 40.7',
+      dim: `${SC.L} × 42 × 28，門 2 片各 ${f1((SC.L - 0.6) / 2)} × 40.7`,
       box: [SC.x - 14, 0, f, SC.x + 14, ST, f + SC.L],
       cam: [SC.x + 300, 110, SC.z + 70],
-      text: '花槽下面的兩層鞋櫃。柚木層板在離地 3／21.6／40.2，跟外套櫃的鞋架同高，在轉角直接連通。每層淨高 16.8、內深 22。中間一片立板把 119 分成兩格（各 58.7）。兩扇門都掛在左邊（左門掛西端側板、右門掛中間立板），往走道那邊開；東端要跟外套櫃連通，沒有側板。',
+      text: `花槽下面的兩層鞋櫃。柚木層板在離地 3／21.6／40.2，跟外套櫃的鞋架同高，在轉角直接連通。每層淨高 16.8、內深 22。中間一片立板把 ${SC.L - 2} 分成兩格（各 ${f1((SC.L - 3.6) / 2)}）。兩扇門都掛在左邊（左門掛西端側板、右門掛中間立板），往走道那邊開；東端要跟外套櫃連通，沒有側板。左格 21.6 那片是活動層板（層板粒）；右格東端沒有側板可以鑽層板粒孔，21.6 那片固定。`,
     },
     {
       key: 'I',
       name: '隔屏中段・花槽',
-      dim: '121 × 16（離地 42～58）× 28，接水盤約 115 × 18 × 15',
+      dim: `${SC.L} × 16（離地 42～58）× 28，接水盤約 ${SC.L - 6} × 18 × 15`,
       box: [SC.x - 14, ST, f, SC.x + 14, SH, f + SC.L],
       cam: [SC.x + 260, 170, SC.z + 70],
       text: '外面是柚木直條，跟下面的門連成一片。裡面放一個不鏽鋼接水盤（不開孔）。盆栽連濕土和水約 30 公斤，花槽底板要撐得住。',
@@ -10075,10 +10427,10 @@ function coatDetail() {
     {
       key: 'J',
       name: '隔屏上段・細圓木柱＋上下橫桿',
-      dim: `木柱 17 支・直徑 2.3・淨高 ${H - 4 - SH}；上橫桿 121 × 5 × 4`,
+      dim: `木柱 ${SC.n} 支・直徑 2.3・淨高 ${H - 4 - SH}；上橫桿 ${SC.L} × 5 × 4`,
       box: [SC.x - 14, SH, f, SC.x - 6, H, f + SC.L],
       cam: [SC.x + 420, 150, SC.z + 130],
-      text: `木柱在靠客廳那側，中心間距 7.3（空隙 5）。下端插進花槽後緣的柚木下橫桿（離地 54～58），上端插進上橫桿，各插 2.5 cm 上膠。上橫桿頂 ${H}，跟外套櫃等高，不碰天花板；東端鎖在外套櫃最北邊的固定面板上，頂上再壓一片 L 形鐵片（在 ${H} 高的地方，看不到）。`,
+      text: `木柱在靠客廳那側，中心間距 ${f1((SC.L - 4) / (SC.n - 1))}（空隙約 5）。下端插進花槽後緣的柚木下橫桿（離地 54～58），上端插進上橫桿，各插 2.5 cm 上膠。上橫桿頂 ${H}，跟外套櫃等高，不碰天花板；東端鎖在外套櫃最北邊的固定面板上，頂上再壓一片 L 形鐵片（在 ${H} 高的地方，看不到）。`,
     },
   ];
   const zd = f + 2,
@@ -10097,9 +10449,20 @@ function coatDetail() {
     [[b, 40, zd], [b, 44, zd], [14, 0, 0], '4'],
     [[tb, 0, zd], [tb, TH, zd], [b - tb + 42, 0, 0], `安全帽格頂 ${TH}`],
     [[b, 44, zb], [b, 44, f], [8, 6, 0], `深 ${D}`],
+    ...[
+      [3 + T, 21.6],
+      [21.6 + T, 40.2],
+      [40.2 + T, lo - T],
+      [lo, COAT_SH[0]],
+      [COAT_SH[0] + T, COAT_SH[1]],
+      [COAT_SH[1] + T, hat],
+      [hat + T, H - T],
+    ].map(([y0, y1]) => [[xs - 3, y0, zd], [xs - 3, y1, zd], [0, 0, 0], `淨 ${f1(y1 - y0)}`]), // inner heights, right bay
+    [[xn + 10, 0, zd], [xn + 10, rail, zd], [0, 0, 0], `掛衣桿離地 ${rail}`],
+    [[xn + 3, 0, zd], [xn + 3, lo, zd], [0, 0, 0], `鞋架 ${lo}`], // left bay: rail height from the floor
     [[SC.x + 14, 0, f], [SC.x + 14, 0, f + SC.L], [30, 0, 0], `隔屏長 ${SC.L}`],
-    [[SC.x + 14, 0, f], [SC.x + 14, 0, SC.z - SJ], [14, 0, 0], '門 60.5'],
-    [[SC.x + 14, 0, SC.z - SJ], [SC.x + 14, 0, SC.z - SX], [14, 0, 0], '門 60.5'],
+    [[SC.x + 14, 0, f], [SC.x + 14, 0, SC.z - SJ], [14, 0, 0], `門 ${SC.L / 2}`],
+    [[SC.x + 14, 0, SC.z - SJ], [SC.x + 14, 0, SC.z - SX], [14, 0, 0], `門 ${SC.L / 2}`],
     [[SC.x + 14, 0, f + SC.L], [SC.x + 14, ST, f + SC.L], [0, 0, 12], `鞋櫃 ${ST}`],
     [[SC.x + 14, ST, f + SC.L], [SC.x + 14, SH, f + SC.L], [0, 0, 12], `花槽 ${SH - ST}`],
     [[SC.x + 14, SH, f + SC.L], [SC.x + 14, H, f + SC.L], [0, 0, 12], `木柱＋橫桿 ${H - SH}`],
@@ -10178,7 +10541,7 @@ function dividerDetail() {
       dBoard(g, x1 - x0 - 0.4, 2.5, inn.zf - inn.zb - 2, p, (x0 + x1) / 2, 47, inn.zb + (inn.zf - inn.zb - 2) / 2); // long shelf in 25 mm board
       dPins(g, x0, x1, 47, [inn.zb + 4, inn.zf - 6]);
     }
-  dBoard(g, c - a, yc - 8, T, p, (a + c) / 2, 8, zf + T / 2); // fixed front of the corner box
+  TB(g, c - a, yc - 8, T, oak, (a + c) / 2, 8, zf + T / 2); // fixed front of the corner box, teak like the doors
   for (const [x0, x1] of [
     [a, s2],
     [s2, end],
@@ -10239,13 +10602,10 @@ function dividerDetail() {
     if (k) TB(g, cw, t, D, oak, x0 + cw / 2, top(rows) - t, 0);
     for (let r = 1; r < rows; r++) TB(g, cw - t, t, D, oak, x0 + (cw - t) / 2, top(r) - t, 0);
   });
-  // corner cells: open toward the office
-  dBoard(g, c - a - t, H - t - C, T, p, (a + t + c) / 2, C, f - T / 2);
-  for (let r = 1; r < steps[0]; r++) TB(g, c - a - t, t, D - T, oak, (a + t + c) / 2, top(r) - t, -T / 2);
-  for (const y of [95, 128, 161, 194]) {
-    B(g, 0.3, 1.6, 1.6, metalM(), a + t + 0.15, y, -4);
-    for (const dx of [-9, 9]) B(g, 1.6, 1.6, 0.3, metalM(), (a + t + c) / 2 + dx, y, f - T - 0.15);
-  }
+  // corner cells: open both ways like the stairs; the TV-wall tall cupboard's side closes them on the living-room side
+  for (let r = 1; r < steps[0]; r++) TB(g, c - a - t, t, D, oak, (a + t + c) / 2, top(r) - t, 0);
+  for (const y of [95, 128, 161, 194]) B(g, 0.3, 1.6, 1.6, metalM(), a + t + 0.15, y, -4);
+  B(g, 8.6, 12, 0.8, '#f4f4f2', a + t + 7, C + 4, f + 0.4); // owner's outlet in the lowest corner cell, on the TV cupboard's north side, fed from the wall
   // around it: the west wall
   {
     const q = B(g, 35, TVL.H, 14, mat('#b9b4a8', { transparent: true, opacity: 0.35, depthWrite: false }), a + 18, 0, f + 0.8 + 7);
@@ -10344,23 +10704,23 @@ function dividerDetail() {
     {
       key: 'A',
       name: '下櫃・書架下面三格（門 1～3）',
-      dim: `門 ${n1(s1 - c)}／${n1(s2 - s1)}／${n1(s3 - s2)} × 79`,
+      dim: `門 ${n1(s1 - c)}／${n1(s2 - s1)}／${n1(s3 - s2)} × ${C - 11}`,
       box: [c, 8, -f, s3, yc, f],
-      text: '柚木直條門三扇，沒有把手，按一下彈開。門 1 的鉸鏈在右邊（靠電視牆高櫃，往東開才不會撞到高櫃）；門 2、門 3 對開（鉸鏈在外側，中間的門縫在書架立板正下方，後面有一片側板把兩格分開）。每格一片活動層板，內寬約 32.5～34.5、內深 29、內高 75。每格的側板或中立板都在書架立板的正下方，書架的重量從這裡往下傳。',
+      text: `柚木直條門三扇，沒有把手，按一下彈開。門 1 的鉸鏈在右邊（靠電視牆高櫃，往東開才不會撞到高櫃）；門 2、門 3 對開（鉸鏈在外側，中間的門縫在書架立板正下方，後面有一片側板把兩格分開）。每格一片活動層板，內寬約 32.5～34.5、內深 29、內高 ${C - 15}。每格的側板或中立板都在書架立板的正下方，書架的重量從這裡往下傳。`,
     },
     {
       key: 'B',
       name: '下櫃・檯面下面三格（門 4～6）',
-      dim: `門 ${n1(dw)}／${n1(dw)} × 79，固定板 ${n1(end - s5)} × 79，側門 34.5 × 86`,
+      dim: `門 ${n1(dw)}／${n1(dw)} × ${C - 11}，固定板 ${n1(end - s5)} × ${C - 11}，側門 34.5 × ${C - 4}`,
       box: [s3, 8, -f, e, yc, f],
-      text: `門 4、5 是一組對開門（門 4 鉸鏈在左、門 5 在右，從中間開），打開是同一格，中間沒有立板，內寬約 ${n1(s5 - s3 - 2 * T)}，放得下比較寬的東西；一片活動層板，因為跨距約 ${Math.round(s5 - s3 - 2 * T)}，用 25 mm 厚板。最後一段（${DIV_CHAIR.w} 長）是放摺疊椅的格子：從東端開，原本的柚木見光側板改成一扇到地的側門（34.5 × 86，鉸鏈在辦公室那一邊，反彈器）。格子裡面不做踢腳，底板直接在地上，內高約 ${n1(yc - 2 * T)}。朝客廳那面是一片固定的直條板，下面的黑色踢腳照樣整排連續（那一段只是一片飾板）；朝辦公室那面的背板在這 ${DIV_CHAIR.w} cm 直接到地、沒有內縮踢腳。內長 ${n1(end - s5)}，內寬上面 ${n1(zf - zb)}、最下面 8 cm 因為前面的踢腳板是 ${n1(zc9 - zb)}。`,
+      text: `門 4、5 是一組對開門（門 4 鉸鏈在左、門 5 在右，從中間開），打開是同一格，中間沒有立板，內寬約 ${n1(s5 - s3 - 2 * T)}，放得下比較寬的東西；一片活動層板，因為跨距約 ${Math.round(s5 - s3 - 2 * T)}，用 25 mm 厚板。最後一段（${DIV_CHAIR.w} 長）是放摺疊椅的格子：從東端開，原本的柚木見光側板改成一扇到地的側門（34.5 × ${C - 4}，鉸鏈在辦公室那一邊，反彈器）。格子裡面不做踢腳，底板直接在地上，內高約 ${n1(yc - 2 * T)}。朝客廳那面是一片固定的直條板，下面的黑色踢腳照樣整排連續（那一段只是一片飾板）；朝辦公室那面的背板在這 ${DIV_CHAIR.w} cm 直接到地、沒有內縮踢腳。內長 ${n1(end - s5)}，內寬上面 ${n1(zf - zb)}、最下面 8 cm 因為前面的踢腳板是 ${n1(zc9 - zb)}。`,
     },
     {
       key: 'C',
       name: '柚木檯面',
       dim: `${L + 0.5} × 36 × 3，分兩片 ${n1(pc(2) - a)}＋${n1(e + 0.5 - pc(2))}`,
       box: [a, yc, -f - 0.5, e + 0.5, C, f + 0.5],
-      text: `上緣離地 ${C}，跟電視牆的 ${C} 線對齊。前後兩面和東端各凸出 0.5。兩片的接縫壓在書架最後一支立板（156 那一階）正下方。沒有書架那一段長 ${n1(e - px(2) - t)}。`,
+      text: `上緣離地 ${C}，跟電視牆的 ${C} 線對齊。前後兩面和東端各凸出 0.5。兩片的接縫壓在書架最後一支立板（${C + 2 * S} 那一階）正下方。沒有書架那一段長 ${n1(e - px(2) - t)}。`,
     },
     {
       key: 'D',
@@ -10375,23 +10735,23 @@ function dividerDetail() {
       dim: `36 × ${n1(H - C)}，四格`,
       box: [a, C, -f, c, H, f],
       cam: [a + 170, 175, -330],
-      text: `只朝辦公室開放。朝客廳那面是一片 18 mm 奶油白背板，貼著電視牆高櫃的側面（畫面上那塊白色的就是電視牆高櫃，只畫一小段）。每格淨寬 ${n1(c - a - t)}、深 ${n1(D - T)}。整座櫃子防傾倒靠這裡：最西邊的立板鎖進西牆，背板鎖在高櫃的側板上（畫面上的小鐵點是螺絲位置）。`,
+      text: `跟階梯書架一樣是開放格，柚木 25 mm 板，兩面都不封板。朝客廳那面緊貼電視牆高櫃的側板（畫面上那塊白色的就是電視牆高櫃，只畫一小段），所以從辦公室拿東西；如果不做電視牆高櫃（1b），這一排從客廳也看得到。每格淨寬 ${n1(c - a - t)}、深 ${D}。整座櫃子防傾倒靠這裡：最西邊的立板鎖進西牆（畫面上的小鐵點是螺絲位置）。最下面那格有一個插座（屋主 2026-12-08）：裝在電視牆高櫃朝北的側板上、靠牆角，下緣離地約 91；水電在西牆上做出線盒（藏在柚木立板後面），線從牆角穿出接到側板上的明裝插座盒，柚木立板靠牆那一側在插座高度留一個小缺口讓線通過。`,
     },
     {
       key: 'F',
       name: '轉角下櫃（從門 1 那格伸手進去）',
-      dim: `36 × 69 × 35，開口約 ${n1(hole[3] - hole[2])} × ${n1(hole[1] - hole[0])}`,
+      dim: `36 × ${n1(yc - 8)} × 35，開口約 ${n1(hole[3] - hole[2])} × ${n1(hole[1] - hole[0])}`,
       box: [a, 8, -f, c, yc, f],
       cam: [a + 170, 100, -300],
-      text: `在電視牆高櫃後面，客廳這一面打不開，所以正面是固定面板；辦公室那面也不開門。它和門 1 那格之間的兩片側板各挖一個對齊的開口（離地 ${hole[0]}～${n1(hole[1])}，深 ${n1(hole[3] - hole[2])}；前後各留 8 和 6.5 cm 給層板粒），打開門 1 就能伸手進去。上面書架立板的重量從開口前後的板條和上下橫條往下傳。`,
+      text: `在電視牆高櫃後面，客廳這一面打不開，所以正面是一片固定面板，柚木色（跟旁邊的直條門同色，不用奶油白）；辦公室那面也不開門（門打開會撞到辦公桌）。它和門 1 那格之間的兩片側板各挖一個對齊的開口（離地 ${hole[0]}～${n1(hole[1])}，深 ${n1(hole[3] - hole[2])}；前後各留 8 和 6.5 cm 給層板粒），打開門 1 就能伸手進去。上面書架立板的重量從開口前後的板條和上下橫條往下傳。`,
     },
     {
       key: 'G',
       name: '朝辦公室那面',
-      dim: `奶油白背板 ${n1(s2 - a)}＋${n1(end - s2)} × 79`,
+      dim: `奶油白背板 ${n1(s2 - a)}＋${n1(end - s2)} × ${C - 11}`,
       box: [a, 0, -f - 0.5, e, yc, -f + T],
       cam: [20, 150, -560],
-      text: '整面素面奶油白，沒有門也沒有把手。背板分兩片，接縫在 189 那一階盡頭的立板正下方。下面 8 cm 黑色內縮踢腳，兩面和兩端都縮 3 cm。',
+      text: `整面素面奶油白，沒有門也沒有把手。背板分兩片，接縫在 ${C + 3 * S} 那一階盡頭的立板正下方。下面 8 cm 黑色內縮踢腳，兩面和兩端都縮 3 cm。`,
     },
   ];
   const zd = f + 2,
@@ -10415,7 +10775,13 @@ function dividerDetail() {
     ]),
     [[e, C, -f], [e, C, f], [8, 6, 0], `深 ${D}`],
   ];
-  return { group: g, stuff, doors, parts, dims, center: [0, 106, 0], span: L, wallZ: -210, noBackWall: true }; // free-standing: no wall behind it, the floor runs 210 to both sides
+  const reach = [
+    { x: c, y0: hole[0], y1: hole[1], lines: ['側板開口', `${n1(hole[3] - hole[2])} × ${n1(hole[1] - hole[0])}`, '從門 1 伸手'] },
+  ]; // drawn on the 施工圖
+  const noKick = [
+    { box: new THREE.Box3(new THREE.Vector3(s5, 0, -f), new THREE.Vector3(end + T, 8, f)), lines: ['東端這格沒有踢腳台', '底板直接落地'] },
+  ]; // marked on the 施工圖
+  return { group: g, stuff, doors, parts, dims, reach, noKick, center: [0, 106, 0], span: L, wallZ: -210, noBackWall: true }; // free-standing: no wall behind it, the floor runs 210 to both sides
 }
 // Wood floor (SPC) for the flooring installer: top view of the laid area, in world coordinates (x east, +z south, inner wall faces)
 // laid outline north of the garage line, from the east wall's pilaster round to the west wall; notches: arch opening, stair base, newel post
@@ -10447,8 +10813,6 @@ const FLOOR_PAD = [146, 196, 448, 479]; // straight line only: wood under the co
 const FLOOR_MODES = [
   ['straight', '直線'],
   ['rounded', '直角圓角'],
-  ['curve', '曲線'],
-  ['curve2', '曲線接外套高櫃'],
   ['curve3', '曲線接安全帽格'],
 ];
 // the garage line, west to east, clipped to the walls (same curve as the house view)
@@ -10464,7 +10828,7 @@ function floorLine(mode) {
 }
 const polyArea = p => Math.abs(p.reduce((a, [x0, z0], i) => a + x0 * p[(i + 1) % p.length][1] - p[(i + 1) % p.length][0] * z0, 0)) / 2;
 function floorDetail() {
-  const mode = (world && world.floorLine) || 'straight',
+  const mode = (world && world.floorLine) || DEF3.floor,
     edge = floorLine(mode),
     pts = [...edge, ...FLOOR_N],
     straight = mode === 'straight',
@@ -10553,24 +10917,22 @@ function floorDetail() {
     t.position.set((x0 + x1) / 2, 8, (z0 + z1) / 2);
     stuff.add(e, t);
   };
-  on('電視牆（系統櫃，站在木地板上）', '電視牆', -196, -160.5, -32.2, 317.8);
+  on('電視牆（系統櫃，站在木地板上）', '電視牆', -196, -160.5, -32.2, 316.3);
   on('隔間櫃（系統櫃，站在木地板上）', '隔間櫃', -196, 66.5, -68.5, -32.5);
   on('玄關隔屏（系統櫃，站在木地板上）', '玄關隔屏', 15, 136, 386.1, 416.4);
   on(
     straight
       ? '外套櫃＋穿鞋椅（北段站在木地板上，南段在車庫石材上）'
-      : mode === 'curve2'
-        ? '外套櫃＋穿鞋椅（外套高櫃站在木地板上，安全帽格和穿鞋椅在車庫石材上）'
-        : mode === 'curve3'
-          ? '外套櫃＋穿鞋椅（外套高櫃和安全帽格站在木地板上，穿鞋椅在車庫石材上）'
-          : '外套櫃＋穿鞋椅（整座站在木地板上）',
+      : mode === 'curve3'
+        ? '外套櫃＋穿鞋椅（外套高櫃和安全帽格站在木地板上，穿鞋椅在車庫石材上）'
+        : '外套櫃＋穿鞋椅（整座站在木地板上）',
     '外套櫃',
     135.3,
     196,
     387.2,
-    632.3,
+    540.3 + COAT.b,
   );
-  on('工具高櫃（站在磁磚上，正面對齊交界線）', '工具高櫃', -196, -110.3, 448, 543.8);
+  on('工具高櫃（站在磁磚上，正面對齊交界線）', '工具高櫃', -196, -110.3, 448, 448 + TALL2.W);
   on('鋼琴（約 200～250 公斤，腳下加琴腳墊）', '鋼琴', 36.5, 194.5, 306.9, 385.5);
   const top = (x0, x1, z0, z1) => {
       const s = Math.max(x1 - x0, (z1 - z0) * 1.3);
@@ -10586,15 +10948,7 @@ function floorDetail() {
       ],
       rounded: [
         '直角＋兩個 R60 圓角',
-        `從西牆沿 789 那條線往東，離西牆 178 開始轉 R60 圓角往南，直線段在離西牆 238，再轉 R60 圓角往東，沿穿鞋椅末端（離北牆 973.3）到東牆。收邊條約 ${tl} 長（工具高櫃正面那段不用）。外套櫃整座站在木地板上。`,
-      ],
-      curve: [
-        'S 形曲線',
-        `西邊離西牆 91 以內是直線（沿工具高櫃正面），東邊沿穿鞋椅末端（離北牆 973.3）60 是直線，中間一條 S 形曲線。收邊條約 ${tl} 長，要用可以彎的款式。曲線照下面「施工要注意」的放樣表在現場畫線。外套櫃整座站在木地板上。`,
-      ],
-      curve2: [
-        'S 形曲線，接外套高櫃南端',
-        `西邊離西牆 91 以內是直線（沿工具高櫃正面），東邊沿外套高櫃南端（離北牆 ${Math.round((zMax + 341) * 10) / 10}）60 是直線，中間一條 S 形曲線。收邊條約 ${tl} 長，要用可以彎的款式。曲線照下面「施工要注意」的放樣表在現場畫線。外套高櫃站在木地板上，安全帽格和穿鞋椅在車庫石材上。`,
+        `從西牆沿 789 那條線往東，離西牆 178 開始轉 R60 圓角往南，直線段在離西牆 238，再轉 R60 圓角往東，沿穿鞋椅末端（離北牆 ${Math.round((zMax + 341) * 10) / 10}）到東牆。收邊條約 ${tl} 長（工具高櫃正面那段不用）。外套櫃整座站在木地板上。`,
       ],
       curve3: [
         'S 形曲線，接安全帽格南緣',
@@ -10652,24 +11006,19 @@ function floorDetail() {
     dims.push(
       D([-196, 448], [-18, 448], [0, -30], '178'),
       D([-196, 448], [42, 448], [0, -70], '238'),
-      D([42, 448], [42, 632.3], [-40, 0], '184.3'),
-      D([102, 632.3], [196, 632.3], [0, 30], '94'),
+      D([42, 448], [42, 540.3 + COAT.b], [-40, 0], `${+(92.3 + COAT.b).toFixed(1)}`),
+      D([102, 540.3 + COAT.b], [196, 540.3 + COAT.b], [0, 30], '94'),
     );
     tag('R60', 40, 12, 470);
     tag('R60', 66, 12, 610);
   } else {
     dims.push(D([-196, 448], [-105, 448], [0, -30], '91（直線）'), D([136, zMax], [196, zMax], [0, 30], '60（直線）'));
-    for (const x of mode === 'curve' ? [-60, -20, 20, 60, 100] : [-30, 30, 90])
-      dims.push(D([x, 448], [x, zOn(x)], [0, 0], f1(zOn(x) - 448)));
+    for (const x of [-30, 30, 90]) dims.push(D([x, 448], [x, zOn(x)], [0, 0], f1(zOn(x) - 448)));
     const rows = [];
     for (let x = -100; x <= 120; x += 20) rows.push(`離西牆 ${x + 196} → ${f1(zOn(x) - 448)}`);
     notes.push(
-      `曲線放樣：先在地上彈出「離北牆 789」那條直線（直線版的交界），從西牆往東每 20 cm 量一點，往南量下面的距離，連成順的曲線：${rows.join('、')}；離西牆 332 以後是 ${f1(zMax - 448)}（沿${{ curve2: '外套高櫃南端', curve3: '安全帽格南緣' }[mode] || '穿鞋椅末端'}）。`,
+      `曲線放樣：先在地上彈出「離北牆 789」那條直線（直線版的交界），從西牆往東每 20 cm 量一點，往南量下面的距離，連成順的曲線：${rows.join('、')}；離西牆 332 以後是 ${f1(zMax - 448)}（沿安全帽格南緣）。`,
     );
-    if (mode === 'curve2')
-      notes.push(
-        '交界線剛好在外套高櫃和安全帽格的接縫下面：高櫃站在木地板上，安全帽格和穿鞋椅站在車庫石材上，兩邊差一片地板的厚度，請系統櫃廠商用調整腳各自調平（兩個箱體分開做）。',
-      );
     if (mode === 'curve3')
       notes.push(
         '交界線剛好在安全帽格南緣、穿鞋椅下面那片立板底下：安全帽格下面不做門，做成開放鞋架（柚木層板，跟外套櫃下段鞋架同高），站在木地板上；穿鞋椅其他三扇門那段站在車庫石材上。兩邊差一片地板的厚度，請系統櫃廠商用調整腳各自調平，柚木椅面整片跨過去。',
@@ -10716,12 +11065,12 @@ const COMMON_SPEC = [
   ['柚木色色號', null, '請先用貴公司目錄裡不加價的標準色報價'],
   ['甲醛等級', 'E1（歐規 EN 717-1）', ''],
   ['防潮規格', 'V313', ''],
-  ['封邊方式', null, '雷射／PUR／一般熱熔'],
+  ['封邊方式', 'EVA 熱熔', ''],
   ['門片表面', '霧面', ''],
   [
     '鉸鏈',
     'Blum、Hettich Sensys／Intermat（俗稱黑騎士）、Salice、Grass、Häfele，或同等級品牌',
-    '用反彈器的門配同品牌的無緩衝鉸鏈，有把手的門用緩衝鉸鏈；角度和數量見下面「五金與做法」。報價單請附型號和保固年限',
+    '角度和數量照貴公司標準做法；報價單請附型號和保固年限',
   ],
   [
     '反彈器',
@@ -10731,7 +11080,7 @@ const COMMON_SPEC = [
   ['抽屜滑軌', '川湖 King Slide、Repon 火車頭，或同等級品牌；側裝三節式鋼珠滑軌', '報價單請附型號和保固年限'],
 ];
 const QUOTE_NOTES = [
-  '每座的總價（含稅或未稅），包含上面的門片、抽屜、鉸鏈、反彈器數量。',
+  '每座的總價（含稅或未稅），包含上面的門片、抽屜數量。',
   '見光板、收邊條、踢腳板、櫃頂封板：含在總價內或另計（另計的話每處的價錢）。',
   '安裝、搬運（一樓）、拆舊櫃清運（如有）、線孔和散熱孔開孔（櫃內沒有插座和開關）、施工期間地面保護、丈量設計費（成交是否折抵）。',
   '板材和五金的品牌、系列、型號，各自的保固年限；施工保固幾年。',
@@ -10744,13 +11093,18 @@ const DETAILS = {
       /^系統櫃・(工具高櫃|重機器下櫃|洞洞板工具牆|工具牆格柵對開門|木直條滑門)|^高櫃側面(內嵌展示格|柚木層架)|^舊實木鞋櫃|^舊灰色系統櫃/,
     sub: '大門進來左手邊整面：工具高櫃（下段左格新做、右格嵌業主既有的實木鞋櫃）、重機器下櫃、上方洞洞板工具牆。奶油白門片、柚木檯面。',
     facts: [
-      ['寬', '282.6'],
+      ['寬', '266'],
       ['高', '253'],
       ['深', '85 / 50 / 33'],
     ],
     spec: [
       ['抽屜', '1 個：三節式鋼珠滑軌，側裝，高 45 mm，深 50', '滑軌品牌見上面'],
-      ['落地板件', null, '重機器下櫃和高櫃下段沒有底板，側板直接站在磁磚上，玄關會拖地：發泡板或一般板加防潮處理'],
+      [
+        '工具牆門的直條',
+        '立體木條，一條一條貼在門板上（約 3 寬 × 1.2 厚，凸出門板）',
+        '系統板裁條（柚木色）就好，不用實木；不要用印刷或壓紋的條紋板',
+      ],
+      ['落地板件', '一般板', '重機器下櫃和高櫃下段沒有底板，側板直接站在磁磚上，是承重件'],
       ['櫃頂到天花板', '留空，不封板', '天花板有裝潢'],
     ],
     build: toolWallDetail,
@@ -10759,22 +11113,22 @@ const DETAILS = {
       'HINGES',
       '高櫃抽屜：三節式鋼珠滑軌（側裝，高 45 mm，每邊留 1.3 cm），深 50（櫃深 85，抽屜後面空著）。面板一支柚木小把手（約 12 長），一般滑軌，不用反彈式；右邊固定板裝一支同款把手，左右對稱。',
       '活動層板用層板粒：5 mm 孔、間距 3.2 cm，整排鑽（圖上只畫層板上下各 4 個）。重機器下櫃的活動層板用 25 mm 厚板。',
-      '工具牆的門：對開 2 片，各 88 × 165，門板 18 mm，正面貼柚木直條（每片 22 條，約 3 寬 × 1.2 厚），連格柵約 20 公斤。每片至少 5 個鉸鏈；請確認不會下垂，有疑慮先跟業主討論。門打開會伸出檯面外約 65 cm，檯面靠門那 23 cm 要留空。',
-      '90° 限位鉸鏈：工具牆右門（靠高櫃那扇）和高櫃上面左邊兩扇門，鉸鏈在同一個角落（圖上畫開到 90°）。工具牆的門連直條 3.3 cm 厚，開超過 90° 會斜到高櫃前面，擋到高櫃的門和抽屜。',
-      '門上的鐵網和掛鉤業主自己裝：掛鉤只鎖進格柵木條，不穿過 18 mm 門板。',
+      '工具牆的門：對開 2 片，各 85.4 × 167，門板 18 mm，正面貼柚木直條（每片 22 條，約 3 寬 × 1.2 厚），連直條約 20 公斤。鉸鏈數量照這個重量決定，請確認不會下垂，有疑慮先跟業主討論。門打開會伸出檯面外約 62 cm，檯面靠門那 23 cm 要留空。',
+      '工具牆右門（靠高櫃那扇）和高櫃上面左邊兩扇門，鉸鏈在同一個角落，兩邊同時開大會互相碰到；業主說碰到沒關係，不另外加限位，鉸鏈角度照廠商標準（圖上畫開到 90°）。',
+      '門上的鐵網和掛鉤業主自己裝：掛鉤只鎖進直條木條，不穿過 18 mm 門板。',
       '放實木鞋櫃那一格朝客廳沒有側板（舊櫃從那邊推進去、門朝客廳開）。上面橫板和上櫃的重量靠四個地方：中間立板、正面那片落地的固定板、後面牆上兩支 L 型鐵件（各 5 寬，貼牆 25、托板 45，膨脹螺絲鎖實牆；離開口邊緣 9 和 30 cm）、上櫃背板和頂上兩個防傾 L 鐵片鎖牆。圖上有畫鐵件和螺絲位置。這是設計上的判斷，沒有做結構計算，請廠商確認。',
       '不在施工範圍：圖上勾「放的東西」才出現的都不是（含業主既有的實木鞋櫃）。',
     ],
     notes: [
       '高櫃朝客廳那面是一整片側板，外面鎖四片柚木厚橫板（深 15、厚 5；長 50／46／40／70，離地 218／186／165／122），背後是素面側板、不貼直條。厚板是空心盒＋隱藏支架，支架從櫃內穿過側板鎖。靠走道的轉角留 14 cm 不裝板。',
-      '高櫃正面左右對稱：下段左邊門＋抽屜 45｜右邊固定板（做成假門＋假抽屜）45；門和抽屜的分縫在離地 88（跟重機器下櫃檯面切齊），上段門縫對齊中間那片隔板。實木鞋櫃那格內寬 45（舊櫃 39 寬，不推到底）。',
-      '右邊那片固定板（45 × 106，18 mm）從地板頂到上面的橫板，是這一格前面的「腳」：要落地並鎖進橫板和中間立板，不能只是貼上去的薄面板。',
+      '高櫃 90 寬，正面左右對稱：下段左邊門＋抽屜 45｜右邊固定板（做成假門＋假抽屜）45；門和抽屜的分縫在離地 86（跟重機器下櫃檯面切齊），上段門縫對齊中間那片隔板。實木鞋櫃那格內寬約 44.1（北面下段沒有側板），舊櫃本體 46.5 深，靠到隔板，前面凸出高櫃北面約 2.9 cm。',
+      '右邊那片固定板（42.3 × 106，18 mm）從地板頂到上面的橫板，是這一格前面的「腳」：要落地並鎖進橫板和中間立板，不能只是貼上去的薄面板。',
       '高櫃 253 比板材 244 長，分成下段（0～108.5，嵌舊櫃）和上段箱體（108.5～253），接縫藏在 108.5 那條線。工具高櫃、工具牆、電視牆和外套櫃都做到 253（跟東牆窗頂同高）。',
-      '高櫃 85 深：實木鞋櫃長 81.5，加正面固定板 1.8 和推入空隙約 1 cm。',
+      '高櫃 85 深：實木鞋櫃平台 82（實量），加正面固定板 1.8 和推入空隙約 1 cm。',
       '下段沒有底板，北側（客廳那側）開口給實木鞋櫃推進去；上段箱體北端下方用壁掛鐵件鎖牆撐住。高櫃底下整片是磁磚（木地板交界線沿高櫃正面轉進去）。',
       '重機器下櫃不做底板、門片離地 0.5，地面要平。',
       '重機器下櫃左格的活動直立隔板（18 mm，高約 82、深約 39）只是分隔：檯面和工具牆不能靠它撐，沒有它也要撐得住。檯面底下鎖三條鋁 U 槽（內寬 2、深 1.5、長約 39；靠左邊側板、正中間、三分之二處），前端離門約 7 cm，避開反彈器。隔板下面兩支調整腳加橡膠墊。',
-      '工具牆的洞洞板在不開的窗戶前面，鎖在外框側板、中間立板和窗戶兩側的實牆上，不鎖鐵窗。',
+      '工具牆的洞洞板在不開的窗戶前面，鎖在外框側板和中間立板上，不鎖鐵窗。北端（靠高櫃那側）的側板鎖進窗戶旁邊的實牆；南端那片側板站在窗戶前面（窗戶南端約 8 cm 露在工具牆外面），那一側沒有實牆可鎖：側板下端鎖在重機器下櫃上，上端怎麼固定請廠商現場確認。',
       '工具牆受力：兩邊側板和中間立板都站在柚木檯面上，重量往下傳到重機器下櫃的側板和中立板，一路到地。下面兩層固定層板（112、150）用三合一鎖在側板和中間立板上，中間再加短立板撐，跨距約 42，每一小格放 20 公斤以內（也可以改 25 mm 厚板）。上面兩層活動層板跨 85、只靠層板粒，每片 15 公斤以內。固定層板也把 165 高、33 深的箱體拉住，不會外張。活動層板不要調到門鉸鏈的高度（離地約 195／244）。',
       '尺寸是照平面圖換算的（兩個舊櫃是實測），請現場丈量後出施工圖給業主確認。',
     ],
@@ -10785,14 +11139,14 @@ const DETAILS = {
     match: /^系統櫃・電視牆/,
     sub: '奶油白門片、柚木展示格。拆成 4 個箱體在工廠做好，到現場組裝；電視另外掛牆。',
     facts: [
-      ['寬', '348.5'],
+      ['寬', '347'],
       ['高', '253'],
       ['深', '35'],
     ],
     spec: [
-      ['高櫃主體中立板', '櫃底到 123，90 和 123 兩片層板固定', '90～156 兩層放文件（較重）；上面 79 寬的活動層板只承輕物'],
+      ['高櫃主體中立板', '櫃底到 120，87 和 120 兩片層板固定', '87～153 兩層放文件（較重）；上面 81.7 寬的活動層板只承輕物'],
       ['LED 燈條', '不含（業主自理）', '櫃子不用預留線路'],
-      ['西牆結構', null, '磚牆／RC／輕隔間，現場確認（懸空矮櫃用吊碼鎖牆）'],
+      ['西牆結構', '磚牆', '懸空矮櫃用吊碼鎖牆'],
       ['櫃頂到天花板', '留空，不封板', '天花板有裝潢'],
     ],
     build: tvWallDetail,
@@ -10801,13 +11155,14 @@ const DETAILS = {
       '門沒有把手，用反彈器：按一下門就彈開。',
       'HINGES',
       '層板用層板粒，3.2 cm 一段可調。',
-      '懸空矮櫃用吊碼鎖進實牆；牆要是磚牆或 RC，輕隔間要先補強。',
+      '懸空矮櫃用吊碼鎖進西牆（磚牆），用磚牆用的膨脹螺絲。',
     ],
     notes: [
-      '高櫃 253 比板材 244 長，分成「高櫃主體 8～222」和「頂箱 222～253」兩段，接縫藏在 222 那條門縫。',
+      '高櫃 253 比板材 244 長，分成「高櫃主體 8～219」和「頂箱 219～253」兩段，接縫藏在 219 那條門縫。',
       '展示格朝電視那側沒有側板，層板要用隱藏式鐵件鎖進牆，不能只靠背板。',
-      '展示格下櫃：側板開線孔通到懸空矮櫃，背板開散熱孔。',
-      '電視掛牆，不靠櫃子。施工前水電先在牆裡埋電源和 HDMI 穿線管，從電視後面走到懸空矮櫃的線孔。',
+      '走線散熱通道：懸空矮櫃和展示格下櫃的背板離牆 4 cm，側板和底板做到牆，櫃子後面形成一條封起來的通道，所有電線都在通道裡走，從前面和下面都看不到。懸空矮櫃中間兩扇門靠中縫各開 4 條直向透氣槽。冷空氣從懸空矮櫃底板的百葉和門上的透氣槽進、熱空氣從背板上面的開孔進通道，再從檯面後緣的鋁出風口出去（展示格下櫃從展示格最下層層板後面的縫出去）。開孔位置見圖。',
+      '電視掛牆，不靠櫃子。施工前水電先在牆裡埋 HDMI 穿線管，從電視後面的插座盒走到懸空矮櫃左格後面的通道裡（出線盒離地約 30）。',
+      '機上盒的遙控器是紅外線，門關著會收不到：業主自己買一條紅外線延長線（接收頭貼在檯面上、聲霸旁邊，線從出風口穿下去），櫃子不用另外開孔。遊戲機手把是藍牙，關門也能用。',
       '西牆離地 115 的插座 3 會被柚木展示格蓋住，請水電移到電視後面（往南約 1.1 m，同樣離地 115）。',
       '尺寸是照平面圖換算的，請現場丈量後出施工圖給業主確認。',
     ],
@@ -10817,19 +11172,29 @@ const DETAILS = {
     short: '外套櫃＋玄關隔屏',
     match:
       /^系統櫃・外套櫃＋穿鞋椅（掛畫版）|^系統櫃・外套櫃＋穿鞋椅門片（掛畫版・隱藏可看裡面）|^玄關隔屏（細圓木柱＋植栽，下面兩層鞋櫃）|^花槽下鞋櫃門/,
-    sub: '大門進來右手邊靠東牆：外套衣櫃（下面三層開放鞋架、中間掛衣、上面帽架）、安全帽格、穿鞋椅和椅子下的矮櫃。奶油白門片、柚木椅面。朝客廳那面是整片側板。外套櫃正面最北邊接玄關隔屏（121 長：下面兩層鞋櫃、柚木直條門 2 片，中間花槽，上面細圓木柱到 213），兩座做成一個 L。外套櫃靠著東牆放，但不固定在牆上（不鑽孔、不用防倒鐵件）。',
+    sub: '大門進來右手邊靠東牆：外套衣櫃（下面三層開放鞋架、中間掛衣、上面帽架）、安全帽格、穿鞋椅和椅子下的矮櫃。奶油白門片、柚木椅面。朝客廳那面是整片側板。外套櫃正面最北邊接玄關隔屏（112 長：下面兩層鞋櫃、柚木直條門 2 片，中間花槽，上面細圓木柱到 213），兩座做成一個 L。外套櫃靠著東牆放，但不固定在牆上（不鑽孔、不用防倒鐵件）。',
     facts: [
-      ['寬（沿東牆）', '246.3'],
+      ['寬（沿東牆）', '254.3'],
       ['高', '213'],
       ['深', '60'],
-      ['隔屏長', '121'],
+      ['隔屏長', '112'],
       ['隔屏深', '28'],
     ],
     spec: [
       ['抽屜', '1 個（安全帽格的薄抽屜）：三節式鋼珠滑軌，側裝，深 40', '滑軌品牌見上面'],
+      ['隔屏圓木柱＋上下橫桿', null, '實木或其他木料（集成材等）都可以，兩種各自報價'],
+      [
+        '隔屏的直條',
+        '立體木條，一條一條貼在門板、花槽前板和背板上（約 2.6 寬 × 1.2 厚，間隔 0.9）',
+        '系統板裁條（柚木色）就好，不用實木；不要用印刷或壓紋的條紋板',
+      ],
       ['掛衣桿', '橢圓鋁合金衣桿（系統櫃標準款）', '兩頭用桿座鎖在立板上'],
-      ['花槽接水盤', null, '不鏽鋼或 FRP，約 115 × 18 × 15，不開孔'],
-      ['落地板件', null, '外套櫃下段、矮櫃側板和隔屏鞋櫃都落地，玄關會拖地；隔屏還有花槽：發泡板或一般板加防潮處理'],
+      ['花槽接水盤', '不鏽鋼 304', '約 106 × 18 × 15，不開孔；四個角焊接（不要只折彎黏合），焊道打磨過'],
+      [
+        '落地板件',
+        '外套櫃本體：一般板＋底部防護；坐凳和安全帽格：一般板＋底部防護；屏風下面（花槽＋鞋櫃）：發泡板',
+        '這些板件直接站在地上，玄關平常會用拖把拖地，板子底邊會碰到水',
+      ],
       ['隔屏西端', '不加柱子或鐵件', '靠東端跟外套櫃鎖在一起'],
       [
         '固定方式',
@@ -10839,34 +11204,34 @@ const DETAILS = {
     ],
     build: coatDetail,
     hardware: [
-      '板材：白色櫃體板（側板、立板、頂板、層板、門）全部 18 mm，背板 8 mm；柚木層板（鞋架、帽架）18 mm；只有穿鞋椅的柚木椅面是 4 cm（140 長，要坐人）。外套櫃兩端各加一片 12 mm 見光側封板（60 深，蓋住門片側邊）。圖上看起來比較厚的地方是兩片板併在一起（側板＋封板、矮櫃兩個箱體併排的側板）。',
+      '板材：白色櫃體板（側板、立板、頂板、層板、門）全部 18 mm，背板 8 mm；柚木層板（鞋架、帽架）18 mm；只有穿鞋椅的柚木椅面是 4 cm（148 長，要坐人）。外套櫃兩端各加一片 12 mm 見光側封板（60 深，蓋住門片側邊）。圖上看起來比較厚的地方是兩片板併在一起（側板＋封板、矮櫃兩個箱體併排的側板）。',
       '外套櫃中段兩扇大門裝柚木直把手（46 長）；上段兩扇和矮櫃四扇沒有把手，用反彈器。',
       'HINGES',
-      '掛衣桿兩支（約 57 和 42 長），兩頭用桿座鎖在立板上，中心離地 175，離上面帽架約 6 cm。',
-      '鞋架和帽架是柚木色層板，固定（鎖死），不用層板粒。',
-      '矮櫃：每格一片活動層板（層板粒，3.2 cm 一段可調）。',
-      '安全帽格上的薄抽屜：三節式鋼珠滑軌（側裝，每邊留 1.3 cm），深 40，面板一支小把手。衣櫃右門（靠安全帽格那扇）用 90° 限位鉸鏈：開超過 90° 門板會斜到安全帽格前面，碰到拉出來的抽屜。',
-      '柚木椅面一片 140 × 60 × 4，從下面的拉條往上鎖。',
+      '掛衣桿兩支（約 57 和 42 長），兩頭用桿座鎖在立板上，中心離地 171，離上面帽架約 6 cm。',
+      '柚木層板：帽架、鞋架 40.2 那片、隔屏鞋櫃右格 21.6 那片固定（鎖死）；其他 21.6 那片（外套櫃鞋架左右兩格、安全帽格下開放鞋架、隔屏鞋櫃左格）是活動的，用層板粒。',
+      '衣櫃右格（短外套）兩片活動層板，矮櫃每格一片活動層板，都用層板粒（3.2 cm 一段可調）。',
+      '安全帽格上的薄抽屜：三節式鋼珠滑軌（側裝，每邊留 1.3 cm），深 40，面板一支小把手。衣櫃右門（靠安全帽格那扇）開大會碰到拉出來的抽屜，抽屜關上再開門就好，不另外加限位（圖上畫開到 90°）。',
+      '柚木椅面一片 148 × 60 × 4，從下面的拉條往上鎖。',
       '朝客廳那面：書法用掛畫鉤鎖在側板上（側板 18 mm＋封板 12 mm），螺絲用 25 mm 以內，不要穿進衣櫃。',
-      '玄關隔屏的板材：側板、背板、立板、層板、花槽前板、門片都是 18 mm（柚木色）。柚木直條約 2.6 寬 × 1.2 厚、間隔 0.9，貼在朝客廳的背板、花槽前板和兩扇門上。最長的板是 121（背板、層板、橫桿），木柱一支 196。',
-      '隔屏鞋櫃門：每片約 60 × 41，門板加直條共 3 cm 厚、約 5 公斤，各 2 個鉸鏈（全鋼的厚門鉸鏈）。不裝把手，用反彈器。右門掛在中間立板上，那片立板同時掛門、撐層板和花槽底板。',
-      '花槽：接水盤一個，約 115 × 18 × 15，不開孔，上緣摺邊蓋住木板。盆栽連濕土和水約 30 公斤。花槽底板和內側四面先上防水漆，木頭不接觸土和水。',
-      '圓木柱：柚木圓棒直徑約 2.3（現成 2.4 也可以）共 17 支，中心間距 7.3。上下橫桿各鑽 2.5 cm 深的孔，上膠插入。下橫桿 121 × 4.6 × 4 鎖在背板上緣，兩頭卡進兩端側板；上橫桿 121 × 5 × 4。',
+      '玄關隔屏的板材：側板、背板、立板、層板、花槽前板、門片都是 18 mm（柚木色）。柚木直條約 2.6 寬 × 1.2 厚、間隔 0.9，貼在朝客廳的背板、花槽前板和兩扇門上。最長的板是 112（背板、層板、橫桿），木柱一支 196。',
+      '隔屏鞋櫃門：每片約 55.7 × 41，門板加直條共 3 cm 厚、約 5 公斤，各 2 個鉸鏈（全鋼的厚門鉸鏈）。不裝把手，用反彈器。右門掛在中間立板上，那片立板同時掛門、撐層板和花槽底板。',
+      '花槽：304 不鏽鋼接水盤一個，約 106 × 18 × 15，不開孔，四個角焊接（不要只折彎黏合）、焊道打磨過，上緣摺邊蓋住木板。盆栽連濕土和水約 30 公斤。花槽底板和內側四面先上防水漆，木頭不接觸土和水。',
+      '圓木柱：柚木圓棒直徑約 2.3（現成 2.4 也可以）共 16 支，中心間距 7.2。上下橫桿各鑽 2.5 cm 深的孔，上膠插入。下橫桿 112 × 4.6 × 4 鎖在背板上緣，兩頭卡進兩端側板；上橫桿 112 × 5 × 4。',
       '上橫桿東端：從外套櫃裡面穿過最北邊那片固定面板鎖 2 支長螺絲，頂上再鎖一片 L 形平鐵片（一邊在橫桿上、一邊在外套櫃頂板上）。隔屏背板的東端也從外套櫃側板裡面鎖過來。',
       '不在施工範圍：圖上勾「放的東西」才出現的都不是（坐墊、靠背墊、掛畫、植物）。',
     ],
     notes: [
-      '外套櫃正面由北到南：固定面板 15、衣櫃門 45、45，接安全帽格 35 和穿鞋椅；下面矮櫃四扇門各 35，第一扇跟安全帽格對齊。外套櫃下段鞋架和離地 64 那片固定層板 101.5 寬，加一片立板（對齊上面兩扇門的門縫，離櫃子北側 60）分成左右兩格（約 57 和 42）；衣櫃裡的中隔板也對齊同一條門縫。',
+      '外套櫃正面由北到南：固定面板 15、衣櫃門 45、45，接安全帽格 37 和穿鞋椅；下面矮櫃四扇門各 37（平分），第一扇跟安全帽格同寬、對齊。外套櫃下段鞋架和離地 64 那片固定層板 101.5 寬，加一片立板（對齊上面兩扇門的門縫，離櫃子北側 60）分成左右兩格（約 57 和 42）；衣櫃裡的中隔板也對齊同一條門縫。',
       '最左邊 15 cm 固定面板（避開隔屏的木柱）後面加一支 10 cm 深的立料（不是整片立板，裡面空間不隔開），左邊那扇門的鉸鏈鎖在這支上，從 64 通到頂。',
-      '矮櫃做成兩個箱體併在一起，中間是兩片側板，四扇門的鉸鏈都鎖得到。安全帽格北側不另做側板，直接用外套櫃的側板（內寬 33.2），抽屜那一段（離地 77.6～86.2）左邊墊一片 1.8 板給滑軌鎖，抽屜面板也跟著內縮 1.8。',
-      '外套櫃 213 高，比板材 244 短：一個箱體（離地 3～213）做到頂，側板和兩端 12 mm 見光封板都是一片，沒有接縫。帽架是箱體裡面一片固定柚木層板（離地 182）。最長的板是側板 210，最長的橫板是柚木椅面 140。',
-      '靠隔屏的衣櫃左門一定要用 95° 鉸鏈或加限位（圖上畫開到 95°）：門邊離上橫桿約 5 cm，把手離木柱約 5.6 cm。一般 110° 的鉸鏈會撞到木柱和上橫桿。其他門照一般開到約 100°～110°。',
+      '矮櫃做成兩個箱體併在一起，中間是兩片側板，四扇門的鉸鏈都鎖得到。安全帽格北側不另做側板，直接用外套櫃的側板（內寬 35.2），抽屜那一段（離地 77.6～86.2）左邊墊一片 1.8 板給滑軌鎖，抽屜面板也跟著內縮 1.8。',
+      '外套櫃 213 高，比板材 244 短：一個箱體（離地 3～213）做到頂，側板和兩端 12 mm 見光封板都是一片，沒有接縫。帽架是箱體裡面一片固定柚木層板（離地 178）。最長的板是側板 210，最長的橫板是柚木椅面 134.7。',
+      '靠隔屏的衣櫃左門開到約 95° 會碰到隔屏的木柱和上橫桿（圖上畫開到 95°）；業主說碰到沒關係，不另外加限位。鉸鏈角度照廠商標準。',
       '玄關隔屏跟外套櫃做成一個 L：隔屏東端頂在外套櫃正面最北邊（28 寬、58 高），北側面跟外套櫃北側面切齊。下面兩層鞋板（離地 3 和 21.6）跟外套櫃的鞋架在轉角對接，用木榫或連接螺絲接起來，所以外套櫃鞋架正面不加門或擋板。先裝外套櫃，再裝隔屏。',
-      '隔屏鞋櫃：西端一片側板、中間一片立板，兩扇門都掛左邊、往走道那邊開（東端跟外套櫃連通，沒有側板可以掛）。層板 119 長，中間立板分成兩格各 58.7，中層層板分左右兩片。朝客廳那面一片 18 mm 背板到離地 54，直條貼在上面，層板從背後鎖。木柱下端插在花槽後緣的柚木下橫桿（離地 54～58）。',
-      '隔屏鞋櫃門開到底：兩扇都伸出隔屏正面約 56 cm，左門超出隔屏西端約 13 cm。兩扇門連直條 3 cm 厚又緊鄰：右門鉸鏈那一邊最靠邊的一條直條內縮一點，或把門縫加大到約 0.5 cm；裝好鉸鏈實際試開，確定只開右門時不會磨到左門。要加第 3 個鉸鏈的話，中間那個要避開離地 21.6 的層板。',
+      '隔屏鞋櫃：西端一片側板、中間一片立板，兩扇門都掛左邊、往走道那邊開（東端跟外套櫃連通，沒有側板可以掛）。層板 110 長，中間立板分成兩格各 54.2，中層層板分左右兩片。朝客廳那面一片 18 mm 背板到離地 54，直條貼在上面，層板從背後鎖。木柱下端插在花槽後緣的柚木下橫桿（離地 54～58）。',
+      '隔屏鞋櫃門開到底：兩扇都伸出隔屏正面約 52 cm，左門超出隔屏西端約 13 cm。兩扇門連直條 3 cm 厚又緊鄰：右門鉸鏈那一邊最靠邊的一條直條內縮一點，或把門縫加大到約 0.5 cm；裝好鉸鏈實際試開，確定只開右門時不會磨到左門。要加第 3 個鉸鏈的話，中間那個要避開離地 21.6 的層板。',
       '花槽內高 16（離地 42～58），因為衣櫃門從離地 64 開始，會掃過花槽靠衣櫃那 45 cm 的上方。',
       '矮櫃是兩個一般有底板的箱體：底板離地 3，前緣下面一條拉條；門片離地約 1 cm，地面要平。兩個箱體靠上面前後的拉條和柚木椅面固定。',
-      '不固定在牆上：整座背面靠著東牆放，不鑽孔、不用防倒鐵件，可以移動。外套櫃 213 高、60 深，單獨站會往前倒，所以外套櫃、安全帽格和矮櫃之間用連接螺絲鎖成一整排（246 長），隔屏東端也鎖在外套櫃正面：隔屏伸出 121 cm 頂住地面，外套櫃就不會往前倒。隔屏要在外套櫃裝好、鎖上之後才算穩，安裝時先暫時撐住。請廠商確認這樣夠不夠，不夠的話提出不鑽牆的做法。外套櫃北側東牆上有一根白色凸條（約 9 寬、凸出 4 cm），櫃子背面要避開，請現場量。安全帽格和靠背墊都在窗台（離地 90）以下。',
+      '不固定在牆上：整座背面靠著東牆放，不鑽孔、不用防倒鐵件，可以移動。外套櫃 213 高、60 深，單獨站會往前倒，所以外套櫃、安全帽格和矮櫃之間用連接螺絲鎖成一整排（254.3 長），隔屏東端也鎖在外套櫃正面：隔屏伸出 112 cm 頂住地面，外套櫃就不會往前倒。隔屏要在外套櫃裝好、鎖上之後才算穩，安裝時先暫時撐住。請廠商確認這樣夠不夠，不夠的話提出不鑽牆的做法。外套櫃北側東牆上有一根白色凸條（約 9 寬、凸出 4 cm），櫃子背面要避開，請現場量。安全帽格和靠背墊都在窗台（離地 90）以下。',
       '尺寸是照平面圖換算的，請現場丈量後出施工圖給業主確認。',
     ],
   },
@@ -10874,39 +11239,44 @@ const DETAILS = {
     title: '隔間櫃・階梯書架 4-3-2（系統櫃）',
     short: '隔間櫃',
     match: /^系統櫃・隔間（4-3-2 階梯）$/,
-    sub: '辦公室和客廳中間的隔間櫃。靠西牆那端是 222 高的柚木開放書架，往東一階一階降到 90 高的檯面。下櫃朝客廳開門（柚木直條門 5 扇，加一片固定直條板），東端一扇側門，朝辦公室是整面奶油白背板。拆成 4 個下櫃箱體、檯面兩片和書架板件，到現場組裝。',
+    sub: '辦公室和客廳中間的隔間櫃。靠西牆那端是 219 高的柚木開放書架，往東一階一階降到 87 高的檯面。下櫃朝客廳開門（柚木直條門 5 扇，加一片固定直條板），東端一扇側門，朝辦公室是整面奶油白背板。拆成 4 個下櫃箱體、檯面兩片和書架板件，到現場組裝。',
     facts: [
       ['長', '262'],
-      ['高', '222 / 90'],
+      ['高', '219 / 87'],
       ['深', '35'],
     ],
     spec: [
       ['檯面', '兩片系統板（柚木色 3 cm）', ''],
+      [
+        '門的直條',
+        '立體木條，一條一條貼在門板上（約 1.9 寬 × 1.2 厚，凸出門板）',
+        '系統板裁條（柚木色）就好，不用實木；不要用印刷或壓紋的條紋板',
+      ],
       ['東端', '不鎖地板', ''],
       ['轉角下櫃', '不開門', '跟門 1 那格之間的兩片側板挖開口，從門 1 伸手拿'],
-      ['落地板件', null, '東端那格底板直接在地上：發泡板或一般板加防潮處理'],
+      ['落地板件', '一般板＋防潮', '東端那格底板直接在地上'],
     ],
     build: dividerDetail,
     hardware: [
       '板材：下櫃箱體 18 mm（奶油白），箱體自己的背板 8 mm；朝辦公室那面外面再貼一片 18 mm 奶油白見光背板。門片 18 mm，正面貼柚木直條（約 1.9 寬 × 1.2 厚、間隔 1.1），連直條共 3 cm 厚。',
       '書架用柚木色 25 mm 厚板，深 35。立板和層板用三合一＋木榫鎖死；立板底部從下櫃頂板下面往上鎖長螺絲，穿過檯面鎖進立板。',
       'HINGES',
-      '門沒有把手，用反彈器。門 1～5 每扇約 31～38 寬 × 79 高，連直條約 6 公斤，各 2 個鉸鏈；東端側門 34.5 × 86（到地），柚木面、沒有直條，2 個鉸鏈，用厚門專用的鉸鏈（門厚 3 cm）。',
+      '門沒有把手，用反彈器。門 1～5 每扇約 31～38 寬 × 76 高，連直條約 6 公斤，各 2 個鉸鏈；東端側門 34.5 × 83（到地），柚木面、沒有直條，2 個鉸鏈，用厚門專用的鉸鏈（門厚 3 cm）。',
       '下櫃每格一片活動層板，用層板粒，3.2 cm 一段可調。門 4、5 後面那格跨距約 59，層板用 25 mm 厚板；其他層板都不超過 35 cm。',
       '檯面：柚木 3 cm 厚、36 深，分兩片，接縫底下用檯面連接螺栓拉緊。跟電視牆懸空矮櫃的檯面用同一種料。',
       '底座：8 cm 高黑色內縮踢腳，做成框架（長料分兩段）或用調整腳加踢腳板，地面不平靠這裡調水平。',
-      '固定：書架最西邊的立板鎖進西牆（4 支，牆要是磚牆或 RC）；轉角格的奶油白背板鎖在電視牆高櫃的側板上（8 支短螺絲，中間約 0.8 cm 的縫先墊實）。4 個下櫃箱體互相用連接螺絲鎖在一起，再鎖在底座上。',
+      '固定：書架最西邊的立板鎖進西牆（4 支，西牆是磚牆）；轉角格每片層板下面一支隱藏 L 鐵件，鎖在電視牆高櫃的側板上（共 3 支，中間的縫先墊實）。4 個下櫃箱體互相用連接螺絲鎖在一起，再鎖在底座上。',
     ],
     notes: [
       '下櫃拆成 4 個箱體（寬 36／73.3／97.9／53），第二、三個裡面各一片立板，都在書架立板的正下方。最後一個是東端開門的格子。6 扇門的門縫藏在直條的縫裡；最後一段 53 寬是固定的直條板，不是門。',
-      '整座 262 比板材 244 長，長的東西都分段：下櫃 4 個箱體；見光背板 109.3＋151；檯面 145.3＋117.3；踢腳兩段。最長的一片板是 151，書架立板最長 129.5。背板接縫在離西牆 109 cm（對齊 189 那一階盡頭的立板）；檯面接縫壓在最後一支立板下面。',
+      '整座 262 比板材 244 長，長的東西都分段：下櫃 4 個箱體；見光背板 109.3＋151；檯面 145.3＋117.3；踢腳兩段。最長的一片板是 151，書架立板最長 129.5。背板接縫在離西牆 109 cm（對齊 186 那一階盡頭的立板）；檯面接縫壓在最後一支立板下面。',
       '書架的重量往下傳：5 支立板都站在檯面上，每一支的正下方都有下櫃的側板或中立板，一路到踢腳框和地板。所以門的寬度不完全一樣（門 1～5：38.2／35.1／35.1／31.4／31.4，最後一段固定板 53）。',
-      '防傾倒：書架 222 高、只有 35 深，兩面開放沒有背板。前後方向靠西端鎖牆和鎖電視牆高櫃；左右方向靠轉角格那片 18 mm 背板和鎖死的層板。所以電視牆高櫃要先裝好、鎖牆，再裝隔間櫃。離牆最遠的那一階（156 高）只靠層板和檯面連回去：請確認立板和檯面之間要不要加隱藏鐵件。',
-      '東端那格（內長 53）不做踢腳，底板直接在地上（底下墊片調水平），側門到地，內高約 83.4。朝客廳的黑色踢腳整排連續（那一段是飾板）；朝辦公室的背板在這 53 cm 直接到地。這一格東端沒有側板，靠朝客廳的固定板、朝辦公室的背板、上下兩片板和隔壁箱體鎖在一起；側門的鉸鏈鎖在辦公室那面的 18 mm 背板上。東端到東牆約 130 cm。',
-      '櫃尾（東端）沒有靠牆，只有 90 高，靠西端的固定和整座的重量站著。',
-      '門打開會伸出正面約 38 cm。門 1 緊靠電視牆高櫃（高櫃比櫃面凸出 82.5），所以鉸鏈一定要在右邊。',
-      '門連直條 3 cm 厚：門 1 和門 2、門 3 和門 4 各自背對背鎖在同一片立板的兩邊，兩扇都開超過 90° 會互相碰到，所以門 1～4 用 90° 鉸鏈（圖上畫開到 90°），同一片立板兩邊的鉸鏈上下錯開約 5 cm，螺絲才不會對頂。其他門鉸鏈那一邊最靠邊的一條直條內縮一點，或把門縫加大到約 0.5 cm；裝好鉸鏈實際試開，確定開門不會磨到隔壁那扇。',
-      '下櫃的活動層板不要調到鉸鏈的高度（離地約 17 和 68），會卡到鉸鏈座。',
+      '防傾倒：書架 219 高、只有 35 深，兩面開放沒有背板（轉角格也是開放格，不封背板）。前後方向靠西端鎖牆和鎖電視牆高櫃；左右方向只靠鎖死的層板和立板，沒有背板撐：請確認立板和層板的接合夠不夠，或在轉角格加隱藏鐵件。所以電視牆高櫃要先裝好、鎖牆，再裝隔間櫃。離牆最遠的那一階（153 高）只靠層板和檯面連回去：請確認立板和檯面之間要不要加隱藏鐵件。',
+      '東端那格（內長 53）不做踢腳，底板直接在地上（底下墊片調水平），側門到地，內高約 80.4。朝客廳的黑色踢腳整排連續（那一段是飾板）；朝辦公室的背板在這 53 cm 直接到地。這一格東端沒有側板，靠朝客廳的固定板、朝辦公室的背板、上下兩片板和隔壁箱體鎖在一起；側門的鉸鏈鎖在辦公室那面的 18 mm 背板上。東端到東牆約 130 cm。',
+      '櫃尾（東端）沒有靠牆，只有 87 高，靠西端的固定和整座的重量站著。',
+      '門打開會伸出正面約 38 cm。門 1 緊靠電視牆高櫃（高櫃比櫃面凸出 85.3），所以鉸鏈一定要在右邊。',
+      '門連直條 3 cm 厚：門 1 和門 2、門 3 和門 4 各自背對背鎖在同一片立板的兩邊，兩扇都開大會互相碰到；業主說碰到沒關係，不另外加限位（圖上畫開到 90°）。同一片立板兩邊的鉸鏈上下錯開約 5 cm，螺絲才不會對頂。其他門鉸鏈那一邊最靠邊的一條直條內縮一點，或把門縫加大到約 0.5 cm；裝好鉸鏈實際試開，確定開門不會磨到隔壁那扇。',
+      '下櫃的活動層板不要調到鉸鏈的高度（離地約 17 和 65），會卡到鉸鏈座。',
       '安裝順序：電視牆高櫃 → 踢腳框調水平 → 4 個箱體併好互鎖 → 見光背板和東端柚木側板 → 檯面 → 書架（從靠牆那排往外裝）→ 門片。',
       '尺寸是照平面圖換算的，請現場丈量後出施工圖給業主確認；西牆如果不垂直，靠牆那片立板要現場修邊。',
     ],
@@ -10915,7 +11285,7 @@ const DETAILS = {
     title: '木地板（SPC 石塑地板）',
     short: '木地板',
     match: /^$/,
-    sub: '客廳＋辦公區一整片，穿過拱門到樓梯前、廚房門口。跟車庫的交界有五個版本（上面可以切換，目前決定直線）。藍色是不鋪的地方；櫃子和鋼琴不是地板師傅的範圍，只畫出來看位置。',
+    sub: '客廳＋辦公區一整片，穿過拱門到樓梯前、廚房門口。跟車庫的交界有三個版本（上面可以切換，目前預設曲線接安全帽格）。藍色是不鋪的地方；櫃子和鋼琴不是地板師傅的範圍，只畫出來看位置。',
     facts: [], // per garage line, from the build
     modes: FLOOR_MODES,
     common: false,
@@ -10945,7 +11315,7 @@ const DETAILS = {
       '整片最長約 10.2 m（廚房牆到車庫交界）、最寬 3.92 m：要不要在拱門下加伸縮收邊條，照品牌規範。',
     ],
     notes: [
-      '上面會站四座系統櫃：電視牆（沿西牆，348.5 長）、隔間櫃（262 長）、玄關隔屏和外套櫃。卡扣地板被很重的櫃子壓住會不能伸縮，請師傅說明這間要先鋪地板再裝櫃，還是櫃子位置留空、繞著櫃子鋪；跟系統櫃廠商排好施工順序。',
+      '上面會站四座系統櫃：電視牆（沿西牆，347 長）、隔間櫃（262 長）、玄關隔屏和外套櫃。卡扣地板被很重的櫃子壓住會不能伸縮，請師傅說明這間要先鋪地板再裝櫃，還是櫃子位置留空、繞著櫃子鋪；跟系統櫃廠商排好施工順序。',
       '廚房門下緣離地約 1 cm：如果門往樓梯這側開，鋪了地板要確認門還開得動，不夠要修門。',
       '廁所門有 12 高的門檻（磁磚墊高），地板頂到門檻邊，不用另外收邊。',
       '樓梯第一階和扶手柱要繞著切，邊上留伸縮縫，用矽利康或收邊條收。',
@@ -11294,7 +11664,7 @@ function openDetail(key) {
     <dl class="facts">${(m.facts || def.facts).map(([k, v, u = 'cm']) => `<dt>${esc(k)}</dt><dd>${esc(v)} ${u}</dd>`).join('')}${m.doors.length ? `<dt>門片／抽屜</dt><dd>${m.doors.length}</dd><dt>鉸鏈</dt><dd>${hinges} 個</dd>` : ''}</dl></header>
     <section><h2>${esc(def.partsTitle || '組成（點一下看那一段，門會打開）')}</h2><ul class="dparts">${m.parts.map(p => `<li><button type="button" data-dpart="${p.key}" aria-pressed="false"><b>${esc(p.name)}<em>${esc(p.dim)}</em></b><span>${esc(p.text)}</span></button></li>`).join('')}</ul></section>
     <section><h2>規格（「待定」的項目會再跟業主確認）</h2><dl class="dspec">${[...(def.common === false ? [] : COMMON_SPEC), ...(def.spec || [])].map(([k, v, h]) => `<dt>${esc(k)}</dt><dd>${v ? esc(v) : '<span class="tbd">待定</span>'}${h ? `<small>${esc(h)}</small>` : ''}</dd>`).join('')}</dl></section>
-    <section><h2>${esc(def.how || '五金與做法')}</h2><ul class="dlist">${def.hardware.map(t => `<li>${esc(t === 'HINGES' ? `西德鉸鏈標準款（開到約 105°～110°，不用加價的廣角款）：門高 100 以下 2 個、160 以下 3 個、更高 4 個，共 ${hinges} 個。用反彈器的門要配反彈器專用的無緩衝鉸鏈（緩衝鉸鏈會把門吸住、彈不開）；有把手的門用緩衝鉸鏈。反彈器圖上都有畫：裝在門開口那一側、鎖在櫃內的橫板上，門背面對應位置貼一片鐵片；門高超過 120 的上下各一顆。` : t)}</li>`).join('')}</ul></section>
+    <section><h2>${esc(def.how || '五金與做法')}</h2><ul class="dlist">${def.hardware.map(t => `<li>${esc(t === 'HINGES' ? `西德鉸鏈，角度和數量照廠商標準做法，不用加價的廣角款（圖上照門高 100 以下 2 個、160 以下 3 個、更高 4 個畫，共 ${hinges} 個，只是參考）。用反彈器的門要配反彈器專用的無緩衝鉸鏈（緩衝鉸鏈會把門吸住、彈不開）；有把手的門用緩衝鉸鏈。反彈器圖上都有畫：裝在門開口那一側、鎖在櫃內的橫板上，門背面對應位置貼一片鐵片；門高超過 120 的上下各一顆。` : t)}</li>`).join('')}</ul></section>
     <section><h2>施工要注意</h2><ul class="dlist warn">${[...(fixed.length ? [`鋼琴放進隔間櫃時：${fixed.map(d => d.label).join('、')}固定不開。`] : []), ...(m.notes || []), ...def.notes].map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>
     <section><h2>報價單要記載</h2><ol class="dlist">${(def.quote || QUOTE_NOTES).map(t => `<li>${esc(t)}</li>`).join('')}</ol></section>`;
   document.getElementById('detail').hidden = false;
@@ -11350,12 +11720,7 @@ if (!window.THREE || !THREE.OrbitControls) {
     }),
     loadPhoto('mosaic', 'tex/floor_mosaic.jpg?v=6'),
     loadPhoto('granite', 'tex/floor_granite.jpg?v=6'),
-    loadPhoto('sutra', 'tex/heart_sutra.jpg?v=6'),
-    loadPhoto('crane', 'tex/calligraphy_crane.jpg?v=1'),
-    loadPhoto('cosmos', 'tex/cosmos_frame.jpg?v=1'),
-    loadPhoto('fuji', 'tex/landscape_cloth.jpg?v=2'),
-    loadPhoto('calendar', 'tex/calendar.jpg?v=7'),
-    loadPhoto('ledclock', 'tex/led_clock.jpg?v=6'),
+    drawArt(),
   ])
     .then(([d]) => {
       data = d;
@@ -11372,6 +11737,53 @@ if (!window.THREE || !THREE.OrbitControls) {
 }
 // ---------- 施工圖 (#plans): plan and elevations for the cabinet maker, drawn from the detail models, 1/30 on A3
 const PLANS = ['tv_wall', 'divider', 'tool', 'coat'];
+// sub-items the maker prices one by one (some are options): [letter, name, part keys, needs]
+const PL_SUBS = {
+  tv_wall: [
+    ['a', '懸空矮櫃', ['E']],
+    ['b', '高櫃（含展示格、頂箱）', ['A', 'B', 'C', 'D']],
+  ],
+  divider: [
+    ['a', '矮櫃（下櫃＋柚木檯面）', ['A', 'B', 'C', 'F', 'G']],
+    ['b', '展示格（階梯書架＋轉角格）', ['D', 'E'], '站在 2a 的檯面上，重量經 2a 的立板傳到地'],
+  ],
+  tool: [
+    ['a', '左櫃（重機器下櫃＋工具牆）', ['E', 'F']],
+    ['b', '右高櫃', ['A', 'B', 'C']],
+    ['c', '橫桿（高櫃側面柚木層板 4 片）', ['G'], '鎖在 3b 朝客廳的側板上'],
+  ],
+  coat: [
+    ['a', '外套櫃本體', ['A', 'B', 'C', 'G']],
+    ['b', '安全帽格＋薄抽屜', ['D'], '用 4a 的側板，站在 4c 的柚木椅面上'],
+    ['c', '坐凳（矮櫃一整排＋柚木椅面）', ['E', 'F']],
+    ['d', '屏風（圓木柱＋上橫桿）', ['J'], '木柱插在 4e 花槽的下橫桿，上橫桿鎖在 4a'],
+    ['e', '屏風下花圃＋鞋櫃', ['H', 'I'], '東端沒有側板，跟 4a 的鞋架連通'],
+  ],
+};
+// orange on sheet 1: the owner wants the price first, then picks this maker or a ready-made piece (a string: only that part of the item)
+const PL_ASK = { '2a': 1, '2b': 1, '3a': '門片（重機器下櫃門、工具牆直條門）', '3c': 1, '4a': 1, '4b': 1, '4c': 1, '4d': 1, '4e': 1 };
+const plSubHtml = u =>
+  PL_ASK[u.id] === 1
+    ? `<span class="ask">${u.id} ${esc(u.name)}</span>`
+    : `<span class="go">${u.id} ${esc(u.name)}</span>${PL_ASK[u.id] ? `<span class="ask">${u.id} 的${esc(PL_ASK[u.id])}</span>` : ''}`;
+// the sub-items of one model: id, name, needs, its parts and their boxes, its doors
+function plSubs(k, m) {
+  const n = PLANS.indexOf(k) + 1,
+    subs = (PL_SUBS[k] || [['', '', m.parts.map(p => p.key)]]).map(([l, name, keys, needs]) => ({
+      id: `${n}${l}`,
+      name,
+      keys,
+      needs,
+      parts: [],
+      doors: [],
+    }));
+  const of = key => subs.find(u => u.keys.includes(key)) || subs[0];
+  for (const p of m.parts) of(p.key).parts.push(p);
+  for (const d of m.doors) of([].concat(d.part)[0]).doors.push(d);
+  for (const u of subs)
+    u.boxes = u.parts.map(p => new THREE.Box3(new THREE.Vector3(...p.box.slice(0, 3)), new THREE.Vector3(...p.box.slice(3))));
+  return subs.filter(u => u.parts.length);
+}
 const PL = { s: 30, pad: 34, txt: 6.5, small: 5 }; // scale; margins, dimension text and label sizes in drawing cm
 const plR = v => Math.round(v * 10) / 10;
 const plSvg = (w, h, body, mm = true) =>
@@ -11380,16 +11792,18 @@ const plLine = (x1, y1, x2, y2, cls = '') => `<line x1="${plR(x1)}" y1="${plR(y1
 const plText = (x, y, t, cls = '', size = PL.txt, rot = 0) =>
   `<text x="${plR(x)}" y="${plR(y)}" font-size="${size}" class="${cls}"${rot ? ` transform="rotate(${rot} ${plR(x)} ${plR(y)})"` : ''}>${esc(t)}</text>`;
 const plUniq = (vs, tol = 0.6) => vs.sort((a, b) => a - b).filter((v, i, a) => !i || v - a[i - 1] > tol);
-// view: 'front' looks along -z (x to the right); 'left' stands at -x (z to the right); 'right' stands at +x
+// view: 'front' looks along -z (x to the right); 'left' stands at -x (z to the right); 'right' stands at +x; 'back' stands at -z
 const plProj = view => b =>
   view === 'left'
     ? { x0: b.min.z, x1: b.max.z, z0: -b.max.x, z1: -b.min.x }
     : view === 'right'
       ? { x0: -b.max.z, x1: -b.min.z, z0: b.min.x, z1: b.max.x }
-      : { x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z };
+      : view === 'back'
+        ? { x0: -b.max.x, x1: -b.min.x, z0: -b.max.z, z1: -b.min.z }
+        : { x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z };
 const plFacing = d => {
   const n = new THREE.Vector3(0, 0, 1).transformDirection(d.pv.matrixWorld);
-  return n.x < -0.7 ? 'left' : n.x > 0.7 ? 'right' : 'front';
+  return n.x < -0.7 ? 'left' : n.x > 0.7 ? 'right' : n.z < -0.7 ? 'back' : 'front';
 };
 // every box-like mesh of a detail model seen from one side (doors closed), farthest first
 function plShapes(m, mode, view = 'front') {
@@ -11414,7 +11828,7 @@ function plShapes(m, mode, view = 'front') {
     b.setFromObject(o);
     b.getSize(v);
     if (Math.max(v.x, v.y) < 5) return; // hinges, latches, pins
-    if (view !== 'front') for (let q = o; q; q = q.parent) if (q.userData.stuff) return; // side views: no display items
+    for (let q = o; q; q = q.parent) if (q.userData.stuff) return; // no display items
     const c = o.material.color || new THREE.Color(1, 1, 1),
       teak = c.r > c.g * 1.15 && c.g > c.b * 1.1;
     out.push({ ...pj(b), y0: b.min.y, y1: b.max.y, o, teak, cyl: /Cylinder/.test(o.geometry.type), door: doorOf.get(o) });
@@ -11461,13 +11875,15 @@ function plChain(pts, at, horiz, X, Y, ext) {
   return s;
 }
 // one elevation: 'door' = the front as built (門板), 'in' = doors off (內配)
-function plElevation(m, mode, view = 'front', crop) {
+function plElevation(m, mode, view = 'front', crop, subs = []) {
   m.group.updateMatrixWorld(true);
   const pj = plProj(view);
   let sh = plShapes(m, mode, view);
   if (crop)
     sh = Object.assign(
-      sh.filter(r => Math.min(r.x1, crop[1]) - Math.max(r.x0, crop[0]) > Math.min(20, (r.x1 - r.x0) / 2)),
+      sh
+        .filter(r => Math.min(r.x1, crop[1]) - Math.max(r.x0, crop[0]) > Math.min(20, (r.x1 - r.x0) / 2))
+        .map(r => ({ ...r, x0: Math.max(r.x0, crop[0]), x1: Math.min(r.x1, crop[1]) })),
       { owned: sh.owned },
     ); // mostly inside
   if (mode === 'door') {
@@ -11486,10 +11902,12 @@ function plElevation(m, mode, view = 'front', crop) {
     y0 = Math.min(...sh.map(r => r.y0)),
     y1 = Math.max(...sh.map(r => r.y1)),
     P = PL.pad,
-    W = x1 - x0 + 2 * P + 12,
-    H = y1 - y0 + 2 * P + 10,
-    X = x => x - x0 + P + 12,
-    Y = y => y1 - y + P;
+    L = Math.max(16, ...own.map(b => x0 - Math.max(b.x0, x0 - 30) + 4)), // left and top margins: room for what sticks out only
+    T = Math.max(10, ...own.map(b => b.y1 - y1 + 10)),
+    W = x1 - x0 + P + L,
+    H = y1 - y0 + P + T + 10,
+    X = x => x - x0 + L,
+    Y = y => y1 - y + T;
   let s = `<rect x="0" y="0" width="${plR(W)}" height="${plR(H)}" class="bg"/>`;
   s += plLine(X(x0) - 15, Y(0), X(x1) + 15, Y(0), 'floor');
   for (const r of sh) {
@@ -11562,12 +11980,193 @@ function plElevation(m, mode, view = 'front', crop) {
         s += plText(X((b.x0 + b.x1) / 2), Y((b.y0 + b.y1) / 2) + PL.small / 2, `抽 H${plR(b.y1 - b.y0 - 3)}`, 'lbl', PL.small);
       }
     for (const r of hor) if (r.x1 - r.x0 > (x1 - x0) * 0.55 && ys.every(y => Math.abs(y - r.y1) > 5)) ys.push(r.y1); // main levels only
+    if (view === 'front')
+      for (const h of m.reach || []) {
+        s += `<rect x="${plR(X(h.x) - 5)}" y="${plR(Y(h.y1))}" width="10" height="${plR(h.y1 - h.y0)}" class="reach"/>`;
+        h.lines.forEach((t, k) => (s += plText(X(h.x) - 18, Y(h.y0 + 12) + k * (PL.small + 1.5), t, 'reachl', PL.small)));
+      } // a reach-through cut in two side panels, seen edge-on
+  }
+  for (const k of m.noKick || []) {
+    if (mode === 'door' && view === 'front') continue; // the living-room plinth strip runs on there as a trim
+    const r = pj(k.box),
+      yt = k.box.max.y;
+    if (!inside(r.x0, r.x1)) continue;
+    s += `<rect x="${plR(X(r.x0))}" y="${plR(Y(yt))}" width="${plR(r.x1 - r.x0)}" height="${plR(yt)}" class="reach"/>`;
+    k.lines.forEach(
+      (t, j) => (s += plText(X((r.x0 + r.x1) / 2), Y(yt) - 2 - (k.lines.length - 1 - j) * (PL.small + 1.5), t, 'reachl halo', PL.small)),
+    );
+  } // a bay standing on the floor with no plinth
+  for (const u of subs) {
+    const fd = u.doors.map(plFacing);
+    if (fd.length && !fd.includes(view)) continue; // drawn where its doors face
+    let rs = u.boxes.map(b => ({ ...pj(b), y0: b.min.y, y1: b.max.y })).filter(r => fd.length || r.x1 - r.x0 >= (r.z1 - r.z0) * 0.6); // no doors: not edge-on
+    if (crop)
+      rs = rs
+        .filter(r => Math.min(r.x1, crop[1]) - Math.max(r.x0, crop[0]) > 2)
+        .map(r => ({ ...r, x0: Math.max(r.x0, crop[0]), x1: Math.min(r.x1, crop[1]) }));
+    if (!rs.length) continue;
+    const U = {
+      x0: Math.min(...rs.map(r => r.x0)),
+      x1: Math.max(...rs.map(r => r.x1)),
+      y0: Math.min(...rs.map(r => r.y0)),
+      y1: Math.max(...rs.map(r => r.y1)),
+    };
+    if (rs.reduce((n, r) => n + (r.x1 - r.x0) * (r.y1 - r.y0), 0) > (U.x1 - U.x0) * (U.y1 - U.y0) * 0.97) rs = [U]; // one rectangle when the parts fill it
+    for (const r of rs)
+      s += `<rect x="${plR(X(r.x0) + 0.8)}" y="${plR(Y(r.y1) + 0.8)}" width="${plR(r.x1 - r.x0 - 1.6)}" height="${plR(r.y1 - r.y0 - 1.6)}" class="sub"/>`;
+    const t = rs.reduce((a, r) => (r.y1 > a.y1 + 1 || (Math.abs(r.y1 - a.y1) <= 1 && r.x0 < a.x0) ? r : a)),
+      w = Math.min(14, t.x1 - t.x0 - 2);
+    s += `<rect x="${plR(X(t.x0) + 1.5)}" y="${plR(Y(t.y1) + 1.5)}" width="${plR(w)}" height="9" rx="1.5" class="subt"/>`;
+    s += plText(X(t.x0) + 1.5 + w / 2, Y(t.y1) + 8.4, u.id, 'subn', 7);
   }
   const by = Y(y0) + 12,
-    rx = X(x1) + 12;
-  s += plChain(xs, by, true, X, Y, Y(y0) + 2) + plChain([x0, x1], by + 13, true, X, Y, by);
+    rx = X(x1) + 12,
+    inCrop = r => !crop || Math.min(r.x1, crop[1]) - Math.max(r.x0, crop[0]) > 2,
+    subB = u => u.boxes.map(pj).filter(inCrop),
+    allB = (m.plSubs || []).flatMap(subB), // dimensions measure the cabinet pieces only, not outlets or things beside them
+    bodyB = (m.plSubs || []).filter(u => !PL_EXTRA.includes(u.id)).flatMap(subB),
+    ext = (bs, a, b) => (bs.length ? [Math.max(x0, Math.min(...bs.map(r => r.x0))), Math.min(x1, Math.max(...bs.map(r => r.x1)))] : [a, b]),
+    [ax0, ax1] = ext(allB, x0, x1),
+    [bx0, bx1] = ext(bodyB, ax0, ax1),
+    split = bx0 - ax0 > 1 || ax1 - bx1 > 1, // an add-on (3c) sticks out past the cabinet: cabinet total and overall total apart
+    dxs = [ax0, ...xs.filter(x => x > ax0 + 0.5 && x < ax1 - 0.5), ax1];
+  s += plChain(dxs, by, true, X, Y, Y(y0) + 2) + plChain(split ? [ax0, bx0, bx1, ax1] : [ax0, ax1], by + 13, true, X, Y, by);
+  if (split) {
+    s += plChain([ax0, ax1], by + 26, true, X, Y, by + 13);
+    s +=
+      plText(X(ax0) - 9, by + 13 + PL.small / 2, '櫃子', 'lbl', PL.small) +
+      plText(X(ax0) - 9, by + 26 + PL.small / 2, `含 ${PL_EXTRA.join('、')}`, 'lbl', PL.small);
+  }
   s += plChain(ys, rx, false, X, Y, X(x1) + 2) + plChain([y0, y1], rx + 13, false, X, Y, rx);
-  return { svg: plSvg(W + 14, H + 14, s), w: x1 - x0, h: y1 - y0 };
+  return { svg: plSvg(W + 14, Y(y0) + 32 + (split ? 15 : 0), s), w: ax1 - ax0, bw: bx1 - bx0, h: y1 - y0, mm: ((W + 14) / PL.s) * 10 }; // bottom cut just under the dimension chains, so the caption sits close
+}
+// the cabinet in its room, like the detail page: 'shut' (front left, things on), 'empty' (open, front right, things off), 'full' (open, front, things on)
+const PL_SHOTS = {
+  shut: { dir: [-0.6, 0.3, 1], d: 1, w: 1100, cap: '門關起來' },
+  empty: { dir: [0.62, 0.12, 0.8], d: 1, w: 1100, cap: '門全開（不放東西）' },
+  full: { dir: [0, 0.08, 1], d: 1, w: 1500, cap: '門全開（放東西的樣子）' },
+};
+function plShot(def, mode) {
+  const V = PL_SHOTS[mode],
+    open = mode !== 'shut',
+    things = mode !== 'empty',
+    m = def.build(),
+    sc = new THREE.Scene(),
+    sun = new THREE.DirectionalLight(0xfff6e8, 0.75),
+    fill = new THREE.DirectionalLight(0xffffff, 0.3);
+  sc.background = new THREE.Color(0xffffff);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0xb9b2a6, 0.7), sun, fill, m.group);
+  if (things && m.stuff) sc.add(m.stuff);
+  for (const d of m.doors)
+    if (open && !d.fixed) {
+      if (d.slide) {
+        d.pv.position.z = d.z0 + d.slide;
+        for (const q of d.mid || []) q.position.z = d.midZ + d.slide / 2;
+      } else d.pv.rotation.y = -d.s * Math.min(DT.open, d.max || 9);
+    }
+  const drop = [];
+  m.group.traverse(o => {
+    if (!things && o.userData.stuff) drop.push(o);
+    else if (o.isMesh) o.castShadow = o.receiveShadow = true;
+  });
+  for (const o of drop) o.removeFromParent();
+  if (m.stuff)
+    m.stuff.traverse(o => {
+      if (o.isMesh) o.castShadow = true;
+    });
+  sc.updateMatrixWorld(true);
+  const bb = new THREE.Box3(); // the cabinet itself frames the picture, not the walls or the things on it
+  m.group.traverse(o => {
+    if (o.isMesh && o.geometry.type !== 'PlaneGeometry' && !o.userData.stuff && !o.userData.owned) bb.expandByObject(o);
+  });
+  const c = bb.getCenter(new THREE.Vector3()),
+    r = bb.getSize(new THREE.Vector3()).length() / 2,
+    [cx] = m.center || [c.x],
+    half = (m.span || r * 2) / 2 + 160,
+    wz = m.wallZ ?? -17.6;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, 420), mat(tones.floor, { roughness: 0.85 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(cx, 0, 210 + wz);
+  floor.receiveShadow = true;
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, 300), mat('#ece8df', { roughness: 0.9 }));
+  wall.position.set(cx, 150, wz);
+  wall.receiveShadow = true;
+  if (!m.noFloor) sc.add(floor);
+  if (!m.noBackWall) sc.add(wall);
+  sun.position.set(c.x - 150, 420, c.z + 520);
+  sun.target.position.copy(c);
+  sc.add(sun.target);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -r * 2, right: r * 2, top: r * 2, bottom: -r * 2, near: 50, far: 2000 });
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 1;
+  fill.position.set(c.x + 300, 150, c.z + 300);
+  const w = V.w,
+    h = 1000,
+    cam = new THREE.PerspectiveCamera(32, w / h, 5, 8000),
+    S = bb.getSize(new THREE.Vector3()),
+    dir = new THREE.Vector3(...V.dir).normalize(),
+    corners = [0, 1, 2, 3, 4, 5, 6, 7].map(
+      i => new THREE.Vector3(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z),
+    ),
+    fits = d => {
+      cam.position.copy(c).addScaledVector(dir, d);
+      cam.lookAt(c);
+      cam.updateMatrixWorld();
+      return corners.every(p => {
+        const q = p.clone().project(cam);
+        return Math.abs(q.x) < 0.9 && Math.abs(q.y) < 0.88;
+      });
+    };
+  let lo = S.length() / 2,
+    hi = lo * 8; // closest distance where every corner of the cabinet stays in the frame
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2;
+    if (fits(mid)) hi = mid;
+    else lo = mid;
+  }
+  fits(hi * V.d);
+  const sz = renderer.getSize(new THREE.Vector2()),
+    pr = renderer.getPixelRatio();
+  renderer.setPixelRatio(1);
+  renderer.setSize(w, h, false);
+  renderer.render(sc, cam);
+  const url = renderer.domElement.toDataURL('image/jpeg', 0.9);
+  renderer.setPixelRatio(pr);
+  renderer.setSize(sz.x, sz.y, false);
+  render();
+  return url;
+}
+// two eye-level pictures of the whole room for sheet 1: from the front door, and from the living room's south-east corner
+function plOverview() {
+  const cut = document.getElementById('tgCut'),
+    front = document.getElementById('tgFront'),
+    was = [cut.checked, front.checked];
+  cut.checked = false;
+  front.checked = true;
+  applyToggles();
+  const D = world.size.d,
+    w = 1200,
+    h = 1000,
+    sz = renderer.getSize(new THREE.Vector2()),
+    pr = renderer.getPixelRatio();
+  renderer.setPixelRatio(1);
+  renderer.setSize(w, h, false);
+  const V = EYE_VIEWS(D),
+    urls = [V.front, V.inside].map(({ pos: p, tgt: t }) => {
+      const cam = new THREE.PerspectiveCamera(64, w / h, 5, 20000);
+      cam.position.set(...p);
+      cam.lookAt(...t);
+      renderer.render(scene, cam);
+      return renderer.domElement.toDataURL('image/jpeg', 0.88);
+    });
+  renderer.setPixelRatio(pr);
+  renderer.setSize(sz.x, sz.y, false);
+  [cut.checked, front.checked] = was;
+  applyToggles();
+  render();
+  return urls;
 }
 // top view of the house in 方案 3 with the walls cut at 1.2 m: one picture shared by every sheet
 function plPlanImage() {
@@ -11626,7 +12225,7 @@ function plPlan(img, keys, crop, scale, outs = []) {
   });
   outs.forEach(o => {
     const p = o.position,
-      n = (o.userData.name.match(/插座 (\d)/) || [])[1],
+      n = (o.userData.name.match(/插座 (\d+)/) || [])[1],
       dx = p.x < 0 ? 16 : -16;
     s += `<rect x="${plR(p.x - 5)}" y="${plR(p.z - 6)}" width="10" height="12" class="outl"/>` + plText(p.x + dx, p.z + 6, n, 'outn', 18);
   });
@@ -11638,14 +12237,72 @@ const PL_OUTLETS = [
   ['1', '東牆，電子鐘旁', '約 210', '不受影響'],
   ['2', '東牆，插座 6 正對面（有定時器）', '115', '不受影響'],
   ['3', '西牆', '115', '原位置會被電視牆的柚木展示格蓋住：水電移到電視後面（往南約 1.1 m），圖上畫的是移過去以後的位置'],
-  ['4', '西牆', '115', '會被隔間櫃西端蓋住：待定（建議水電往北移約 30 cm，或隔間櫃背板開孔）'],
+  ['4', '西牆', '90', '原位置會被隔間櫃西端蓋住：業主的水電自己移，往北 30 cm、往下 25 cm（下緣離地 90），圖上畫的是移過去以後的位置'],
   ['5', '西牆', '115', '不受影響'],
   ['6', '西牆', '115', '不受影響（電視牆南端外面）'],
+  ['7', '西牆（新增）', '20', '在懸空矮櫃左格後面的通道裡：掃地機器人充電座、監視器主機用；背板對插座開孔'],
+  ['8', '西牆（新增）', '30', '懸空矮櫃南端外面，緊貼櫃子'],
+  ['9', '西牆（新增）', '124', '柚木展示格第 2 格（由下往上數）的背板後面，備用小插座；背板對插座開孔'],
+  [
+    '10',
+    '隔間櫃轉角格（新增）',
+    '91',
+    '轉角格最下面那格，裝在電視牆高櫃北側板上（明裝插座盒），從辦公室用；水電在西牆、柚木立板後面埋出線盒，線從轉角出來',
+  ],
 ];
 const PL_HOLES = {
+  tv_wall: [
+    '1a 懸空矮櫃：背板離牆 4 cm（側板、底板做到牆，後面是走線散熱通道）。每格：底板鋁通風百葉約 30 × 10、背板最上面開孔約 60 × 6、檯面後緣鋁線型出風口約 80 × 3（對著通道）。中立板不開孔。背板對插座 7 開孔約 14 × 13，通道底板在插座下開小缺口約 3 × 2.5（充電座的線）。中間兩扇門（門 2、3）靠中縫各開 4 條直向透氣槽：寬 1.2 × 高 9，間距 4.2，第一條離中縫 5.5（避開鉸鏈），上下置中。',
+    '1b 展示格下櫃：背板一樣離牆 4 cm；左側板靠牆那段開孔約 3 × 10 接矮櫃的通道；背板路由器高度 5 條散熱縫。展示格最下層層板後緣留 1.5 cm 縫出風；第 2 格的柚木背板對插座 9 開孔。',
+  ],
+  divider: ['轉角格最下面那格：西端柚木立板靠客廳那一端，在插座高度（約 91～103）留一個小缺口讓插座 10 的線通過。'],
+  tool: ['3a 重機器下櫃四扇門上段各一組透氣百葉（位置見門板圖）。'],
+  coat: ['4c 矮櫃門上面兩條透氣縫（位置見門板圖）。'],
+};
+// sub-items that hang outside the cabinet body: dimensioned apart from the cabinet's own total
+const PL_EXTRA = ['3c'];
+// spec rows left off 規格表 2: structure already in 施工重點, or too fine for a quote
+const PL_SPEC_SKIP = ['高櫃主體中立板', '東端', '轉角下櫃', '隔屏西端', '固定方式'];
+// 施工重點: only what the drawings can't show (the detail pages on the site keep the long notes)
+const PL_BUILD = {
+  common: [
+    '板材：櫃體、層板、門片 18 mm，背板 8 mm（例外寫在各座）。',
+    '鉸鏈：用規格表上的品牌，角度和數量照貴公司標準做法。',
+    '把手：只有外套櫃中段兩扇大門、工具高櫃的抽屜（和旁邊固定板）有柚木把手，其他門都用反彈器。',
+    '活動層板用層板粒，可以調高低。',
+    '圖上的物品、植物、電視、舊櫃子都不在施工範圍。',
+    '尺寸是照平面圖換算的：請現場丈量，出正式施工圖給業主確認後再下料。',
+  ],
+  tv_wall: [
+    '高櫃 253 比板材 244 長：分成高櫃主體（8～219）和頂箱（219～253），接縫藏在 219 那條門縫。',
+    '懸空矮櫃離地 18（掃地機器人進得去），用吊碼鎖進西牆（磚牆）。',
+    '柚木展示格朝電視那側沒有側板：層板用隱藏鐵件鎖進牆，不能只靠背板。',
+    '高櫃中立板從櫃底做到 120，87 和 120 兩片固定層板放文件（較重）。',
+    '懸空矮櫃和展示格下櫃的背板離牆 4 cm，側板和底板做到牆，後面圍成一條走線散熱通道（開孔見插座和開孔那頁）。',
+    '電視掛牆，不靠櫃子；電源和 HDMI 穿線管由水電先埋，出線盒在懸空矮櫃左格後面的通道裡（離地約 30）。',
+  ],
+  divider: [
+    '262 比板材 244 長：下櫃拆 4 個箱體，檯面兩片（145.3＋117.3），接縫都壓在書架立板正下方。',
+    '書架是柚木色 25 mm 厚板，每支立板正下方都有下櫃的側板或中立板，重量一路傳到地，所以門寬不完全一樣。',
+    '轉角下櫃：正面是固定板、不開門；跟門 1 那格之間的兩片側板挖開口（圖上虛線框），從門 1 伸手拿。',
+    '固定：書架最西邊的立板鎖進西牆（磚牆）；轉角格層板下面用隱藏 L 鐵件鎖在電視牆高櫃側板上，所以電視牆要先裝好。',
+    '東端摺疊椅那格（圖上紅框）沒有踢腳台：底板直接放在地上（用墊片調水平），側門到地。其他格都站在 8 cm 黑色踢腳台上；朝客廳那面的黑色踢腳在這一段是一片飾板，看起來整排連續。',
+    '書架兩面開放、沒有背板：請確認左右方向夠不夠穩，不夠的話提出加隱藏鐵件的做法。',
+  ],
   tool: [
-    '重機器下櫃四扇門上段各一組透氣百葉（位置見門板圖）。',
-    `延長線線孔（選項，簽圖前跟業主確認）：重機器下櫃南端側板離地 ${CORD.y}、離正面約 12；下櫃中立板和北端側板；高櫃南側板靠牆。插座盒和電線業主自備。`,
+    '重機器下櫃沒有底板，側板直接站在磁磚上（地面要平），活動層板用 25 mm 厚板。左格活動隔板插在檯面下 3 條鋁 U 槽裡，只是分隔、不承重。',
+    '高櫃下段沒有底板，北面開口給舊實木鞋櫃推進去。上面的重量靠中間立板、正面那片落地固定板（要鎖進橫板，不是貼皮）和牆上兩支 L 型鐵件（圖上有畫）：這是設計判斷，請廠商確認。',
+    '高櫃 253 分下段（0～108.5）和上段箱體（108.5～253），接縫在 108.5。',
+    '工具牆的門兩片各約 20 公斤（貼直條），每片至少 5 個鉸鏈，請確認不會下垂。',
+    '工具牆北端側板鎖進實牆；南端側板站在窗戶前面，下端鎖在重機器下櫃上，上端怎麼固定請現場確認。',
+    '工具牆承重：固定層板每小格 20 公斤以內，活動層板每片 15 公斤以內。',
+  ],
+  coat: [
+    '外套櫃一個箱體（離地 3～213）做到頂，兩端加 12 mm 見光封板；掛衣桿兩支，中心離地 171。',
+    '不鎖牆：外套櫃、安全帽格、矮櫃用連接螺絲鎖成一排，隔屏東端也鎖在外套櫃上，靠 L 形站穩。請確認夠不夠，不夠的話提出不鑽牆的做法。東牆有一根白色凸條（約 9 寬、凸 4），櫃背要避開。',
+    '安裝順序：外套櫃 → 矮櫃和安全帽格 → 隔屏（裝好鎖上之前先暫時撐住）。',
+    '隔屏：16 支圓木柱插進上下橫桿；上橫桿東端從外套櫃裡面鎖，頂上加一片 L 形鐵片。',
+    '花槽：304 不鏽鋼接水盤（四角焊接、焊道打磨），花槽木頭內側先上防水漆；盆栽連濕土約 30 公斤。',
   ],
 };
 const PL_NOTES = [
@@ -11656,7 +12313,7 @@ const PL_NOTES = [
 function plSheet(no, total, title, body, scale) {
   const d = new Date();
   return `<section class="plsheet"><div class="plbody">${body}</div>
-    <footer class="pltb"><div><b>工程名稱</b>一樓改造 一樓</div><div><b>圖名</b>${esc(title)}</div><div><b>比例</b>1/${scale}</div><div><b>單位</b>cm</div>
+    <footer class="pltb"><div><b>工程名稱</b>1F 系統櫃</div><div><b>圖名</b>${esc(title)}</div><div><b>比例</b>1/${scale}</div><div><b>單位</b>cm</div>
     <div><b>日期</b>${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}</div><div><b>圖號</b>${no} / ${total}</div>
     <ol class="plnotes">${PL_NOTES.map(t => `<li>${esc(t)}</li>`).join('')}</ol></footer></section>`;
 }
@@ -11664,93 +12321,156 @@ function buildPlans() {
   const img = plPlanImage(),
     sheets = [],
     models = [];
-  const list = PLANS.map((k, i) => {
-    const b = plFoot(k);
-    return `<li><b>${i + 1}</b> ${esc(DETAILS[k].title)}${b ? `　約 ${plR(Math.max(b.max.x - b.min.x, b.max.z - b.min.z))} × ${plR(Math.min(b.max.x - b.min.x, b.max.z - b.min.z))}` : ''}</li>`;
-  }).join('');
-  let html = plSheet(
+  const built = PLANS.map(k => {
+      const m = DETAILS[k].build();
+      m.plSubs = plSubs(k, m);
+      return [k, m, m.plSubs];
+    }),
+    subLine = subs => subs.map(plSubHtml).join('');
+  const sz = []; // overall width × depth of each cabinet, as the elevations measure it
+  built.forEach(([k, m, subs], i) => {
+    const def = DETAILS[k],
+      b = plFoot(k),
+      key = b ? plPlan(img, [k], [b.min.x - 120, b.max.x + 120, b.min.z - 120, b.max.z + 120], 100) : '',
+      views = m.group.updateMatrixWorld(true) || ['front', ...['left', 'right', 'back'].filter(v => m.doors.some(d => plFacing(d) === v))];
+    const fig = (e, cap) => ({
+      html: `<figure class="plfig">${e.svg}<figcaption>${esc(cap)}</figcaption></figure>`,
+      mm: Math.max(e.mm, cap.length * 4.6) + 10,
+    });
+    const groups = views.map((v, j) => {
+      const us = m.doors.filter(d => plFacing(d) === v).map(d => plProj(v)(new THREE.Box3().setFromObject(d.leaf))),
+        crop = j ? [Math.min(...us.map(b => b.x0)) - 1, Math.max(...us.map(b => b.x1)) + 1] : null, // a side view shows only the piece with those doors
+        door = plElevation(m, 'door', v, crop, subs),
+        inn = plElevation(m, 'in', v, crop),
+        lab = j ? { left: '左側面', right: '右側面', back: '背面・朝辦公室' }[v] : '',
+        side = lab ? `${lab}－` : '';
+      if (!j) sz[i] = [door.bw, door.w];
+      return Object.assign([fig(door, `${side}門板`), fig(inn, `${side}內配`)], { lab });
+    });
+    const xr = plElevation(m, 'door', 'right', null, subs);
+    sz[i].splice(1, 0, xr.w);
+    groups[0].push(fig({ ...xr, svg: xr.svg.replace('<svg ', '<svg class="xray" ') }, '側視（從右側看，透視）')); // boards drawn see-through
+    const pages = []; // drawings side by side, a new sheet when the row is full
+    for (const g of groups) {
+      const w = g.reduce((n, f) => n + f.mm, 0),
+        last = pages.at(-1);
+      if (last && last.w + w <= 395) {
+        last.figs.push(...g);
+        last.w += w;
+        if (g.lab) last.labs.push(g.lab);
+      } else pages.push({ figs: [...g], w, labs: g.lab ? [g.lab] : [] });
+    }
+    const li = subs.flatMap(u => {
+      const a = PL_ASK[u.id];
+      return a === 1
+        ? [`<li class="ask"><b>${u.id}</b>${esc(u.name)}</li>`]
+        : [`<li class="go"><b>${u.id}</b>${esc(u.name)}</li>`, ...(a ? [`<li class="ask"><b></b>${u.id} 的${esc(a)}</li>`] : [])];
+    });
+    const top = `<div class="plrow top"><div class="plleft"><figure class="plkey">${key}<figcaption>位置 1/100</figcaption></figure>
+       <div class="plsubs"><h4>分項（圖上紅色虛線）</h4><p><span class="go">紅字</span>確定要做；<span class="ask">橘黃字</span>先問價</p><ul>${li.join('')}</ul></div></div>
+       ${Object.keys(PL_SHOTS)
+         .map(k => `<figure class="pl3d"><img src="${plShot(def, k)}" alt=""><figcaption>${PL_SHOTS[k].cap}</figcaption></figure>`)
+         .join('')}</div>`;
+    pages.forEach((p, q) =>
+      sheets.push([
+        30,
+        `${i + 1}${pages.length > 1 ? `-${q + 1}` : ''}　${def.title}${q ? `（${p.labs.join('、')}）` : ''}`,
+        `${q ? '' : top}<div class="plrow">${p.figs.map(f => f.html).join('')}</div>`,
+      ]),
+    );
+    models.push([k, def, m, subs]);
+  });
+  const list = built
+    .map(
+      ([k, , subs], i) =>
+        `<li><b>${i + 1}</b> ${esc(DETAILS[k].title)}<span class="sz">約 ${plR(sz[i][0])} × ${plR(sz[i][1])}${sz[i][2] - sz[i][0] > 1 ? `（加側面柚木層板，總長 ${plR(sz[i][2])}）` : ''}</span><small>${subLine(subs)}</small></li>`,
+    )
+    .join('');
+  const fb = PLANS.map(plFoot).filter(Boolean),
+    zc = [img.x0, img.x1, Math.min(...fb.map(b => b.min.z)) - 90, Math.max(...fb.map(b => b.max.z)) + 25]; // only the rooms with cabinets
+  const html = plSheet(
     1,
     '…',
     '一樓平面配置（系統櫃位置）',
-    `<figure class="plfig">${plPlan(img, PLANS, null, 50)}<figcaption>一樓平面配置 1/50（上方為北，牆面切在 120 cm 高）</figcaption></figure><ul class="pllist">${list}</ul>`,
-    '50（平面）',
+    `<figure class="plfig plmain"><h1 class="pltitle">1F 系統櫃詢價</h1>${plPlan(img, PLANS, zc, 40)}<figcaption>一樓平面配置 1/40（上方為北，牆面切在 120 cm 高）</figcaption></figure>
+     <div class="plside"><div><p class="plintro">總共 4 座系統櫃，預計做其中 3～4 座。每座下面的分項：<span class="go">紅字</span>是確定要做的；<span class="ask">橘黃字</span>是想先了解價錢，再決定請貴公司施作，或是買相似的現成品。每一項分開報價（3a 的門片也跟櫃體分開報），下面有附上項目表，謝謝！</p><ul class="pllist">${list}</ul></div><div class="plovs">${plOverview()
+       .map(
+         (u, q) => `<figure class="plov"><img src="${u}" alt=""><figcaption>${q ? '從客廳東南角看' : '站在大門口看'}</figcaption></figure>`,
+       )
+       .join('')}</div></div>`,
+    '40（平面）',
   );
-  PLANS.forEach((k, i) => {
-    const def = DETAILS[k],
-      m = def.build(),
-      b = plFoot(k),
-      key = b ? plPlan(img, [k], [b.min.x - 120, b.max.x + 120, b.min.z - 120, b.max.z + 120], 100) : '',
-      views = m.group.updateMatrixWorld(true) || ['front', ...['left', 'right'].filter(v => m.doors.some(d => plFacing(d) === v))];
-    views.forEach((v, j) => {
-      const us = m.doors.filter(d => plFacing(d) === v).map(d => plProj(v)(new THREE.Box3().setFromObject(d.leaf))),
-        crop = j ? [Math.min(...us.map(b => b.x0)) - 1, Math.max(...us.map(b => b.x1)) + 1] : null, // a side view shows only the piece with those doors
-        door = plElevation(m, 'door', v, crop),
-        inn = plElevation(m, 'in', v, crop),
-        side = j ? '（側面）' : '',
-        sec = j ? '' : plElevation(m, 'door', 'right').svg.replace('<svg ', '<svg class="xray" '); // side view, boards drawn see-through
-      sheets.push([
-        30,
-        `${i + 1}${views.length > 1 ? `-${j + 1}` : ''}　${def.title}${side}`,
-        `<figure class="plkey">${key}<figcaption>位置 1/100</figcaption></figure>
-       <figure class="plfig">${door.svg}<figcaption>${esc(def.short)}${side}－門板</figcaption></figure>
-       <figure class="plfig">${inn.svg}<figcaption>${esc(def.short)}${side}－內配</figcaption></figure>
-       ${sec ? `<figure class="plfig">${sec}<figcaption>${esc(def.short)}－側視（從右側看，透視）</figcaption></figure>` : ''}`,
-      ]);
-    });
-    models.push([k, def, m]);
-  });
   const li = a => a.map(t => `<li>${esc(t)}</li>`).join(''),
     row = ([k, v, h]) =>
       `<tr><th>${esc(k)}</th><td>${v ? esc(v) : '<b class="tbd">待定：＿＿＿＿＿＿</b>'}</td><td>${esc(h || '')}</td></tr>`,
-    count = m => {
-      const hinged = m.doors.filter(d => !d.slide && !d.fixed);
+    count = ds => {
+      const hinged = ds.filter(d => !d.slide && !d.fixed);
       return [
         ['門片', `${hinged.length} 扇`],
-        ['抽屜', `${m.doors.filter(d => d.slide).length} 個`],
-        ['鉸鏈', `${m.doors.reduce((n, d) => n + (d.hinges || 0), 0)} 個`],
-        ['反彈器', `${m.doors.reduce((n, d) => n + (d.latches ? d.latches.length : 0), 0)} 個`],
+        ['抽屜', `${ds.filter(d => d.slide).length} 個`],
+        ['鉸鏈', `${ds.reduce((n, d) => n + (d.hinges || 0), 0)} 個`],
+        ['反彈器', `${ds.reduce((n, d) => n + (d.latches ? d.latches.length : 0), 0)} 個`],
       ];
+    },
+    size = u => {
+      const b = u.boxes.reduce((a, c) => a.union(c), new THREE.Box3()),
+        v = b.getSize(new THREE.Vector3());
+      return `${plR(Math.max(v.x, v.z))} × ${plR(v.y)} × ${plR(Math.min(v.x, v.z))}`;
     };
+  // 分項報價表: every sub-item priced on its own line, so the owner can leave the options out
+  sheets.push([
+    '—',
+    '分項報價表、報價單要記載',
+    `<div class="pltext"><h3>分項報價表</h3><p>有些項目業主還沒決定要不要做：請每一項分開報價（每項含它自己的板材、門片、五金、安裝）。某一項不做時，旁邊那項要補的側板或收邊，請寫在「不做時要補」那一欄並另外報價。</p>
+     <table class="pltab sub"><tr><th>編號</th><th>項目</th><th>包含</th><th>約 寬 × 高 × 深</th><th>門／抽屜</th><th>跟別項的關係</th><th>報價（廠商填）</th><th>不做時要補（廠商填）</th></tr>
+     ${models
+       .flatMap(([, d, , subs], i) => [
+         `<tr class="grp"><th colspan="8">${i + 1}　${esc(d.title)}</th></tr>`,
+         ...subs.map(u => {
+           const c = count(u.doors);
+           const ask = PL_ASK[u.id];
+           return `<tr><th>${u.id}</th><td>${esc(u.name)}${ask ? `<small class="ask">${ask === 1 ? '先問價，再決定做不做' : `${esc(ask)}先問價，請分開報`}</small>` : ''}</td><td>${u.parts.map(p => esc(p.name)).join('<br>')}</td><td>${size(u)}</td><td>${c[0][1]}／${c[1][1]}</td><td>${esc(u.needs || '可以單獨做')}</td><td></td><td></td></tr>`;
+         }),
+       ])
+       .join('')}</table>
+     <h3>報價單要記載</h3><ol>${li(['照「分項報價表」每一項（1a、1b…）分開報價，再加總；業主可能只做其中幾項。', ...QUOTE_NOTES])}</ol></div>`,
+  ]);
   // 規格表: what the quote and the signed drawing must name
   sheets.push([
     '—',
-    '規格表 1（板材、五金、尺寸和數量）',
+    '規格表（板材、五金、尺寸和個別規格）',
     `<div class="pltext"><h3>共同規格（四座都一樣）</h3><table class="pltab">${COMMON_SPEC.map(row).join('')}</table>
-     <h3>各座尺寸、數量和個別規格</h3><table class="pltab"><tr><th></th>${models.map(([, d], i) => `<th>${i + 1}　${esc(d.short)}</th>`).join('')}</tr>
+     <h3>各座尺寸和個別規格</h3><table class="pltab"><tr><th></th>${models.map(([, d], i) => `<th>${i + 1}　${esc(d.short)}</th>`).join('')}</tr>
      ${[...new Set(models.flatMap(([, d, m]) => (m.facts || d.facts).map(x => x[0])))].map(f => `<tr><th>${esc(f)}</th>${models.map(([, d, m]) => `<td>${esc(((m.facts || d.facts).find(x => x[0] === f) || [])[1] || '—')}</td>`).join('')}</tr>`).join('')}
-     ${[0, 1, 2, 3].map(q => `<tr><th>${count(models[0][2])[q][0]}</th>${models.map(([, , m]) => `<td>${count(m)[q][1]}</td>`).join('')}</tr>`).join('')}
-     </table>
+     ${[0, 1].map(q => `<tr><th>${count([])[q][0]}</th>${models.map(([, , m]) => `<td>${count(m.doors)[q][1]}</td>`).join('')}</tr>`).join('')}
+     <tr><th>個別規格</th>${models
+       .map(
+         ([, d]) =>
+           `<td class="l">${(d.spec || [])
+             .filter(([k]) => !PL_SPEC_SKIP.includes(k))
+             .map(([k, v, h]) => `<p><b>${esc(k)}</b>　${v ? esc(v) : '<b class="tbd">待定</b>'}${h ? `<small>${esc(h)}</small>` : ''}</p>`)
+             .join('')}</td>`,
+       )
+       .join('')}</tr></table>
      </div>`,
   ]);
-  sheets.push([
-    '—',
-    '規格表 2（各座個別規格、報價單要記載）',
-    `<div class="pltext"><h3>各座個別規格</h3><table class="pltab"><tr><th></th>${models.map(([, d], i) => `<th>${i + 1}　${esc(d.short)}</th>`).join('')}</tr><tr><th>個別規格</th>${models.map(([, d]) => `<td class="l">${(d.spec || []).map(([k, v, h]) => `<p><b>${esc(k)}</b>　${v ? esc(v) : '<b class="tbd">待定</b>'}${h ? `<small>${esc(h)}</small>` : ''}</p>`).join('')}</td>`).join('')}</tr></table>
-     <h3>報價單要記載</h3><ol>${li(QUOTE_NOTES)}</ol></div>`,
-  ]);
   // 插座和開孔: wall outlets against the cabinets, and every hole the maker has to cut
-  const outs = world.group.children.filter(o => o.userData.outlet && o.visible),
-    holes = /線孔|散熱|插座|穿線|透氣/;
+  const outs = world.group.children.filter(o => o.userData.outlet && o.visible);
   sheets.push([
     '50（平面）',
     '插座位置和開孔（線孔、散熱孔）',
     `<figure class="plfig">${plPlan(img, PLANS, null, 50, outs)}<figcaption>藍色方塊＝牆上既有插座（編號見右表）</figcaption></figure>
      <div class="pltext half"><h3>牆上插座（櫃內沒有插座和開關；移位由水電做，不在系統櫃報價內）</h3>
      <table class="pltab"><tr><th>#</th><th>位置</th><th>下緣離地</th><th>跟櫃子的關係</th></tr>${PL_OUTLETS.map(r => `<tr>${r.map((c, i) => `<td class="${i === 3 ? 'l' : ''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</table>
-     <h3>櫃子要開的孔</h3>${models.map(([k, d, m], i) => `<h4>${i + 1}　${esc(d.short)}</h4><ul>${li([...new Set([...(PL_HOLES[k] || []), ...m.parts.filter(p => holes.test(p.text)).map(p => `${p.name.split('（')[0]}：${p.text}`), ...[...d.hardware, ...d.notes, ...(m.notes || [])].filter(t => holes.test(t))])].filter((t, q, a) => !a.some((u, r) => r < q && u.endsWith(t)))) || '<li>沒有開孔。</li>'}</ul>`).join('')}
+     <h3>櫃子要開的孔</h3>${models.map(([k, d, m, subs], i) => `<h4>${i + 1}　${esc(d.short)}</h4><ul>${li(PL_HOLES[k] || [])}</ul>`).join('')}
      <h3>燈</h3><ul><li>LED 燈條不含在系統櫃內：業主自己貼電池式燈條，櫃子不用預留線路和開關。</li></ul></div>`,
   ]);
-  // 做法和注意: the build notes of every detail page
-  models.forEach(([, d, m], i) => {
-    const hinges = m.doors.reduce((n, x) => n + (x.hinges || 0), 0);
-    sheets.push([
-      '—',
-      `${i + 1}　${d.short}－五金做法和施工注意`,
-      `<div class="pltext cols"><h3>${esc(d.title)}</h3><p>${esc(d.sub)}</p><h3>組成</h3><ul>${m.parts.map(p => `<li><b>${esc(p.name)}</b>（${esc(p.dim)}）　${esc(p.text)}</li>`).join('')}</ul>
-       <h3>${esc(d.how || '五金與做法')}</h3><ul>${li(d.hardware.map(t => (t === 'HINGES' ? `鉸鏈共 ${hinges} 個：門高 100 以下 2 個、160 以下 3 個、更高 4 個。用反彈器的門配反彈器專用的無緩衝鉸鏈，有把手的門用緩衝鉸鏈。` : t)))}</ul>
-       <h3>施工要注意</h3><ul>${li([...(m.notes || []), ...d.notes])}</ul></div>`,
-    ]);
-  });
+  // 施工重點: one sheet, only what the drawings can't show
+  sheets.push([
+    '—',
+    '施工重點（圖上看不出來的）',
+    `<div class="pltext cols build"><h3>四座共通</h3><ul>${li(PL_BUILD.common)}</ul>${models.map(([k, d], i) => `<h3>${i + 1}　${esc(d.title)}</h3><ul>${li(PL_BUILD[k] || [])}</ul>`).join('')}</div>`,
+  ]);
   return (
     html.replace('1 / …', `1 / ${sheets.length + 1}`) +
     sheets.map(([sc, t, body], i) => plSheet(i + 2, sheets.length + 1, t, body, sc)).join('')

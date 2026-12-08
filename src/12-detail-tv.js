@@ -9,14 +9,24 @@ function tvWallDetail() {
   const k = TVW.mid,
     b = 199.5,
     t0 = b - k.tall,
-    c0 = t0 - 38,
+    c0 = t0 - k.disp,
     a = k.a,
     lo = TVL.low,
     hi = TVL.top,
     H = TVL.H,
     mA = (t0 + b) / 2,
     mE = (a + c0) / 2;
-  const piano = !!(world && world.pianoAt === 'divider');
+  const piano = !!(world && world.pianoAt === 'divider'),
+    CAV = 4, // back panels of B and E stand 4 off the wall: one channel for cables and warm air
+    p = D3.paint(),
+    vent = (x, y, z, w, d) => {
+      B(g, w, 0.25, d, metalM(), x, y, z);
+      for (let i = 0; i < Math.floor(w / 2.5); i++) B(g, 1, 0.3, d - 1.5, holeM(), x - w / 2 + 1.5 + i * 2.5, y, z);
+    }, // aluminium louver, slats across
+    cavity = (x0, x1, y0, y1) => {
+      for (const x of [x0 + DT.T / 2, x1 - DT.T / 2]) dBoard(g, DT.T, y1 - y0, CAV, p, x, y0, zb + CAV / 2);
+      dBoard(g, x1 - x0 - 2 * DT.T, DT.T, CAV + DT.BK, p, (x0 + x1) / 2, y0, zb + (CAV + DT.BK) / 2);
+    }; // sides and bottom run on to the wall
   B(g, b - c0, 8, D - 6, D3.dark(), (b + c0) / 2, 0, -3); // recessed plinth under the tall part
 
   // A: tall cupboard body
@@ -39,58 +49,65 @@ function tvWallDetail() {
   dDoor(g, doors, t0, mA, lo, hi, zf, 'L', '高櫃左上', { part: 'A' });
   dDoor(g, doors, mA, b, lo, hi, zf, 'R', '高櫃右上', { part: 'A' });
   // B: low cupboard under the display cells
-  const Bx = dCarcass(g, c0, t0, 8, lo, zb, zf);
+  const Bx = dCarcass(g, c0, t0, 8, lo, zb + CAV, zf);
+  cavity(c0, t0, 8, lo);
   dShelf(g, Bx, 49, false);
-  dGrommet(g, c0 + DT.T / 2, 31, -6, 'x');
-  for (let i = 0; i < 5; i++) B(g, 18, 0.8, 0.3, holeM(), (c0 + t0) / 2, 62 + i * 3, Bx.zb + 0.2);
+  B(g, 2 * DT.T + 0.4, 10, 3, holeM(), c0, 22, zb + 2); // B and E share the channel: an opening through both sides
+  for (let i = 0; i < 5; i++) B(g, 18, 0.8, 0.3, holeM(), (c0 + t0) / 2, 62 + i * 3, Bx.zb + 0.2); // warm air from the router into the channel
   dDoor(g, doors, c0, t0, 8, lo, zf, 'L', '展示格下門', { part: 'B' });
-  // C: open teak display cells 80..212
+  // C: open teak display cells lo..hi
   TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0);
   TB(g, t0 - 2 - c0, hi - lo, 1.5, oak, (c0 + t0 - 2) / 2, lo, zb + 0.75);
   for (let i = 0; i < 4; i++) {
     const y = lo + i * TVL.pitch;
-    TB(g, t0 - 2 - c0, 2, D - 1.5, oak, (c0 + t0 - 2) / 2, y, 0.75);
+    if (i) TB(g, t0 - 2 - c0, 2, D - 1.5, oak, (c0 + t0 - 2) / 2, y, 0.75);
+    else TB(g, t0 - 2 - c0, 2, D - 3, oak, (c0 + t0 - 2) / 2, y, 1.5); // 1.5 gap at the back: warm air out of the channel
     B(stuff, t0 - 8 - c0, 0.6, 1, D3.led(), (c0 + t0 - 2) / 2, y + TVL.pitch - 0.6, zf - 3); // owner's battery strip
     d3Deco(stuff, c0 + 3, t0 - 3, y + 2, -1, TVL.pitch - 2, [23, 42, 57, 34][i]);
   }
-  // D: top box 222..253 over A and C
+  // D: top box hi..253 over A and C
   const Dx = dCarcass(g, c0, b, hi, H, zb, zf);
   dPartition(g, Dx, t0);
   dDoor(g, doors, c0, t0, hi, H, zf, 'L', '頂箱左', { part: 'D' });
   dDoor(g, doors, t0, mA, hi, H, zf, 'L', '頂箱中', { part: 'D' });
   dDoor(g, doors, mA, b, hi, H, zf, 'R', '頂箱右', { part: 'D' });
   // E: floating cabinet
-  const E = dCarcass(g, a, c0, 18, 45, zb, zf),
+  const E = dCarcass(g, a, c0, 18, 45, zb + CAV, zf),
     q = (c0 - a) / 4;
+  cavity(a, c0, 18, 45);
   dPartition(g, E, mE);
   for (const [x0, x1, s, n] of [
     [a, a + q, 'L', '矮櫃 1'],
     [a + q, mE, 'R', '矮櫃 2'],
     [mE, mE + q, 'L', '矮櫃 3'],
     [mE + q, c0, 'R', '矮櫃 4'],
-  ])
-    dDoor(g, doors, x0, x1, 18, 45, zf, s, n, { part: 'E' });
+  ]) {
+    const d = dDoor(g, doors, x0, x1, 18, 45, zf, s, n, { part: 'E' });
+    if (x0 === mE || x1 === mE) ventSlots(d.pv, 0, d.s, (45 - 18 - DT.gap) / 2, DT.DR + 0.2); // doors 2 and 3: slots from the hinge seam
+  }
   TB(g, c0 - a, 3, D, oak, mE, 45, 0);
   B(stuff, c0 - a - 14, 0.8, 1.6, D3.led(), mE, 17, zf - 8); // owner's battery strip
-  for (const x of [a + 6, c0 - 6]) B(g, 5, 5, 4, metalM(), x, 45 - DT.T - 5, E.zb + 2); // hanging brackets into the wall
-  for (const x of [k.tv - 30, k.tv + 30]) {
-    const c = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 3.4, 20), holeM());
-    c.position.set(x, 46.5, zb + 6);
-    g.add(c);
+  for (const x of [a + 6, c0 - 6]) B(g, 5, 5, 3, metalM(), x, 45 - DT.T - 5, zb + 1.5); // hanging brackets into the wall, in the channel
+  // each bay: louver in the bottom under the box, cutout at the top of the back panel, slot over the channel at the counter's back edge
+  for (const [m, x] of [
+    [(a + mE) / 2, a + 30],
+    [(mE + c0) / 2, mE + 65],
+  ]) {
+    vent(x, 17.7, 0, 30, 10);
+    B(g, 60, 6, 0.3, holeM(), m, 36.5, E.zb + 0.2);
+    vent(m, 48.05, zb + CAV / 2, 80, 3);
   }
-  {
-    // NVR bay (doors 3-4, next to the router): grille in the bottom, grille at the back of the top, cable holes in the back and the partition
-    const x = mE + 65,
-      vent = (y, z, w, d) => {
-        B(g, w, 0.25, d, metalM(), x, y, z);
-        for (let i = 0; i < Math.floor(w / 2.5); i++) B(g, 1, 0.3, d - 2, holeM(), x - w / 2 + 1.5 + i * 2.5, y, z);
-      };
-    vent(17.7, 0, 30, 10);
-    vent(48, zb + 4.5, 40, 5);
-    B(g, 12, 6, 0.3, holeM(), x - 24, 37, E.zb + 0.2);
-    dGrommet(g, mE, 38, zb + 6, 'x');
-    B(stuff, 38, 6, 28, '#2b2d30', x, 18 + DT.T, -1, 0.8); // monitor recorder
-  }
+  B(g, 8, 8, 0.6, '#f4f4f2', k.tv - 25, 30, zb + 0.3); // HDMI box at the foot of the conduit from behind the TV
+  // owner's outlets (2026-12-08): in the channel behind the left bay (robot vacuum dock, camera recorder), by the south end, display cell 2
+  const plate = (x, y, w, h) => B(g, w, h, 0.6, '#f4f4f2', x, y, zb + 0.3);
+  plate(a + 70, 20.5, 8.6, 12);
+  B(g, 14, 13, 0.3, holeM(), a + 70, 20, E.zb + 0.2); // back panel cutout round it
+  B(g, 3, DT.T + 0.2, 2.5, holeM(), a + 70, 17.9, zb + 2); // notch in the channel bottom: the dock's cord drops to the floor
+  B(stuff, 16, 10, 6, '#2b2d31', a + 70, 0, zb + 3); // robot vacuum dock against the wall
+  plate(a - 8, 30, 8.6, 12); // on the wall just south of the floating cabinet
+  B(g, 7, 7, 0.6, '#f4f4f2', t0 - 8, lo + TVL.pitch + 4, zb + 1.8); // small spare outlet in display cell 2, through the teak back
+  B(stuff, 38, 6, 26, '#2b2d30', mE + 65, 18 + DT.T, 1.6, 0.8); // monitor recorder
+  B(stuff, 2, 1.2, 2.5, '#1c1d20', k.tv + 52, 48, D / 2 - 2); // infrared extender eye on the counter, beside the soundbar
   // television on its own wall bracket, soundbar on the top
   const tv = k.tv;
   B(g, 123, 71, 3.5, '#101113', tv, 80, zb + 2.4, 0.6);
@@ -116,9 +133,9 @@ function tvWallDetail() {
   stuffBox(stuff, 22, 4, 16, '#f4f4f2', (c0 + t0) / 2, 49 + DT.T, -2);
   for (const s of [-1, 1]) B(stuff, 0.8, 12, 0.8, '#f4f4f2', (c0 + t0) / 2 + s * 8, 53, -9); // router
   stuffBox(stuff, 26, 5, 6, '#e8e8e6', (c0 + t0) / 2, Bx.y0, 4); // power strip
-  stuffBox(stuff, 30, 5, 22, '#1c1d20', a + 30, E.y0, -2);
-  stuffBox(stuff, 30, 6, 22, '#f2f2f0', a + 30, E.y0 + 5, -2); // set-top box, game console
-  stuffBox(stuff, 22, 16, 22, '#7c4a36', c0 - 14, E.y0, -3); // remotes basket
+  stuffBox(stuff, 30, 5, 22, '#1c1d20', a + 30, E.y0, 0);
+  stuffBox(stuff, 30, 6, 22, '#f2f2f0', a + 30, E.y0 + 5, 0); // set-top box, game console
+  stuffBox(stuff, 22, 16, 22, '#7c4a36', c0 - 14, E.y0, 0); // remotes basket
   const vac = Cyl(stuff, 17, 17, 9, mat('#2b2d31', { roughness: 0.4 }), a + 70, 0, 6, 28);
   vac.castShadow = true; // robot vacuum fits under (18 cm)
   const pl = new THREE.Group();
@@ -133,9 +150,9 @@ function tvWallDetail() {
     {
       key: 'A',
       name: '高櫃主體',
-      dim: '82.5 × 204 × 35',
+      dim: `${f1(b - t0)} × ${hi - 8} × 35`,
       box: [t0, 8, zb, b, hi, D / 2],
-      text: `中立板（在門縫後面）從櫃底到 123，撐住 90 和 123 兩片固定層板，這兩層放文件（較重）。下段每邊一片活動層板；上面兩片活動層板全寬、不加中立板，只承輕物。每格淨高由下往上 ${net
+      text: `中立板（在門縫後面）從櫃底到 ${lo + TVL.pitch}，撐住 ${lo} 和 ${lo + TVL.pitch} 兩片固定層板，這兩層放文件（較重）。下段每邊一片活動層板；上面兩片活動層板全寬、不加中立板，只承輕物。每格淨高由下往上 ${net
         .slice(0, 6)
         .map(([y0, y1]) => f1(y1 - y0))
         .join(
@@ -145,37 +162,37 @@ function tvWallDetail() {
     {
       key: 'B',
       name: '展示格下櫃',
-      dim: '38 × 72 × 35',
+      dim: `${f1(t0 - c0)} × ${lo - 8} × 35`,
       box: [c0, 8, zb, t0, lo, D / 2],
-      text: '側板開線孔通到懸空矮櫃，背板開散熱孔。',
+      text: '放路由器和延長線。背板離牆 4 cm（跟懸空矮櫃同一條後方走線散熱通道），左側板靠牆那段開孔（約 3 × 10）跟矮櫃的通道接通。背板在路由器高度開 5 條散熱縫。上面柚木展示格最下面那片層板後緣留 1.5 cm 縫，熱氣從這裡出去。',
     },
     {
       key: 'C',
       name: '柚木展示格',
-      dim: '38 × 132，四格各 33',
+      dim: `${f1(t0 - c0)} × ${hi - lo}，四格各 ${TVL.pitch}`,
       box: [c0, lo, zb, t0, hi, D / 2],
       text: '開放格，每格淨高 31（層板 2 cm）。朝電視那側不加側板。',
     },
     {
       key: 'D',
       name: '頂箱',
-      dim: '120.5 × 43 × 35',
+      dim: `${f1(b - c0)} × ${H - hi} × 35`,
       box: [c0, hi, zb, b, H, D / 2],
       text: `淨高 ${f1(Dx.y1 - Dx.y0)}。另外做一個箱子疊上去，接縫藏在門縫線上。`,
     },
     {
       key: 'E',
       name: '懸空矮櫃',
-      dim: '228 × 27 × 35，離地 18',
+      dim: `${f1(c0 - a)} × 27 × 35，離地 18`,
       box: [a, 18, zb, c0, 48, D / 2],
-      text: '上面 3 cm 柚木檯面，後方開兩個線孔（電視、聲霸）。離地 18，掃地機器人進得去。右邊那格（門 3、4 後面，靠路由器那側）放監視器主機，會發熱：底板在主機正下方開一個鋁製通風百葉（約 30 × 10），檯面後緣靠牆開一條鋁格柵出風口（約 40 × 5，離牆 2～7，在電視下方），冷空氣從櫃子下面進、熱空氣從後上方出去。背板在主機後面開線孔（約 12 × 6），中立板開一個 φ6 線孔讓線通到左邊那格。',
+      text: `上面 3 cm 柚木檯面，離地 18，掃地機器人進得去。左格放機上盒、遊戲機，右格（門 3、4 後面）放監視器主機，都會發熱。背板離牆 4 cm，兩側板和底板做到牆，櫃子後面形成一條封起來的走線散熱通道，兩格的線都在通道裡走，中立板不用開孔。中間兩扇門（門 2、3）靠中縫各開 4 條直向透氣槽（寬 1.2 × 高 9，間距 4.2，第一條離中縫 5.5，避開鉸鏈，上下置中）。每格：底板在機器正下方開一個鋁通風百葉（約 30 × 10），背板最上面開一條孔（約 60 × 6），檯面後緣對著通道開一條鋁線型出風口（約 80 × 3，離牆 0.5～3.5，藏在聲霸和電視後面）。冷空氣從櫃子下面進、經過機器、從背板上面進通道、從檯面後面出去；聲霸的線也從出風口穿下去。牆上的 HDMI 穿線管從電視後面接到左格後面的通道裡。左格後面牆上一個插座（掃地機器人、監視器主機用，下緣離地約 20），背板對著它開孔（約 14 × 13）；通道底板在插座下面開一個小缺口（約 3 × 2.5），掃地機器人充電座的線從這裡下到地上，充電座放在櫃子下面靠牆。`,
     },
   ];
   const dims = [
-    [[a, H, zf + 2], [b, H, zf + 2], [0, 26, 0], `總寬 ${b - a}`],
-    [[a, H, zf + 2], [c0, H, zf + 2], [0, 11, 0], `${c0 - a}`],
-    [[c0, H, zf + 2], [t0, H, zf + 2], [0, 11, 0], '38'],
-    [[t0, H, zf + 2], [b, H, zf + 2], [0, 11, 0], `${b - t0}`],
+    [[a, H, zf + 2], [b, H, zf + 2], [0, 26, 0], `總寬 ${f1(b - a)}`],
+    [[a, H, zf + 2], [c0, H, zf + 2], [0, 11, 0], `${f1(c0 - a)}`],
+    [[c0, H, zf + 2], [t0, H, zf + 2], [0, 11, 0], `${f1(t0 - c0)}`],
+    [[t0, H, zf + 2], [b, H, zf + 2], [0, 11, 0], `${f1(b - t0)}`],
     [[b, 0, zf + 2], [b, H, zf + 2], [34, 0, 0], `總高 ${H}`],
     [[b, 0, zf + 2], [b, 8, zf + 2], [14, 0, 0], '8'],
     [[b, 8, zf + 2], [b, lo, zf + 2], [14, 0, 0], `${lo - 8}`],

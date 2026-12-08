@@ -733,13 +733,13 @@ function garageClutter(g, W) {
     [14, '#c9a43a'],
     [21, '#e9e7e0'],
   ]) {
-    Cyl(g, 3, 1.4, 78, c, W + 10, 2, 752 + dz * 0.6, 10);
-    const hk = P(g, new THREE.TorusGeometry(5, 1, 6, 12, Math.PI), '#1c1a18', W + 10, 82, 752 + dz * 0.6);
+    Cyl(g, 3, 1.4, 78, c, W + 10, 2, 722 + dz * 0.6, 10);
+    const hk = P(g, new THREE.TorusGeometry(5, 1, 6, 12, Math.PI), '#1c1a18', W + 10, 82, 722 + dz * 0.6);
     hk.rotation.y = 0.6;
   } // umbrellas
   Cyl(g, 1.2, 1.2, 150, '#8f9496', W + 8, 2, 526, 8).rotation.x = -0.14;
   const px = W + 46,
-    pz = 748;
+    pz = 704; // inside the measured front (2026-12-08)
   Cyl(g, 18, 14, 30, '#e6e3da', px, 0, pz, 20);
   for (let k = 0; k < 9; k++) {
     const a = k * 0.7,
@@ -964,7 +964,7 @@ function realPiece(g, it, en) {
   if (en === 'TV stands' && d === 62 && h === 203) return (wallUnit(g, w, d, h), '實木電視牆櫃');
   if (en === 'TV stands' && s === '138x55x26') return '電視牆櫃上層'; // part of the wall unit above
   if (/Closets/.test(en) && s === '86x45x113' && it.z === 0) return (metalDesk(g, w, d, h), '灰色鐵製電腦桌');
-  if (/Closets/.test(en) && s === '82x40x110') return (oldWoodCabinet(g), '實木鞋櫃（沿用）');
+  if (/Closets/.test(en) && s === '82x40x110') return (oldWoodCabinet(g, 81.5, 39, 105, 78.5), '實木鞋櫃（沿用）'); // 現況 unchanged: drawn as before
   if (/Closets/.test(en) && s === '80x40x102') return (sideboard(g, w, d, h, 1, 1), '實木矮櫃');
   if (en === 'Curtains, blinds' && d >= 12) return (romanShade(g, w, d, h), h < 60 ? '羅馬簾（收起）' : '羅馬簾（放下）');
   if (en === 'Garage' && w >= 70) return (turned(g, s => scooter(s, w, d, h)), '機車');

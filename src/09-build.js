@@ -1,17 +1,15 @@
 // ---------- build one version ----------
-const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black' };
+const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black', floor: 'curve3' };
 const STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' },
   PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
   OFFICE_GROUP = { id: 'office', name: '辦公櫃的其他款式' };
 const choiceGroup = o => (o.userData.step ? STEP_GROUP : o.userData.pm || o.userData.sm ? PIANO_GROUP : OFFICE_GROUP);
-const PIANOS = ['screen', 'divider', 'front', 'east', 'study', 'back', 'north', 'no'],
+const PIANOS = ['divider', 'study', 'back', 'north', 'no'],
   SOFAS = ['fabric', 'black', 'lshape'],
-  SOFA_OK = { screen: ['fabric'] }, // the piano behind the screen stands where the other sofas go
-  sofaOk = (p, s) => !SOFA_OK[p] || SOFA_OK[p].includes(s),
   planFits = (u, p, s) => (!u.pm || u.pm.includes(p)) && (!u.sm || u.sm.includes(s)); // pm: piano places, sm: sofas
 // Option 3's wood floor toward the garage
 function floorEdge3(r, mode) {
-  // mode: 'rounded' (default), 'straight', 'curve'; the same S ending at the tall coat cabinet's south end ('curve2') or the helmet cell's ('curve3')
+  // mode: 'rounded' (default), 'straight', or 'curve3': one soft S ending at the helmet cell's south edge
   const X = 42,
     Z1b = 540.3 + COAT.b, // the bench's south end
     XB = 166 - COAT.D / 2, // the bench's front
@@ -34,9 +32,9 @@ function floorEdge3(r, mode) {
     P2(-201, Z0);
     return out;
   }
-  if (mode === 'curve' || mode === 'curve2' || mode === 'curve3') {
-    // one soft S: straight along the bench's (or tall cabinet's) south end, then the curve starts at its front corner
-    const Z1 = { curve2: 540.3 + COAT.t, curve3: 540.3 + COAT.t + COAT.TW }[mode] || Z1b,
+  if (mode === 'curve3') {
+    // straight along the helmet cell's south edge, then the curve starts at the bench's front
+    const Z1 = 540.3 + COAT.t + COAT.TW,
       XC = -105,
       k = (XB - XC) * 0.575,
       c = new THREE.CubicBezierCurve(
@@ -60,6 +58,20 @@ function floorEdge3(r, mode) {
   P2(-201, Z0);
   return out;
 }
+// owner's tape, 2026-12-08 (既有區域/門口尺寸): east post to the front 321.5, crack to the front 359, crack to the post 390, front 395 end to end
+const GARAGE_E = 322, // front's east end, south of the east-wall junction
+  GARAGE_W = 371, // front's west end: 405 long wall = 395 doors + posts
+  JUNCTION_W = GARAGE_W - 359, // the crack on the west wall, south of the east-wall junction
+  SHUTTER_TILT = Math.atan(JUNCTION_W / 392),
+  tiltZ = x => (196 - x) * Math.tan(SHUTTER_TILT);
+function tilted(parent, child) {
+  const p = new THREE.Group(),
+    k = Math.tan(SHUTTER_TILT);
+  p.matrixAutoUpdate = false;
+  p.matrix.makeShear(0, -k, 0, 0, 0, 0).premultiply(new THREE.Matrix4().makeTranslation(0, 0, 196 * k));
+  p.add(child);
+  parent.add(p);
+} // shears a piece so it follows the shutter-box line, its ends still along the side walls
 function buildVersion(v) {
   const opt3 = v === 3;
   if (opt3) v = 1; // option 3 = the same shell with its own interior
@@ -86,10 +98,7 @@ function buildVersion(v) {
         straightPts.set(
           r,
           Object.fromEntries(
-            ['straight', 'curve', 'curve2', 'curve3'].map(k => [
-              k,
-              [...pts.slice(0, 3), ...floorEdge3(r, k).map(v => [v.x, v.y]), ...pts.slice(12)],
-            ]),
+            ['straight', 'curve3'].map(k => [k, [...pts.slice(0, 3), ...floorEdge3(r, k).map(v => [v.x, v.y]), ...pts.slice(12)]]),
           ),
         );
       pts = [...pts.slice(0, 3), [r[4] - 1, r[5] + 148], ...edge.map(v => [v.x, v.y]), ...pts.slice(12)];
@@ -102,20 +111,29 @@ function buildVersion(v) {
       hidden: w[5],
       h: r[2] === 'stone_1056' ? 330 : r[1],
     })); // photos: the garage ceiling is higher than the living room's
-    if (r[2] === 'stone_1056')
-      for (const w of walls) for (const q of [w.a, w.b]) if (q[0] === r[4] - 403 && q[1] === r[5] + 64) q[1] = r[5];
+    const measured = q => {
+      if (!/^stone_1(056|105)$/.test(r[2])) return q;
+      const [x, y] = [q[0] - r[4], q[1] - r[5]];
+      if (x === -403 && (y === 64 || y === 2)) return [q[0], r[5] + JUNCTION_W];
+      if (r[2] === 'stone_1056' && x === -403 && y === 430) return [q[0], r[5] + GARAGE_W];
+      if (r[2] === 'stone_1056' && x === -1 && (y === 351 || y === 348)) return [q[0], r[5] + GARAGE_E];
+      return q;
+    }; // the garage outline from the owner's tape
+    const raw = walls.map(w => ({ a: w.a, b: w.b }));
+    for (const w of walls) [w.a, w.b] = [measured(w.a), measured(w.b)];
     // In the ideal options the living room's long side wall
     if (r[2] === 'wood_15_2')
       for (const [i, w] of r[6].entries())
         if (w[5] && w[1] === -403 && w[3] === -403) {
           const wall = walls[i];
           wall.hidden = 0;
-          if (w[2] > w[4]) wall.a = [r[4] - 403, r[5]];
-          else wall.b = [r[4] - 403, r[5]];
+          if (w[2] > w[4]) wall.a = [r[4] - 403, r[5] + JUNCTION_W];
+          else wall.b = [r[4] - 403, r[5] + JUNCTION_W];
         }
     // living-room outline around the bathroom
     if (/wood_15_2|stone_1105/.test(r[2])) for (const [i, w] of r[6].entries()) if (w[1] === -146 && w[3] === -146) walls[i].hidden = 1;
     let floorPts = pts;
+    if (/^stone_1(056|105)$/.test(r[2])) floorPts = pts.map(measured);
     if (r[2] === 'tile_1142') {
       // photos: the door wall runs straight up to the stair
       walls[2].hidden = 1;
@@ -129,7 +147,7 @@ function buildVersion(v) {
         [0, 510],
       ].map(([x, y]) => [r[4] + x, r[5] + y]);
     }
-    return { h: r[1], floor: r[2], pts, floorPts, cx, walls, edge: edges.get(r), straight: straightPts.get(r) };
+    return { h: r[1], floor: r[2], pts, floorPts, cx, walls, raw, edge: edges.get(r), straight: straightPts.get(r) };
   });
   const verOf = x => [3062, 4667, 5770].reduce((best, c, i, arr) => (Math.abs(x - c) < Math.abs(x - arr[best]) ? i : best), 0);
   const mine = rooms.filter(r => verOf(r.cx) === v);
@@ -271,13 +289,14 @@ function buildVersion(v) {
     if (o.c === 2 && o.w === 85 && o.h === 40) o.role = 'backLight';
   }
   if (front) {
-    // doors / windows drawn in that wall are replaced by the storefront
-    const dx = front.b[0] - front.a[0],
-      dy = front.b[1] - front.a[1],
+    // doors / windows drawn in that wall (where the plan file had it) are replaced by the storefront
+    const f0 = garage.raw[1],
+      dx = f0.b[0] - f0.a[0],
+      dy = f0.b[1] - f0.a[1],
       L = Math.hypot(dx, dy);
     for (const o of openings) {
-      const px = o.x - front.a[0],
-        py = o.y - front.a[1],
+      const px = o.x - f0.a[0],
+        py = o.y - f0.a[1],
         t = (px * dx + py * dy) / L;
       if (Math.abs(-px * dy + py * dx) / L < 16 && t > 0 && t < L) o.onFront = true;
     }
@@ -720,9 +739,19 @@ function buildVersion(v) {
       ['插座 1（東牆・電子鐘旁，高）', 196, 263, 213, 'E'],
       ['插座 2（東牆・插座 6 正對面，有定時器）', 196, 336, 118.5, 'E', 1],
       opt3 ? ['插座 3（移到電視後面）', -196, 190, 118.5, 'W'] : ['插座 3（西牆・三人座沙發上方）', -196, 82, 118.5, 'W'],
-      ['插座 4（西牆・沙發北端和書桌之間）', -196, -53.5, 118.5, 'W'],
+      opt3
+        ? ['插座 4（業主水電往北 30、往下 25）', -196, -83.5, 93.5, 'W']
+        : ['插座 4（西牆・沙發北端和書桌之間）', -196, -53.5, 118.5, 'W'],
       ['插座 5（西牆・灰色電腦桌上方）', -196, -218, 118.5, 'W'],
       ['插座 6（西牆・影印機後面）', -196, 336, 118.5, 'W'],
+      ...(opt3
+        ? [
+            ['插座 7（新增・懸空矮櫃後面通道）', -196, 246, 24, 'W'],
+            ['插座 8（新增・懸空矮櫃南端外面）', -196, 324, 33.5, 'W'],
+            ['插座 9（新增・柚木展示格第 2 格背板）', -196, 62.3, 127.5, 'W'],
+            ['插座 10（新增・隔間櫃轉角格，電視牆高櫃北側板上）', -186.5, -32.4, 94.5, 'N'],
+          ]
+        : []),
     ];
     for (const [n, x, z, y, side, timer] of OUT)
       add(
@@ -730,7 +759,7 @@ function buildVersion(v) {
         side === 'W' ? '12 cm 寬・西牆四個的間距是實測（以插座 6 為準）' : '約 12 × 7 cm・位置照照片估計（±10 cm）',
         x + cx,
         z + cy,
-        side === 'E' ? -Math.PI / 2 : Math.PI / 2,
+        side === 'E' ? -Math.PI / 2 : side === 'N' ? Math.PI : Math.PI / 2,
         grp => {
           B(grp, 12, 7, 0.6, mat('#ece3cf', { roughness: 0.5 }), 0, y - 3.5, 0.3, 0.3);
           for (const sx of [-2.6, 2.6]) B(grp, 3.4, 3.4, 0.2, mat('#d9cfb9'), sx, y - 1.7, 0.65);
@@ -828,16 +857,16 @@ function buildVersion(v) {
     [
       [X0, hallZ],
       [X1, hallZ],
-      [X1, gz - 76],
-      [X0, gz - 76],
+      [X1, gz - 76 + tiltZ(X1)],
+      [X0, gz - 76 + tiltZ(X0)],
     ],
     TRAY.y[0],
     TRAY_OUT(),
   );
   lid(
     [
-      [X0, gz],
-      [X1, gz],
+      [X0, gz + tiltZ(X0)],
+      [X1, gz + tiltZ(X1)],
       [X1, zE],
       [X0, zW],
     ],
@@ -867,15 +896,16 @@ function buildVersion(v) {
     structure(q, '客廳天花板（兩層跌級・壓花板・花玻璃）', '照片估的：平頂 289.5、跌級 298／306');
     q.userData.high = true;
     g.add(q);
-    const s = new THREE.Group();
-    shutterBox(s, X1 - X0 - 10, gz - 76, gz + 8, 284, 330);
-    structure(s, '包起來的鐵捲門箱（原本的大門）', '深 84 × 高 46 cm，西端斜面（照片估的）');
+    const s = new THREE.Group(),
+      t = new THREE.Group();
+    shutterBox(t, X1 - X0 - 10, gz - 76, gz + 8, 284, 330);
+    tilted(s, t);
+    structure(s, '包起來的鐵捲門箱（原本的大門）', `深 84 × 高 46 cm，西端斜面；整條線西端比東端偏南約 ${JUNCTION_W} cm（屋主實量推算）`);
     g.add(s);
   }
-  // west wall: crack where the old house meets the garage; south of it the garage wall bends out 2 cm (photos 4, 7)
-  add('牆面裂縫（西牆，新舊牆交界）', '地面到鐵捲門箱下・南邊的牆往外彎約 2 cm', cx, cy, 0, grp => {
-    B(grp, 0.3, 271, 0.5, mat('#9a9286', { roughness: 1 }), -196.15, 13, gz + 0.25);
-    B(grp, 2, 271, 40, mat('#ece7dd', { roughness: 0.8 }), -198, 13, gz + 20).rotation.y = -0.05;
+  // west wall: crack where the old house meets the garage (photos 4, 7)
+  add('牆面裂縫（西牆，新舊牆交界）', '地面到鐵捲門箱下・離車庫大門 359（實量）', cx, cy, 0, grp => {
+    B(grp, 0.3, 271, 0.5, mat('#9a9286', { roughness: 1 }), -196.15, 13, gz + JUNCTION_W + 0.25);
   }).userData.post = true;
   solid(X1 - X0 - 10, 45, 42, 0, 344.5, kS2 - 21, '大樑・廚房');
   const here = (name, size, f, kind) => add(name, size, cx, cy, 0, f, kind);
@@ -1014,7 +1044,7 @@ function buildVersion(v) {
   if (v === 0) {
     // what is really standing around today
     here('車庫雜物（紙箱、紙袋、工具箱、影印紙）', '沿牆約 4.4 公尺', q => garageClutter(q, X0 + 5));
-    add('黑色鞋架（安全帽）', '68 × 32 × 92 cm', 176 + cx, 690 + cy, -Math.PI / 2, shoeRack);
+    add('黑色鞋架（安全帽）', '68 × 32 × 92 cm', 176 + cx, 660 + cy, -Math.PI / 2, shoeRack);
     add('大陶甕', '', 122 + cx, 404 + cy, 0, wallJars);
     add('黑色拱形鐵架', '38 × 22 × 119 cm', 182 + cx, 396 + cy, -Math.PI / 2, archShelf);
     add('櫃上擺飾（工程帽公仔、葫蘆瓶）', '', 176 + cx, 322 + cy, 0, b => {
@@ -1023,7 +1053,7 @@ function buildVersion(v) {
       figurines(q);
       b.add(q);
     });
-    add('廟會紅布條與燈籠', '', -20 + cx, gz + 9 + cy, 0, b => {
+    add('廟會紅布條與燈籠', '', -20 + cx, gz + 9 + tiltZ(-20) + cy, SHUTTER_TILT, b => {
       const q = new THREE.Group();
       q.position.y = 302;
       banner(q);
@@ -1093,20 +1123,27 @@ function buildVersion(v) {
       };
     at(
       '玄關隔屏（細圓木柱＋植栽，下面兩層鞋櫃）',
-      '121 × 28 × 213 cm・西端切齊灰褐色 L 沙發再多 5 cm，東端頂外套櫃・跟外套櫃等高、鞋櫃接成 L',
-      75.5,
+      '112 × 28 × 213 cm・東端頂外套櫃・跟外套櫃等高、鞋櫃接成 L・長度照文公尺（富貴）',
+      80,
       400.1,
       0,
-      b => d3DowelScreen(b, 121, COAT.H, true),
+      b => d3DowelScreen(b, 112, COAT.H, true),
     );
-    at('花槽下鞋櫃門（隱藏可看裡面）', '59.5 × 41 cm × 2 片', 75.5, 400.1, 0, b => d3PlanterDoors(b, 119));
+    at('花槽下鞋櫃門（隱藏可看裡面）', '55 × 41 cm × 2 片', 80, 400.1, 0, b => d3PlanterDoors(b, 110));
     const W90 = Math.PI / 2;
     for (const p of [
-      ['系統櫃・隔間（4-4）', `${DIV.L} × 35 cm・書架 222・矮櫃 90 cm`, DIV.L / 2 - 196, -49, 0, b => d3Divider(b, [4, 4])],
-      ['系統櫃・隔間（3-3）', `${DIV.L} × 35 cm・書架 189・矮櫃 90 cm`, DIV.L / 2 - 196, -49, 0, b => d3Divider(b, [3, 3])],
+      ['系統櫃・隔間（4-4）', `${DIV.L} × 35 cm・書架 ${TVL.top}・矮櫃 ${TVL.low} cm`, DIV.L / 2 - 196, -49, 0, b => d3Divider(b, [4, 4])],
+      [
+        '系統櫃・隔間（3-3）',
+        `${DIV.L} × 35 cm・書架 ${TVL.top - TVL.pitch}・矮櫃 ${TVL.low} cm`,
+        DIV.L / 2 - 196,
+        -49,
+        0,
+        b => d3Divider(b, [3, 3]),
+      ],
       [
         '系統櫃・隔間（4-3-2 階梯）',
-        `${DIV.L} × 35 cm・書架 222／189／156・矮櫃 90 cm`,
+        `${DIV.L} × 35 cm・書架 ${TVL.top}／${TVL.top - TVL.pitch}／${TVL.top - 2 * TVL.pitch}・矮櫃 ${TVL.low} cm`,
         DIV.L / 2 - 196,
         -49,
         0,
@@ -1114,19 +1151,11 @@ function buildVersion(v) {
       ],
       [
         '系統櫃・隔間（3-2-1 階梯）',
-        `${DIV.L} × 35 cm・書架 189／156／123・矮櫃 90 cm`,
+        `${DIV.L} × 35 cm・書架 ${TVL.top - TVL.pitch}／${TVL.top - 2 * TVL.pitch}／${TVL.top - 3 * TVL.pitch}・矮櫃 ${TVL.low} cm`,
         DIV.L / 2 - 196,
         -49,
         0,
         b => d3Divider(b, [3, 2, 1]),
-      ],
-      [
-        '系統櫃・隔間（4-3-2，西段ㄇ字塞鋼琴到西牆）',
-        `${DIV.L} × 35 cm（同其他隔間櫃）・開口從西牆到 x −34，寬 160 × 高 133・上面三排格子 3-2-1，各約 28・鋼琴往客廳凸出約 34、西端伸進電視高櫃`,
-        DIV.L / 2 - 196,
-        -49,
-        0,
-        b => d3Divider(b, [4, 3, 2], { x: [-DIV.L / 2 + 1.8, 162 - DIV.L / 2], deep: 35, piano: 131 }),
       ],
       [
         '系統櫃・隔間（4-3-2，下方ㄇ字塞鋼琴）',
@@ -1137,44 +1166,12 @@ function buildVersion(v) {
         b => d3Divider(b, [4, 3, 2], { x: [-107, 54], deep: 35, piano: 131, L: 284, cw: 39 }),
       ],
       [
-        '系統櫃・隔間（4-3-2，東端縮短）',
-        `${DIV.L - DIV_CHAIR.w} × 35 cm・少掉東端放摺疊椅那格・書架 222／189／156・矮櫃 90 cm`,
-        (DIV.L - DIV_CHAIR.w) / 2 - 196,
-        -49,
-        0,
-        b => d3Divider(b, [4, 3, 2], { L: DIV.L - DIV_CHAIR.w }),
-      ],
-      [
-        '系統櫃・電視牆（高櫃 82.5＋矮櫃 228）',
-        '高 253・高櫃 82.5 寬・展示格 38・懸空矮櫃 228・鋼琴塞隔間時：靠隔間那扇下門固定，下層兩格內部打通從另一扇門伸手拿',
+        '系統櫃・電視牆（高櫃 85.3＋矮櫃 219）',
+        '高 253・總長 347・高櫃 85.3 寬・展示格 42.7・懸空矮櫃 219・鋼琴塞隔間時：靠隔間那扇下門固定，下層兩格內部打通從另一扇門伸手拿',
         -178,
         168,
         W90,
         b => d3TvWall(b, 'mid'),
-      ],
-      [
-        '系統櫃・電視牆（高櫃北排下段挖空放鋼琴）',
-        '高 253・高櫃 82.5 寬：靠隔間櫃那一排門的下段挖空，淨寬 39.4 × 高 135 × 整個深度，接著隔間櫃的ㄇ字開口，鋼琴西端伸進來；這排上面一扇門 137～222＋頂箱；南邊那排門照常・展示格 38・懸空矮櫃 228',
-        -178,
-        168,
-        W90,
-        b => d3TvWall(b, 'mid', { w: 41.25, h: 137, open: true }),
-      ],
-      [
-        '系統櫃・工具高櫃（下層施工圖＋實木櫃，上四門）',
-        '95.8 × 85 × 253 cm・正面上 45｜45、下 45｜45・下層 106 cm 高・下層左格放施工圖（舊灰櫃不留）・朝客廳那面是一整片側板（掛鶴衝天，或鎖三片柚木橫板）',
-        -153.5,
-        495.9,
-        W90,
-        d3TallWood,
-      ],
-      [
-        '高櫃側面柚木層架（4 片厚板・交錯）',
-        '長 50／46／40／70 × 深 15 × 厚 5 cm・離地 218／186／165／122・四片厚板左右錯開、上下間距故意不一樣・背後是素面側板・鎖在側板外面，不挖凹格',
-        -153.5,
-        448,
-        Math.PI,
-        d3SideBoards,
       ],
       [
         '系統櫃・外套櫃＋穿鞋椅（掛畫版）',
@@ -1186,66 +1183,96 @@ function buildVersion(v) {
       ],
       [
         '系統櫃・外套櫃＋穿鞋椅門片（掛畫版・隱藏可看裡面）',
-        '衣櫃 105 × 213 cm・下方矮櫃 4 片各 35',
+        '衣櫃 105 × 213 cm・下方矮櫃 4 片各 37（安全帽格同寬）・整座 254.3 長',
         166,
         540.3,
         -W90,
         b => d3CoatDoors(b, COAT_NI_FLAT),
       ],
-      [
-        '舊實木鞋櫃（業主既有櫃子・沿用，轉 90 度門朝客廳）',
-        '81.5 × 39 × 105 cm・門齊高櫃北面，不推到底（後面留約 6 cm）',
-        -155.25,
-        469.7,
-        Math.PI,
-        oldWoodCabinet,
-      ],
-      [
-        '系統櫃・重機器下櫃（落地、層板可拿掉）',
-        '181.2 × 50 × 88 cm・兩格，每格 0～1 片 25 mm 活動層板（可拿掉）',
-        -171,
-        634.4,
-        W90,
-        d3RunHeavy,
-      ],
-      ['系統櫃・重機器下櫃門片（隱藏可看裡面）', '181.2 × 88 cm・4 片，每格一組對開', -171, 634.4, W90, d3RunHeavyDoors],
-      ['系統櫃・洞洞板工具牆', '176 × 33 × 165 cm（內深約 25）', -179.5, 636.5, W90, b => d3PegWall(b)],
-      [
-        '系統櫃・工具牆格柵對開門（2 片，隱藏可看工具牆）',
-        '176 × 165 cm・2 片各 88 寬，一組對開・柚木直條格柵（貼在門板上）、反彈器',
-        -179.5,
-        636.5,
-        W90,
-        d3PegHinged,
-      ],
-      [
-        '工具牆門上的照片牆（鐵網夾照片）',
-        '右邊那片門（靠高櫃）一片黑色鐵網（62 × 94），用木夾子夾沒有框的照片，10 張、有大有小（9～22 寬）・四角鎖在格柵上',
-        -179.5,
-        636.5,
-        W90,
-        d3PegPhotos,
-      ],
-      [
-        '工具牆門上的鐵網層架和玩偶',
-        '左邊那片門（靠大門）2 個黑色鐵網層架（長 56／44 × 深 10，淺木板，離地 182／139）・下面那個比上面那個再往左 6 cm・離鉸鏈邊 12 cm 以上・放玩偶、相框等輕的東西',
-        -179.5,
-        636.5,
-        W90,
-        d3PegDecor,
-      ],
     ])
       at(...p);
     {
-      const named = n => g.children.find(c => c.userData.name === n),
-        tall = named('系統櫃・工具高櫃（下層施工圖＋實木櫃，上四門）'),
-        sh = named('高櫃側面柚木層架（4 片厚板・交錯）');
-      if (tall && sh) {
-        tall.userData.groupId = sh.userData.groupId = 'tallWood';
-        sh.userData.fixedIn = true;
-      }
-    } // the left/right choice
-    at('龜背芋和傘桶', '', 170, 672, 0, d3DoorCorner);
+      // the tool wall: the tall cabinet's north face on 448, the run and the tool wall south of it
+      const { W } = TALL2,
+        c = 448 + W / 2,
+        r = 448 + W + RUN2.W / 2,
+        xd = tallXd(),
+        ow = c - oldWoodFront() + OLD_WOOD.D / 2,
+        out = +(448 - (ow - OLD_WOOD.D / 2)).toFixed(1),
+        n0 = g.children.length;
+      for (const q of [
+        [
+          '系統櫃・工具高櫃（下層施工圖＋實木櫃，上四門）',
+          `${W} × 85 × 253 cm・正面上下都是 ${W / 2}｜${W / 2}・下層 106 cm 高・下層左格放施工圖（內寬約 ${(-xd - 0.9 + W / 2 - 1.8).toFixed(1)}）・朝客廳那面是一整片側板`,
+          -153.5,
+          c,
+          W90,
+          d3TallWood,
+        ],
+        [
+          '高櫃側面柚木層架（4 片厚板・交錯）',
+          '長 50／46／40／70 × 深 15 × 厚 5 cm・離地 218／186／165／122・鎖在側板外面',
+          -153.5,
+          448,
+          Math.PI,
+          d3SideBoards,
+        ],
+        [
+          '舊實木鞋櫃（業主既有櫃子・沿用，轉 90 度門朝客廳）',
+          `平台 82・本體 77 × 46.5 × 105 cm（實量）・${out > 0 ? `往客廳凸出高櫃約 ${out} cm` : '門齊高櫃北面'}`,
+          -154.5,
+          ow,
+          Math.PI,
+          oldWoodCabinet,
+        ],
+        [
+          '系統櫃・重機器下櫃（落地、層板可拿掉）',
+          '176 × 50 × 86 cm・兩格，每格 0～1 片 25 mm 活動層板（可拿掉）',
+          -171,
+          r,
+          W90,
+          d3RunHeavy,
+        ],
+        ['系統櫃・重機器下櫃門片（隱藏可看裡面）', '176 × 86 cm・4 片，每格一組對開', -171, r, W90, d3RunHeavyDoors],
+        ['系統櫃・洞洞板工具牆', '170.8 × 33 × 167 cm（內深約 25）', -179.5, r + 2.1, W90, b => d3PegWall(b)],
+        [
+          '系統櫃・工具牆格柵對開門（2 片，隱藏可看工具牆）',
+          '170.8 × 167 cm・2 片各 85.4 寬，一組對開・柚木直條格柵（貼在門板上）、反彈器',
+          -179.5,
+          r + 2.1,
+          W90,
+          d3PegHinged,
+        ],
+        [
+          '工具牆門上的照片牆（鐵網夾照片）',
+          '右邊那片門（靠高櫃）一片黑色鐵網（62 × 94），用木夾子夾沒有框的照片，10 張、有大有小（9～22 寬）・四角鎖在格柵上',
+          -179.5,
+          r + 2.1,
+          W90,
+          d3PegPhotos,
+        ],
+        [
+          '工具牆門上的鐵網層架和玩偶',
+          '左邊那片門（靠大門）2 個黑色鐵網層架（長 56／44 × 深 10，淺木板，離地 182／139）・下面那個比上面那個再往左 6 cm・離鉸鏈邊 12 cm 以上・放玩偶、相框等輕的東西',
+          -179.5,
+          r + 2.1,
+          W90,
+          d3PegDecor,
+        ],
+      ])
+        at(...q);
+      const mine = g.children.slice(n0),
+        named = re => mine.find(o => re.test(o.userData.name || ''));
+      named(/^系統櫃・工具高櫃/).userData.groupId = named(/^高櫃側面柚木層架/).userData.groupId = 'tallWood';
+      named(/^高櫃側面柚木層架/).userData.fixedIn = true;
+      for (const o of mine)
+        if (/^系統櫃・工具牆格柵對開門|^工具牆門上的(照片牆|鐵網層架)/.test(o.userData.name)) {
+          o.userData.groupId = 'pegDoors';
+          if (!/^系統櫃/.test(o.userData.name)) o.userData.fixedIn = true;
+        }
+    }
+    at('龜背芋', '盆 42 cm', 162, 666, 0, d3Monstera); // alone in the corner between the bench end and the front (2026-12-08)
+    at('傘桶', '22 × 46 cm', 108, 672, 0, d3UmbrellaStand); // west of the bench end, beside the fixed panels, clear of the doors
     at('布沙發', '220 × 92 × 93 cm', 147, 175, -Math.PI / 2, b => d3Sofa(b, 220, 92));
     at('單椅', '72 × 74 × 80 cm', 62, 312, Math.PI + 0.35, d3Chair);
     at('地毯', '200 × 280 cm', 48, 182, 0, b => d3Rug(b, 200, 280));
@@ -1256,11 +1283,11 @@ function buildVersion(v) {
     lantern.userData.high = true;
     at('立燈', '40 × 152 cm', 172, 318, 0, d3Lamp);
     at('植物（大盆栽）', '55 × 55 × 150 cm', 170, 28, 0, b => plant(b, 55, 55, 148, '#efece6', 9));
-    at('升降桌（白色・媽媽的位置，斜對大門）', '160 × 70 cm・高度可調', 8, -104, 0, b => standDesk(b, 160, 70, 74));
+    at('升降桌（白色・媽媽的位置，斜對大門）', '150 × 70 cm・高度可調', 3, -104, 0, b => standDesk(b, 150, 70, 74));
     at('升降桌（白色・媽媽的位置，140 cm）', '140 × 70 cm・高度可調・鋼琴在東牆時', -2, -104, 0, b => standDesk(b, 140, 70, 74));
     at('升降桌（白色・媽媽的位置，120 cm）', '120 × 70 cm・高度可調・鋼琴靠辦公室西牆時', 56, -104, 0, b => standDesk(b, 120, 70, 74));
     at('升降桌（白色）', '120 × 70 cm・高度可調', -134, -104, 0, b => standDesk(b, 120, 70, 74));
-    at('辦公椅', '74 × 65 × 118 cm', 48, -174, 0.18, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
+    at('辦公椅', '74 × 65 × 118 cm', 38, -174, 0.18, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
     at('辦公椅', '74 × 65 × 118 cm', -132, -174, 0, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
     at(
       '電腦螢幕（放旁邊，不擋大門）',
@@ -1296,20 +1323,12 @@ function buildVersion(v) {
     ).userData.high = true;
     for (const c of g.children) {
       const m = /^系統櫃・隔間（([\d-]+)/.exec(c.userData.name || '');
-      if (m && !/塞鋼琴|東端縮短/.test(c.userData.name)) {
+      if (m && !/塞鋼琴/.test(c.userData.name)) {
         c.userData.step = m[1];
         c.userData.hideGroup = STEP_GROUP;
       }
     }
     for (const c of g.children) if (/^系統櫃・電視牆（/.test(c.userData.name)) c.userData.groupId = 'tvwall3';
-    {
-      const dr = g.children.find(c => /^系統櫃・工具牆格柵對開門/.test(c.userData.name || ''));
-      for (const c of g.children)
-        if (/^工具牆門上的(照片牆|鐵網層架)/.test(c.userData.name || '')) {
-          c.userData.groupId = dr.userData.groupId = 'pegDoors';
-          c.userData.fixedIn = true;
-        }
-    }
     // behind the desks: one of the ready-made cabinets, the same choice in both plans
     for (const id in TB_CABS) {
       const { W, pal } = TB_CABS[id],
@@ -1340,13 +1359,6 @@ function buildVersion(v) {
     const pm = (o, modes) => ((o.userData.pm = modes), plan(o)),
       sm = (o, sofas) => ((o.userData.sm = sofas), plan(o)),
       not = (...m) => PIANOS.filter(k => !m.includes(k));
-    pm(at('鋼琴（背靠玄關隔屏，背面加木直條板）', '155 × 66 × 131 cm（實測）・椅子收在琴鍵下', 115.5, 350.4, Math.PI, d3PianoBack), [
-      'screen',
-    ]).userData.piano = 'screen';
-    pm(at('鋼琴（東牆兩窗中間）', '155 × 66 × 131 cm（實測）・背靠東牆・椅子收在琴鍵下', 161, -3.5, -Math.PI / 2, d3PianoPlain), [
-      'east',
-    ]).userData.piano = 'east'; // in the wall between the two east windows
-    g.children[g.children.length - 1].userData.pianoDz = { 'east+lshape': -2 }; // clear of the L sofa's arm
     pm(
       at(
         '鋼琴（辦公室西牆）',
@@ -1361,17 +1373,6 @@ function buildVersion(v) {
     pm(at('鋼琴（背靠隔間櫃辦公室那面）', '155 × 66 × 131 cm（實測）・背靠隔間櫃西段・不彈，留著', -116.5, -103, Math.PI, d3PianoPlain), [
       'back',
     ]).userData.piano = 'back';
-    pm(
-      at(
-        '鋼琴（靠隔間櫃客廳那面）',
-        '155 × 66 × 131 cm（實測）・背面一半塞進隔間櫃西段的ㄇ字開口、西端伸進電視高櫃下段，琴鍵朝客廳',
-        -114.5,
-        -30,
-        0,
-        d3PianoPlain,
-      ),
-      ['front'],
-    ).userData.piano = 'front';
     pm(at('鋼琴（辦公室北牆）', '155 × 66 × 131 cm（實測）・背靠北牆、琴鍵朝南・東端停在拱門木框前', -27, -298.5, 0, d3PianoPlain), [
       'north',
     ]).userData.piano = 'north';
@@ -1415,7 +1416,7 @@ function buildVersion(v) {
     );
     {
       const o = g.children.find(c => c.userData.name === '黑色皮沙發（沿用・三人座）');
-      o.userData.pianoDz = { east: 28, north: 28 };
+      o.userData.pianoDz = { north: 28 };
     } // clears the piano's south end
     // a white fabric L instead
     sm(at('灰褐色 L 型沙發（布面）', '長邊 312 × 短邊 173 × 深 92 × 高 85 cm・坐 5 人', 191.5, 385.8, 0, d3LSofa), [
@@ -1425,11 +1426,11 @@ function buildVersion(v) {
       const o = g.children.find(c => c.userData.name === '升降茶几' && !c.userData.startHidden);
       if (o)
         Object.assign(o.userData, {
-          pianoDz: { black: -12, 'east+black': 22, 'east+fabric': 12, 'north+black': 22, 'north+fabric': 12 },
+          pianoDz: { black: -12, 'north+black': 22, 'north+fabric': 12 },
           pianoDx: { black: -10 },
         });
       const q = g.children.find(c => c.userData.name === '植物（大盆栽）' && !c.userData.startHidden);
-      if (q) pm(q, not('east', 'north')).userData.pianoDz = { black: -10, lshape: -10 };
+      if (q) pm(q, not('north')).userData.pianoDz = { black: -10, lshape: -10 };
     } // the big plant steps back off the sofa's north arm
     // on the coat cabinet's entry side
     at(
@@ -1449,14 +1450,7 @@ function buildVersion(v) {
       up(132, b => d3Framed(b, 'cosmos', 26.5, 36)),
     ).userData.startHidden = true; // replaced here by the cloth landscape; kept in the hidden list
     // on the coat cabinet's living-room side
-    at(
-      '掛畫・鶴衝天（沿用・外套櫃側面）',
-      '約 28 × 90 cm・掛在外套櫃面向客廳那側（底 116，鋼琴背靠隔屏時也在琴上方）',
-      166,
-      385.35,
-      Math.PI,
-      up(116, d3Crane),
-    );
+    at('掛畫・鶴衝天（沿用・外套櫃側面）', '約 28 × 90 cm・掛在外套櫃面向客廳那側（底 116）', 166, 385.35, Math.PI, up(116, d3Crane));
     pm(at('鋼琴（推進隔間櫃下方開口）', '155 × 66 × 131 cm（實測）・背靠隔間櫃辦公室那面，往客廳凸出', -80.5, -30, 0, d3PianoPlain), [
       'divider',
     ]).userData.piano = 'divider';
@@ -1464,7 +1458,7 @@ function buildVersion(v) {
       if (/^(升降桌|辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name || '')) {
         c.position.z -= 3;
         if (/^(辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name) && c.position.x > -70 && !c.userData.pm)
-          c.userData.pianoDx = { east: -10, study: 48, back: 24, north: 16 };
+          c.userData.pianoDx = c.userData.name === '辦公椅' ? { study: 58, back: 34, north: 16 } : { study: 48, back: 24, north: 16 };
         if (c.position.x < -70 && !c.userData.pm && /^(升降桌（白色）|辦公椅|電腦螢幕|活動抽屜櫃)$/.test(c.userData.name)) {
           c.userData.pianoDx = { study: 68, north: 16 };
           pm(c, not('back'));
@@ -1472,11 +1466,11 @@ function buildVersion(v) {
       } // the divider is 35 deep; mom's things follow her 140 desk
     pm(
       g.children.find(c => c.userData.name === '升降桌（白色・媽媽的位置，斜對大門）'),
-      not('east', 'study', 'back'),
+      not('study', 'back'),
     ).userData.pianoDx = { north: 16 }; // F: the desks clear the cabinet on the west wall
     pm(
       g.children.find(c => c.userData.name === '升降桌（白色・媽媽的位置，140 cm）'),
-      ['east', 'back'],
+      ['back'],
     ).userData.pianoDx = { back: 34 };
     pm(
       g.children.find(c => c.userData.name === '升降桌（白色・媽媽的位置，120 cm）'),
@@ -1495,35 +1489,20 @@ function buildVersion(v) {
       const o = g.children.find(c => c.userData.name === '心經書法');
       if (o) pm(o, ['study', 'back']).userData.pianoDz = { study: 36.5, back: -43.5 };
     } // over the piano (D) or the west-wall desk (E)
-    for (const c of g.children)
-      if (/^系統櫃・電視牆（/.test(c.userData.name || '')) pm(c, /挖空/.test(c.userData.name) ? ['front'] : not('front'));
     for (const c of g.children) {
-      if (/^系統櫃・隔間（/.test(c.userData.name || ''))
-        pm(
-          c,
-          /塞鋼琴到西牆/.test(c.userData.name)
-            ? ['front']
-            : /塞鋼琴/.test(c.userData.name)
-              ? ['divider']
-              : /東端縮短/.test(c.userData.name)
-                ? ['east']
-                : not('divider', 'east', 'front'),
-        );
+      if (/^系統櫃・隔間（/.test(c.userData.name || '')) pm(c, /塞鋼琴/.test(c.userData.name) ? ['divider'] : not('divider'));
     } // the step choice applies when the piano is not in the divider
     sm(
       g.children.find(c => c.userData.name === '布沙發' && !c.userData.startHidden),
       ['fabric'],
     ).userData.sofa = 'fabric';
-    g.children.find(c => c.userData.sofa === 'fabric').userData.pianoDz = { east: 12, north: 12 }; // clears the east piano (C) or the copier (F)
-    for (const [n, modes, sofas] of [
-      ['單椅', not('screen'), ['fabric']],
-      ['立燈', not('screen'), ['fabric', 'black']],
+    g.children.find(c => c.userData.sofa === 'fabric').userData.pianoDz = { north: 12 }; // clears the copier (F)
+    for (const [n, sofas] of [
+      ['單椅', ['fabric']],
+      ['立燈', ['fabric', 'black']],
     ])
       sm(
-        pm(
-          g.children.find(c => c.userData.name === n && !c.userData.startHidden),
-          modes,
-        ),
+        g.children.find(c => c.userData.name === n && !c.userData.startHidden),
         sofas,
       ); // the lamp lights the corner between the two black sofas
     for (const c of g.children) {
@@ -1548,7 +1527,7 @@ function buildVersion(v) {
     tr.userData.floorLine = 'rounded';
     {
       const w3 = mine.find(r => r.straight);
-      for (const k of w3 ? ['curve', 'curve2', 'curve3'] : []) {
+      for (const k of w3 ? ['curve3'] : []) {
         const sc = new THREE.CatmullRomCurve3(w3.straight[k].slice(3, -5).map(p => new THREE.Vector3(p[0] - cx, 0, p[1] - cy))),
           t2 = new THREE.Mesh(new THREE.TubeGeometry(sc, 200, 0.9, 6), tr.material);
         t2.scale.y = 0.45;
@@ -1561,14 +1540,6 @@ function buildVersion(v) {
     st.userData.floorLine = 'straight';
     B(st, 306.3, 0.8, 1.8, '#6b5136', 42.85, 0, 448);
     B(st, 50, 0.3, 31, '#d8cbb4', 171, 0.1, 463.5);
-    {
-      const cg = new THREE.Group();
-      cg.position.set(-153.5, 0, 495.9);
-      cg.rotation.y = Math.PI / 2;
-      d3ToolCord(cg);
-      cg.userData.cord = true;
-      g.add(cg);
-    } // option: socket on the tool run's south end, cord coiled in the wood cabinet's bay
     g.add(st); // the pad under the coat cabinet continues the wood so the cabinet stands level
     // the shell follows: off-white walls and skirting, arch casing in the same oak
     const paint3 = smat(
@@ -1613,8 +1584,6 @@ function buildVersion(v) {
     woodA = wood3 && {
       rounded: polyArea(wood3.pts),
       straight: polyArea(wood3.straight.straight),
-      curve: polyArea(wood3.straight.curve),
-      curve2: polyArea(wood3.straight.curve2),
       curve3: polyArea(wood3.straight.curve3),
     };
   const roomsInfo = mine
