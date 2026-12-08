@@ -78,7 +78,19 @@ function tvWallDetail() {
     c.position.set(x, 46.5, zb + 6);
     g.add(c);
   }
-  for (let i = 0; i < 6; i++) B(g, 22, 0.8, 0.3, holeM(), a + q, 24 + i * 3, E.zb + 0.2);
+  {
+    // NVR bay (doors 3-4, next to the router): grille in the bottom, grille at the back of the top, cable holes in the back and the partition
+    const x = mE + 65,
+      vent = (y, z, w, d) => {
+        B(g, w, 0.25, d, metalM(), x, y, z);
+        for (let i = 0; i < Math.floor(w / 2.5); i++) B(g, 1, 0.3, d - 2, holeM(), x - w / 2 + 1.5 + i * 2.5, y, z);
+      };
+    vent(17.7, 0, 30, 10);
+    vent(48, zb + 4.5, 40, 5);
+    B(g, 12, 6, 0.3, holeM(), x - 24, 37, E.zb + 0.2);
+    dGrommet(g, mE, 38, zb + 6, 'x');
+    B(stuff, 38, 6, 28, '#2b2d30', x, 18 + DT.T, -1, 0.8); // monitor recorder
+  }
   // television on its own wall bracket, soundbar on the top
   const tv = k.tv;
   B(g, 123, 71, 3.5, '#101113', tv, 80, zb + 2.4, 0.6);
@@ -106,8 +118,7 @@ function tvWallDetail() {
   stuffBox(stuff, 26, 5, 6, '#e8e8e6', (c0 + t0) / 2, Bx.y0, 4); // power strip
   stuffBox(stuff, 30, 5, 22, '#1c1d20', a + 30, E.y0, -2);
   stuffBox(stuff, 30, 6, 22, '#f2f2f0', a + 30, E.y0 + 5, -2); // set-top box, game console
-  stuffBox(stuff, 26, 8, 16, D3.linen(), mE + 30, E.y0, -2);
-  stuffBox(stuff, 30, 20, 22, '#7c4a36', c0 - 30, E.y0, -3); // remotes basket, albums
+  stuffBox(stuff, 22, 16, 22, '#7c4a36', c0 - 14, E.y0, -3); // remotes basket
   const vac = Cyl(stuff, 17, 17, 9, mat('#2b2d31', { roughness: 0.4 }), a + 70, 0, 6, 28);
   vac.castShadow = true; // robot vacuum fits under (18 cm)
   const pl = new THREE.Group();
@@ -157,7 +168,7 @@ function tvWallDetail() {
       name: '懸空矮櫃',
       dim: '228 × 27 × 35，離地 18',
       box: [a, 18, zb, c0, 48, D / 2],
-      text: '上面 3 cm 柚木檯面，後方開兩個線孔（電視、聲霸）。離地 18，掃地機器人進得去。',
+      text: '上面 3 cm 柚木檯面，後方開兩個線孔（電視、聲霸）。離地 18，掃地機器人進得去。右邊那格（門 3、4 後面，靠路由器那側）放監視器主機，會發熱：底板在主機正下方開一個鋁製通風百葉（約 30 × 10），檯面後緣靠牆開一條鋁格柵出風口（約 40 × 5，離牆 2～7，在電視下方），冷空氣從櫃子下面進、熱空氣從後上方出去。背板在主機後面開線孔（約 12 × 6），中立板開一個 φ6 線孔讓線通到左邊那格。',
     },
   ];
   const dims = [

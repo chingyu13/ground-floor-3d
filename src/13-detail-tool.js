@@ -50,7 +50,7 @@ function toolWallDetail() {
       [10, '#e0b021'],
     ])
       B(box, 8, 6, 14, c, x, 2.4, -14, 0.6);
-    for (let x = gx0 + 0.4; ;) {
+    for (let x = gx0 + 0.4; ; ) {
       const th = Math.min(2 + Math.round(r() * 8) / 2, 6);
       if (x + th > gx1 - 0.3) break;
       B(stuff, th, 60, 42, blue, x + th / 2, 3 + T, zf - 28, 0.3);

@@ -170,6 +170,11 @@ function d3TvWall(g, k = 'orig', notch) {
   TB(g, L, 3, D, oak, m, 45, 0);
   B(g, 1.2, 27, D, D3.paint(), a - 0.2, 18, 0);
   B(g, L - 14, 0.8, 1.6, D3.led(), m, 17, f - 10);
+  for (const [y, z, w, d] of [
+    [17.7, 0, 30, 10],
+    [48, -f + 4.5, 40, 5],
+  ])
+    B(g, w, 0.3, d, '#3a3d40', m + 65, y, z); // NVR vents: bottom grille in, top grille out
   const tv = TVW[k].tv;
   B(g, 123, 71, 3.5, '#101113', tv, 80, -f + 2.4, 0.6);
   B(g, 121, 69, 0.2, mat('#171b20', { roughness: 0.15 }), tv, 81, -f + 4.3);
