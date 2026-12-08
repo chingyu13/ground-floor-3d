@@ -266,7 +266,6 @@ function undo(redo) {
   (redo ? world.history || (world.history = []) : world.future || (world.future = [])).push(step);
   select(null);
   if (step.tf) applySnap(step.tf[redo ? 1 : 0]);
-  if (step.tvf) setTvFront(step.tvf[redo ? 1 : 0]);
   if (step.floor) {
     setFloor(step.floor[redo ? 1 : 0]);
     renderRooms();
@@ -546,18 +545,7 @@ function setFloor(line) {
   }); // also parts inside a cabinet that change with the line (the helmet cell's shoe tiers)
   for (const b of document.querySelectorAll('[data-floor]')) b.setAttribute('aria-pressed', b.dataset.floor === line);
 }
-function setTvFront(v) {
-  // the floating TV cabinet's door front: 'style|colour'
-  world.tvFront = v;
-  const [st, cl] = v.split('|');
-  world.group.traverse(o => {
-    if (o.userData.tvFront) o.visible = o.userData.tvFront === v;
-  });
-  for (const b of document.querySelectorAll('[data-tvfront]')) b.setAttribute('aria-pressed', b.dataset.tvfront === st);
-  for (const b of document.querySelectorAll('[data-tvcol]')) b.setAttribute('aria-pressed', b.dataset.tvcol === cl);
-}
 function syncScreens() {
-  setTvFront(world.tvFront || DEF3.tvFront);
   if (world.group.children.some(o => o.userData.floorLine)) setFloor(world.floorLine || DEF3.floor);
   if (current === 3 && !world.toneMats) applyTones();
   syncPiano();
@@ -574,18 +562,6 @@ function syncScreens() {
   document.getElementById('planSec').hidden = !world.group.children.some(o => o.userData.step);
 }
 document.getElementById('planSec').addEventListener('click', e => {
-  const tf = e.target.closest('[data-tvfront], [data-tvcol]');
-  if (tf) {
-    const was = world.tvFront || DEF3.tvFront,
-      [st, cl] = was.split('|'),
-      to = (tf.dataset.tvfront || st) + '|' + (tf.dataset.tvcol || cl);
-    if (to !== was) {
-      setTvFront(to);
-      record({ tvf: [was, to] });
-      render();
-    }
-    return;
-  }
   const fl = e.target.closest('[data-floor]');
   if (fl) {
     const was = world.floorLine,

@@ -78,11 +78,6 @@ const DETAILS = {
     title: '電視牆（系統櫃）',
     short: '電視牆',
     match: /^系統櫃・電視牆/,
-    modes: [...TV_FRONTS.map(([k, t]) => ['f:' + k, t]), ['', '門色'], ...TV_COLS.map(([k, t]) => ['c:' + k, t])], // the floating cabinet's door front
-    setMode: k => {
-      const [st, cl] = (world.tvFront || DEF3.tvFront).split('|');
-      setTvFront(k[0] === 'f' ? k.slice(2) + '|' + cl : st + '|' + k.slice(2));
-    },
     sub: '奶油白門片、柚木展示格。拆成 4 個箱體在工廠做好，到現場組裝；電視另外掛牆。',
     facts: [
       ['寬', '347'],
@@ -454,8 +449,7 @@ function initDetail() {
     }
     if (b.dataset.dmode) {
       const def = DETAILS[DV.open];
-      if (def.setMode) def.setMode(b.dataset.dmode);
-      else setFloor(b.dataset.dmode); // the floor page's versions = the house view's garage line
+      setFloor(b.dataset.dmode); // the floor page's versions = the house view's garage line
       renderRooms();
       openDetail(DV.open);
       return;
@@ -601,11 +595,7 @@ function openDetail(key) {
   const ms = document.getElementById('dModes');
   ms.hidden = !def.modes;
   ms.innerHTML = (def.modes || [])
-    .map(([k, t]) =>
-      k
-        ? `<button type="button" data-dmode="${k}" aria-pressed="${[].concat(m.mode).includes(k)}">${t}</button>`
-        : `<span class="dsep">${t}</span>`,
-    )
+    .map(([k, t]) => `<button type="button" data-dmode="${k}" aria-pressed="${k === m.mode}">${t}</button>`)
     .join('');
   document.getElementById('dHint').textContent = (m.doors.length ? '點門可以開關 · ' : '') + '拖曳旋轉 · 右鍵拖曳平移 · 滾輪縮放';
   dGhost(document.getElementById('dGhost').checked);
