@@ -2,6 +2,7 @@
 const COAT = { a: -153, t: -48, b: 100, H: 213, D: 60, TW: 37, TH: 88, NI: { y0: 100, y1: 220, d: 20, w: 50 } }; // TW/TH: helmet cell under the window sill, one door wide; b: four doors of 37, 254.3 long (文公尺)
 
 const NOT_C3 = ['straight', 'rounded']; // garage lines that keep the low door under the helmet cell
+const COAT_SH = [83, 102]; // two loose shelves in the south (right) hanging bay, undersides; short jackets above
 const COAT_NI_FLAT = { y0: 46, y1: 46, d: 0, w: 50, flat: true, sd: 12 }; // chosen instead of the small niche
 // the other left/right arrangement
 function d3Entry(g, NI = COAT.NI) {
@@ -104,12 +105,13 @@ function d3Entry(g, NI = COAT.NI) {
       r = Cyl(g, 1.3, 1.3, rl, mat('#c9cdd1', { roughness: 0.3 }), 0, 0, 0, 10);
     r.rotation.z = Math.PI / 2;
     r.position.set(x0 + rl / 2 - 0.5, 175, 0);
-    for (let k = 0; k < (s || !big ? 8 : 5); k++) {
-      const h = 64 + ((k * 37) % 5) * 10,
+    for (let k = 0; k < (s ? 5 : big ? 5 : 8); k++) {
+      const h = s ? 52 + ((k * 3) % 5) * 2 : 64 + ((k * 37) % 5) * 10,
         c = mat(coats[(k + s * 3) % 8], { roughness: 0.95 });
-      B(g, 4.2, h, 44, c, x0 + 5 + k * 6, 171 - h, 0, 2);
-    } // coats end above the 58 shelf
+      B(g, 4.2, h, 44, c, x0 + 5 + k * (s ? 8 : 6), 171 - h, 0, 2);
+    } // long coats end above the 64 board, short jackets above the loose shelves
   }
+  for (const y of COAT_SH) B(g, w0 / 2 - 3.4, 1.8, D - 9, p, m + w0 / 4 - 0.4, y, 0.5); // loose shelves in the south bay
   B(g, 30, 22, 24, D3.linen(), a + 18.9, 183.8, -16, 1); // over the hat shelf: hats box, helmets and a bag, as in the detail page
   B(g, 13, 20, 26, mat('#c9b38c', { roughness: 0.9 }), m + 8.4, 183.8, 0, 3);
   // helmet column (35 wide, over the first low door; no north side of its own

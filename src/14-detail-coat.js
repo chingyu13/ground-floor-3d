@@ -265,13 +265,25 @@ function coatDetail() {
     const hk = P(stuff, new THREE.TorusGeometry(1.6, 0.25, 6, 12, Math.PI), metalM(), x, rail, 0);
     hk.rotation.y = Math.PI / 2;
   };
-  [3.2, 9.6, 18.5, 25.5, 32.5, 39.5, 46.5, 53.5].forEach((dx, k) => coat(bays[0][0] + dx, 62 + ((k * 37) % 5) * 10, coatCols[k]));
-  for (let k = 0; k < 3; k++) coat(bays[1][0] + 5.1 + k * 7, 62 + (((k + 2) * 37) % 5) * 10, coatCols[(k + 3) % 8]);
-  for (const k of [0, 1]) coat(xs - 15.2 + k * 6.5, 60, coatCols[(k + 6) % 8]); // two short jackets, a bag under them, a long umbrella on the rail
-  B(stuff, 16, 28, 36, mat('#7a5c3e', { roughness: 0.8 }), xs - 9.7, lo, 0, 3);
-  B(stuff, 1.2, 8, 20, mat('#5a4330', { roughness: 0.8 }), xs - 9.7, lo + 28, 0, 0.5);
+  [3.2, 9.6, 18.5, 25.5, 32.5, 39.5, 46.5].forEach((dx, k) => coat(bays[0][0] + dx, 62 + ((k * 37) % 5) * 10, coatCols[k]));
+  for (let k = 0; k < 5; k++) coat(bays[1][0] + 4.6 + k * 8, 52 + ((k * 3) % 5) * 2, coatCols[(k + 3) % 8]); // short jackets end above the upper loose shelf
   {
-    const x = xs - 3.4,
+    const [x0, x1] = bays[1],
+      cx = (x0 + x1) / 2,
+      sd = zf - 3 - (zb + BK + 0.5);
+    for (const y of COAT_SH) {
+      dBoard(g, x1 - x0 - 0.4, T, sd, p, cx, y, zf - 3 - sd / 2); // loose shelf, 3 back from the front: clears the hinge plates
+      dPins(g, x0, x1, y, [zb + BK + 4, zf - 7]);
+    }
+    B(stuff, 18, 14, 28, mat('#7a5c3e', { roughness: 0.8 }), cx - 9, lo, 2, 3); // a handbag, scarves and gloves in the two cubbies
+    B(stuff, 14, 9, 30, D3.linen(), cx + 10, lo, 0, 2);
+    B(stuff, 34, 6, 30, mat('#c3bbab', { roughness: 0.95 }), cx, COAT_SH[0] + T, 2, 2);
+    B(stuff, 34, 5, 30, mat('#8a9680', { roughness: 0.95 }), cx, COAT_SH[0] + T + 6, 2, 2);
+    B(stuff, 16, 8, 26, mat('#3e2f2a', { roughness: 0.9 }), cx - 9, COAT_SH[1] + T, 2, 2);
+    B(stuff, 14, 6, 26, mat('#c9b38c', { roughness: 0.9 }), cx + 10, COAT_SH[1] + T, 2, 2);
+  }
+  {
+    const x = bays[0][1] - 3.4, // the long umbrella hangs with the long coats
       c = mat('#22262b', { roughness: 0.6 });
     Cyl(stuff, 1.2, 2, 68, c, x, 90, 4.6, 10);
     Cyl(stuff, 0.4, 0.4, 14.8, D3.ink(), x, 158, 4.6, 6);
@@ -365,7 +377,7 @@ function coatDetail() {
       name: '中段・掛衣區',
       dim: `門 ${dj - fx} × ${H - lo} 兩扇，掛衣內高 ${hat - lo}`,
       box: [a - 1.3, lo, zb, t, hat, f],
-      text: `門從離地 64 開始，兩扇對開，柚木直把手。中隔板對齊門縫，分成兩格：左格約 ${bw[0]}（含固定面板後面那段）、右格約 ${bw[1]}，掛衣桿離地 175。門從 64 一片到頂 ${H}，不分上下門。最左邊 15 cm 是固定面板（避開隔屏的木柱），面板後面不隔開，掛衣桿和層板都通到最左邊。`,
+      text: `門從離地 64 開始，兩扇對開，柚木直把手。中隔板對齊門縫，分成兩格：左格約 ${bw[0]}（含固定面板後面那段）、右格約 ${bw[1]}，掛衣桿離地 175（桿中心）。左格掛長大衣（106 以內）和長雨傘；右格掛短外套（60 以內），下面兩片活動層板（離地 ${COAT_SH[0] + T}、${COAT_SH[1] + T}，層板粒 3.2 cm 一段可調，避開 73 和 138 的鉸鏈高度），放包包、圍巾、手套。層板前緣退 3 cm 讓開鉸鏈座。門從 64 一片到頂 ${H}，不分上下門。最左邊 15 cm 是固定面板（避開隔屏的木柱），面板後面不隔開，掛衣桿和層板都通到最左邊。`,
     },
     {
       key: 'C',
