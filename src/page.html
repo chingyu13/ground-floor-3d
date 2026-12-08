@@ -221,6 +221,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .pltext { align-self: stretch; flex: 1 1 100%; font-size: 8pt; line-height: 1.4; text-align: left; overflow: hidden; }
 .pltext.half { flex: 1 1 150mm; max-width: 215mm; }
 .pltext.cols { column-count: 3; column-gap: 9mm; font-size: 8pt; line-height: 1.45; }
+.pltext.cols.build { column-count: 2; column-gap: 14mm; font-size: 10.5pt; line-height: 1.6; }
+.pltext.build h3 { font-size: 12pt; margin-top: 4mm; }
+.pltext.build li { margin-bottom: 1.5mm; }
 .pltext h3 { font-size: 10pt; margin: 2mm 0 1mm; break-after: avoid; }
 .pltext h4 { font-size: 9.5pt; margin: 2mm 0 0.5mm; }
 .pltext ul, .pltext ol { margin: 0; padding-left: 5mm; }
@@ -244,7 +247,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .plsubs { font-size: 9.5pt; line-height: 1.6; align-self: center; }
 .plsubs h4 { margin: 0 0 1mm; font-size: 10pt; color: #c2412d; }
 .plsubs ul { list-style: none; margin: 0; padding: 0; }
-.plsubs b { display: inline-block; min-width: 8mm; color: #c2412d; }
+.plsubs b { display: inline-block; min-width: 8mm; }
+.plsubs p { margin: 0 0 1mm; font-size: 8.5pt; color: #444; }
+.plleft { display: flex; flex-direction: column; gap: 5mm; align-self: flex-start; }
+.plleft .plsubs { align-self: flex-start; }
 .plside { flex: 1 1 0; min-width: 0; display: flex; gap: 8mm; align-self: stretch; }
 .plside > div:first-child { flex: 1 1 0; min-width: 0; }
 .plintro { margin: 0 0 6mm; font-size: 12pt; line-height: 1.7; }

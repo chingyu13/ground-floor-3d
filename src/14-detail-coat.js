@@ -70,8 +70,8 @@ function coatDetail() {
   for (const [y0, y1] of [[lo, H]]) B(g, 15 - DT.gap, y1 - y0 - DT.gap, DR, p, a + 7.5, y0 + DT.gap / 2, zf + DR / 2, 0.2); // fixed front, clears the entry screen's dowels
   for (const [y0, y1, part, n] of [[lo, H, ['B', 'C'], '衣櫃']]) {
     const dl = dDoor(g, doors, fx, dj, y0, y1, zf, 'L', `${n}左門`, { part, max: 1.658, handle: true }),
-      dr = dDoor(g, doors, dj, t, y0, y1, zf, 'R', `${n}右門`, { part, max: Math.PI / 2, handle: true }); // 90° stop: clears the drawer over the helmets
-    // the two left doors stop at 95°
+      dr = dDoor(g, doors, dj, t, y0, y1, zf, 'R', `${n}右門`, { part, max: Math.PI / 2, handle: true }); // drawn to 90°: it touches the drawer over the helmets
+    // the left door is drawn to 95°, where it touches the screen's dowels
     for (const d of [dl, dr]) TB(d.pv, 1.4, 46, 1.6, oak, d.s * (dj - fx - DT.gap - 4), 100 - lo, DR + 0.8); // teak pulls on the two tall doors
   }
 

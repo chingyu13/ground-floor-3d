@@ -132,7 +132,7 @@ function toolWallDetail() {
     [up, mid, 'B', '圖'],
     [mid, H, 'C', '頂'],
   ]) {
-    dDoor(g, doors, -a, xd, y0, y1, zf, 'L', `高櫃${t}左`, { part, max: Math.PI / 2 }); // 90° stop: the tool wall's door opens in the same corner
+    dDoor(g, doors, -a, xd, y0, y1, zf, 'L', `高櫃${t}左`, { part, max: Math.PI / 2 }); // drawn to 90°: the tool wall's door opens in the same corner
     dDoor(g, doors, xd, a, y0, y1, zf, 'R', `高櫃${t}右`, { part });
   }
 

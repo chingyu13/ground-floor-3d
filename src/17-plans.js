@@ -434,7 +434,55 @@ const PL_OUTLETS = [
   ['6', '西牆', '115', '不受影響（電視牆南端外面）'],
 ];
 const PL_HOLES = {
-  tool: ['重機器下櫃四扇門上段各一組透氣百葉（位置見門板圖）。'],
+  tv_wall: [
+    '1a 懸空矮櫃：後方線孔 2 個（電視、聲霸）。右格放監視器主機：底板鋁通風百葉約 30 × 10，檯面後緣靠牆鋁出風口約 40 × 5，背板線孔約 12 × 6，中立板 φ6 線孔。',
+    '1b 展示格下櫃：側板線孔通到懸空矮櫃，背板散熱孔。',
+  ],
+  divider: ['沒有開孔。'],
+  tool: ['3a 重機器下櫃四扇門上段各一組透氣百葉（位置見門板圖）。'],
+  coat: ['4c 矮櫃門上面兩條透氣縫（位置見門板圖）。'],
+};
+// spec rows left off 規格表 2: structure already in 施工重點, or too fine for a quote
+const PL_SPEC_SKIP = ['高櫃主體中立板', '東端', '轉角下櫃', '隔屏西端', '固定方式'];
+// 施工重點: only what the drawings can't show (the detail pages on the site keep the long notes)
+const PL_BUILD = {
+  common: [
+    '板材：櫃體、層板、門片 18 mm，背板 8 mm（例外寫在各座）。',
+    '鉸鏈：用規格表上的品牌，角度和數量照貴公司標準做法。',
+    '把手：只有外套櫃中段兩扇大門、工具高櫃的抽屜（和旁邊固定板）有柚木把手，其他門都用反彈器。',
+    '活動層板用層板粒，可以調高低。',
+    '圖上的物品、植物、電視、舊櫃子都不在施工範圍。',
+    '尺寸是照平面圖換算的：請現場丈量，出正式施工圖給業主確認後再下料。',
+  ],
+  tv_wall: [
+    '高櫃 253 比板材 244 長：分成高櫃主體（8～219）和頂箱（219～253），接縫藏在 219 那條門縫。',
+    '懸空矮櫃離地 18（掃地機器人進得去），用吊碼鎖進西牆（磚牆）。',
+    '柚木展示格朝電視那側沒有側板：層板用隱藏鐵件鎖進牆，不能只靠背板。',
+    '高櫃中立板從櫃底做到 120，87 和 120 兩片固定層板放文件（較重）。',
+    '電視掛牆，不靠櫃子；電源和 HDMI 穿線管由水電先埋到懸空矮櫃的線孔。',
+  ],
+  divider: [
+    '262 比板材 244 長：下櫃拆 4 個箱體，檯面兩片（145.3＋117.3），接縫都壓在書架立板正下方。',
+    '書架是柚木色 25 mm 厚板，每支立板正下方都有下櫃的側板或中立板，重量一路傳到地，所以門寬不完全一樣。',
+    '轉角下櫃：正面是固定板、不開門；跟門 1 那格之間的兩片側板挖開口（圖上虛線框），從門 1 伸手拿。',
+    '固定：書架最西邊的立板鎖進西牆（磚牆）；轉角格層板下面用隱藏 L 鐵件鎖在電視牆高櫃側板上，所以電視牆要先裝好。',
+    '書架兩面開放、沒有背板：請確認左右方向夠不夠穩，不夠的話提出加隱藏鐵件的做法。',
+  ],
+  tool: [
+    '重機器下櫃沒有底板，側板直接站在磁磚上（地面要平），活動層板用 25 mm 厚板。左格活動隔板插在檯面下 3 條鋁 U 槽裡，只是分隔、不承重。',
+    '高櫃下段沒有底板，北面開口給舊實木鞋櫃推進去。上面的重量靠中間立板、正面那片落地固定板（要鎖進橫板，不是貼皮）和牆上兩支 L 型鐵件（圖上有畫）：這是設計判斷，請廠商確認。',
+    '高櫃 253 分下段（0～108.5）和上段箱體（108.5～253），接縫在 108.5。',
+    '工具牆的門兩片各約 20 公斤（貼直條），每片至少 5 個鉸鏈，請確認不會下垂。',
+    '工具牆北端側板鎖進實牆；南端側板站在窗戶前面，下端鎖在重機器下櫃上，上端怎麼固定請現場確認。',
+    '工具牆承重：固定層板每小格 20 公斤以內，活動層板每片 15 公斤以內。',
+  ],
+  coat: [
+    '外套櫃一個箱體（離地 3～213）做到頂，兩端加 12 mm 見光封板；掛衣桿兩支，中心離地 171。',
+    '不鎖牆：外套櫃、安全帽格、矮櫃用連接螺絲鎖成一排，隔屏東端也鎖在外套櫃上，靠 L 形站穩。請確認夠不夠，不夠的話提出不鑽牆的做法。東牆有一根白色凸條（約 9 寬、凸 4），櫃背要避開。',
+    '安裝順序：外套櫃 → 矮櫃和安全帽格 → 隔屏（裝好鎖上之前先暫時撐住）。',
+    '隔屏：16 支圓木柱插進上下橫桿；上橫桿東端從外套櫃裡面鎖，頂上加一片 L 形鐵片。',
+    '花槽：304 不鏽鋼接水盤（四角焊接、焊道打磨），花槽木頭內側先上防水漆；盆栽連濕土約 30 公斤。',
+  ],
 };
 const PL_NOTES = [
   'D = 深度。固 = 固定層板（鎖死）；活 = 活動層板（層板粒，3.2 cm 一段可調）。抽 H = 抽屜側板高。淨高 = 兩片板之間的空間。',
@@ -490,8 +538,14 @@ function buildPlans() {
         if (g.lab) last.labs.push(g.lab);
       } else pages.push({ figs: [...g], w, labs: g.lab ? [g.lab] : [] });
     }
-    const top = `<div class="plrow top"><figure class="plkey">${key}<figcaption>位置 1/100</figcaption></figure>
-       <div class="plsubs"><h4>分項（圖上紅色虛線）</h4><ul>${subs.map(u => `<li><b>${u.id}</b>${esc(u.name)}</li>`).join('')}</ul></div>
+    const li = subs.flatMap(u => {
+      const a = PL_ASK[u.id];
+      return a === 1
+        ? [`<li class="ask"><b>${u.id}</b>${esc(u.name)}</li>`]
+        : [`<li class="go"><b>${u.id}</b>${esc(u.name)}</li>`, ...(a ? [`<li class="ask"><b></b>${u.id} 的${esc(a)}</li>`] : [])];
+    });
+    const top = `<div class="plrow top"><div class="plleft"><figure class="plkey">${key}<figcaption>位置 1/100</figcaption></figure>
+       <div class="plsubs"><h4>分項（圖上紅色虛線）</h4><p><span class="go">紅字</span>確定要做；<span class="ask">橘黃字</span>先問價</p><ul>${li.join('')}</ul></div></div>
        <figure class="pl3d"><img src="${plShot(def, false)}" alt=""><figcaption>門關起來</figcaption></figure>
        <figure class="pl3d"><img src="${plShot(def, true)}" alt=""><figcaption>門和抽屜全開</figcaption></figure></div>`;
     pages.forEach((p, q) =>
@@ -543,60 +597,57 @@ function buildPlans() {
   // 分項報價表: every sub-item priced on its own line, so the owner can leave the options out
   sheets.push([
     '—',
-    '分項報價表（每一項分開報價）',
+    '分項報價表、報價單要記載',
     `<div class="pltext"><h3>分項報價表</h3><p>有些項目業主還沒決定要不要做：請每一項分開報價（每項含它自己的板材、門片、五金、安裝）。某一項不做時，旁邊那項要補的側板或收邊，請寫在「不做時要補」那一欄並另外報價。</p>
-     <table class="pltab sub"><tr><th>編號</th><th>項目</th><th>包含</th><th>約 寬 × 高 × 深</th><th>門／抽屜</th><th>鉸鏈／反彈器</th><th>跟別項的關係</th><th>報價（廠商填）</th><th>不做時要補（廠商填）</th></tr>
+     <table class="pltab sub"><tr><th>編號</th><th>項目</th><th>包含</th><th>約 寬 × 高 × 深</th><th>門／抽屜</th><th>跟別項的關係</th><th>報價（廠商填）</th><th>不做時要補（廠商填）</th></tr>
      ${models
        .flatMap(([, d, , subs], i) => [
-         `<tr class="grp"><th colspan="9">${i + 1}　${esc(d.title)}</th></tr>`,
+         `<tr class="grp"><th colspan="8">${i + 1}　${esc(d.title)}</th></tr>`,
          ...subs.map(u => {
            const c = count(u.doors);
            const ask = PL_ASK[u.id];
-           return `<tr><th>${u.id}</th><td>${esc(u.name)}${ask ? `<small class="ask">${ask === 1 ? '先問價，再決定做不做' : `${esc(ask)}先問價，請分開報`}</small>` : ''}</td><td>${u.parts.map(p => esc(p.name)).join('<br>')}</td><td>${size(u)}</td><td>${c[0][1]}／${c[1][1]}</td><td>${c[2][1]}／${c[3][1]}</td><td>${esc(u.needs || '可以單獨做')}</td><td></td><td></td></tr>`;
+           return `<tr><th>${u.id}</th><td>${esc(u.name)}${ask ? `<small class="ask">${ask === 1 ? '先問價，再決定做不做' : `${esc(ask)}先問價，請分開報`}</small>` : ''}</td><td>${u.parts.map(p => esc(p.name)).join('<br>')}</td><td>${size(u)}</td><td>${c[0][1]}／${c[1][1]}</td><td>${esc(u.needs || '可以單獨做')}</td><td></td><td></td></tr>`;
          }),
        ])
-       .join('')}</table></div>`,
+       .join('')}</table>
+     <h3>報價單要記載</h3><ol>${li(['照「分項報價表」每一項（1a、1b…）分開報價，再加總；業主可能只做其中幾項。', ...QUOTE_NOTES])}</ol></div>`,
   ]);
   // 規格表: what the quote and the signed drawing must name
   sheets.push([
     '—',
-    '規格表 1（板材、五金、尺寸和數量）',
+    '規格表（板材、五金、尺寸和個別規格）',
     `<div class="pltext"><h3>共同規格（四座都一樣）</h3><table class="pltab">${COMMON_SPEC.map(row).join('')}</table>
-     <h3>各座尺寸、數量和個別規格</h3><table class="pltab"><tr><th></th>${models.map(([, d], i) => `<th>${i + 1}　${esc(d.short)}</th>`).join('')}</tr>
+     <h3>各座尺寸和個別規格</h3><table class="pltab"><tr><th></th>${models.map(([, d], i) => `<th>${i + 1}　${esc(d.short)}</th>`).join('')}</tr>
      ${[...new Set(models.flatMap(([, d, m]) => (m.facts || d.facts).map(x => x[0])))].map(f => `<tr><th>${esc(f)}</th>${models.map(([, d, m]) => `<td>${esc(((m.facts || d.facts).find(x => x[0] === f) || [])[1] || '—')}</td>`).join('')}</tr>`).join('')}
-     ${[0, 1, 2, 3].map(q => `<tr><th>${count([])[q][0]}</th>${models.map(([, , m]) => `<td>${count(m.doors)[q][1]}</td>`).join('')}</tr>`).join('')}
-     </table>
+     ${[0, 1].map(q => `<tr><th>${count([])[q][0]}</th>${models.map(([, , m]) => `<td>${count(m.doors)[q][1]}</td>`).join('')}</tr>`).join('')}
+     <tr><th>個別規格</th>${models
+       .map(
+         ([, d]) =>
+           `<td class="l">${(d.spec || [])
+             .filter(([k]) => !PL_SPEC_SKIP.includes(k))
+             .map(([k, v, h]) => `<p><b>${esc(k)}</b>　${v ? esc(v) : '<b class="tbd">待定</b>'}${h ? `<small>${esc(h)}</small>` : ''}</p>`)
+             .join('')}</td>`,
+       )
+       .join('')}</tr></table>
      </div>`,
   ]);
-  sheets.push([
-    '—',
-    '規格表 2（各座個別規格、報價單要記載）',
-    `<div class="pltext"><h3>各座個別規格</h3><table class="pltab"><tr><th></th>${models.map(([, d], i) => `<th>${i + 1}　${esc(d.short)}</th>`).join('')}</tr><tr><th>個別規格</th>${models.map(([, d]) => `<td class="l">${(d.spec || []).map(([k, v, h]) => `<p><b>${esc(k)}</b>　${v ? esc(v) : '<b class="tbd">待定</b>'}${h ? `<small>${esc(h)}</small>` : ''}</p>`).join('')}</td>`).join('')}</tr></table>
-     <h3>報價單要記載</h3><ol>${li(['照「分項報價表」每一項（1a、1b…）分開報價，再加總；業主可能只做其中幾項。', ...QUOTE_NOTES])}</ol></div>`,
-  ]);
   // 插座和開孔: wall outlets against the cabinets, and every hole the maker has to cut
-  const outs = world.group.children.filter(o => o.userData.outlet && o.visible),
-    holes = /線孔|散熱|插座|穿線|透氣/;
+  const outs = world.group.children.filter(o => o.userData.outlet && o.visible);
   sheets.push([
     '50（平面）',
     '插座位置和開孔（線孔、散熱孔）',
     `<figure class="plfig">${plPlan(img, PLANS, null, 50, outs)}<figcaption>藍色方塊＝牆上既有插座（編號見右表）</figcaption></figure>
      <div class="pltext half"><h3>牆上插座（櫃內沒有插座和開關；移位由水電做，不在系統櫃報價內）</h3>
      <table class="pltab"><tr><th>#</th><th>位置</th><th>下緣離地</th><th>跟櫃子的關係</th></tr>${PL_OUTLETS.map(r => `<tr>${r.map((c, i) => `<td class="${i === 3 ? 'l' : ''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</table>
-     <h3>櫃子要開的孔</h3>${models.map(([k, d, m, subs], i) => `<h4>${i + 1}　${esc(d.short)}</h4><ul>${li([...new Set([...(PL_HOLES[k] || []), ...m.parts.filter(p => holes.test(p.text)).map(p => `${subs.find(u => u.parts.includes(p)).id} ${p.name.split('（')[0]}：${p.text}`), ...[...d.hardware, ...d.notes, ...(m.notes || [])].filter(t => holes.test(t))])].filter((t, q, a) => !a.some((u, r) => r < q && u.endsWith(t)))) || '<li>沒有開孔。</li>'}</ul>`).join('')}
+     <h3>櫃子要開的孔</h3>${models.map(([k, d, m, subs], i) => `<h4>${i + 1}　${esc(d.short)}</h4><ul>${li(PL_HOLES[k] || [])}</ul>`).join('')}
      <h3>燈</h3><ul><li>LED 燈條不含在系統櫃內：業主自己貼電池式燈條，櫃子不用預留線路和開關。</li></ul></div>`,
   ]);
-  // 做法和注意: the build notes of every detail page
-  models.forEach(([, d, m, subs], i) => {
-    const hinges = m.doors.reduce((n, x) => n + (x.hinges || 0), 0);
-    sheets.push([
-      '—',
-      `${i + 1}　${d.short}－五金做法和施工注意`,
-      `<div class="pltext cols"><h3>${esc(d.title)}</h3><p>${esc(d.sub)}</p><h3>組成</h3>${subs.map(u => `<h4>${u.id}　${esc(u.name)}</h4><ul>${u.parts.map(p => `<li><b>${esc(p.name)}</b>（${esc(p.dim)}）　${esc(p.text)}</li>`).join('')}</ul>`).join('')}
-       <h3>${esc(d.how || '五金與做法')}</h3><ul>${li(d.hardware.map(t => (t === 'HINGES' ? `鉸鏈共 ${hinges} 個：門高 100 以下 2 個、160 以下 3 個、更高 4 個。用反彈器的門配反彈器專用的無緩衝鉸鏈，有把手的門用緩衝鉸鏈。` : t)))}</ul>
-       <h3>施工要注意</h3><ul>${li([...(m.notes || []), ...d.notes])}</ul></div>`,
-    ]);
-  });
+  // 施工重點: one sheet, only what the drawings can't show
+  sheets.push([
+    '—',
+    '施工重點（圖上看不出來的）',
+    `<div class="pltext cols build"><h3>四座共通</h3><ul>${li(PL_BUILD.common)}</ul>${models.map(([k, d], i) => `<h3>${i + 1}　${esc(d.title)}</h3><ul>${li(PL_BUILD[k] || [])}</ul>`).join('')}</div>`,
+  ]);
   return (
     html.replace('1 / …', `1 / ${sheets.length + 1}`) +
     sheets.map(([sc, t, body], i) => plSheet(i + 2, sheets.length + 1, t, body, sc)).join('')
