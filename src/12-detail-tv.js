@@ -106,10 +106,10 @@ function tvWallDetail() {
   outlet('8', a, 30, zb + 16.5, -Math.PI / 2); // floating cabinet's south side panel (owner 2026-12-09)
   outlet('3', a + 126, 115, zb); // outlet 3 moved behind the TV (56 north of outlet 7)
   for (const [n, r] of [
-    ['9', 2],
-    ['12', 3],
+    ['9', 1],
+    ['12', 0],
   ])
-    outlet(n, t0 - 8, lo + r * TVL.pitch + 4, zb + 1.5, 0, 3, 4.8, ['#5b5e62', '#4c4f53'], 1); // one small grey module (WNF1101H) in each of the top two display cells (owner 2026-12-09)
+    outlet(n, t0 - 8, lo + r * TVL.pitch + 4, zb + 1.5, 0, 3, 4.8, ['#5b5e62', '#4c4f53'], 1); // one small grey module (WNF1101H) in each of the bottom two display cells (owner 2026-12-09: moved down so the salt lamp can stand in the lowest)
   outlet('11', c0, 53, zb + 16.5, -Math.PI / 2); // on B's south side over the counter, box inside B
   outlet('10', b, 91, zb + 9.5, Math.PI / 2); // north side, in the divider's lowest corner cell; wired from outlet 4's old box
   B(stuff, 38, 6, 26, '#2b2d30', mE + q / 2, 18 + DT.T, 1.6, 0.8); // monitor recorder

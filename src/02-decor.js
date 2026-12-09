@@ -894,7 +894,7 @@ function decorRow(g, keys, x0, x1, y, z = 0) {
 }
 // where the family's things stand in 方案 3 (house model and detail pages share these)
 const DECOR_TV = [
-  ['jar_wood', 'stone_ball'],
+  ['salt_lamp', 'stone_ball'], // outlet 12 behind it
   ['vase_crystal', 'vase_gourd', 'stone_ball_brown'],
   ['plaque_3', 'plaque_4'],
   ['horse', 'vase_white'],
@@ -911,7 +911,7 @@ const DECOR_DIV = {
   corner: ['box', 'box', ['alpaca', 'alpaca', 'gourd_wood'], null], // the column at the wall, reached from the office desk
   cols: [
     ['mags', ['pig_black', 'pig_black_medal'], ['board_50'], null],
-    [['salt_lamp'], ['elephant', 'elephant_small'], ['pigs_wood', 'tin_box'], null], // salt lamp: heavy, so the lowest cell; outlet 13
+    [['jar_wood'], ['elephant', 'elephant_small'], ['pigs_wood', 'tin_box'], null],
     [['board_licence'], 'mags'],
   ],
   step: ['trophy_jade', 'trophy_silver'], // on top of the lowest step
