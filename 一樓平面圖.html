@@ -8980,15 +8980,15 @@ function buildVersion(v) {
     {
       const o = g.children.find(c => c.userData.name === '黑色皮沙發（沿用・三人座）');
       o.userData.pianoDz = { north: 28, sofa: -12 };
-      g.children.find(c => c.userData.name === '黑色皮沙發（沿用・二人座）').userData.pianoDz = { sofa: -35 };
+      g.children.find(c => c.userData.name === '黑色皮沙發（沿用・二人座）').userData.pianoDz = { sofa: -37 };
     } // clears the piano's south end; G: both sofas step north for the piano behind the two-seater
     pm(
       at(
-        '鋼琴（兩人座沙發後面）', // 沙發 in the name: add() leaves its z as written
-        '155 × 66 × 131 cm（實測）・背靠兩人座沙發的椅背、琴鍵朝玄關・離玄關隔屏約 2 cm・不彈，留著',
-        42,
-        385.5,
-        0,
+        '鋼琴（兩人座沙發後面・靠玄關隔屏）', // 沙發 in the name: add() leaves its z as written
+        '155 × 66 × 131 cm（實測）・背靠玄關隔屏和外套櫃側面、東端靠東牆・琴鍵朝沙發・不彈，留著',
+        116.5,
+        393.5,
+        Math.PI,
         d3PianoPlain,
       ),
       ['sofa'],
