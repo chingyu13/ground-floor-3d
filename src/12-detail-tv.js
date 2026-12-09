@@ -17,12 +17,12 @@ function tvWallDetail() {
     mA = (t0 + b) / 2,
     mE = (a + c0) / 2;
   const piano = !!(world && world.pianoAt === 'divider'),
-    [fst, fcl] = ((world && world.tvFront) || DEF3.tvFront).split('|'),
+    fst = (world && world.tvFront) || DEF3.tvFront,
     CAV = 4, // back panels of B and E stand 4 off the wall: one channel for cables and warm air
     p = D3.paint(),
     vent = (x, y, z, w, d) => {
       B(g, w, 0.25, d, metalM(), x, y, z);
-      for (let i = 0; i < Math.floor(w / 2.5); i++) B(g, 1, 0.3, d - 1.5, holeM(), x - w / 2 + 1.5 + i * 2.5, y, z);
+      for (let i = 0; i < Math.floor(w / 2.5); i++) B(g, 1, 0.4, d - 1.5, holeM(), x - w / 2 + 1.5 + i * 2.5, y, z); // a hair above the plate so they always show
     }, // aluminium louver, slats across
     cavity = (x0, x1, y0, y1) => {
       for (const x of [x0 + DT.T / 2, x1 - DT.T / 2]) dBoard(g, DT.T, y1 - y0, CAV, p, x, y0, zb + CAV / 2);
@@ -73,7 +73,6 @@ function tvWallDetail() {
   dDoor(g, doors, mA, b, hi, H, zf, 'R', '頂箱右', { part: 'D' });
   // E: floating cabinet
   const E = dCarcass(g, a, c0, 18, 45, zb + CAV, zf),
-    Eback = g.children[g.children.length - 1], // its back panel, masked where it is cut open
     q = (c0 - a) / 4;
   cavity(a, c0, 18, 45);
   for (const x of [a + q, mE, mE + q]) dPartition(g, E, x); // four bays, a fixed partition behind every door seam (owner 2026-12-08)
@@ -85,59 +84,40 @@ function tvWallDetail() {
   ]) {
     const d = dDoor(g, doors, x0, x1, 18, 45, zf, s, n, { part: 'E' }),
       dw = d.s * (x1 - x0 - DT.gap); // the chosen front (setTvFront), drawn on the leaf; doors 2 and 3 a pair, free edges at the middle seam
-    if (!tvFace(d.pv, Math.min(0, dw), Math.max(0, dw), 0, 45 - 18 - DT.gap, DT.DR, fst, fcl, x0 === mE || x1 === mE ? dw : null, false))
+    if (!tvFace(d.pv, Math.min(0, dw), Math.max(0, dw), 0, 45 - 18 - DT.gap, DT.DR, fst, x0 === mE || x1 === mE ? dw : null, false))
       d.leaf.visible = false;
-    else if (fcl === 'teak') d.leaf.material = D3.oak();
   }
   TB(g, c0 - a, 3, D, oak, mE, 45, 0);
   for (const x of [a + 6, c0 - 6]) B(g, 5, 5, 3, metalM(), x, 45 - DT.T - 5, zb + 1.5); // hanging brackets into the wall, in the channel
-  // bays 2 and 3 (the machines): louver in the bottom, cutout at the top of the back panel, slot over the channel at the counter's back edge
+  // bays 2 and 3 (the machines): louver in the bottom, a cable hole at the top of the back panel, slot over the channel at the counter's back edge
   for (const x of [mE - q / 2, mE + q / 2]) {
-    vent(x, 17.7, 0, 30, 10);
-    B(g, 40, 6, 0.3, holeM(), x, 36.5, E.zb + 0.2);
-    vent(x, 48.05, zb + CAV / 2, 50, 3);
+    for (const y of [17.7, E.y0 - 0.25]) vent(x, y, 0, 30, 10); // louver through the bottom board, seen from below and from inside
   }
-  B(g, 10, 0.2, 4.5, holeM(), mE, 47.95, E.zb + 2.25); // cable hole in the counter against the back panel, across the middle partition: reaches bays 2 and 3
+  for (const s of [-1, 1]) B(g, 8, 4, 0.3, holeM(), mE + s * 10, 38.5, E.zb + 0.2); // small cable hole at the top of each back panel, by the middle partition (owner 2026-12-09)
+  for (const s of [-1, 1]) vent(mE + s * 26.5, 48.05, zb + CAV / 2, 47, 3); // one long slot in the counter over the channel, a perforated plate each side (owner 2026-12-09)
+  B(g, 6, 0.4, 3, holeM(), mE, 47.95, zb + CAV / 2); // gap left open between the plates: cords drop into the channel
   B(g, 8, 8, 0.6, '#f4f4f2', k.tv - 25, 30, zb + 0.3); // HDMI box at the foot of the conduit from behind the TV
   // owner's outlets (2026-12-08): channel behind the left bay, south side panel, display cell 3, side of B over the counter
-  const sock = (x, y, z, sx = 1) => {
-    for (const d of [-1.3, 1.3]) B(g, sx ? 0.8 : 0.2, 2.4, sx ? 0.2 : 0.8, '#3b3d40', x + (sx ? d : 0), y, z + (sx ? 0 : d));
-  }; // two dark slots so the plate reads as an outlet
-  const plate = (n, x, y, w, h, z = zb + 0.3) => {
-    B(g, w, h, 0.6, '#f4f4f2', x, y, z).userData.outlet = n;
-    sock(x, y + h / 2 - 1.2, z + 0.35);
-  }; // numbered as on the 插座 sheet
-  const side = (n, x, y, zc = zb + 16.5) => {
-    B(g, 0.6, 8.6, 12, '#f4f4f2', x - 0.3, y, zc).userData.outlet = n;
-    for (const d of [-3, 3]) sock(x - 0.65, y + 3.1, zc + d, 0);
-  }; // horizontal plate on a south-facing side panel, centred front to back, two sockets side by side
-  plate('7', a + 70, 20.5, 8.6, 12);
-  const cut = B(g, 14, 13, 0.3, holeM(), a + 70, 20, E.zb + 0.2); // back panel cutout round it: a stencil mask, so outlet 7 shows through
-  Object.assign(cut.material, {
-    colorWrite: false,
-    depthWrite: false,
-    stencilWrite: true,
-    stencilRef: 1,
-    stencilZPass: THREE.ReplaceStencilOp,
-  });
-  cut.renderOrder = -1;
-  Eback.material = Eback.material.clone();
-  Object.assign(Eback.material, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc });
-  B(g, 3, DT.T + 0.2, 2.5, holeM(), a + 70, 17.9, zb + 2); // notch in the channel bottom: the dock's cord drops to the floor
+  const outlet = (...a) => dOutlet(g, ...a);
+  outlet('7', a + 70, 20.5, E.zb); // on bay 2's back panel, inside the cabinet (owner 2026-12-09); wall box behind it in the channel
+  B(g, 3, DT.T + 0.2, 2.5, holeM(), a + 80, 17.9, E.zb + 1.25); // cord hole in bay 2's bottom beside it: the dock's cord drops to the floor
   B(stuff, 16, 10, 6, '#2b2d31', a + 70, 0, zb + 3); // robot vacuum dock against the wall
-  side('8', a, 30); // floating cabinet's south side panel (owner 2026-12-09)
-  plate('3', a + 126, 115, 8.6, 12); // outlet 3 moved behind the TV (56 north of outlet 7)
-  plate('9', t0 - 8, lo + 2 * TVL.pitch + 4, 7, 7, zb + 1.8); // small spare outlet in display cell 3 (2nd from the top), through the teak back
-  side('11', c0, 53); // on B's south side over the counter, box inside B
-  B(g, 0.6, 12, 8.6, '#f4f4f2', b + 0.3, 91, zb + 9.5).userData.outlet = '10'; // north side, in the divider's lowest corner cell; wired from outlet 4's old box
-  sock(b + 0.65, 96.8, zb + 9.5, 0);
+  outlet('8', a, 30, zb + 16.5, -Math.PI / 2); // floating cabinet's south side panel (owner 2026-12-09)
+  outlet('3', a + 126, 115, zb); // outlet 3 moved behind the TV (56 north of outlet 7)
+  for (const [n, r] of [
+    ['9', 2],
+    ['12', 3],
+  ])
+    outlet(n, t0 - 8, lo + r * TVL.pitch + 4, zb + 1.5, 0, 3, 4.8, ['#5b5e62', '#4c4f53'], 1); // one small grey module (WNF1101H) in each of the top two display cells (owner 2026-12-09)
+  outlet('11', c0, 53, zb + 16.5, -Math.PI / 2); // on B's south side over the counter, box inside B
+  outlet('10', b, 91, zb + 9.5, Math.PI / 2); // north side, in the divider's lowest corner cell; wired from outlet 4's old box
   B(stuff, 38, 6, 26, '#2b2d30', mE + q / 2, 18 + DT.T, 1.6, 0.8); // monitor recorder
   B(stuff, 2, 1.2, 2.5, '#1c1d20', k.tv + 52, 48, D / 2 - 2); // infrared extender eye on the counter, beside the soundbar
   // television on its own wall bracket, soundbar on the top
   const tv = k.tv;
-  B(g, 123, 71, 3.5, '#101113', tv, 80, zb + 2.4, 0.6);
-  B(g, 121, 69, 0.2, mat('#171b20', { roughness: 0.15 }), tv, 81, zb + 4.3);
-  B(g, 92, 6, 9, D3.ink(), tv, 48, -3, 2); // soundbar, clear of the cable hole behind it
+  B(g, 123, 71, 3.5, '#101113', tv, 80, zb + 3.5, 0.6); // 1.7 off the wall: clear of outlet 3 behind it
+  B(g, 121, 69, 0.2, mat('#171b20', { roughness: 0.15 }), tv, 81, zb + 5.4);
+  B(g, 92, 6, 9, D3.ink(), tv, 48, -4, 2);
 
   // what goes inside
   stuffBox(stuff, 36, 28, 24, D3.linen(), t0 + 20, A.y0, -3);
@@ -210,7 +190,7 @@ function tvWallDetail() {
       name: '懸空矮櫃',
       dim: `${f1(c0 - a)} × 27 × 35，離地 18`,
       box: [a, 18, zb, c0, 48, D / 2],
-      text: `上面 3 cm 柚木檯面，離地 18，掃地機器人進得去。分成四格，每兩扇門之間都有一片固定隔板（屋主 2026-12-08）；門 1 鉸鏈在最左、門 4 在最右，中間兩扇（門 2、3）對開，鉸鏈各在外側的隔板上，從中縫打開。機上盒、遊戲機放第 2 格（門 2 後面），監視器主機放第 3 格（門 3 後面），都會發熱，門開槽或鏤空的話正好對著機器；第 1、4 格放遙控器籃等不發熱的東西。背板離牆 4 cm，兩側板和底板做到牆，櫃子後面形成一條封起來的走線散熱通道，各格的線都從背板的孔進通道走，隔板不用開孔。${tvFrontText()}第 2、3 格（放機器的兩格）各：底板在機器正下方開一個鋁通風百葉（約 30 × 10），背板最上面開一條孔（約 40 × 6），檯面後緣對著通道開一條鋁線型出風口（約 50 × 3，離牆 0.5～3.5，藏在聲霸和電視後面）。檯面靠背板的正中間另開一個穿線孔（約 10 × 4.5，加線孔蓋），橫跨中間那片隔板，第 2、3 格都接得到，電視和聲霸的線可以直接下到兩格。冷空氣從櫃子下面進、經過機器、從背板上面進通道、從檯面後面出去；聲霸的線也從出風口穿下去。牆上的 HDMI 穿線管從電視後面接到左格後面的通道裡。第 2 格後面牆上一個插座 7（掃地機器人、監視器主機用，下緣離地約 20），背板對著它開孔（約 14 × 13）；通道底板在插座下面開一個小缺口（約 3 × 2.5），掃地機器人充電座的線從這裡下到地上，充電座放在櫃子下面靠牆。插座 8 裝在懸空矮櫃南側板外面（橫的、在側板前後正中間，下緣離地約 30，屋主 2026-12-09），暗盒在第 1 格裡面，線從牆上經背板後面的通道拉過來。`,
+      text: `上面 3 cm 柚木檯面，離地 18，掃地機器人進得去。分成四格，每兩扇門之間都有一片固定隔板（屋主 2026-12-08）；門 1 鉸鏈在最左、門 4 在最右，中間兩扇（門 2、3）對開，鉸鏈各在外側的隔板上，從中縫打開。機上盒、遊戲機放第 2 格（門 2 後面），監視器主機放第 3 格（門 3 後面），都會發熱，門開槽或鏤空的話正好對著機器；第 1、4 格放遙控器籃等不發熱的東西。背板離牆 4 cm，兩側板和底板做到牆，櫃子後面形成一條封起來的走線散熱通道，各格的線都從背板的孔進通道走，隔板不用開孔。${tvFrontText()}第 2、3 格（放機器的兩格）各：底板在機器正下方開一個鋁通風百葉（約 30 × 10），背板最上面靠中間隔板開一個小穿線孔（約 8 × 4，屋主 2026-12-09 從 40 × 6 縮小）。檯面後緣靠牆、對著通道挖一條長方形槽（約 100 × 3，離牆 0.5～3.5，以中間隔板為中心，藏在聲霸和電視後面），左右各蓋一片有孔的鋁散熱片（各約 47 × 3），兩片中間留約 6 cm 空隙不蓋：電視和聲霸的線從空隙下到通道，再從第 2、3 格背板上面的穿線孔進櫃子（屋主 2026-12-09）。冷空氣從底板百葉進、經過機器，熱氣從中間兩扇門出去，一部分經穿線孔進通道、從檯面後面的散熱片出去。牆上的 HDMI 穿線管從電視後面接到左格後面的通道裡。插座 7 裝在第 2 格裡面的背板上（掃地機器人、監視器主機用，下緣離地約 20.5，屋主 2026-12-09：做在櫃子裡，背板不挖大洞）：牆上原位置留出線盒，線經背板後面的通道接到背板上的插座盒。第 2 格底板靠背板、插座旁邊開一個小線孔（約 3 × 2.5），掃地機器人充電座的線從這裡下到地上，充電座放在櫃子下面靠牆。插座 8 裝在懸空矮櫃南側板外面（橫的、在側板前後正中間，下緣離地約 30，屋主 2026-12-09），暗盒在第 1 格裡面，線從牆上經背板後面的通道拉過來。`,
     },
   ];
   const dims = [
@@ -235,7 +215,7 @@ function tvWallDetail() {
       `淨 ${TVL.pitch - 2}`,
     ]),
   ];
-  return { group: g, stuff, doors, parts, dims, center: [(a + b) / 2, 125, 0], span: b - a, mode: ['f:' + fst, 'c:' + fcl] };
+  return { group: g, stuff, doors, parts, dims, center: [(a + b) / 2, 125, 0], span: b - a, mode: ['f:' + fst] };
 }
 
 // a drawer on runners: the front slides out (+z) by `slide` when opened

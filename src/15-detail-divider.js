@@ -133,7 +133,7 @@ function dividerDetail() {
   // corner cells: open both ways like the stairs; the TV-wall tall cupboard's side closes them on the living-room side
   for (let r = 1; r < steps[0]; r++) TB(g, c - a - t, t, D, oak, (a + t + c) / 2, top(r) - t, 0);
   for (const y of [95, 128, 161, 194]) B(g, 0.3, 1.6, 1.6, metalM(), a + t + 0.15, y, -4);
-  B(g, 8.6, 12, 0.8, '#f4f4f2', a + t + 7, C + 4, f + 0.4).userData.outlet = '10'; // owner's outlet in the lowest corner cell, on the TV cupboard's north side, wired from outlet 4's old box
+  dOutlet(g, '10', a + t + 7, C + 4, f); // owner's outlet in the lowest corner cell, on the TV cupboard's north side, wired from outlet 4's old box
   // around it: the west wall
   {
     const q = B(g, 35, TVL.H, 14, mat('#b9b4a8', { transparent: true, opacity: 0.35, depthWrite: false }), a + 18, 0, f + 0.8 + 7);

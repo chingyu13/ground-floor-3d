@@ -547,14 +547,12 @@ function setFloor(line) {
   for (const b of document.querySelectorAll('[data-floor]')) b.setAttribute('aria-pressed', b.dataset.floor === line);
 }
 function setTvFront(v) {
-  // the floating TV cabinet's door front: 'style|colour'
+  // the floating TV cabinet's door front style
   world.tvFront = v;
-  const [st, cl] = v.split('|');
   world.group.traverse(o => {
     if (o.userData.tvFront) o.visible = o.userData.tvFront === v;
   });
-  for (const b of document.querySelectorAll('[data-tvfront]')) b.setAttribute('aria-pressed', b.dataset.tvfront === st);
-  for (const b of document.querySelectorAll('[data-tvcol]')) b.setAttribute('aria-pressed', b.dataset.tvcol === cl);
+  for (const b of document.querySelectorAll('[data-tvfront]')) b.setAttribute('aria-pressed', b.dataset.tvfront === v);
 }
 function syncScreens() {
   setTvFront(world.tvFront || DEF3.tvFront);
@@ -574,11 +572,10 @@ function syncScreens() {
   document.getElementById('planSec').hidden = !world.group.children.some(o => o.userData.step);
 }
 document.getElementById('planSec').addEventListener('click', e => {
-  const tf = e.target.closest('[data-tvfront], [data-tvcol]');
+  const tf = e.target.closest('[data-tvfront]');
   if (tf) {
     const was = world.tvFront || DEF3.tvFront,
-      [st, cl] = was.split('|'),
-      to = (tf.dataset.tvfront || st) + '|' + (tf.dataset.tvcol || cl);
+      to = tf.dataset.tvfront;
     if (to !== was) {
       setTvFront(to);
       record({ tvf: [was, to] });

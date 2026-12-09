@@ -32,6 +32,21 @@ function dCarcass(g, x0, x1, y0, y1, zb, zf, m = D3.paint(), cut = {}) {
   dBoard(g, w - 2 * T, y1 - y0 - 2 * T, BK, m, xm, y0 + T, zb + BK / 2); // back
   return { x0: x0 + T, x1: x1 - T, y0: y0 + T, y1: y1 - T, zb: zb + BK, zf };
 }
+// wall outlet: w × h plate (standard 12 × 7) with s sockets side by side; back at (x, y, z), facing +z turned by ry; n as on the 插座 sheet
+function dOutlet(g, n, x, y, z, ry = 0, w = 12, h = 7, col = ['#f4f4f2', '#e4e2dc'], s = 2) {
+  const o = new THREE.Group(),
+    m = Math.min(3.6, h - 0.8, w / s - 0.6),
+    k = m / 3.6;
+  o.position.set(x, y, z);
+  o.rotation.y = ry;
+  g.add(o);
+  B(o, w, h, 0.6, col[0], 0, 0, 0.3).userData.outlet = n;
+  for (const mx of s === 1 ? [0] : [-w / 4, w / 4]) {
+    B(o, m, m, 0.2, col[1], mx, h / 2 - m / 2, 0.7); // socket face
+    for (const d of [-0.7, 0.7]) B(o, 0.3, 1.3 * k, 0.3, '#26272a', mx + d * k, h / 2 - 0.35 * k, 0.85); // two flat pins
+    B(o, 0.9 * k, 0.5, 0.3, '#26272a', mx, h / 2 - 1.5 * k, 0.85); // earth hole
+  }
+}
 // shelf: fixed ones are full depth and screwed in
 function dShelf(g, inn, y, fixed, x0 = inn.x0, x1 = inn.x1) {
   const d = inn.zf - inn.zb - (fixed ? 0 : 2),

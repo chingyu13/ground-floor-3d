@@ -230,7 +230,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 #plans .outl { fill: #2f6f9f; stroke: #fff; stroke-width: 1; }
 #plans .outd { fill: rgba(47, 111, 159, 0.15); stroke: #2f6f9f; stroke-width: 0.6; stroke-dasharray: 1.5 1; }
 #plans .outl2 { fill: #2f6f9f; font-weight: 600; }
-#plans .outl2.end { text-anchor: end; }
+#plans .outl2.end,
+#plans .clr.end { text-anchor: end; }
+#plans .clr.start { text-anchor: start; }
 #plans .outn { fill: #2f6f9f; font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
 .pltext { align-self: stretch; flex: 1 1 100%; font-size: 8pt; line-height: 1.4; text-align: left; overflow: hidden; }
 .pltext.half { flex: 1 1 150mm; max-width: 215mm; }
@@ -376,13 +378,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       <h2 style="margin-top:16px">電視下懸空矮櫃的門（散熱）</h2>
       <div class="seg" role="group" aria-label="懸空矮櫃門的散熱款式">
         <button type="button" data-tvfront="slot" aria-pressed="true">開槽</button>
-        <button type="button" data-tvfront="flute" aria-pressed="false">直紋短槽</button>
         <button type="button" data-tvfront="slat" aria-pressed="false">直條鏤空</button>
         <button type="button" data-tvfront="grille" aria-pressed="false">整面格柵</button>
-      </div>
-      <div class="seg" role="group" aria-label="懸空矮櫃門的顏色" style="margin-top:6px">
-        <button type="button" data-tvcol="white" aria-pressed="true">白</button>
-        <button type="button" data-tvcol="teak" aria-pressed="false">柚木</button>
       </div>
       <p class="note"><a href="#tv_wall">電視牆細節（門的做法）→</a></p>
       <div id="stepSec" hidden>

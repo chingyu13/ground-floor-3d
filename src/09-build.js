@@ -1,5 +1,5 @@
 // ---------- build one version ----------
-const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black', floor: 'curve3', tvFront: 'grille|white' };
+const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black', floor: 'curve3', tvFront: 'grille' };
 const STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' },
   PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
   OFFICE_GROUP = { id: 'office', name: '辦公櫃的其他款式' };
@@ -746,24 +746,31 @@ function buildVersion(v) {
       ['插座 6（西牆・影印機後面）', -196, 336, 118.5, 'W'],
       ...(opt3
         ? [
-            ['插座 7（新增・懸空矮櫃後面通道）', -196, 246, 24, 'W'],
+            ['插座 7（新增・懸空矮櫃第 2 格背板上）', -191.2, 246, 24, 'W'],
             ['插座 8（新增・懸空矮櫃南側板外面）', -179.5, 316.3, 34.3, 'S'],
-            ['插座 9（新增・柚木展示格由上往下第 2 格背板）', -193.8, 62.3, 160.5, 'W'], // in the teak back's cutout
+            ['插座 9（新增・柚木展示格由上往下第 2 格背板，單孔小插座）', -193.8, 62.3, 159.4, 'W', 0, 1], // in the teak back's cutout
+            ['插座 12（新增・柚木展示格最上面那格背板，單孔小插座）', -193.8, 62.3, 192.4, 'W', 0, 1],
             ['插座 11（新增・展示格下櫃南側板，檯面上方）', -179.5, 97.3, 57.3, 'S'],
             ['插座 10（新增・隔間櫃轉角格，電視牆高櫃北側板上，線從插座 4 原位置拉過來）', -186.5, -32.4, 94.5, 'N'],
           ]
         : []),
     ];
-    for (const [n, x, z, y, side, timer] of OUT)
+    for (const [n, x, z, y, side, timer, mini] of OUT)
       add(
         n,
-        side === 'W' ? '12 cm 寬・西牆四個的間距是實測（以插座 6 為準）' : '約 12 × 7 cm・位置照照片估計（±10 cm）',
+        mini
+          ? '單孔小插座約 3 × 4.8（照片型號 WNF1101H 灰）・顏色依序：咖啡色＞灰＞黑＞牙色'
+          : side === 'W'
+            ? '12 cm 寬・西牆四個的間距是實測（以插座 6 為準）'
+            : '約 12 × 7 cm・位置照照片估計（±10 cm）',
         x + cx,
         z + cy,
         side === 'E' ? -Math.PI / 2 : side === 'N' ? Math.PI : side === 'S' ? 0 : Math.PI / 2,
         grp => {
-          B(grp, 12, 7, 0.6, mat('#ece3cf', { roughness: 0.5 }), 0, y - 3.5, 0.3, 0.3);
-          for (const sx of [-2.6, 2.6]) B(grp, 3.4, 3.4, 0.2, mat('#d9cfb9'), sx, y - 1.7, 0.65);
+          const [w, h, c0, c1] = mini ? [3, 4.8, '#5b5e62', '#4c4f53'] : [12, 7, '#ece3cf', '#d9cfb9']; // mini: one small grey module
+          B(grp, w, h, 0.6, mat(c0, { roughness: 0.5 }), 0, y - h / 2, 0.3, 0.3);
+          const q = mini ? w - 0.6 : 3.4; // socket face
+          for (const sx of mini ? [0] : [-w / 4, w / 4]) B(grp, q, q, 0.2, mat(c1), sx, y - q / 2, 0.65);
           if (timer) {
             B(grp, 8, 12, 4, mat('#eef0f0', { roughness: 0.4 }), 0, y + 7, 2, 0.5);
             Cyl(grp, 3, 3, 0.4, mat('#3b6aa0'), 0, 0, 0, 20).position.set(0, y + 14, 4.1);

@@ -230,7 +230,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 #plans .outl { fill: #2f6f9f; stroke: #fff; stroke-width: 1; }
 #plans .outd { fill: rgba(47, 111, 159, 0.15); stroke: #2f6f9f; stroke-width: 0.6; stroke-dasharray: 1.5 1; }
 #plans .outl2 { fill: #2f6f9f; font-weight: 600; }
-#plans .outl2.end { text-anchor: end; }
+#plans .outl2.end,
+#plans .clr.end { text-anchor: end; }
+#plans .clr.start { text-anchor: start; }
 #plans .outn { fill: #2f6f9f; font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
 .pltext { align-self: stretch; flex: 1 1 100%; font-size: 8pt; line-height: 1.4; text-align: left; overflow: hidden; }
 .pltext.half { flex: 1 1 150mm; max-width: 215mm; }
@@ -376,13 +378,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       <h2 style="margin-top:16px">電視下懸空矮櫃的門（散熱）</h2>
       <div class="seg" role="group" aria-label="懸空矮櫃門的散熱款式">
         <button type="button" data-tvfront="slot" aria-pressed="true">開槽</button>
-        <button type="button" data-tvfront="flute" aria-pressed="false">直紋短槽</button>
         <button type="button" data-tvfront="slat" aria-pressed="false">直條鏤空</button>
         <button type="button" data-tvfront="grille" aria-pressed="false">整面格柵</button>
-      </div>
-      <div class="seg" role="group" aria-label="懸空矮櫃門的顏色" style="margin-top:6px">
-        <button type="button" data-tvcol="white" aria-pressed="true">白</button>
-        <button type="button" data-tvcol="teak" aria-pressed="false">柚木</button>
       </div>
       <p class="note"><a href="#tv_wall">電視牆細節（門的做法）→</a></p>
       <div id="stepSec" hidden>
@@ -770,6 +767,889 @@ function Cyl(g, r1, r2, h, c, x = 0, y = 0, z = 0, seg = 20) {
 const seam = '#2a2f35';
 function legs(g, w, d, h, c, t = 4, inset = 3) {
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(g, t, h, t, c, sx * (w / 2 - inset - t / 2), 0, sz * (d / 2 - inset - t / 2));
+}
+// ---------- decorations the family owns (photos in 既有裝飾品/): each is built at the origin, bottom at y 0, front to +z
+// place one with decor(parent, key, x, y, z, ry); sizes are estimates from the photos (cm, [w, h, d])
+const decorMats = {};
+// a flat printed face: draw(ctx, W, H) on a canvas of the face's proportions
+function decorFace(key, w, h, draw) {
+  if (!decorMats[key]) {
+    const c = document.createElement('canvas'),
+      k = 256 / Math.max(w, h);
+    c.width = Math.round(w * k);
+    c.height = Math.round(h * k);
+    draw(c.getContext('2d'), c.width, c.height);
+    const t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = 4;
+    decorMats[key] = new THREE.MeshStandardMaterial({ map: t, roughness: 0.55 });
+  }
+  return decorMats[key];
+}
+const decorText = (x, text, px, color, cx, cy, font = 'serif') => {
+  x.fillStyle = color;
+  x.font = `700 ${px}px ${font}`;
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  x.fillText(text, cx, cy);
+};
+// a turned shape from [radius, height] pairs
+const decorLathe = (g, pts, c, y = 0, opts, seg = 24) =>
+  P(
+    g,
+    new THREE.LatheGeometry(
+      pts.map(([r, h]) => new THREE.Vector2(r, h)),
+      seg,
+    ),
+    c,
+    0,
+    y,
+    0,
+    { side: THREE.DoubleSide, ...opts },
+  );
+// a tapered limb between two points of the x/y plane
+function decorLimb(g, x1, y1, x2, y2, r1, r2, c, z = 0) {
+  const m = Cyl(g, r2, r1, Math.hypot(x2 - x1, y2 - y1), c, 0, 0, 0, 10);
+  m.position.set((x1 + x2) / 2, (y1 + y2) / 2, z);
+  m.rotation.z = -Math.atan2(x2 - x1, y2 - y1);
+  return m;
+}
+const decorBall = (g, r, c, x, y, z, opts, sx = 1, sy = 1, sz = 1) => {
+  const m = P(g, new THREE.SphereGeometry(r, 16, 12), c, x, y, z, opts);
+  m.scale.set(sx, sy, sz);
+  return m;
+};
+const GOLD = { roughness: 0.35, metalness: 0.35 },
+  SILVER = { roughness: 0.3, metalness: 0.3 }; // low metalness: the scene has no environment map
+// trophy: block base with a printed plate, stem, cup, ribbons
+function decorTrophy(g, o) {
+  const { base, bh, cup, h, plate } = o,
+    cy = h - cup[1];
+  B(g, base, bh, base * 0.8, o.baseC, 0, 0, 0, 0.4);
+  P(
+    g,
+    new THREE.PlaneGeometry(base * 0.7, bh * 0.8),
+    decorFace('trophy' + plate, base * 0.7, bh * 0.8, (x, W, H) => {
+      x.fillStyle = '#e9c860';
+      x.fillRect(0, 0, W, H);
+      decorText(x, plate, H * 0.2, '#b3261e', W / 2, H / 2);
+    }),
+    0,
+    bh / 2,
+    base * 0.4 + 0.06,
+  );
+  Cyl(g, 1, 1.8, cy - bh, o.metal, 0, bh, 0, 12);
+  decorBall(g, 1.9, o.metal, 0, bh + (cy - bh) * 0.55, 0, undefined, 1, 0.8, 1);
+  decorLathe(
+    g,
+    [
+      [0.8, 0],
+      [cup[0] * 0.55, cup[1] * 0.18],
+      [cup[0] * 0.9, cup[1] * 0.55],
+      [cup[0], cup[1]],
+    ],
+    o.cupC || o.metal,
+    cy,
+  );
+  if (o.ears)
+    for (const s of [-1, 1]) {
+      const t = P(
+        g,
+        new THREE.TorusGeometry(cup[1] * 0.3, 0.45, 6, 14, Math.PI),
+        mat('#d4af37', GOLD),
+        s * cup[0] * 0.95,
+        cy + cup[1] * 0.55,
+        0,
+      );
+      t.rotation.z = -s * (Math.PI / 2);
+    }
+  if (o.lid) {
+    decorLathe(
+      g,
+      [
+        [cup[0], 0],
+        [cup[0] * 0.6, 2],
+        [0.6, 3.2],
+      ],
+      o.cupC || o.metal,
+      h,
+    );
+    decorBall(g, 0.9, mat('#d4af37', GOLD), 0, h + 3.8, 0);
+  }
+  if (o.top) {
+    const y0 = h + (o.lid ? 4 : 0);
+    Cyl(g, 0.5, 0.7, o.top - y0 - 5, o.metal, 0, y0, 0, 8);
+    const d = Cyl(g, 2.8, 2.8, 0.6, mat('#d4af37', GOLD), 0, 0, 0, 16); // emblem disc on top
+    d.rotation.x = Math.PI / 2;
+    d.position.set(0, o.top - 2.8, 0);
+    for (const s of [-1, 1]) B(g, 1.2, 6, 0.3, o.metal, s * 2.6, o.top - 9, 0).rotation.z = -s * 0.5;
+  }
+  for (const s of o.ribbons || [])
+    B(g, 0.9, cup[1] * 1.5, 0.15, s > 0 ? '#c0392b' : '#d8cdb8', s * cup[0] * 0.75, cy - cup[1] * 0.9, cup[0] * 0.5).rotation.z = s * 0.12;
+}
+// award certificate in a wood frame, leaning back on its stand
+function decorPlaque(g, w, h, text, wood = '#5a2a1c') {
+  const q = new THREE.Group();
+  B(q, w, h, 1.4, wood, 0, 0, 0, 0.2);
+  P(
+    q,
+    new THREE.PlaneGeometry(w - 3.2, h - 3.2),
+    decorFace('plaque' + text, w - 3.2, h - 3.2, (x, W, H) => {
+      x.fillStyle = '#e4bf52';
+      x.fillRect(0, 0, W, H);
+      x.strokeStyle = '#b3261e';
+      x.lineWidth = W * 0.025;
+      x.strokeRect(W * 0.07, H * 0.06, W * 0.86, H * 0.88);
+      decorText(x, text, W * 0.2, '#b3261e', W / 2, H * 0.45);
+      x.fillStyle = '#8a6a25';
+      for (let i = 0; i < 3; i++) x.fillRect(W * (0.2 + i * 0.07), H * 0.7, W * 0.02, H * 0.16);
+      for (let i = 0; i < 3; i++) x.fillRect(W * (0.66 + i * 0.07), H * 0.14, W * 0.02, H * 0.2);
+    }),
+    0,
+    h / 2,
+    0.76,
+  );
+  q.rotation.x = -0.14;
+  q.position.z = 1.5;
+  g.add(q);
+  B(g, 3, h * 0.75, 0.5, shade(wood, 0.8), 0, 0, -h * 0.1).rotation.x = 0.28;
+}
+// engraved board standing against the wall (association anniversary / contractor licence)
+function decorBoard(g, w, h, key, bg, draw, opts) {
+  B(g, w, h, 1.2, mat(bg, opts), 0, 0, 0, 0.15).rotation.x = -0.06;
+  const f = P(g, new THREE.PlaneGeometry(w - 0.6, h - 0.6), decorFace(key, w, h, draw), 0, h / 2, 0.68);
+  f.rotation.x = -0.06;
+}
+function decorHorse(g, c = '#5a3f2a') {
+  const k = 0.7,
+    q = new THREE.Group(),
+    L = (a, b, d, e, r1, r2, z) => decorLimb(q, a, b, d, e, r1, r2, c, z);
+  decorBall(q, 9, shade(c, 0.8), 0, 0.6, 0, undefined, 1.25, 0.09, 0.7);
+  for (const z of [-2.2, 2.2]) {
+    L(-5, 1.2, -7.5, 9, 1, 1.3, z);
+    L(-7.5, 9, -3, 17, 1.4, 2.6, z); // hind leg
+    L(5.5, 25, 11.5, 22.5, 1.9, 1.1, z);
+    L(11.5, 22.5, 10 + z * 0.6, 16, 1.1, 0.8, z); // foreleg, bent
+  }
+  L(-3.5, 15, 5.5, 27.5, 4.6, 4.2, 0); // body
+  decorBall(q, 4.7, c, -3.5, 15.5, 0);
+  decorBall(q, 4.3, c, 5.5, 27.5, 0);
+  L(5.5, 28, 9.5, 36, 3.3, 2.1, 0); // neck
+  L(9, 36, 14, 38.5, 2.2, 1.3, 0); // head, thrown up
+  for (const z of [-0.9, 0.9]) L(8.6, 37.5, 8, 39.6, 0.6, 0.2, z);
+  L(4.2, 29, 7.6, 36.5, 1.6, 1, 0).scale.z = 0.35; // mane
+  L(-5.5, 15, -10.5, 5, 1.5, 0.5, 0); // tail
+  q.scale.setScalar(k);
+  g.add(q);
+}
+function decorPothos(g) {
+  const r = rng(11),
+    glass = new THREE.MeshStandardMaterial({ color: 0xdfeee8, transparent: true, opacity: 0.35, roughness: 0.05 });
+  decorLathe(
+    g,
+    [
+      [3.5, 0],
+      [6.5, 2.5],
+      [7, 6],
+      [5.8, 9.5],
+      [4.4, 11],
+    ],
+    glass,
+    0,
+  );
+  Cyl(g, 6.2, 5, 3.5, mat('#7c8a5a', { transparent: true, opacity: 0.55 }), 0, 0.6, 0, 20);
+  for (let i = 0; i < 9; i++) {
+    const a = r() * 6.28,
+      len = 6 + r() * 9,
+      hx = Math.cos(a) * len,
+      hz = Math.sin(a) * len * 0.7,
+      hy = 12 + r() * 10;
+    const s = decorLimb(g, 0, 9, Math.hypot(hx, hz), hy, 0.25, 0.2, '#5f8f4e');
+    s.rotation.order = 'YZX';
+    s.rotation.y = -Math.atan2(hz, hx);
+    s.position.set(hx / 2, (9 + hy) / 2, hz / 2);
+    const leaf = decorBall(g, 2.6, ['#4e7d43', '#5f8f4e', '#6b9a57'][i % 3], hx, hy, hz, undefined, 1.2, 0.15, 0.9);
+    leaf.rotation.set(0.7 + r() * 0.5, r() * 0.6 - 0.3, r() * 0.6 - 0.3); // faces tipped to the front
+  }
+}
+function decorOwls(g) {
+  const bark = '#6a4a2c',
+    cut = '#c9a56c';
+  B(g, 15, 1.4, 7, bark, 0, 0, 0, 0.5);
+  [
+    [-3.6, 4.6, -0.12],
+    [3.4, 4, 0.1],
+  ].forEach(([x, r, tilt]) => {
+    const q = new THREE.Group();
+    Cyl(q, r, r, 3.6, bark, 0, 0, 0, 18).rotation.x = Math.PI / 2;
+    Cyl(q, r - 0.5, r - 0.5, 0.2, cut, 0, 0, 0, 18).rotation.x = Math.PI / 2;
+    q.children[1].position.set(0, 0, 1.85);
+    for (const s of [-1, 1]) {
+      const e = Cyl(q, r * 0.42, r * 0.42, 0.8, cut, 0, 0, 0, 14);
+      e.rotation.x = Math.PI / 2;
+      e.position.set(s * r * 0.42, r * 0.3, 2.3);
+      const p = Cyl(q, r * 0.2, r * 0.2, 0.3, '#1c1a18', 0, 0, 0, 12);
+      p.rotation.x = Math.PI / 2;
+      p.position.set(s * r * 0.42, r * 0.3, 2.8);
+      B(q, r * 0.7, 0.6, 2.4, bark, s * r * 0.85, -r * 0.2, 0.6).rotation.z = s * 0.9; // wing
+    }
+    const beak = P(q, new THREE.ConeGeometry(0.7, 1.6, 6), '#3a2a1a', 0, -r * 0.05, 2.6);
+    beak.rotation.x = Math.PI / 2;
+    q.position.set(x, 1.4 + r, 0);
+    q.rotation.z = tilt;
+    g.add(q);
+  });
+}
+// lidded wooden jar turned from one burl, on a black stand
+function decorJar(g) {
+  const c = mat('#b5672c', { roughness: 0.3 }),
+    blk = mat('#1f1a18', { roughness: 0.4 });
+  Cyl(g, 6.5, 7.5, 2, blk, 0, 2, 0, 20);
+  for (let i = 0; i < 4; i++) B(g, 2, 2.2, 2, blk, Math.cos(i * 1.57 + 0.78) * 5.5, 0, Math.sin(i * 1.57 + 0.78) * 5.5, 0.4);
+  decorBall(g, 11, c, 0, 11.5, 0, undefined, 1, 0.72, 1);
+  Cyl(g, 2.6, 3.2, 0.8, mat('#d39a45', { roughness: 0.3 }), 0, 19, 0, 16);
+  decorBall(g, 1.7, mat('#d39a45', { roughness: 0.3 }), 0, 21.2, 0, undefined, 1, 1.2, 1);
+}
+function decorVase(g) {
+  const c = mat('#efece4', { roughness: 0.25 });
+  decorLathe(
+    g,
+    [
+      [4.5, 0],
+      [6.6, 3],
+      [6.8, 8],
+      [5, 12.5],
+      [1.6, 14.5],
+      [1.5, 16],
+      [1.9, 16.6],
+    ],
+    c,
+    0,
+  );
+  P(
+    g,
+    new THREE.PlaneGeometry(4, 5),
+    decorFace('vaseink', 4, 5, (x, W, H) => {
+      x.fillStyle = '#efece4';
+      x.fillRect(0, 0, W, H);
+      decorText(x, '彩', H * 0.6, '#2b2b2b', W / 2, H / 2);
+    }),
+    0,
+    6.5,
+    6.85,
+  );
+}
+// ceramic liquor flask in its open gift box: pink box, orange satin, the red lid stands open at the right
+function decorFlaskBox(g) {
+  const w = 24,
+    h = 32,
+    d = 8,
+    pink = '#d6337f';
+  B(g, w, h, 1, pink, 0, 0, -d / 2 + 0.5);
+  B(g, w, 1, d, pink, 0, 0, 0);
+  B(g, w, 1, d, pink, 0, h - 1, 0);
+  for (const s of [-1, 1]) B(g, 1, h, d, pink, s * (w / 2 - 0.5), 0, 0);
+  B(g, w - 2, h - 2, 2.5, mat('#f0a033', { roughness: 0.35 }), 0, 1, -d / 2 + 2.2, 1);
+  const lid = B(g, w, h, 0.8, '#a3211c', w / 2 + 9, 0, 3);
+  lid.rotation.y = -1.1;
+  const cel = mat('#eef0ec', { roughness: 0.2 });
+  const body = Cyl(g, 8.5, 8.5, 4.5, cel, 0, 0, 0, 28);
+  body.rotation.x = Math.PI / 2;
+  body.position.set(0, 12.5, 1.6);
+  const seal = Cyl(g, 5, 5, 0.3, mat('#d4af37', GOLD), 0, 0, 0, 24);
+  seal.rotation.x = Math.PI / 2;
+  seal.position.set(0, 12.5, 4);
+  B(g, 7, 2.5, 4, cel, 0, 2.6, 1.6, 0.6);
+  Cyl(g, 2, 2.6, 4, cel, 0, 20.5, 1.6, 14);
+  Cyl(g, 2.2, 2.2, 2.6, mat('#c9a14a', GOLD), 0, 24.5, 1.6, 14);
+  Cyl(g, 2.25, 2.25, 0.8, '#b3261e', 0, 25, 1.6, 14);
+  for (const s of [-1, 1]) P(g, new THREE.TorusGeometry(1.9, 0.5, 6, 12), cel, s * 4.2, 21.5, 1.6);
+}
+// banded onyx ball on a jade ring
+function decorStoneBall(g, c = '#d9c9a8') {
+  P(g, new THREE.TorusGeometry(1.8, 0.6, 8, 18), mat('#3f8a5f', { roughness: 0.3 }), 0, 0.6, 0).rotation.x = Math.PI / 2;
+  decorBall(g, 3.2, mat(c, { roughness: 0.2 }), 0, 3.8, 0);
+  for (const [y, k] of [
+    [3, 0.94],
+    [4.6, 0.93],
+  ])
+    P(g, new THREE.TorusGeometry(3.2 * k, 0.22, 6, 20), mat(shade(c, 0.75), { roughness: 0.2 }), 0, y, 0).rotation.x = Math.PI / 2;
+}
+function decorGourd(g) {
+  const c = mat('#b9793f', { roughness: 0.4 });
+  decorBall(g, 3, c, 0, 2.8, 0);
+  decorBall(g, 2, c, 0, 6.8, 0);
+  Cyl(g, 0.7, 0.9, 1.6, c, 0, 8.2, 0, 10);
+}
+// built along +x, then turned so the animal faces the front (+z)
+const decorFront = g => {
+  const q = new THREE.Group();
+  q.rotation.y = -Math.PI / 2;
+  g.add(q);
+  return q;
+};
+function decorPig(g, k, c, medal) {
+  const q = decorFront(g),
+    m = typeof c === 'string' ? mat(c, { roughness: 0.3 }) : c;
+  q.scale.setScalar(k);
+  decorBall(q, 9, m, 0, 10.5, 0, undefined, 1.45, 1, 1);
+  decorBall(q, 6.6, m, 11.5, 10, 0);
+  const sn = Cyl(q, 2.8, 3, 3, m, 0, 0, 0, 14);
+  sn.rotation.z = Math.PI / 2;
+  sn.position.set(18, 8.6, 0);
+  for (const s of [-1, 1]) {
+    const e = P(q, new THREE.ConeGeometry(2.4, 4.5, 8), m, 10.5, 16, s * 4);
+    e.rotation.set(s * 0.5, 0, -0.5);
+    for (const x of [-7, 7]) Cyl(q, 2.4, 2.2, 4, m, x, 0, s * 4.5, 10);
+  }
+  decorBall(q, 1.2, m, -13, 12, 0);
+  if (medal) {
+    const d = Cyl(q, 2.6, 2.6, 0.4, mat('#c9a14a', GOLD), 0, 0, 0, 18);
+    d.rotation.x = Math.PI / 2;
+    d.position.set(13, 5, 6.2);
+  }
+}
+function decorPigs3(g) {
+  [-4.2, 0, 4.2].forEach(x => {
+    const q = new THREE.Group();
+    decorPig(q, 0.16, '#d9a06a');
+    q.position.x = x;
+    g.add(q);
+  });
+}
+function decorElephant(g, k = 1) {
+  const q = new THREE.Group(), // side on, head to the right
+    m = mat('#1d1b1c', { roughness: 0.35 }),
+    iv = mat('#efe9da', { roughness: 0.3 });
+  g.add(q);
+  q.scale.setScalar(k);
+  decorBall(q, 6, m, 0, 11, 0, undefined, 1.35, 1, 0.9);
+  decorBall(q, 4.2, m, 8.5, 13, 0);
+  decorLimb(q, 11, 12.5, 12.5, 3, 1.7, 0.8, m);
+  for (const s of [-1, 1]) {
+    decorBall(q, 3.2, m, 6.2, 12.6, s * 3.7, undefined, 0.9, 1, 0.25);
+    decorLimb(q, 10.5, 10.5, 13.5, 8.5, 0.5, 0.2, iv, s * 1.8);
+    for (const x of [-5, 4.5]) Cyl(q, 1.9, 2, 6.5, m, x, 0, s * 3, 10);
+  }
+  decorLimb(q, -8, 11, -9, 5, 0.5, 0.3, m);
+}
+function decorAlpaca(g) {
+  const fur = mat('#f1ebe0', { roughness: 1 }),
+    brown = mat('#8a5a36', { roughness: 1 });
+  decorBall(g, 4.6, brown, 0, 5.2, 0, undefined, 1, 1.05, 0.9);
+  for (const s of [-1, 1]) decorBall(g, 1.8, brown, s * 2.6, 1.5, 1.5);
+  decorBall(g, 3.9, fur, 0, 10, 0.4);
+  decorBall(g, 3.2, fur, 0, 14, 0.8);
+  decorBall(g, 1.5, fur, 0, 13.4, 3.6);
+  decorBall(g, 0.35, '#1c1a18', 0, 13.3, 5);
+  for (const s of [-1, 1]) {
+    P(g, new THREE.ConeGeometry(0.8, 2, 6), brown, s * 1.6, 17.2, 0.4);
+    decorBall(g, 0.3, '#1c1a18', s * 1.3, 14.6, 3.6);
+  }
+  ['#2f7d4f', '#e0b021', '#c0392b'].forEach((c, i) => {
+    P(g, new THREE.TorusGeometry(3.7, 0.35, 6, 18), c, 0, 7.6 + i * 0.7, 0.4).rotation.x = Math.PI / 2;
+  });
+}
+// reclining laughing Buddha carved in dark wood, head to the right
+function decorBuddha(g) {
+  const m = mat('#2a1a1c', { roughness: 0.3 });
+  decorBall(g, 6.5, m, -2, 6, 0, undefined, 2, 0.85, 0.9);
+  decorBall(g, 6, m, 0, 7, 2.5);
+  decorBall(g, 4.6, m, 10.5, 10, 0.5);
+  for (const s of [-1, 1]) decorBall(g, 1.3, m, 10.5 + s * 4.4, 9.5, 0.5, undefined, 0.5, 1.4, 1);
+  decorLimb(g, 6, 5, 12.5, 5.5, 2, 1.6, m, 3);
+  decorBall(g, 3.4, m, -10, 7.5, 1.5);
+  decorLimb(g, -10, 7, -15, 2.5, 2.4, 1.6, m, 2);
+  decorBall(g, 4, m, -6, 4, -3.5, undefined, 1.3, 0.9, 1);
+  B(g, 30, 1, 12, m, -1, 0, 0, 0.4);
+}
+// jade carp leaping from lotus and pebbles, on a carved wood base
+function decorCarp(g) {
+  const jade = mat('#8fb39a', { roughness: 0.3 }),
+    dark = mat('#4f6b5c', { roughness: 0.3 }),
+    pale = mat('#cfd9bd', { roughness: 0.35 });
+  B(g, 18, 3, 10, '#8a4a2a', 0, 0, 0, 1.2);
+  [
+    [-4, 5, 4.5],
+    [1, 4.5, 3.5],
+    [5.5, 4.6, 3.2],
+  ].forEach(([x, y, r]) => decorBall(g, r, pale, x, y, 1, undefined, 1.2, 0.7, 1));
+  decorBall(g, 1.6, '#d98a6a', 4, 6.6, 3, undefined, 1.2, 0.7, 1);
+  decorLimb(g, 0, 5, 0.5, 12, 1, 1, dark);
+  Cyl(g, 3.6, 3.6, 0.5, mat('#d9c9a0', { roughness: 0.4 }), -5.5, 10, 2, 14).rotation.z = 0.3;
+  const q = new THREE.Group();
+  decorBall(q, 5, jade, 0, 0, 0, undefined, 0.8, 1.75, 0.6);
+  decorBall(q, 4.3, dark, 0, 6, 0, undefined, 0.85, 1.1, 0.65);
+  decorBall(q, 0.8, pale, 1.2, 6.6, 2.4);
+  decorBall(q, 4.5, jade, -1, -9.5, 0, undefined, 1.3, 0.75, 0.15);
+  for (const s of [-1, 1]) decorBall(q, 2.6, jade, s * 4.6, -1, 0, undefined, 1, 0.5, 0.15);
+  for (let i = 0; i < 4; i++) decorBall(q, 0.9, dark, 0.6 + i * 0.5, 11.5 + i * 1.5, 0);
+  q.position.set(0.5, 19, 0);
+  q.rotation.z = -0.4;
+  g.add(q);
+}
+// porcelain cabbage with a red knot and tassel, leaning in its wood stand
+function decorCabbage(g) {
+  const wood = '#6a2c2c',
+    w = 26;
+  B(g, w, 1.2, 12, wood, 0, 0, 0);
+  for (const s of [-1, 1]) B(g, 1.2, 13, 12, wood, s * (w / 2 - 0.6), 0, 0);
+  const q = new THREE.Group(),
+    white = mat('#f3f1ea', { roughness: 0.2 });
+  decorBall(q, 7, white, 0, 0, 0, undefined, 2, 1, 0.95);
+  [
+    [13, 1, 0, '#8fb9a6'],
+    [14.5, -2, 2, '#6fa58c'],
+    [15, 3, -1.5, '#a9cbb9'],
+    [16.5, 0.5, 0.5, '#5c9a80'],
+  ].forEach(([x, y, z, c]) => decorBall(q, 4.5, mat(c, { roughness: 0.25 }), x, y, z, undefined, 1.3, 0.75, 0.8));
+  q.position.set(-1, 14.5, 0);
+  q.rotation.z = 0.62;
+  g.add(q);
+  const red = '#c0392b';
+  P(g, new THREE.TorusGeometry(2, 0.6, 6, 14), red, -5, 14, 7.2);
+  P(g, new THREE.TorusGeometry(1.3, 0.5, 6, 14), red, -5, 14, 7.6).rotation.z = 0.8;
+  B(g, 3.4, 11, 1.2, red, -9, 2, 7.4, 0.5).rotation.z = -0.35;
+}
+// a turned vase glazed in bands: bands = [[top height, colour], ...] from the bottom up
+function decorBands(g, pts, bands, y = 0) {
+  let lo = pts[0][1];
+  const at = h => {
+    const i = pts.findIndex(p => p[1] >= h),
+      a = pts[Math.max(i - 1, 0)],
+      b = pts[i];
+    return a === b || b[1] === a[1] ? b[0] : a[0] + ((b[0] - a[0]) * (h - a[1])) / (b[1] - a[1]);
+  };
+  for (const [hi, c] of bands) {
+    decorLathe(g, [[at(lo), lo], ...pts.filter(p => p[1] > lo && p[1] < hi), [at(hi), hi]], mat(c, { roughness: 0.2 }), y);
+    lo = hi;
+  }
+}
+function decorCrystalVase(g) {
+  decorBands(
+    g,
+    [
+      [3.6, 0],
+      [4.2, 1],
+      [7.2, 6],
+      [7, 10],
+      [3, 15.5],
+      [1.6, 20],
+      [1.5, 24.5],
+      [3, 26.5],
+    ],
+    [
+      [4.5, '#3f6fa8'],
+      [8.5, '#d98a3a'],
+      [14, '#e3b25a'],
+      [26.5, '#ead9a8'],
+    ],
+  );
+}
+function decorGourdVase(g) {
+  decorBands(
+    g,
+    [
+      [5.5, 0],
+      [6, 2],
+      [5, 5.5],
+      [5.6, 6.5],
+    ],
+    [
+      [3.5, '#5f86b3'],
+      [6.5, '#9fb9d6'],
+    ],
+  );
+  decorLathe(
+    g,
+    [
+      [3, 0],
+      [6.5, 3.5],
+      [6.6, 7.5],
+      [3, 12],
+      [2, 14.5],
+      [2.6, 16],
+    ],
+    mat('#f1efe8', { roughness: 0.2 }),
+    6.5,
+  );
+}
+function decorTin(g) {
+  Cyl(g, 6, 6, 4, '#e3b23a', 0, 0, 0, 16);
+  Cyl(g, 6.05, 6.05, 1.2, '#c0392b', 0, 1.4, 0, 16);
+  Cyl(g, 6.4, 6.4, 1.6, '#c0392b', 0, 4, 0, 16);
+  Cyl(g, 4.8, 4.8, 0.3, '#3f5fa8', 0, 5.6, 0, 16);
+}
+function decorCamel(g) {
+  const q = new THREE.Group(), // side on, head to the right
+    m = mat('#c9a14a', GOLD);
+  g.add(q);
+  decorBall(q, 3, m, 0, 6.5, 0, undefined, 1.5, 0.9, 0.8);
+  decorBall(q, 1.8, m, -0.5, 9, 0);
+  decorLimb(q, 3.5, 7, 5.5, 11.5, 1.1, 0.8, m);
+  decorBall(q, 1.2, m, 6.4, 11.8, 0, undefined, 1.4, 0.9, 0.9);
+  for (const s of [-1, 1]) for (const x of [-3, 3]) Cyl(q, 0.5, 0.45, 4.5, m, x, 0, s * 1.3, 8);
+  B(q, 4.5, 3.6, 5.2, '#c0392b', -0.3, 6.2, 0, 0.6);
+}
+// Himalayan salt lamp: a glowing rock on a stone base
+function decorSaltLamp(g) {
+  Cyl(g, 7, 7.5, 3, '#b8ad98', 0, 0, 0, 18);
+  const rock = P(g, new THREE.IcosahedronGeometry(6.2, 1), '#f29a5c', 0, 14, 0, {
+    emissive: '#e8662a',
+    emissiveIntensity: 0.55,
+    roughness: 0.95,
+    flatShading: true,
+  });
+  rock.scale.set(1, 1.8, 0.9);
+  rock.rotation.set(0.1, 0.5, -0.08);
+}
+// Turkish mosaic table lamp
+function decorMosaicLamp(g) {
+  const br = mat('#7a6a4a', { roughness: 0.4, metalness: 0.3 });
+  decorLathe(
+    g,
+    [
+      [4.6, 0],
+      [4.2, 1],
+      [1.6, 3],
+      [1.3, 7],
+      [3.4, 9],
+    ],
+    br,
+    0,
+  );
+  const globe = decorBall(
+    g,
+    7.2,
+    decorFace('mosaic', 40, 20, (x, W, H) => {
+      const r = rng(5);
+      x.fillStyle = '#e9eef2';
+      x.fillRect(0, 0, W, H);
+      for (let i = 0; i < 520; i++) {
+        x.fillStyle = ['#2f4f9f', '#5fa0c8', '#9fc3d9', '#2f7d4f', '#ffffff'][(r() * 5) | 0];
+        x.beginPath();
+        x.arc(r() * W, r() * H, W * 0.006, 0, 7);
+        x.fill();
+      }
+      for (let k = 0; k < 6; k++) {
+        const cx = (W * (k + 0.5)) / 6,
+          cy = H / 2;
+        for (let j = 0; j < 8; j++) {
+          x.fillStyle = j % 2 ? '#1f3f8f' : k % 2 ? '#2f7d4f' : '#4f7fc8';
+          x.beginPath();
+          x.ellipse(cx + Math.cos(j * 0.785) * W * 0.03, cy + Math.sin(j * 0.785) * W * 0.03, W * 0.028, W * 0.012, j * 0.785, 0, 7);
+          x.fill();
+        }
+      }
+    }),
+    0,
+    15,
+    0,
+    undefined,
+    1,
+    0.85,
+    1,
+  );
+  globe.material.emissive = new THREE.Color(0x222a33);
+  decorLathe(
+    g,
+    [
+      [6.2, 0],
+      [5, 2.5],
+      [2.6, 5],
+      [1, 6.5],
+      [1.3, 8],
+      [0.2, 11],
+    ],
+    br,
+    20,
+  );
+}
+// mist diffuser with a mountain range on an oval base
+function decorDiffuser(g) {
+  const oval = (r, h, c, y) => {
+    const m = Cyl(g, r, r, h, c, 0, y, 0, 28);
+    m.scale.set(1, 1, 0.6);
+    return m;
+  };
+  oval(15, 4, '#2c2e30', 0);
+  oval(15.2, 0.5, '#d9d9d2', 2.4);
+  oval(13.6, 0.4, '#7f9a8f', 4);
+  [
+    [2, 6, 13.5, -1],
+    [-6, 5, 7.5, 0],
+    [8.5, 4.5, 5.5, 0.5],
+    [-1, 5, 4.5, 3.5],
+  ].forEach(([x, r, h, z]) => P(g, new THREE.ConeGeometry(r, h, 14), mat('#5d7a6c', { roughness: 0.9 }), x, 4 + h / 2, z));
+}
+// moth orchid in a bamboo basket with a red rope handle and two pomegranates
+function decorOrchid(g) {
+  Cyl(g, 10, 10, 14, '#d9b98a', 0, 0, 0, 22);
+  Cyl(g, 9.4, 9.4, 0.6, '#3a2a1e', 0, 13.6, 0, 22);
+  const rope = P(g, new THREE.TorusGeometry(9, 0.5, 6, 20, Math.PI), '#c0392b', 0, 12, 10.2);
+  rope.rotation.z = Math.PI;
+  for (let i = 0; i < 7; i++) {
+    const a = i * 0.9 + 0.3,
+      leaf = decorBall(g, 5, i % 2 ? '#3f6b3a' : '#4e7d43', Math.cos(a) * 6, 16.5, Math.sin(a) * 5, undefined, 1.5, 0.14, 0.55);
+    leaf.rotation.set(0, -a, 0.45);
+  }
+  const st = [
+    [2, 14],
+    [1.5, 36],
+    [-3, 45],
+    [-10, 47],
+    [-16, 43],
+  ];
+  for (let i = 1; i < st.length; i++) decorLimb(g, st[i - 1][0], st[i - 1][1], st[i][0], st[i][1], 0.35, 0.3, '#4e7d43');
+  [
+    [-16, 42, 1],
+    [-12.5, 45.5, -1],
+    [-8, 44.5, 1.2],
+    [-13, 38.5, 1.5],
+    [-3, 43, 1],
+    [3.5, 44, 0.5],
+  ].forEach(([x, y, z], i) => {
+    for (const s of [-1, 1]) decorBall(g, 2.6, '#8a1f6a', x + s * 2, y + 0.6, z, undefined, 1, 0.9, 0.2).rotation.z = s * 0.3;
+    decorBall(g, 2, '#a02f80', x, y - 1.6, z, undefined, 1, 1, 0.2);
+    decorBall(g, 0.8, '#f0c9dc', x, y, z + 0.6);
+  });
+  [
+    [-6, 21, 5],
+    [1, 17.5, 8],
+  ].forEach(([x, y, z]) => {
+    decorBall(g, 3, '#e8702a', x, y, z);
+    P(g, new THREE.ConeGeometry(1, 1.6, 6), '#c9552a', x - 1, y + 3.2, z).rotation.z = 0.4;
+  });
+}
+// poinsettia growing in a white mug
+function decorPoinsettia(g) {
+  Cyl(g, 5, 4.6, 10, '#f3f1ea', 0, 0, 0, 20);
+  P(g, new THREE.TorusGeometry(2.8, 0.7, 6, 14), '#f3f1ea', 5.4, 5, 0);
+  Cyl(g, 4.6, 4.6, 0.4, '#5a3a2a', 0, 9.8, 0, 20);
+  decorLimb(g, 0, 10, 0, 21, 0.5, 0.4, '#4e6b3a');
+  for (let i = 0; i < 6; i++) {
+    const a = i * 1.05,
+      l = decorBall(g, 4.5, '#2f5a3a', Math.cos(a) * 5.5, 15, Math.sin(a) * 5.5, undefined, 1.3, 0.12, 0.6);
+    l.rotation.set(0, -a, -0.35);
+  }
+  for (let i = 0; i < 9; i++) {
+    const a = i * 0.7 + 0.2,
+      r = i % 2 ? 6.5 : 4.5,
+      l = decorBall(
+        g,
+        4.2,
+        i % 3 ? '#c9272f' : '#a81f2a',
+        Math.cos(a) * r,
+        21 + (i % 2) * 1.5,
+        Math.sin(a) * r,
+        undefined,
+        1.5,
+        0.12,
+        0.55,
+      );
+    l.rotation.set(0, -a, -0.2);
+  }
+  decorBall(g, 1, '#e0b021', 0, 22.5, 0);
+}
+// painted wine bottle with a cork and twine
+function decorBottle(g) {
+  decorLathe(
+    g,
+    [
+      [3.8, 0],
+      [4, 1],
+      [4, 16],
+      [1.7, 22],
+      [1.6, 27.5],
+    ],
+    mat('#9a8fc9', { roughness: 0.7 }),
+    0,
+  );
+  Cyl(g, 1.9, 1.9, 2.4, '#b89a6a', 0, 24.5, 0, 12);
+  Cyl(g, 1.4, 1.5, 2.6, '#c9a56c', 0, 27.3, 0, 12);
+  P(
+    g,
+    new THREE.PlaneGeometry(4.2, 12),
+    decorFace('ledao', 4.2, 12, (x, W, H) => {
+      x.fillStyle = '#9a8fc9';
+      x.fillRect(0, 0, W, H);
+      decorText(x, '樂', W * 0.85, '#1c1a18', W / 2, H * 0.28);
+      decorText(x, '道', W * 0.85, '#1c1a18', W / 2, H * 0.72);
+    }),
+    0,
+    9,
+    4.02,
+  );
+}
+// family photo in a red card frame: the picture is drawn as plain silhouettes, not the real photo
+function decorPhoto(g) {
+  const w = 18,
+    h = 14;
+  const q = new THREE.Group();
+  B(q, w, h, 0.5, '#a8322a', 0, 0, 0);
+  P(
+    q,
+    new THREE.PlaneGeometry(w - 4, h - 5),
+    decorFace('famphoto', w - 4, h - 5, (x, W, H) => {
+      x.fillStyle = '#e9e2d2';
+      x.fillRect(0, 0, W, H);
+      ['#3f5d7a', '#8a3d3d', '#6b8f71', '#8c8f93'].forEach((c, i) => {
+        const cx = W * (0.2 + i * 0.2);
+        x.fillStyle = c;
+        x.fillRect(cx - W * 0.075, H * 0.5, W * 0.15, H * 0.5);
+        x.fillStyle = '#e3c3a5';
+        x.beginPath();
+        x.arc(cx, H * 0.36, W * 0.055, 0, 7);
+        x.fill();
+      });
+    }),
+    0,
+    h / 2 + 1,
+    0.3,
+  );
+  q.rotation.x = -0.2;
+  q.position.z = 1.4;
+  g.add(q);
+  B(g, 2.5, h * 0.7, 0.3, '#7d241e', 0, 0, -1.2).rotation.x = 0.3;
+}
+const DECOR = {
+  trophy_silver: {
+    name: '獎盃（銀色，第四名）',
+    size: [12, 39, 10],
+    make: g =>
+      decorTrophy(g, {
+        base: 10,
+        bh: 11,
+        cup: [5.5, 9],
+        h: 28,
+        top: 39,
+        plate: '第四名',
+        baseC: '#2d5a3c',
+        metal: mat('#c9cdd1', SILVER),
+        ribbons: [-1, 1],
+      }),
+  },
+  trophy_jade: {
+    name: '獎盃（綠色雙耳，第四名）',
+    size: [16, 44, 10],
+    make: g =>
+      decorTrophy(g, {
+        base: 10,
+        bh: 12,
+        cup: [5.5, 11],
+        h: 29,
+        top: 44,
+        plate: '第四名',
+        baseC: '#3f8a5f',
+        metal: mat('#d4af37', GOLD),
+        cupC: mat('#5fae84', { roughness: 0.3 }),
+        ears: true,
+        lid: true,
+        ribbons: [1],
+      }),
+  },
+  trophy_small: {
+    name: '獎盃（小銀盃，優等）',
+    size: [9, 21, 8],
+    make: g =>
+      decorTrophy(g, {
+        base: 8,
+        bh: 7,
+        cup: [4.4, 7],
+        h: 21,
+        plate: '優等',
+        baseC: '#7a4a2a',
+        metal: mat('#c9cdd1', SILVER),
+        ribbons: [-1, 1],
+      }),
+  },
+  plaque_3: { name: '獎狀框（第三名）', size: [17, 19, 6], make: g => decorPlaque(g, 17, 19, '第三名') },
+  plaque_4: { name: '獎狀框（第四名）', size: [13, 16, 5], make: g => decorPlaque(g, 13, 16, '第四名', '#8a4a2a') },
+  plaque_5: { name: '獎狀框（第五名）', size: [10, 13, 4], make: g => decorPlaque(g, 10, 13, '第五名') },
+  pothos: { name: '黃金葛（圓玻璃缸，真的植物）', size: [26, 24, 20], make: decorPothos },
+  horse: { name: '木雕躍馬', size: [20, 28, 9], make: g => decorHorse(g) },
+  board_50: {
+    name: '公會 50 週年紀念牌',
+    size: [28, 21, 3],
+    make: g =>
+      decorBoard(g, 28, 21, 'board50', '#4a4638', (x, W, H) => {
+        x.fillStyle = '#4a4638';
+        x.fillRect(0, 0, W, H);
+        x.strokeStyle = '#b3261e';
+        x.lineWidth = W * 0.012;
+        x.beginPath();
+        x.ellipse(W / 2, H * 0.45, W * 0.36, H * 0.32, 0, 0, 7);
+        x.stroke();
+        decorText(x, '50 週年', H * 0.16, '#d9432f', W / 2, H * 0.36, 'sans-serif');
+        x.fillStyle = '#b3261e';
+        x.fillRect(W * 0.14, H * 0.6, W * 0.72, H * 0.13);
+        x.fillStyle = '#d8c9a0';
+        x.fillRect(W * 0.2, H * 0.645, W * 0.6, H * 0.03);
+        x.fillRect(W * 0.3, H * 0.82, W * 0.4, H * 0.025);
+      }),
+  },
+  board_licence: {
+    name: '甲等承裝業牌（不鏽鋼）',
+    size: [27, 18, 3],
+    make: g =>
+      decorBoard(
+        g,
+        27,
+        18,
+        'boardlic',
+        '#c4c7c9',
+        (x, W, H) => {
+          x.fillStyle = '#cfd2d4';
+          x.fillRect(0, 0, W, H);
+          x.fillStyle = '#2b2d2f';
+          x.fillRect(W * 0.2, H * 0.12, W * 0.6, H * 0.035);
+          decorText(x, '甲等', H * 0.12, '#2b2d2f', W / 2, H * 0.27, 'sans-serif');
+          decorText(x, '承 裝 業', H * 0.24, '#1d1f21', W / 2, H * 0.5, 'sans-serif');
+          x.fillRect(W * 0.15, H * 0.7, W * 0.7, H * 0.03);
+          x.fillRect(W * 0.25, H * 0.82, W * 0.5, H * 0.03);
+        },
+        { roughness: 0.3, metalness: 0.6 },
+      ),
+  },
+  photo_family: { name: '全家福相框（紅色紙框）', size: [18, 15, 5], make: decorPhoto },
+  owls: { name: '木頭貓頭鷹（一對）', size: [15, 11, 7], make: decorOwls },
+  jar_wood: { name: '木雕蓋罐（黑木座）', size: [22, 23, 22], make: decorJar },
+  vase_white: { name: '白瓷小口瓶', size: [14, 17, 14], make: decorVase },
+  flask_box: { name: '禮盒瓷酒瓶（盒蓋打開立在右邊）', size: [38, 32, 14], make: decorFlaskBox },
+  stone_ball: { name: '瑪瑙石球（淺色）', size: [7, 7, 7], make: g => decorStoneBall(g) },
+  stone_ball_brown: { name: '瑪瑙石球（褐色）', size: [7, 7, 7], make: g => decorStoneBall(g, '#c9a57a') },
+  gourd_wood: { name: '小木葫蘆', size: [6, 10, 6], make: decorGourd },
+  pigs_wood: { name: '小木豬（三隻）', size: [12, 3, 5], make: decorPigs3 },
+  buddha: { name: '黑木雕臥彌勒佛', size: [34, 15, 13], make: decorBuddha },
+  alpaca: { name: '羊駝玩偶（有兩隻）', size: [10, 18, 10], make: decorAlpaca },
+  carp_jade: { name: '玉雕鯉魚（木座）', size: [18, 34, 10], make: decorCarp },
+  cabbage: { name: '瓷白菜（紅色中國結，木架）', size: [30, 28, 13], make: decorCabbage },
+  vase_crystal: { name: '結晶釉長頸瓶', size: [15, 27, 15], make: decorCrystalVase },
+  vase_gourd: { name: '白瓷瓶（藍色瓶座）', size: [13, 23, 13], make: decorGourdVase },
+  pig_black: { name: '黑木雕豬（一對之一）', size: [20, 19, 30], make: g => decorPig(g, 1, '#241c1c') },
+  pig_black_medal: { name: '黑木雕豬（掛金牌，一對之一）', size: [20, 19, 30], make: g => decorPig(g, 1, '#241c1c', true) },
+  tin_box: { name: '紅黃圓鐵盒', size: [13, 6, 13], make: decorTin },
+  camel: { name: '金色駱駝', size: [13, 13, 5], make: decorCamel },
+  salt_lamp: { name: '鹽燈', size: [15, 26, 15], make: decorSaltLamp },
+  mosaic_lamp: { name: '土耳其馬賽克檯燈', size: [15, 31, 15], make: decorMosaicLamp },
+  diffuser: { name: '山形水氧機', size: [31, 18, 19], make: decorDiffuser },
+  elephant: { name: '黑木象（大）', size: [24, 17, 12], make: g => decorElephant(g) },
+  elephant_small: { name: '黑木象（小）', size: [19, 14, 10], make: g => decorElephant(g, 0.82) },
+  orchid_basket: { name: '蝴蝶蘭竹籃（真花）', size: [36, 50, 22], make: decorOrchid },
+  poinsettia: { name: '聖誕紅（白馬克杯，真花）', size: [22, 24, 22], make: decorPoinsettia },
+  bottle_ledao: { name: '彩繪酒瓶「樂道」', size: [8, 30, 8], make: decorBottle },
+};
+// add one decoration to a group; hovering it on a detail page shows its name
+function decor(parent, key, x = 0, y = 0, z = 0, ry = 0) {
+  const g = new THREE.Group(),
+    d = DECOR[key];
+  d.make(g);
+  g.position.set(x, y, z);
+  g.rotation.y = ry;
+  g.userData.owned = d.name;
+  g.userData.decor = key;
+  parent.add(g);
+  return g;
 }
 function sofa(g, w, d, h, c, c2) {
   const arm = Math.min(22, w * 0.14),
@@ -2865,34 +3745,25 @@ function ventSlots(g, x, d, yc, z) {
   for (let k = 0; k < VSLOT.n; k++)
     B(g, VSLOT.w, VSLOT.h, 0.4, '#1f2124', x + d * (VSLOT.first + k * VSLOT.pitch), yc - VSLOT.h / 2, z - 0.15);
 }
-// floating TV cabinet door fronts (owner 2026-12-08): slot = 4 slots by the middle seam; flute = ribbed face with short slots in the grooves;
-// slat = framed slats; grille = slats on a frame; truly see-through (no mesh, owner 2026-12-08) on doors 2 and 3 only, doors 1 and 4 the same face but solid; white or teak
+// floating TV cabinet door fronts (owner 2026-12-08): slot = 4 slots by the middle seam;
+// slat = framed slats; grille = slats on a frame; truly see-through (no mesh, owner 2026-12-08) on doors 2 and 3 only, doors 1 and 4 the same face but solid; cream white only (owner 2026-12-09)
 const TV_FRONTS = [
-    ['slot', '開槽'],
-    ['flute', '直紋短槽'],
-    ['slat', '直條鏤空'],
-    ['grille', '整面格柵'],
-  ],
-  TV_COLS = [
-    ['white', '白'],
-    ['teak', '柚木'],
-  ];
+  ['slot', '開槽'],
+  ['slat', '直條鏤空'],
+  ['grille', '整面格柵'],
+];
 const TV_FRONT_TEXT = {
     slot: '中間兩扇門（門 2、3）靠中縫各開 4 條直向透氣槽：寬 1.2 × 高 9，間距 4.2，第一條離中縫 5.5，上下置中。',
-    flute:
-      '四扇門正面做直紋：門板上貼凸條（寬約 1.8、間距 2.4、凸 0.8）；每扇門中間那段每隔一條凹溝開一條短透氣槽（寬 0.6 × 高 8，穿透門板，每扇約 6 條），遠看只看到直紋。',
     slat: '四扇門做成一樣的直條門：外框左右 4.5、上下 3.5（鉸鏈鎖在外框上），中間直條寬約 2.4、空隙 1.6。只有中間兩扇（門 2、3）鏤空：空隙前後通透，門後不貼網布，看得到裡面的機器；最左、最右兩扇（門 1、4）門後封一片同色實心背板，不透氣。機上盒、遊戲機和監視器主機就放在這兩扇後面。遙控器的紅外線多半可以直接穿過空隙。',
     grille:
       '四扇門正面都貼一樣的直條（寬 2.2、厚 1.2、空隙 1.4），門縫剛好落在空隙裡，看起來是一整排格柵。只有中間兩扇（門 2、3）鏤空：直條貼在 1.8 厚的同色外框上（左右 5、上下 3，鉸鏈鎖在框上），框後不貼網布，空隙前後通透，看得到裡面的機器；最左、最右兩扇（門 1、4）直條貼在同色的 1.8 實心門板上，不透氣。機上盒、遊戲機和監視器主機就放在這兩扇後面。遙控器的紅外線多半可以直接穿過空隙。',
   },
   tvFrontText = () => {
-    const [st, cl] = ((world && world.tvFront) || DEF3.tvFront).split('|');
-    return TV_FRONT_TEXT[st] + (cl === 'teak' ? '門片柚木色（跟檯面同色）。' : '門片奶油白（跟櫃體同色）。');
+    return TV_FRONT_TEXT[(world && world.tvFront) || DEF3.tvFront] + '門片奶油白（跟櫃體同色）。';
   };
-function tvFace(g, x0, x1, y0, y1, zf, style, col, seam, leaf) {
+function tvFace(g, x0, x1, y0, y1, zf, style, seam, leaf) {
   // one door x0..x1, y0..y1, front at zf; seam: x of this door's edge at the middle seam, or null; leaf: draw the plain leaf too
-  const teak = col === 'teak',
-    bd = (w, h, d, x, y, z) => (teak ? TB(g, w, h, d, D3.oak(), x, y, z) : B(g, w, h, d, D3.paint(), x, y, z)),
+  const bd = (w, h, d, x, y, z) => B(g, w, h, d, D3.paint(), x, y, z),
     w = x1 - x0,
     h = y1 - y0,
     xm = (x0 + x1) / 2,
@@ -2900,13 +3771,6 @@ function tvFace(g, x0, x1, y0, y1, zf, style, col, seam, leaf) {
     open = see && seam != null; // doors 2 and 3 see-through; doors 1 and 4 the same face but solid
   if (leaf && !see) bd(w, h, 1.8, xm, y0, zf - 0.9);
   if (style === 'slot' && seam != null) ventSlots(g, seam, seam < xm ? 1 : -1, (y0 + y1) / 2, zf + 0.1);
-  if (style === 'flute') {
-    const n = Math.floor(w / 2.4),
-      p = w / n;
-    for (let i = 0; i < n; i++) bd(p - 0.6, h, 0.8, x0 + p * (i + 0.5), y0, zf + 0.4); // ribs on the leaf
-    for (let i = 1; i < n; i++)
-      if (i % 2 === 0 && Math.abs(x0 + p * i - xm) < w * 0.25) B(g, 0.6, 8, 0.6, '#1f2124', x0 + p * i, (y0 + y1) / 2 - 4, zf + 0.3); // slots in the grooves
-  }
   if (!open && style === 'slat') bd(w - 1, h - 1, 0.2, xm, y0 + 0.5, zf - 1.9); // solid back board, door colour
   if (style === 'slat') {
     const sw = 4.5,
@@ -3031,30 +3895,25 @@ function d3TvWall(g, k = 'orig') {
     m = (a + c0) / 2,
     nd = 4; // floating cabinet: four doors, as in the detail page
   B(g, L, 27, D - 2, D3.gap(), m, 18, -1);
-  for (const [st] of TV_FRONTS)
-    for (const [cl] of TV_COLS) {
-      const q = new THREE.Group();
-      q.userData.tvFront = st + '|' + cl;
-      for (let i = 0; i < nd; i++) {
-        const x0 = a + (L / nd) * i + 0.35,
-          x1 = x0 + L / nd - 0.7;
-        tvFace(q, x0, x1, 18.35, 44.65, f, st, cl, i === 1 ? m - 0.15 : i === 2 ? m + 0.15 : null, true);
-      }
-      g.add(q);
-    } // every door front, one shown (setTvFront)
+  for (const [st] of TV_FRONTS) {
+    const q = new THREE.Group();
+    q.userData.tvFront = st;
+    for (let i = 0; i < nd; i++) {
+      const x0 = a + (L / nd) * i + 0.35,
+        x1 = x0 + L / nd - 0.7;
+      tvFace(q, x0, x1, 18.35, 44.65, f, st, i === 1 ? m - 0.15 : i === 2 ? m + 0.15 : null, true);
+    }
+    g.add(q);
+  } // every door front, one shown (setTvFront)
   TB(g, L, 3, D, oak, m, 45, 0);
   B(g, 1.2, 27, D, D3.paint(), a - 0.2, 18, 0);
-  for (const x of [m - L / 8, m + L / 8])
-    for (const [y, z, w, d] of [
-      [17.7, 0, 30, 10],
-      [48, -f + 2, 50, 3],
-    ])
-      B(g, w, 0.3, d, '#3a3d40', x, y, z); // vents of bays 2 and 3 (the machines): louver in the bottom, slot in the counter over the channel
-  B(g, 10, 0.3, 4.5, '#1f2124', m, 48, -f + 7.05); // cable hole in the counter at the middle partition, for the TV's cords
+  for (const x of [m - L / 8, m + L / 8]) B(g, 30, 0.3, 10, '#3a3d40', x, 17.7, 0); // louvers under bays 2 and 3 (the machines)
+  for (const s of [-1, 1]) B(g, 47, 0.3, 3, '#3a3d40', m + s * 26.5, 48, -f + 2); // counter slot over the channel: a vent plate each side
+  B(g, 6, 0.3, 3, '#1f2124', m, 48, -f + 2); // gap between them for the TV's cords
   const tv = TVW[k].tv;
-  B(g, 123, 71, 3.5, '#101113', tv, 80, -f + 2.4, 0.6);
-  B(g, 121, 69, 0.2, mat('#171b20', { roughness: 0.15 }), tv, 81, -f + 4.3);
-  B(g, 92, 6, 9, D3.ink(), tv, 48, -3, 2); // soundbar, clear of the cable hole behind it
+  B(g, 123, 71, 3.5, '#101113', tv, 80, -f + 3.5, 0.6); // 1.7 off the wall: clear of outlet 3 behind it
+  B(g, 121, 69, 0.2, mat('#171b20', { roughness: 0.15 }), tv, 81, -f + 5.4);
+  B(g, 92, 6, 9, D3.ink(), tv, 48, -4, 2);
   const vase = new THREE.LatheGeometry(
       [
         [5, 0],
@@ -6767,7 +7626,7 @@ function gardenMat(m, plane, side) {
   return GARDEN_MATS.get(key);
 }
 // ---------- build one version ----------
-const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black', floor: 'curve3', tvFront: 'grille|white' };
+const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black', floor: 'curve3', tvFront: 'grille' };
 const STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' },
   PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
   OFFICE_GROUP = { id: 'office', name: '辦公櫃的其他款式' };
@@ -7514,24 +8373,31 @@ function buildVersion(v) {
       ['插座 6（西牆・影印機後面）', -196, 336, 118.5, 'W'],
       ...(opt3
         ? [
-            ['插座 7（新增・懸空矮櫃後面通道）', -196, 246, 24, 'W'],
+            ['插座 7（新增・懸空矮櫃第 2 格背板上）', -191.2, 246, 24, 'W'],
             ['插座 8（新增・懸空矮櫃南側板外面）', -179.5, 316.3, 34.3, 'S'],
-            ['插座 9（新增・柚木展示格由上往下第 2 格背板）', -193.8, 62.3, 160.5, 'W'], // in the teak back's cutout
+            ['插座 9（新增・柚木展示格由上往下第 2 格背板，單孔小插座）', -193.8, 62.3, 159.4, 'W', 0, 1], // in the teak back's cutout
+            ['插座 12（新增・柚木展示格最上面那格背板，單孔小插座）', -193.8, 62.3, 192.4, 'W', 0, 1],
             ['插座 11（新增・展示格下櫃南側板，檯面上方）', -179.5, 97.3, 57.3, 'S'],
             ['插座 10（新增・隔間櫃轉角格，電視牆高櫃北側板上，線從插座 4 原位置拉過來）', -186.5, -32.4, 94.5, 'N'],
           ]
         : []),
     ];
-    for (const [n, x, z, y, side, timer] of OUT)
+    for (const [n, x, z, y, side, timer, mini] of OUT)
       add(
         n,
-        side === 'W' ? '12 cm 寬・西牆四個的間距是實測（以插座 6 為準）' : '約 12 × 7 cm・位置照照片估計（±10 cm）',
+        mini
+          ? '單孔小插座約 3 × 4.8（照片型號 WNF1101H 灰）・顏色依序：咖啡色＞灰＞黑＞牙色'
+          : side === 'W'
+            ? '12 cm 寬・西牆四個的間距是實測（以插座 6 為準）'
+            : '約 12 × 7 cm・位置照照片估計（±10 cm）',
         x + cx,
         z + cy,
         side === 'E' ? -Math.PI / 2 : side === 'N' ? Math.PI : side === 'S' ? 0 : Math.PI / 2,
         grp => {
-          B(grp, 12, 7, 0.6, mat('#ece3cf', { roughness: 0.5 }), 0, y - 3.5, 0.3, 0.3);
-          for (const sx of [-2.6, 2.6]) B(grp, 3.4, 3.4, 0.2, mat('#d9cfb9'), sx, y - 1.7, 0.65);
+          const [w, h, c0, c1] = mini ? [3, 4.8, '#5b5e62', '#4c4f53'] : [12, 7, '#ece3cf', '#d9cfb9']; // mini: one small grey module
+          B(grp, w, h, 0.6, mat(c0, { roughness: 0.5 }), 0, y - h / 2, 0.3, 0.3);
+          const q = mini ? w - 0.6 : 3.4; // socket face
+          for (const sx of mini ? [0] : [-w / 4, w / 4]) B(grp, q, q, 0.2, mat(c1), sx, y - q / 2, 0.65);
           if (timer) {
             B(grp, 8, 12, 4, mat('#eef0f0', { roughness: 0.4 }), 0, y + 7, 2, 0.5);
             Cyl(grp, 3, 3, 0.4, mat('#3b6aa0'), 0, 0, 0, 20).position.set(0, y + 14, 4.1);
@@ -8925,14 +9791,12 @@ function setFloor(line) {
   for (const b of document.querySelectorAll('[data-floor]')) b.setAttribute('aria-pressed', b.dataset.floor === line);
 }
 function setTvFront(v) {
-  // the floating TV cabinet's door front: 'style|colour'
+  // the floating TV cabinet's door front style
   world.tvFront = v;
-  const [st, cl] = v.split('|');
   world.group.traverse(o => {
     if (o.userData.tvFront) o.visible = o.userData.tvFront === v;
   });
-  for (const b of document.querySelectorAll('[data-tvfront]')) b.setAttribute('aria-pressed', b.dataset.tvfront === st);
-  for (const b of document.querySelectorAll('[data-tvcol]')) b.setAttribute('aria-pressed', b.dataset.tvcol === cl);
+  for (const b of document.querySelectorAll('[data-tvfront]')) b.setAttribute('aria-pressed', b.dataset.tvfront === v);
 }
 function syncScreens() {
   setTvFront(world.tvFront || DEF3.tvFront);
@@ -8952,11 +9816,10 @@ function syncScreens() {
   document.getElementById('planSec').hidden = !world.group.children.some(o => o.userData.step);
 }
 document.getElementById('planSec').addEventListener('click', e => {
-  const tf = e.target.closest('[data-tvfront], [data-tvcol]');
+  const tf = e.target.closest('[data-tvfront]');
   if (tf) {
     const was = world.tvFront || DEF3.tvFront,
-      [st, cl] = was.split('|'),
-      to = (tf.dataset.tvfront || st) + '|' + (tf.dataset.tvcol || cl);
+      to = tf.dataset.tvfront;
     if (to !== was) {
       setTvFront(to);
       record({ tvf: [was, to] });
@@ -9353,6 +10216,21 @@ function dCarcass(g, x0, x1, y0, y1, zb, zf, m = D3.paint(), cut = {}) {
   dBoard(g, w - 2 * T, y1 - y0 - 2 * T, BK, m, xm, y0 + T, zb + BK / 2); // back
   return { x0: x0 + T, x1: x1 - T, y0: y0 + T, y1: y1 - T, zb: zb + BK, zf };
 }
+// wall outlet: w × h plate (standard 12 × 7) with s sockets side by side; back at (x, y, z), facing +z turned by ry; n as on the 插座 sheet
+function dOutlet(g, n, x, y, z, ry = 0, w = 12, h = 7, col = ['#f4f4f2', '#e4e2dc'], s = 2) {
+  const o = new THREE.Group(),
+    m = Math.min(3.6, h - 0.8, w / s - 0.6),
+    k = m / 3.6;
+  o.position.set(x, y, z);
+  o.rotation.y = ry;
+  g.add(o);
+  B(o, w, h, 0.6, col[0], 0, 0, 0.3).userData.outlet = n;
+  for (const mx of s === 1 ? [0] : [-w / 4, w / 4]) {
+    B(o, m, m, 0.2, col[1], mx, h / 2 - m / 2, 0.7); // socket face
+    for (const d of [-0.7, 0.7]) B(o, 0.3, 1.3 * k, 0.3, '#26272a', mx + d * k, h / 2 - 0.35 * k, 0.85); // two flat pins
+    B(o, 0.9 * k, 0.5, 0.3, '#26272a', mx, h / 2 - 1.5 * k, 0.85); // earth hole
+  }
+}
 // shelf: fixed ones are full depth and screwed in
 function dShelf(g, inn, y, fixed, x0 = inn.x0, x1 = inn.x1) {
   const d = inn.zf - inn.zb - (fixed ? 0 : 2),
@@ -9550,12 +10428,12 @@ function tvWallDetail() {
     mA = (t0 + b) / 2,
     mE = (a + c0) / 2;
   const piano = !!(world && world.pianoAt === 'divider'),
-    [fst, fcl] = ((world && world.tvFront) || DEF3.tvFront).split('|'),
+    fst = (world && world.tvFront) || DEF3.tvFront,
     CAV = 4, // back panels of B and E stand 4 off the wall: one channel for cables and warm air
     p = D3.paint(),
     vent = (x, y, z, w, d) => {
       B(g, w, 0.25, d, metalM(), x, y, z);
-      for (let i = 0; i < Math.floor(w / 2.5); i++) B(g, 1, 0.3, d - 1.5, holeM(), x - w / 2 + 1.5 + i * 2.5, y, z);
+      for (let i = 0; i < Math.floor(w / 2.5); i++) B(g, 1, 0.4, d - 1.5, holeM(), x - w / 2 + 1.5 + i * 2.5, y, z); // a hair above the plate so they always show
     }, // aluminium louver, slats across
     cavity = (x0, x1, y0, y1) => {
       for (const x of [x0 + DT.T / 2, x1 - DT.T / 2]) dBoard(g, DT.T, y1 - y0, CAV, p, x, y0, zb + CAV / 2);
@@ -9606,7 +10484,6 @@ function tvWallDetail() {
   dDoor(g, doors, mA, b, hi, H, zf, 'R', '頂箱右', { part: 'D' });
   // E: floating cabinet
   const E = dCarcass(g, a, c0, 18, 45, zb + CAV, zf),
-    Eback = g.children[g.children.length - 1], // its back panel, masked where it is cut open
     q = (c0 - a) / 4;
   cavity(a, c0, 18, 45);
   for (const x of [a + q, mE, mE + q]) dPartition(g, E, x); // four bays, a fixed partition behind every door seam (owner 2026-12-08)
@@ -9618,59 +10495,40 @@ function tvWallDetail() {
   ]) {
     const d = dDoor(g, doors, x0, x1, 18, 45, zf, s, n, { part: 'E' }),
       dw = d.s * (x1 - x0 - DT.gap); // the chosen front (setTvFront), drawn on the leaf; doors 2 and 3 a pair, free edges at the middle seam
-    if (!tvFace(d.pv, Math.min(0, dw), Math.max(0, dw), 0, 45 - 18 - DT.gap, DT.DR, fst, fcl, x0 === mE || x1 === mE ? dw : null, false))
+    if (!tvFace(d.pv, Math.min(0, dw), Math.max(0, dw), 0, 45 - 18 - DT.gap, DT.DR, fst, x0 === mE || x1 === mE ? dw : null, false))
       d.leaf.visible = false;
-    else if (fcl === 'teak') d.leaf.material = D3.oak();
   }
   TB(g, c0 - a, 3, D, oak, mE, 45, 0);
   for (const x of [a + 6, c0 - 6]) B(g, 5, 5, 3, metalM(), x, 45 - DT.T - 5, zb + 1.5); // hanging brackets into the wall, in the channel
-  // bays 2 and 3 (the machines): louver in the bottom, cutout at the top of the back panel, slot over the channel at the counter's back edge
+  // bays 2 and 3 (the machines): louver in the bottom, a cable hole at the top of the back panel, slot over the channel at the counter's back edge
   for (const x of [mE - q / 2, mE + q / 2]) {
-    vent(x, 17.7, 0, 30, 10);
-    B(g, 40, 6, 0.3, holeM(), x, 36.5, E.zb + 0.2);
-    vent(x, 48.05, zb + CAV / 2, 50, 3);
+    for (const y of [17.7, E.y0 - 0.25]) vent(x, y, 0, 30, 10); // louver through the bottom board, seen from below and from inside
   }
-  B(g, 10, 0.2, 4.5, holeM(), mE, 47.95, E.zb + 2.25); // cable hole in the counter against the back panel, across the middle partition: reaches bays 2 and 3
+  for (const s of [-1, 1]) B(g, 8, 4, 0.3, holeM(), mE + s * 10, 38.5, E.zb + 0.2); // small cable hole at the top of each back panel, by the middle partition (owner 2026-12-09)
+  for (const s of [-1, 1]) vent(mE + s * 26.5, 48.05, zb + CAV / 2, 47, 3); // one long slot in the counter over the channel, a perforated plate each side (owner 2026-12-09)
+  B(g, 6, 0.4, 3, holeM(), mE, 47.95, zb + CAV / 2); // gap left open between the plates: cords drop into the channel
   B(g, 8, 8, 0.6, '#f4f4f2', k.tv - 25, 30, zb + 0.3); // HDMI box at the foot of the conduit from behind the TV
   // owner's outlets (2026-12-08): channel behind the left bay, south side panel, display cell 3, side of B over the counter
-  const sock = (x, y, z, sx = 1) => {
-    for (const d of [-1.3, 1.3]) B(g, sx ? 0.8 : 0.2, 2.4, sx ? 0.2 : 0.8, '#3b3d40', x + (sx ? d : 0), y, z + (sx ? 0 : d));
-  }; // two dark slots so the plate reads as an outlet
-  const plate = (n, x, y, w, h, z = zb + 0.3) => {
-    B(g, w, h, 0.6, '#f4f4f2', x, y, z).userData.outlet = n;
-    sock(x, y + h / 2 - 1.2, z + 0.35);
-  }; // numbered as on the 插座 sheet
-  const side = (n, x, y, zc = zb + 16.5) => {
-    B(g, 0.6, 8.6, 12, '#f4f4f2', x - 0.3, y, zc).userData.outlet = n;
-    for (const d of [-3, 3]) sock(x - 0.65, y + 3.1, zc + d, 0);
-  }; // horizontal plate on a south-facing side panel, centred front to back, two sockets side by side
-  plate('7', a + 70, 20.5, 8.6, 12);
-  const cut = B(g, 14, 13, 0.3, holeM(), a + 70, 20, E.zb + 0.2); // back panel cutout round it: a stencil mask, so outlet 7 shows through
-  Object.assign(cut.material, {
-    colorWrite: false,
-    depthWrite: false,
-    stencilWrite: true,
-    stencilRef: 1,
-    stencilZPass: THREE.ReplaceStencilOp,
-  });
-  cut.renderOrder = -1;
-  Eback.material = Eback.material.clone();
-  Object.assign(Eback.material, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc });
-  B(g, 3, DT.T + 0.2, 2.5, holeM(), a + 70, 17.9, zb + 2); // notch in the channel bottom: the dock's cord drops to the floor
+  const outlet = (...a) => dOutlet(g, ...a);
+  outlet('7', a + 70, 20.5, E.zb); // on bay 2's back panel, inside the cabinet (owner 2026-12-09); wall box behind it in the channel
+  B(g, 3, DT.T + 0.2, 2.5, holeM(), a + 80, 17.9, E.zb + 1.25); // cord hole in bay 2's bottom beside it: the dock's cord drops to the floor
   B(stuff, 16, 10, 6, '#2b2d31', a + 70, 0, zb + 3); // robot vacuum dock against the wall
-  side('8', a, 30); // floating cabinet's south side panel (owner 2026-12-09)
-  plate('3', a + 126, 115, 8.6, 12); // outlet 3 moved behind the TV (56 north of outlet 7)
-  plate('9', t0 - 8, lo + 2 * TVL.pitch + 4, 7, 7, zb + 1.8); // small spare outlet in display cell 3 (2nd from the top), through the teak back
-  side('11', c0, 53); // on B's south side over the counter, box inside B
-  B(g, 0.6, 12, 8.6, '#f4f4f2', b + 0.3, 91, zb + 9.5).userData.outlet = '10'; // north side, in the divider's lowest corner cell; wired from outlet 4's old box
-  sock(b + 0.65, 96.8, zb + 9.5, 0);
+  outlet('8', a, 30, zb + 16.5, -Math.PI / 2); // floating cabinet's south side panel (owner 2026-12-09)
+  outlet('3', a + 126, 115, zb); // outlet 3 moved behind the TV (56 north of outlet 7)
+  for (const [n, r] of [
+    ['9', 2],
+    ['12', 3],
+  ])
+    outlet(n, t0 - 8, lo + r * TVL.pitch + 4, zb + 1.5, 0, 3, 4.8, ['#5b5e62', '#4c4f53'], 1); // one small grey module (WNF1101H) in each of the top two display cells (owner 2026-12-09)
+  outlet('11', c0, 53, zb + 16.5, -Math.PI / 2); // on B's south side over the counter, box inside B
+  outlet('10', b, 91, zb + 9.5, Math.PI / 2); // north side, in the divider's lowest corner cell; wired from outlet 4's old box
   B(stuff, 38, 6, 26, '#2b2d30', mE + q / 2, 18 + DT.T, 1.6, 0.8); // monitor recorder
   B(stuff, 2, 1.2, 2.5, '#1c1d20', k.tv + 52, 48, D / 2 - 2); // infrared extender eye on the counter, beside the soundbar
   // television on its own wall bracket, soundbar on the top
   const tv = k.tv;
-  B(g, 123, 71, 3.5, '#101113', tv, 80, zb + 2.4, 0.6);
-  B(g, 121, 69, 0.2, mat('#171b20', { roughness: 0.15 }), tv, 81, zb + 4.3);
-  B(g, 92, 6, 9, D3.ink(), tv, 48, -3, 2); // soundbar, clear of the cable hole behind it
+  B(g, 123, 71, 3.5, '#101113', tv, 80, zb + 3.5, 0.6); // 1.7 off the wall: clear of outlet 3 behind it
+  B(g, 121, 69, 0.2, mat('#171b20', { roughness: 0.15 }), tv, 81, zb + 5.4);
+  B(g, 92, 6, 9, D3.ink(), tv, 48, -4, 2);
 
   // what goes inside
   stuffBox(stuff, 36, 28, 24, D3.linen(), t0 + 20, A.y0, -3);
@@ -9743,7 +10601,7 @@ function tvWallDetail() {
       name: '懸空矮櫃',
       dim: `${f1(c0 - a)} × 27 × 35，離地 18`,
       box: [a, 18, zb, c0, 48, D / 2],
-      text: `上面 3 cm 柚木檯面，離地 18，掃地機器人進得去。分成四格，每兩扇門之間都有一片固定隔板（屋主 2026-12-08）；門 1 鉸鏈在最左、門 4 在最右，中間兩扇（門 2、3）對開，鉸鏈各在外側的隔板上，從中縫打開。機上盒、遊戲機放第 2 格（門 2 後面），監視器主機放第 3 格（門 3 後面），都會發熱，門開槽或鏤空的話正好對著機器；第 1、4 格放遙控器籃等不發熱的東西。背板離牆 4 cm，兩側板和底板做到牆，櫃子後面形成一條封起來的走線散熱通道，各格的線都從背板的孔進通道走，隔板不用開孔。${tvFrontText()}第 2、3 格（放機器的兩格）各：底板在機器正下方開一個鋁通風百葉（約 30 × 10），背板最上面開一條孔（約 40 × 6），檯面後緣對著通道開一條鋁線型出風口（約 50 × 3，離牆 0.5～3.5，藏在聲霸和電視後面）。檯面靠背板的正中間另開一個穿線孔（約 10 × 4.5，加線孔蓋），橫跨中間那片隔板，第 2、3 格都接得到，電視和聲霸的線可以直接下到兩格。冷空氣從櫃子下面進、經過機器、從背板上面進通道、從檯面後面出去；聲霸的線也從出風口穿下去。牆上的 HDMI 穿線管從電視後面接到左格後面的通道裡。第 2 格後面牆上一個插座 7（掃地機器人、監視器主機用，下緣離地約 20），背板對著它開孔（約 14 × 13）；通道底板在插座下面開一個小缺口（約 3 × 2.5），掃地機器人充電座的線從這裡下到地上，充電座放在櫃子下面靠牆。插座 8 裝在懸空矮櫃南側板外面（橫的、在側板前後正中間，下緣離地約 30，屋主 2026-12-09），暗盒在第 1 格裡面，線從牆上經背板後面的通道拉過來。`,
+      text: `上面 3 cm 柚木檯面，離地 18，掃地機器人進得去。分成四格，每兩扇門之間都有一片固定隔板（屋主 2026-12-08）；門 1 鉸鏈在最左、門 4 在最右，中間兩扇（門 2、3）對開，鉸鏈各在外側的隔板上，從中縫打開。機上盒、遊戲機放第 2 格（門 2 後面），監視器主機放第 3 格（門 3 後面），都會發熱，門開槽或鏤空的話正好對著機器；第 1、4 格放遙控器籃等不發熱的東西。背板離牆 4 cm，兩側板和底板做到牆，櫃子後面形成一條封起來的走線散熱通道，各格的線都從背板的孔進通道走，隔板不用開孔。${tvFrontText()}第 2、3 格（放機器的兩格）各：底板在機器正下方開一個鋁通風百葉（約 30 × 10），背板最上面靠中間隔板開一個小穿線孔（約 8 × 4，屋主 2026-12-09 從 40 × 6 縮小）。檯面後緣靠牆、對著通道挖一條長方形槽（約 100 × 3，離牆 0.5～3.5，以中間隔板為中心，藏在聲霸和電視後面），左右各蓋一片有孔的鋁散熱片（各約 47 × 3），兩片中間留約 6 cm 空隙不蓋：電視和聲霸的線從空隙下到通道，再從第 2、3 格背板上面的穿線孔進櫃子（屋主 2026-12-09）。冷空氣從底板百葉進、經過機器，熱氣從中間兩扇門出去，一部分經穿線孔進通道、從檯面後面的散熱片出去。牆上的 HDMI 穿線管從電視後面接到左格後面的通道裡。插座 7 裝在第 2 格裡面的背板上（掃地機器人、監視器主機用，下緣離地約 20.5，屋主 2026-12-09：做在櫃子裡，背板不挖大洞）：牆上原位置留出線盒，線經背板後面的通道接到背板上的插座盒。第 2 格底板靠背板、插座旁邊開一個小線孔（約 3 × 2.5），掃地機器人充電座的線從這裡下到地上，充電座放在櫃子下面靠牆。插座 8 裝在懸空矮櫃南側板外面（橫的、在側板前後正中間，下緣離地約 30，屋主 2026-12-09），暗盒在第 1 格裡面，線從牆上經背板後面的通道拉過來。`,
     },
   ];
   const dims = [
@@ -9768,7 +10626,7 @@ function tvWallDetail() {
       `淨 ${TVL.pitch - 2}`,
     ]),
   ];
-  return { group: g, stuff, doors, parts, dims, center: [(a + b) / 2, 125, 0], span: b - a, mode: ['f:' + fst, 'c:' + fcl] };
+  return { group: g, stuff, doors, parts, dims, center: [(a + b) / 2, 125, 0], span: b - a, mode: ['f:' + fst] };
 }
 
 // a drawer on runners: the front slides out (+z) by `slide` when opened
@@ -10752,7 +11610,7 @@ function dividerDetail() {
   // corner cells: open both ways like the stairs; the TV-wall tall cupboard's side closes them on the living-room side
   for (let r = 1; r < steps[0]; r++) TB(g, c - a - t, t, D, oak, (a + t + c) / 2, top(r) - t, 0);
   for (const y of [95, 128, 161, 194]) B(g, 0.3, 1.6, 1.6, metalM(), a + t + 0.15, y, -4);
-  B(g, 8.6, 12, 0.8, '#f4f4f2', a + t + 7, C + 4, f + 0.4).userData.outlet = '10'; // owner's outlet in the lowest corner cell, on the TV cupboard's north side, wired from outlet 4's old box
+  dOutlet(g, '10', a + t + 7, C + 4, f); // owner's outlet in the lowest corner cell, on the TV cupboard's north side, wired from outlet 4's old box
   // around it: the west wall
   {
     const q = B(g, 35, TVL.H, 14, mat('#b9b4a8', { transparent: true, opacity: 0.35, depthWrite: false }), a + 18, 0, f + 0.8 + 7);
@@ -11284,11 +12142,8 @@ const DETAILS = {
     title: '電視牆（系統櫃）',
     short: '電視牆',
     match: /^系統櫃・電視牆/,
-    modes: [...TV_FRONTS.map(([k, t]) => ['f:' + k, t]), ['', '門色'], ...TV_COLS.map(([k, t]) => ['c:' + k, t])], // the floating cabinet's door front
-    setMode: k => {
-      const [st, cl] = (world.tvFront || DEF3.tvFront).split('|');
-      setTvFront(k[0] === 'f' ? k.slice(2) + '|' + cl : st + '|' + k.slice(2));
-    },
+    modes: TV_FRONTS.map(([k, t]) => ['f:' + k, t]), // the floating cabinet's door front
+    setMode: k => setTvFront(k.slice(2)),
     sub: '奶油白門片、柚木展示格。拆成 4 個箱體在工廠做好，到現場組裝；電視另外掛牆。',
     facts: [
       ['寬', '347'],
@@ -11312,9 +12167,9 @@ const DETAILS = {
     notes: [
       '高櫃 253 比板材 244 長，分成「高櫃主體 8～219」和「頂箱 219～253」兩段，接縫藏在 219 那條門縫。',
       '展示格朝電視那側沒有側板，層板要用隱藏式鐵件鎖進牆，不能只靠背板。',
-      '走線散熱通道：懸空矮櫃和展示格下櫃的背板離牆 4 cm，側板和底板做到牆，櫃子後面形成一條封起來的通道，所有電線都在通道裡走，從前面和下面都看不到。懸空矮櫃中間兩扇門靠中縫各開 4 條直向透氣槽。冷空氣從懸空矮櫃底板的百葉和門上的透氣槽進、熱空氣從背板上面的開孔進通道，再從檯面後緣的鋁出風口出去（展示格下櫃從展示格最下層層板後面的縫出去）。開孔位置見圖。',
+      '走線散熱通道：懸空矮櫃和展示格下櫃的背板離牆 4 cm，側板和底板做到牆，櫃子後面形成一條封起來的通道，所有電線都在通道裡走，從前面和下面都看不到。懸空矮櫃中間兩扇門靠中縫各開 4 條直向透氣槽。冷空氣從懸空矮櫃底板的百葉和門上的透氣槽進、熱空氣從中間兩扇門出去，一部分經背板上面的小穿線孔進通道、從檯面後緣的鋁散熱片出去（展示格下櫃從展示格最下層層板後面的縫出去）。開孔位置見圖。',
       '電視掛牆，不靠櫃子。施工前水電先在牆裡埋 HDMI 穿線管，從電視後面的插座盒走到懸空矮櫃左格後面的通道裡（出線盒離地約 30）。',
-      '機上盒的遙控器是紅外線，門關著會收不到：業主自己買一條紅外線延長線（接收頭貼在檯面上、聲霸旁邊，線從出風口穿下去），櫃子不用另外開孔。遊戲機手把是藍牙，關門也能用。',
+      '機上盒的遙控器是紅外線，門關著會收不到：業主自己買一條紅外線延長線（接收頭貼在檯面上、聲霸旁邊，線從檯面後面兩片散熱片中間的空隙穿下去），櫃子不用另外開孔。遊戲機手把是藍牙，關門也能用。',
       '西牆離地 115 的插座 3 會被柚木展示格蓋住，請水電移到電視後面（往南約 1.1 m，同樣離地 115）。',
       '尺寸是照平面圖換算的，請現場丈量後出施工圖給業主確認。',
     ],
@@ -12064,7 +12919,11 @@ function plElevation(m, mode, view = 'front', crop, subs = []) {
   const own = (sh.owned || []).filter(b => !crop || (b.x1 > crop[0] && b.x0 < crop[1]));
   sh = sh.slice();
   const outBoxes = [];
-  m.group.traverse(o => o.userData.outlet && outBoxes.push(Object.assign(pj(new THREE.Box3().setFromObject(o)), { n: o.userData.outlet }))); // outlets beside the cabinet widen the margin
+  m.group.traverse(o => {
+    if (!o.userData.outlet) return;
+    const b = new THREE.Box3().setFromObject(o);
+    outBoxes.push({ ...pj(b), y0: b.min.y, y1: b.max.y, n: o.userData.outlet });
+  }); // outlets beside the cabinet widen the margin; their boxes also keep 淨高 labels clear
   const textW = t => [...t].reduce((w, c) => w + (c.charCodeAt(0) > 255 ? 1 : 0.55), 0) * PL.small; // rough label width
   const x0 = Math.min(...sh.map(r => r.x0)),
     x1 = Math.max(...sh.map(r => r.x1)),
@@ -12139,7 +12998,12 @@ function plElevation(m, mode, view = 'front', crop, subs = []) {
           hi = hs[k].y0,
           clear = hi - lo;
         if (clear < 9) continue;
-        s += plText(X(mx), Y((lo + hi) / 2) + PL.small / 2, `淨高 ${plR(clear)}`, 'clr', PL.small);
+        const ob = outBoxes.find(r => r.x1 - r.x0 >= 3 && r.x0 > a && r.x1 < c && r.y0 > lo - 1 && r.y1 < hi); // an outlet's label owns the middle
+        s += !ob
+          ? plText(X(mx), Y((lo + hi) / 2) + PL.small / 2, `淨高 ${plR(clear)}`, 'clr', PL.small)
+          : ob.x0 + ob.x1 < 2 * mx
+            ? plText(X(c) - 2, Y(lo + 3), `淨高 ${plR(clear)}`, 'clr end', PL.small)
+            : plText(X(a) + 2, Y(lo + 3), `淨高 ${plR(clear)}`, 'clr start', PL.small); // bottom corner away from the outlet
         if (k === hs.length - 1 || k === 1) {
           const dz = Math.max(...hs.slice(k - 1, k + 1).map(r => r.z1 - r.z0));
           if (k === hs.length - 1) s += plText(X(a) + 2.5, Y(hi) + PL.small + 1.5, `D${Math.round(dz)}`, 'dd', PL.small);
@@ -12441,37 +13305,53 @@ const PL_OUTLETS = [
   ],
   ['5', '西牆', '115', '不受影響'],
   ['6', '西牆', '115', '不受影響（電視牆南端外面）'],
-  ['7', '西牆（新增）', '20', '在懸空矮櫃第 2 格（由左數）後面的通道裡：掃地機器人充電座、監視器主機用；背板對插座開孔'],
+  [
+    '7',
+    '懸空矮櫃第 2 格背板上（新增）',
+    '20.5',
+    '插座做在系統櫃裡面：裝在第 2 格（由左數）背板內側，插座盒在背板上，背板不挖洞露出牆。牆上原位置留出線盒，線經背板後面的通道接到背板上的插座盒。掃地機器人充電座、監視器主機用。橫式面板 12 × 7',
+  ],
   [
     '8',
     '懸空矮櫃南側板（新增）',
     '30',
-    '不在西牆上：裝在懸空矮櫃南側板外面，橫式面板（寬 12 × 高 8.6），前後置中（中心離牆約 16.5），面板朝南；插座盒裝在第 1 格裡面，線從背板後面的通道接牆上的出線盒；側板對插座開孔。門 1 開到 120° 不會撞到插頭',
+    '不在西牆上：裝在懸空矮櫃南側板外面，橫式面板（寬 12 × 高 7），前後置中（中心離牆約 16.5），面板朝南；插座盒裝在第 1 格裡面，線從背板後面的通道接牆上的出線盒；側板對插座開孔。門 1 開到 120° 不會撞到插頭',
   ],
-  ['9', '西牆（新增）', '157', '柚木展示格由上往下第 2 格的背板後面，備用小插座；背板對插座開孔'],
+  [
+    '9',
+    '柚木展示格第 2 格背板（新增）',
+    '157',
+    '柚木展示格由上往下第 2 格，單孔小插座一個（業主指定的嵌入式單孔接地模組，型號如 WNF1101H，直式，含框約 3 × 4.8），顏色依序選：系列有咖啡色就用咖啡色，沒有用灰色，再沒有用黑色，最後才用牙色；插座盒在柚木背板後面，線從展示格下櫃後面的通道往上拉；背板以實際模組尺寸開孔',
+  ],
   [
     '10',
     '隔間櫃轉角格（新增）',
     '91',
-    '轉角格最下面那格，裝在電視牆高櫃北側板上、靠牆角（明裝插座盒），從辦公室用。水電從插座 4 原位置的出線盒（西牆、下緣 115）拉兩～三條線下來，沿牆走、藏在柚木立板後面，從轉角出來接到側板上；幾條線、北側板要裝幾個插座，請施工方確認',
+    '轉角格最下面那格，裝在電視牆高櫃北側板上、靠牆角（明裝插座盒，橫式面板 12 × 7，中心離牆約 9.5），從辦公室用。水電從插座 4 原位置的出線盒（西牆、下緣 115）拉兩～三條線下來，沿牆走、藏在柚木立板後面，從轉角出來接到側板上；幾條線、北側板要裝幾個插座，請施工方確認',
   ],
   [
     '11',
     '電視牆展示格下櫃南側板（新增）',
     '53',
-    '檯面上方，橫式面板（寬 12 × 高 8.6），前後置中（中心離牆約 16.5），面板朝南；插座盒裝在下櫃裡面，線從下櫃後面的通道接牆上的出線盒；側板對插座開孔',
+    '檯面上方，橫式面板（寬 12 × 高 7），前後置中（中心離牆約 16.5），面板朝南；插座盒裝在下櫃裡面，線從下櫃後面的通道接牆上的出線盒；側板對插座開孔',
+  ],
+  [
+    '12',
+    '柚木展示格最上面那格背板（新增）',
+    '190',
+    '柚木展示格由上往下第 1 格，跟插座 9 同一直線、做法一樣：單孔小插座一個（業主指定的嵌入式單孔接地模組，型號如 WNF1101H，直式，含框約 3 × 4.8），顏色依序選：系列有咖啡色就用咖啡色，沒有用灰色，再沒有用黑色，最後才用牙色；插座盒在柚木背板後面，線從展示格下櫃後面的通道往上拉；背板以實際模組尺寸開孔',
   ],
 ];
 const PL_HOLES = {
   get tv_wall() {
     return [
-      '1a 懸空矮櫃：背板離牆 4 cm（側板、底板做到牆，後面是走線散熱通道）。分四格（三片固定隔板），中間兩扇門對開。散熱只做第 2、3 格（放機器）：各格中心底板鋁通風百葉約 30 × 10、背板最上面開孔約 40 × 6、檯面後緣鋁線型出風口約 50 × 3（對著通道）。檯面靠背板正中間開穿線孔約 10 × 4.5（加線孔蓋），橫跨中間隔板，第 2、3 格都接得到。隔板不開孔。背板對插座 7 開孔約 14 × 13；南側板外面對插座 8 開孔，插座盒裝在第 1 格裡面（下緣離地 30、中心離牆約 16.5，橫式面板），線走背板後面的通道。通道底板在插座 7 下開小缺口約 3 × 2.5（充電座的線）。' +
+      '1a 懸空矮櫃：背板離牆 4 cm（側板、底板做到牆，後面是走線散熱通道）。分四格（三片固定隔板），中間兩扇門對開。第 2、3 格放機器：各格中心底板開鋁通風百葉約 30 × 10（冷空氣從下面進）；背板最上面各開一個穿線孔約 8 × 4（下緣離地 38.5，中心離中間隔板 10）。熱氣主要從中間兩扇鏤空門出去，一部分經穿線孔進通道、從檯面的散熱片出去。檯面後緣對著通道挖一條長方形槽約 100 × 3（離牆 0.5～3.5，以中間隔板為中心），左右各蓋一片有孔的鋁散熱片（各約 47 × 3），中間留約 6 cm 空隙不蓋：電視和聲霸的線從空隙下到通道，再從第 2、3 格背板上面的穿線孔進櫃子，機器的線也走這兩個孔（檯面不另開穿線孔）。隔板不開孔。插座 7 裝在第 2 格背板內側（插座盒做在背板上，背板不開大洞）；南側板外面對插座 8 開孔，插座盒裝在第 1 格裡面（下緣離地 30、中心離牆約 16.5，橫式面板），線走背板後面的通道。第 2 格底板靠後緣、插座 7 旁開小線孔約 3 × 2.5，充電座的線從這裡下到地上。' +
         tvFrontText(),
-      '1b 展示格下櫃：背板一樣離牆 4 cm；左側板靠牆那段開孔約 3 × 10 接矮櫃的通道；背板路由器高度 5 條散熱縫。展示格最下層層板後緣留 1.5 cm 縫出風；柚木展示格由上往下第 2 格的背板對插座 9 開孔；下櫃南側板在檯面上方對插座 11 開孔，插座盒裝在下櫃裡面（下緣離地 53、中心離牆約 16.5，橫式面板）。',
+      '1b 展示格下櫃：背板一樣離牆 4 cm；左側板靠牆那段開孔約 3 × 10 接矮櫃的通道；背板路由器高度 5 條散熱縫。展示格最下層層板後緣留 1.5 cm 縫出風；柚木展示格由上往下第 1、2 格的柚木背板各對插座 12、9 開孔（各一個單孔小插座，型號如 WNF1101H，含框約 3 × 4.8；以實際模組尺寸開孔，插座盒在背板後面，線從下櫃後面的通道往上拉）；下櫃南側板在檯面上方對插座 11 開孔，插座盒裝在下櫃裡面（下緣離地 53、中心離牆約 16.5，橫式面板）。',
     ];
   }, // the door front follows setTvFront
   divider: [
-    '轉角格最下面那格：西端柚木立板靠客廳那一端，在插座高度（約 91～103）留一個小缺口讓插座 10 的線通過（線從上面插座 4 原位置的出線盒沿牆下來）。',
+    '轉角格最下面那格：西端柚木立板靠客廳那一端，在插座高度（約 91～98）留一個小缺口讓插座 10 的線通過（線從上面插座 4 原位置的出線盒沿牆下來）。',
   ],
   tool: ['3a 重機器下櫃四扇門上段各一組透氣百葉（位置見門板圖）。'],
   coat: ['4c 矮櫃門上面兩條透氣縫（位置見門板圖）。'],
@@ -12495,7 +13375,7 @@ const PL_BUILD = {
     '懸空矮櫃離地 18（掃地機器人進得去），用吊碼鎖進西牆（磚牆）。',
     '柚木展示格朝電視那側沒有側板：層板用隱藏鐵件鎖進牆，不能只靠背板。',
     '高櫃中立板從櫃底做到 120，87 和 120 兩片固定層板放文件（較重）。',
-    '懸空矮櫃和展示格下櫃的背板離牆 4 cm，側板和底板做到牆，後面圍成一條走線散熱通道（開孔見插座和開孔那頁）。',
+    '懸空矮櫃和展示格下櫃的背板離牆 4 cm，側板和底板做到牆，後面圍成一條走線散熱通道（開孔見「櫃子要開的孔」那頁）。',
     '電視掛牆，不靠櫃子；電源和 HDMI 穿線管由水電先埋，出線盒在懸空矮櫃後面的通道裡（離地約 30）。',
   ],
   divider: [
@@ -12671,15 +13551,20 @@ function buildPlans() {
        .join('')}</tr></table>
      </div>`,
   ]);
-  // 插座和開孔: wall outlets against the cabinets, and every hole the maker has to cut
+  // 插座位置: plan and the outlet table
   const outs = world.group.children.filter(o => o.userData.outlet && o.visible);
   sheets.push([
     '50（平面）',
-    '插座位置和開孔（線孔、散熱孔）',
-    `<figure class="plfig">${plPlan(img, PLANS, null, 50, outs)}<figcaption>藍色方塊＝牆上既有插座（編號見右表）</figcaption></figure>
-     <div class="pltext half"><h3>牆上插座（櫃內沒有插座和開關；移位由水電做，不在系統櫃報價內）</h3>
-     <table class="pltab"><tr><th>#</th><th>位置</th><th>下緣離地</th><th>跟櫃子的關係</th></tr>${PL_OUTLETS.map(r => `<tr>${r.map((c, i) => `<td class="${i === 3 ? 'l' : ''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</table>
-     <h3>櫃子要開的孔</h3>${models.map(([k, d, m, subs], i) => `<h4>${i + 1}　${esc(d.short)}</h4><ul>${li(PL_HOLES[k] || [])}</ul>`).join('')}
+    '插座位置',
+    `<figure class="plfig">${plPlan(img, PLANS, null, 50, outs)}<figcaption>藍色方塊＝插座（編號見右表）</figcaption></figure>
+     <div class="pltext half"><h3>插座（插座盒、配線和移位由水電做，不在系統櫃報價內；裝在櫃子上的插座，櫃子要配合開孔）</h3>
+     <table class="pltab"><tr><th>#</th><th>位置</th><th>下緣離地</th><th>跟櫃子的關係</th></tr>${PL_OUTLETS.map(r => `<tr>${r.map((c, i) => `<td class="${i === 3 ? 'l' : ''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`,
+  ]);
+  // 開孔: every hole the maker has to cut, own sheet (the outlet table fills the one above)
+  sheets.push([
+    '—',
+    '櫃子要開的孔（線孔、散熱孔、插座孔）',
+    `<div class="pltext cols build">${models.map(([k, d], i) => `<h3>${i + 1}　${esc(d.title)}</h3><ul>${li(PL_HOLES[k] || [])}</ul>`).join('')}
      <h3>燈</h3><ul><li>沒有燈條、線燈，櫃子不用預留線路和開關。</li></ul></div>`,
   ]);
   // 施工重點: one sheet, only what the drawings can't show
