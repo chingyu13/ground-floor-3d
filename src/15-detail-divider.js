@@ -169,7 +169,7 @@ function dividerDetail() {
   };
   const box = (x, y) => B(stuff, 28, 18, 24, D3.linen(), x + 17, y, 0, 1),
     cell = (v, w = cw - t) =>
-      v === 'box' ? box : v === 'mags' ? books(10) : v ? (x, y) => decorRow(stuff, v, x - 1, x - 1 + w, y) : () => {};
+      v === 'box' ? box : v === 'mags' ? books(10) : v ? (x, y) => decorCell(stuff, v, x - 1, x - 1 + w, y) : () => {};
   const fill = DECOR_DIV.cols.map(col => col.map(v => cell(v)));
   DECOR_DIV.corner.map(v => cell(v, c - a - t)).forEach((fn, r) => fn(a + t + 0.5, top(r)));
   steps.forEach((rows, k) => {

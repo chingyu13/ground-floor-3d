@@ -853,7 +853,7 @@ const DECOR = {
   buddha: { name: '黑木雕臥彌勒佛', size: [34, 15, 13], make: decorBuddha },
   alpaca: { name: '羊駝玩偶（有兩隻）', size: [10, 18, 10], make: decorAlpaca },
   carp_jade: { name: '玉雕鯉魚（木座）', size: [18, 34, 10], make: decorCarp },
-  cabbage: { name: '瓷白菜（紅色中國結，木架）', size: [30, 28, 13], make: decorCabbage },
+  cabbage: { name: '白菜造型瓷酒瓶（紅色中國結，木架）', size: [30, 28, 13], make: decorCabbage },
   vase_crystal: { name: '結晶釉長頸瓶', size: [15, 27, 15], make: decorCrystalVase },
   vase_gourd: { name: '白瓷瓶（藍色瓶座）', size: [13, 23, 13], make: decorGourdVase },
   pig_black: { name: '黑木雕豬（一對之一）', size: [16, 17, 29], make: g => decorPig(g, 0.85, '#241c1c') },
@@ -892,6 +892,9 @@ function decorRow(g, keys, x0, x1, y, z = 0) {
     x += ws[i] / 2;
   });
 }
+// one shelf cell: a row of keys, or [back row, front row] when they do not fit side by side
+const decorCell = (g, v, x0, x1, y) =>
+  Array.isArray(v[0]) ? v.forEach((r, i) => decorRow(g, r, x0, x1, y, i ? 11 : -6)) : decorRow(g, v, x0, x1, y);
 // where the family's things stand in 方案 3 (house model and detail pages share these)
 const DECOR_TV = [
   ['salt_lamp', 'stone_ball'], // outlet 12 behind it
@@ -911,11 +914,11 @@ const DECOR_DIV = {
   corner: ['box', 'box', ['alpaca', 'alpaca', 'gourd_wood'], null], // the column at the wall, reached from the office desk
   cols: [
     ['mags', ['pig_black', 'pig_black_medal'], ['board_50'], null],
-    [['jar_wood'], ['elephant', 'elephant_small'], ['pigs_wood', 'tin_box'], null],
+    [['cabbage'], [['jar_wood'], ['elephant', 'elephant_small']], ['pigs_wood', 'tin_box'], null], // the jar behind, the two small elephants in front
     [['board_licence'], 'mags'],
   ],
   step: ['trophy_jade', 'trophy_silver'], // on top of the lowest step
-  counter: ['cabbage', 'buddha', 'poinsettia'], // low things only: mom looks over this counter to the entrance
+  counter: [], // kept clear in front of mom's desk (owner 2026-12-09)
 };
 // 現況: the same things where they stand today (photos in 既有裝飾品/), world coordinates
 function decorExisting(g) {
@@ -940,7 +943,7 @@ function decorExisting(g) {
   decor(g, 'elephant', -188, 136, 224, Math.PI / 2);
   decor(g, 'elephant_small', -188, 136, 238, Math.PI / 2);
 }
-// Wi-Fi unit: stands in the open on a step of the divider; the modem and switch stay in the TV wall's low cupboard
+// Wi-Fi unit: stands in the open on a step of the divider; the modem and switch are in the floating cabinet under the TV
 function wifiRouter(g, x, y, z) {
   const q = new THREE.Group();
   q.position.set(x, y, z);

@@ -253,7 +253,8 @@ function d3Divider(g, steps = [3, 2, 1], O) {
     }
   };
   const box = (x, y) => B(g, 28, 18, 24, D3.linen(), x + 17, y, 0, 1),
-    cell = (v, w = cw - t) => (v === 'box' ? box : v === 'mags' ? books(10) : v ? (x, y) => decorRow(g, v, x - 1, x - 1 + w, y) : () => {});
+    cell = (v, w = cw - t) =>
+      v === 'box' ? box : v === 'mags' ? books(10) : v ? (x, y) => decorCell(g, v, x - 1, x - 1 + w, y) : () => {};
   const fill = DECOR_DIV.cols.map(col => col.map(v => cell(v)));
   DECOR_DIV.corner
     .map(v => cell(v, c - a - t))
