@@ -106,13 +106,13 @@ function tvWallDetail() {
   B(stuff, 16, 10, 6, '#2b2d31', a + 70, 0, zb + 3); // robot vacuum dock against the wall
   outlet('8', a, 30, zb + 16.5, -Math.PI / 2); // floating cabinet's south side panel (owner 2026-12-09)
   {
-    const o = new THREE.Group(); // outlet 9: one socket and the ceiling-fan switch, moved off the wall plate the tall cabinet hides (owner 2026-12-09)
-    o.position.set(t0 - 2, lo + TVL.pitch + 12, zb + 14);
+    const o = new THREE.Group(); // outlet 9: fan switch and one socket as two small black modules, tucked up at the back of the side panel (owner 2026-12-09)
+    o.position.set(t0 - 2, lo + 2 * TVL.pitch - 8, zb + 7.5);
     o.rotation.y = -Math.PI / 2;
     g.add(o);
-    B(o, 12, 7, 0.6, '#f4f4f2', 0, 0, 0.3).userData.outlet = '9';
-    B(o, 3.4, 3.4, 0.2, '#e4e2dc', 3, 1.8, 0.7);
-    B(o, 2.6, 4.8, 0.5, '#fbfbfa', -3, 1.1, 0.7); // the switch
+    B(o, 6.8, 4.8, 0.4, '#1f2022', 0, 0, 0.2).userData.outlet = '9';
+    for (const sx of [-1.7, 1.7]) B(o, 2.4, 4, 0.2, '#303236', sx, 0.4, 0.45);
+    outlet('12', t0 - 8, lo + 4, zb + 1.5, 0, 3, 4.8, ['#1f2022', '#303236'], 1); // bottom cell: one small black two-pin socket for the salt lamp
   }
   outlet('11', c0, 53, zb + 16.5, -Math.PI / 2); // on B's south side over the counter, box inside B
   const wallBox = (n, x, y, up) => {
@@ -185,7 +185,7 @@ function tvWallDetail() {
       name: '柚木展示格',
       dim: `${f1(t0 - c0)} × ${hi - lo}，四格各 ${TVL.pitch}`,
       box: [c0, lo, zb, t0, hi, D / 2],
-      text: '開放格，每格淨高 31（層板 2 cm）。朝電視那側不加側板。由上往下第 3 格靠高櫃那片側板上裝插座 9：一個插座＋一個吊扇開關（屋主 2026-12-09）。牆上原插座 3 的面板上有吊扇開關，被高櫃擋住後用不到，所以移到這裡；線從高櫃後面牆上的原出線盒穿過高櫃側板過來，約 10 幾公分。最下面那格不裝插座，背板上不再有小插座。',
+      text: '開放格，每格淨高 31（層板 2 cm）。朝電視那側不加側板。由上往下第 3 格靠高櫃那片側板上裝插座 9：一個吊扇開關＋一個插座（屋主 2026-12-09），用兩個黑色小模組並排（含框約 7 × 4.8），裝在側板靠牆、靠上面層板的角落（下緣離地約 145、中心離牆約 7.5），從正面幾乎看不到。牆上原插座 3 的面板上有吊扇開關，被高櫃擋住後用不到，所以移到這裡；線從高櫃後面牆上的原出線盒穿過高櫃側板過來，約 10 幾公分。最下面那格的柚木背板上裝插座 12：黑色兩孔小插座一個（鹽燈用，下緣離地約 91）。',
     },
     {
       key: 'D',
