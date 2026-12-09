@@ -24,7 +24,7 @@ const PL_SUBS = {
   ],
 };
 // orange on sheet 1: the owner wants the price first, then picks this maker or a ready-made piece (a string: only that part of the item)
-const PL_ASK = { '2a': 1, '2b': 1, '3a': '門片（重機器下櫃門、工具牆直條門）', '3c': 1, '4a': 1, '4b': 1, '4c': 1, '4d': 1, '4e': 1 };
+const PL_ASK = { '2a': 1, '2b': 1, '3c': 1, '4a': 1, '4b': 1, '4c': 1, '4d': 1, '4e': 1 };
 const plSubHtml = u =>
   PL_ASK[u.id] === 1
     ? `<span class="ask">${u.id} ${esc(u.name)}</span>`
@@ -562,7 +562,7 @@ function plPlan(img, keys, crop, scale, outs = []) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${plR(x0)} ${plR(z0)} ${plR(W)} ${plR(H)}" class="plan" style="width:${plR((W / scale) * 10)}mm;height:${plR((H / scale) * 10)}mm">${s}</svg>`;
 }
 const PL_OUT_SIDE = { 9: '在側板上，朝南', 8: '在側板上，朝南', 11: '在側板上，朝南', 10: '在北側板上' }; // outlets seen edge-on in the front elevations
-const PL_OUT_WALL = new Set(['3']); // on the bare wall, not cabinet work: left off the elevations
+const PL_OUT_WALL = new Set(['3', '10']); // on the bare wall, not cabinet work: left off the elevations
 const PL_OUT_FEED = { 10: ['電線從這側靠牆進來，接牆上的插座 4'] };
 // [number, kind, where, lower edge, note]; kind: wall = on the wall today and untouched, hit = on the wall but behind a cabinet, new = made on a cabinet
 const PL_OUTLETS = [
@@ -573,6 +573,13 @@ const PL_OUTLETS = [
   ['6', 'wall', '西牆，電視牆南端外面', '115', '不動'],
   ['3', 'hit', '西牆，電視牆高櫃左下那格的後面（北緣離北牆 370）', '115', '不移。高櫃背板對著它開檢修口。插座 9、11、12 從這個出線盒接線'],
   ['弱電', 'hit', '弱電出線盒（光纖、電視線），插座 3 正下方', '30', '同一個檢修口。線經各立板的穿線缺口拉到懸空矮櫃第 3 格（業主自己拉）'],
+  [
+    '10',
+    'elec',
+    '隔間櫃轉角格最下面那格裡，靠西牆角',
+    '91',
+    '水電明裝一個橫式插座，線從插座 4 沿牆過來。櫃子不用開孔、不用做。插座 13、14 的插頭插在這裡',
+  ],
   ['7', 'new', '懸空矮櫃第 2 格，背板內側，左右置中', '30', '橫式 12 × 7。插座盒做在背板上，線走背板後面的通道'],
   ['16', 'new', '懸空矮櫃第 3 格，背板內側，左右置中', '30', '同插座 7'],
   ['8', 'new', '懸空矮櫃南側板外面，前後置中', '30', '橫式 12 × 7，面板朝南。插座盒在第 1 格裡面，側板開孔。門 1 開到 120° 不會撞到插頭'],
@@ -586,25 +593,18 @@ const PL_OUTLETS = [
   ],
   ['12', 'new', '柚木展示格最下面那格，背板上', '91', '黑色兩孔小插座一個（含框約 3 × 4.8），離高櫃側板 8。柚木背板開孔'],
   [
-    '10',
-    'new',
-    '隔間櫃轉角格最下面那格，電視牆高櫃北側板上',
-    '91',
-    '明裝橫式 12 × 7，靠牆角（中心離牆 9.5）。線從插座 4 沿牆過來。插座 13、14 的插頭插在這裡',
-  ],
-  [
     '13',
     'new',
     '隔間櫃 2 階那排最下面那格，檯面上',
     '87',
-    '帶線的嵌入式插座（自帶插頭），面板朝上。檯面依實際產品開孔，線進下櫃往西，插頭插插座 10',
+    '延長線式的嵌入插座（自帶電線和插頭，不接牆內配線），面板朝上。檯面依實際產品開孔，線進下櫃往西，插頭插插座 10',
   ],
   [
     '14',
     'new',
     '隔間櫃朝辦公室那面，靠東端（離東端 20），檯面下',
     '75',
-    '帶線的嵌入式插座（自帶插頭），面板朝北。背板開孔，線在下櫃裡往西，插頭插插座 10',
+    '延長線式的嵌入插座（同 13），面板朝北。背板開孔，線在下櫃裡往西，插頭插插座 10',
   ],
   [
     '15',
@@ -617,6 +617,7 @@ const PL_OUTLETS = [
 const PL_OUT_KIND = {
   wall: '牆上既有（不動）',
   hit: '牆上既有，被櫃子擋住（櫃子要配合）',
+  elec: '水電新增，明裝（櫃子不用做）',
   new: '做在系統櫃上（新增；水電配線，櫃子開孔）',
 };
 const PL_HOLES = {
@@ -627,9 +628,10 @@ const PL_HOLES = {
     '矮櫃中間兩片門要散熱，目前考慮三種：開槽／四片都貼直條、中間兩片鏤空／格柵（中間兩片鏤空）。可現場討論。',
   ],
   divider: [
+    '插座 13、14 是延長線式的嵌入插座（自帶電線和插頭，像延長線，不接牆內配線）。',
     '插座 13：2 階那排最下面那格的檯面開孔，尺寸依實際產品；線往下進下櫃。',
     '插座 14：朝辦公室那面的背板，靠東端、檯面下開孔。',
-    '下櫃走線：每個箱體側板靠背板的上角開 5 × 5 缺口，插座 13、14 的線往西走到轉角下櫃；轉角格檯面靠牆角鑽 ø4 孔，插頭上來插插座 10。',
+    '下櫃走線：每個箱體側板靠背板的上角開 5 × 5 缺口，插座 13、14 的線往西走到轉角下櫃；轉角格檯面靠牆角鑽 ø4 孔，插頭上來插轉角格裡的插座 10（水電明裝，不是櫃子的工作）。',
     'Wi-Fi 機的線：120 高那片層板底面銑線槽 1.2 × 1.2（柚木條蓋住），從轉角格到 4 階那排東側立板，再沿立板往上到 190；經過的立板鑽 ø2 孔。',
     '電話、傳真、網路線：轉角下櫃西端對齊電視牆高櫃右側板開 5 × 5 缺口（離地 20～25）；底板靠西牆鑽 ø3 孔到踢腳台；朝辦公室的踢腳板靠西牆開 3 × 3 缺口出線；頂板靠西牆鑽 ø2 孔（網路線往上）。',
   ],
@@ -723,7 +725,7 @@ function buildPlans() {
           inn = plElevation(m, 'in', v, crop),
           lab = j ? { left: '左側面', right: '右側面', back: '背面・朝辦公室' }[v] : '',
           side = lab ? `${lab}－` : '';
-        if (!j) sz[i] = [door.bw, door.w];
+        if (!j && !sz[i]) sz[i] = [door.bw, door.w];
         return Object.assign([fig(door, `${side}門板`), fig(inn, `${side}內配`)], { lab });
       });
     const groups = mk(false);
@@ -785,7 +787,7 @@ function buildPlans() {
     '…',
     '一樓平面配置（系統櫃位置）',
     `<figure class="plfig plmain"><h1 class="pltitle">1F 系統櫃詢價</h1>${plPlan(img, PLANS, zc, 40)}<figcaption>一樓平面配置 1/40（上方為北，牆面切在 120 cm 高）</figcaption></figure>
-     <div class="plside"><div><p class="plintro">總共 4 座系統櫃，預計做其中 3～4 座。每座下面的分項：<span class="go">紅字</span>是確定要做的；<span class="ask">橘黃字</span>是想先了解價錢，再決定請貴公司施作，或是買相似的現成品。每一項分開報價（3a 的門片也跟櫃體分開報），下面有附上項目表，謝謝！</p><ul class="pllist">${list}</ul></div><div class="plovs">${plOverview()
+     <div class="plside"><div><p class="plintro">總共 4 座系統櫃，預計做其中 3～4 座。每座下面的分項：<span class="go">紅字</span>是確定要做的；<span class="ask">橘黃字</span>是想先了解價錢，再決定請貴公司施作，或是買相似的現成品。每一項分開報價，下面有附上項目表，謝謝！</p><ul class="pllist">${list}</ul></div><div class="plovs">${plOverview()
        .map(
          (u, q) => `<figure class="plov"><img src="${u}" alt=""><figcaption>${q ? '從客廳東南角看' : '站在大門口看'}</figcaption></figure>`,
        )
@@ -804,10 +806,12 @@ function buildPlans() {
         ['反彈器', `${ds.reduce((n, d) => n + (d.latches ? d.latches.length : 0), 0)} 個`],
       ];
     },
-    size = u => {
-      const b = u.boxes.reduce((a, c) => a.union(c), new THREE.Box3()),
-        v = b.getSize(new THREE.Vector3());
-      return `${plR(Math.max(v.x, v.z))} × ${plR(v.y)} × ${plR(Math.min(v.x, v.z))}`;
+    size = (u, all) => {
+      const sz = bs => bs.reduce((a, c) => a.union(c), new THREE.Box3()).getSize(new THREE.Vector3()),
+        v = sz(u.boxes),
+        w = sz(all.flatMap(s => s.boxes)),
+        alongX = w.x >= w.z; // width runs along the cabinet's long side, also for a piece deeper than wide
+      return `${plR(alongX ? v.x : v.z)} × ${plR(v.y)} × ${plR(alongX ? v.z : v.x)}`;
     };
   // 分項報價表: every sub-item priced on its own line, so the owner can leave the options out
   sheets.push([
@@ -821,7 +825,7 @@ function buildPlans() {
          ...subs.map(u => {
            const c = count(u.doors);
            const ask = PL_ASK[u.id];
-           return `<tr><th>${u.id}</th><td>${esc(u.name)}${ask ? `<small class="ask">${ask === 1 ? '先問價，再決定做不做' : `${esc(ask)}先問價，請分開報`}</small>` : ''}</td><td>${u.parts.map(p => esc(p.name)).join('<br>')}</td><td>${size(u)}</td><td>${c[0][1]}／${c[1][1]}</td><td>${esc(u.needs || '可以單獨做')}</td><td></td><td></td></tr>`;
+           return `<tr><th>${u.id}</th><td>${esc(u.name)}${ask ? `<small class="ask">${ask === 1 ? '先問價，再決定做不做' : `${esc(ask)}先問價，請分開報`}</small>` : ''}</td><td>${u.parts.map(p => esc(p.name)).join('<br>')}</td><td>${size(u, subs)}</td><td>${c[0][1]}／${c[1][1]}</td><td>${esc(u.needs || '可以單獨做')}</td><td></td><td></td></tr>`;
          }),
        ])
        .join('')}</table>
@@ -851,7 +855,7 @@ function buildPlans() {
   sheets.push([
     '50（平面）',
     '插座位置',
-    `<figure class="plfig">${plPlan(img, PLANS, null, 50, outs)}<figcaption><span class="k wall">■</span>牆上既有　<span class="k hit">■</span>被櫃子擋住　<span class="k new">■</span>做在系統櫃上</figcaption></figure>
+    `<figure class="plfig">${plPlan(img, PLANS, null, 50, outs)}<figcaption><span class="k wall">■</span>牆上既有　<span class="k hit">■</span>被櫃子擋住　<span class="k elec">■</span>水電明裝　<span class="k new">■</span>做在系統櫃上</figcaption></figure>
      <div class="pltext half"><h3>插座（插座盒、配線由水電做，不在系統櫃報價內；櫃子要配合開孔）</h3>
      <table class="pltab plouts"><tr><th>#</th><th style="width:62mm">位置</th><th>下緣離地</th><th>做法</th></tr>${Object.keys(PL_OUT_KIND)
        .map(

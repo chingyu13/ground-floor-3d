@@ -11,7 +11,7 @@ const PIANOS = ['divider', 'study', 'back', 'north', 'sofa', 'no'],
 // Option 3's wood floor toward the garage
 function floorEdge3(r, mode) {
   // mode: 'rounded' (default), 'straight', or 'curve3': one soft S ending at the helmet cell's south edge
-  const X = 15, // the rounded line's north-south run: in line with the entry screen's west end
+  const X = -15, // the rounded line's north-south run (owner 2026-12-09: 30 west of the entry screen's west end)
     XB = 166 - COAT.D / 2, // the bench's front
     Z0 = 448,
     ZH = 540.3 + COAT.t + COAT.TW, // the helmet cell's south edge: where the rounded line and the S curve reach the east wall
