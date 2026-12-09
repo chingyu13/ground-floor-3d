@@ -1,6 +1,6 @@
 // Visit tracking (Google Analytics 4), only on the owner's own sites; the first view is automatic, each #page is sent below; GA4 measures the time on each
 const ANALYTICS_ID = 'G-0RYY8Y7D5J';
-const ANALYTICS_HOSTS = ['chingyu.site', 'www.chingyu.site', 'chingyu13.github.io'];
+const ANALYTICS_HOSTS = ['chingyu.site', 'www.chingyu.site', 'chingyu13.github.io', 'renovation.livingroom.chingyu.site'];
 if (ANALYTICS_ID && ANALYTICS_HOSTS.includes(location.hostname)) {
   const s = document.createElement('script');
   s.async = true;
