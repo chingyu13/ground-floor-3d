@@ -76,7 +76,7 @@ function coatDetail() {
   }
 
   // D, E: the low run, four equal doors
-  const open1 = !!(world && world.floorLine === 'curve3'), // garage line at the helmet cell's south edge: no door under it, open shoe tiers
+  const open1 = !!(world && world.floorLine !== 'straight'), // garage line at the helmet cell's south edge: no door under it, open shoe tiers
     cl = (t + b) / 2,
     q4 = (b - t) / 4,
     lowBays = [

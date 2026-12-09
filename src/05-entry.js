@@ -1,7 +1,7 @@
 // Entry along the garage's east wall
 const COAT = { a: -153, t: -48, b: 100, H: 213, D: 60, TW: 37, TH: 88, hat: 178, rail: 171, NI: { y0: 100, y1: 220, d: 20, w: 50 } }; // TW/TH: helmet cell under the window sill, one door wide; b: four doors of 37, 254.3 long (文公尺)
 
-const NOT_C3 = ['straight', 'rounded']; // garage lines that keep the low door under the helmet cell
+const NOT_C3 = ['straight']; // garage lines that keep the low door under the helmet cell
 const COAT_SH = [79.8, 99]; // two loose shelves in the south (right) hanging bay, undersides; short jackets above
 const COAT_NI_FLAT = { y0: 46, y1: 46, d: 0, w: 50, flat: true, sd: 12 }; // chosen instead of the small niche
 // the other left/right arrangement
@@ -211,7 +211,7 @@ function d3Entry(g, NI = COAT.NI) {
       x0 = t + 0.9,
       x1 = tb - 1.8,
       cx = (x0 + x1) / 2;
-    oc.userData.floorLine = ['curve3'];
+    oc.userData.floorLine = ['curve3', 'rounded'];
     B(oc, 1.8, h0, d - 1.8, p, tb - 0.9, 0, z - 0.9); // partition on the floor line
     B(oc, x1 - x0, 3, D - 6, D3.dark(), cx, 0, -3);
     for (const y of [3, 21.6]) TB(oc, x1 - x0, 1.8, D - 4.7, oak, cx, y, 0.15);

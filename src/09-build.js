@@ -12,10 +12,10 @@ const PIANOS = ['divider', 'study', 'back', 'north', 'sofa', 'no'],
 function floorEdge3(r, mode) {
   // mode: 'rounded' (default), 'straight', or 'curve3': one soft S ending at the helmet cell's south edge
   const X = 42,
-    Z1b = 540.3 + COAT.b, // the bench's south end
     XB = 166 - COAT.D / 2, // the bench's front
     Z0 = 448,
-    R = 60, // corner radius of the rounded line (at most about 90: the run between the corners is 184)
+    ZH = 540.3 + COAT.t + COAT.TW, // the helmet cell's south edge: where the rounded line and the S curve reach the east wall
+    R = 40, // corner radius of the rounded line (the run between the corners is 81)
     out = [],
     P2 = (x, z) => out.push(new THREE.Vector2(r[4] - 202 + x, r[5] - 377.5 + z));
   const line = (x0, z0, x1, z1) => {
@@ -35,7 +35,7 @@ function floorEdge3(r, mode) {
   }
   if (mode === 'curve3') {
     // straight along the helmet cell's south edge, then the curve starts at the bench's front
-    const Z1 = 540.3 + COAT.t + COAT.TW,
+    const Z1 = ZH,
       XC = -105,
       k = (XB - XC) * 0.575,
       c = new THREE.CubicBezierCurve(
@@ -50,7 +50,7 @@ function floorEdge3(r, mode) {
     P2(-201, Z0);
     return out;
   }
-  const Z1 = Z1b;
+  const Z1 = ZH; // owner 2026-12-09: the east end stops at the helmet cell, like the S curve
   line(201, Z1, X + R, Z1);
   arc(X + R, Z1 - R, Math.PI / 2, Math.PI);
   line(X, Z1 - R, X, Z0 + R);

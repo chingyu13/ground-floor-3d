@@ -458,7 +458,7 @@ function plShot(def, mode, subs = []) {
         }, []),
       hull = [...half(pts).slice(0, -1), ...half([...pts].reverse()).slice(0, -1)],
       t = [hull.reduce((n, p) => n + p[0], 0) / hull.length, hull.reduce((n, p) => n + p[1], 0) / hull.length - 26]; // tag in the middle
-    ring += `<polygon points="${hull.map(p => p.map(plR).join(',')).join(' ')}" class="sub3"/><rect x="${plR(t[0] - 30)}" y="${plR(t[1] + 6)}" width="60" height="40" rx="6" class="subt"/><text x="${plR(t[0])}" y="${plR(t[1] + 36)}" class="subn" font-size="30">${u.id}</text>`;
+    ring += `<polygon points="${hull.map(p => p.map(plR).join(',')).join(' ')}" class="sub3${PL_ASK[u.id] === 1 ? ' ask' : ''}"/><rect x="${plR(t[0] - 30)}" y="${plR(t[1] + 6)}" width="60" height="40" rx="6" class="subt${PL_ASK[u.id] === 1 ? ' ask' : ''}"/><text x="${plR(t[0])}" y="${plR(t[1] + 36)}" class="subn${PL_ASK[u.id] === 1 ? ' ask' : ''}" font-size="30">${u.id}</text>`;
   }
   return [url, ring && `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${ring}</svg>`];
 }
@@ -620,20 +620,13 @@ const PL_OUT_KIND = {
   new: '做在系統櫃上（新增；水電配線，櫃子開孔）',
 };
 const PL_HOLES = {
-  get tv_wall() {
-    return [
-      '懸空矮櫃、展示格下櫃：背板離牆 4 cm，側板和底板做到牆，後面是走線通道。',
-      '穿線缺口 5 × 5：每片立板靠背板的角落，離地 20～25，同高對齊。矮櫃三片隔板、矮櫃和展示格下櫃之間、展示格下櫃和高櫃之間（兩片）、高櫃中立板、高櫃右側板。',
-      '高櫃背板：左下那格對著牆上的出線盒開檢修口 16 × 12（中心離地 30，離左側板內面約 8，現場對位置）。',
-      '矮櫃第 2、3 格：底板中央鋁百葉 30 × 10；背板上緣穿線孔 8 × 4（靠中間隔板）；背板內側各一個插座。',
-      '矮櫃第 2 格底板：線孔 3 × 2.5（掃地機器人充電線）。',
-      '檯面後緣：長槽 100 × 3（離牆 0.5～3.5，以中間隔板為中心），蓋兩片有孔鋁片各 47 × 3，中間留 6 cm 不蓋（電視的線從這裡下去）。',
-      '插座開孔：8、11（側板）、9（高櫃左側板）、12（柚木背板），尺寸見「插座位置」。',
-      tvFrontText(),
-    ];
-  }, // the door front follows setTvFront
+  tv_wall: [
+    '穿線缺口 5 × 5：每片立板靠背板的角落，離地 20～25，同高對齊（矮櫃三片隔板、矮櫃和展示格下櫃之間、展示格下櫃和高櫃之間、高櫃中立板、高櫃右側板）。業主自己拉線。',
+    '高櫃背板：左下那格對著牆上的出線盒（插座 3、弱電）開檢修口，現場對位置。',
+    '插座開孔：7、16、8、11、9、12，見「插座位置」。',
+    '矮櫃中間兩片門要散熱，目前考慮三種：開槽／四片都貼直條、中間兩片鏤空／格柵（中間兩片鏤空）。可現場討論。',
+  ],
   divider: [
-    '轉角格最下面那格：西端立板靠客廳那端留缺口（離地 91～98），插座 10 的線從牆邊過來。',
     '插座 13：2 階那排最下面那格的檯面開孔，尺寸依實際產品；線往下進下櫃。',
     '插座 14：朝辦公室那面的背板，靠東端、檯面下開孔。',
     '下櫃走線：每個箱體側板靠背板的上角開 5 × 5 缺口，插座 13、14 的線往西走到轉角下櫃；轉角格檯面靠牆角鑽 ø4 孔，插頭上來插插座 10。',
@@ -762,7 +755,7 @@ function buildPlans() {
         : [`<li class="go"><b>${u.id}</b>${esc(u.name)}</li>`, ...(a ? [`<li class="ask"><b></b>${u.id} 的${esc(a)}</li>`] : [])];
     });
     const top = `<div class="plrow top"><div class="plleft"><figure class="plkey">${key}<figcaption>位置 1/100</figcaption></figure>
-       <div class="plsubs"><h4>分項（右邊第一張圖的紅色虛線）</h4><p><span class="go">紅字</span>確定要做；<span class="ask">橘黃字</span>先問價</p><ul>${li.join('')}</ul></div></div>
+       <div class="plsubs"><h4>分項（右邊第一張圖的虛線）</h4><p><span class="go">紅字</span>確定要做；<span class="ask">橘黃字</span>先問價</p><ul>${li.join('')}</ul></div></div>
        ${Object.keys(PL_SHOTS)
          .map(k => {
            const [url, ring] = plShot(def, k, subs);
