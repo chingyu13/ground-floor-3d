@@ -1,4 +1,4 @@
-// Visit tracking (Google Analytics 4), only on the owner's own sites; page views per #page and time on page come from GA4's enhanced measurement
+// Visit tracking (Google Analytics 4), only on the owner's own sites; the first view is automatic, each #page is sent below; GA4 measures the time on each
 const ANALYTICS_ID = 'G-0RYY8Y7D5J';
 const ANALYTICS_HOSTS = ['chingyu.site', 'www.chingyu.site', 'chingyu13.github.io'];
 if (ANALYTICS_ID && ANALYTICS_HOSTS.includes(location.hostname)) {
@@ -12,4 +12,7 @@ if (ANALYTICS_ID && ANALYTICS_HOSTS.includes(location.hostname)) {
   };
   gtag('js', new Date());
   gtag('config', ANALYTICS_ID);
+  addEventListener('hashchange', () =>
+    setTimeout(() => gtag('event', 'page_view', { page_location: location.href, page_title: document.title }), 300),
+  ); // GA4 does not count #page changes by itself
 }
