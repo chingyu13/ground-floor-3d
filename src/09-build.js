@@ -766,9 +766,9 @@ function buildVersion(v) {
       ...(opt3
         ? [
             ['插座 7（新增・懸空矮櫃第 2 格背板上）', -191.2, 246, 24, 'W'],
+            ['插座 16（新增・懸空矮櫃第 3 格背板上）', -191.2, 167.2, 24, 'W'],
             ['插座 8（新增・懸空矮櫃南側板外面）', -179.5, 316.3, 34.3, 'S'],
-            ['插座 9（新增・柚木展示格由上往下第 3 格背板，單孔小插座）', -193.8, 62.3, 126.4, 'W', 0, 1], // in the teak back's cutout
-            ['插座 12（新增・柚木展示格最下面那格背板，單孔小插座，鹽燈用）', -193.8, 62.3, 93.4, 'W', 0, 1],
+            ['插座 9（新增・柚木展示格由上往下第 3 格的側板上：一個插座＋吊扇開關）', -182, 56.6, 135.5, 'S'],
             ['插座 11（新增・展示格下櫃南側板，檯面上方）', -179.5, 97.3, 57.3, 'S'],
             ['插座 10（新增・隔間櫃轉角格，電視牆高櫃北側板上，線從插座 4 原位置拉過來）', -186.5, -32.4, 94.5, 'N'],
             ['插座 13（新增・隔間櫃書架第 2 排最下面那格，立板上，單孔小插座，備用）', -121.35, -62, 112.6, 'W', 0, 1],
@@ -1571,6 +1571,22 @@ function buildVersion(v) {
       const o = g.children.find(c => c.userData.name === '心經書法');
       if (o) pm(o, ['study', 'back']).userData.pianoDz = { study: 36.5 - NORTH3, back: -43.5 };
     } // over the piano (D) or the west-wall desk (E)
+    pm(
+      at(
+        '電話',
+        '約 18 × 22 cm・放在兩張辦公桌中間（屋主 2026-12-09）・電話線從隔間櫃踢腳板的缺口過來',
+        -73,
+        -98,
+        Math.PI,
+        up(74, b => {
+          B(b, 18, 3.5, 21, '#2a2c30', 0, 0, 0, 1);
+          B(b, 5, 3, 20, '#1b1c1f', -5.5, 3.5, 0, 1.4); // handset
+          B(b, 8, 0.4, 9, '#8d9196', 3, 3.5, 3);
+          B(b, 8, 2.5, 4, '#3b4a45', 3, 3.5, -6);
+        }),
+      ),
+      not('study', 'back'),
+    ).userData.pianoDx = { north: 16 }; // follows mom's desk
     for (const c of g.children) {
       if (/^系統櫃・隔間（/.test(c.userData.name || '')) pm(c, /塞鋼琴/.test(c.userData.name) ? ['divider'] : not('divider'));
     } // the step choice applies when the piano is not in the divider
@@ -1601,7 +1617,7 @@ function buildVersion(v) {
     }
     for (const c of g.children)
       if (
-        /^(系統櫃・(隔間|電視牆)|插座 ([789]|1[0-5])（|升降桌|辦公椅$|電腦螢幕|活動抽屜櫃|鋼琴（(辦公室西牆|背靠隔間櫃|推進隔間櫃))/.test(
+        /^(系統櫃・(隔間|電視牆)|插座 ([789]|1[0-6])（|升降桌|電話$|辦公椅$|電腦螢幕|活動抽屜櫃|鋼琴（(辦公室西牆|背靠隔間櫃|推進隔間櫃))/.test(
           c.userData.name || '',
         ) &&
         !((c.userData.pm || []).join() === 'back' && /^(升降桌（白色・靠西牆）|辦公椅|電腦螢幕)$/.test(c.userData.name)) // E's west-wall desk stays against the office cabinet

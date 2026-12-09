@@ -1667,7 +1667,7 @@ const decorCell = (g, v, x0, x1, y) =>
   Array.isArray(v[0]) ? v.forEach((r, i) => decorRow(g, r, x0, x1, y, i ? 11 : -6)) : decorRow(g, v, x0, x1, y);
 // where the family's things stand in 方案 3 (house model and detail pages share these)
 const DECOR_TV = [
-  ['salt_lamp', 'stone_ball'], // outlet 12 behind it
+  ['salt_lamp', 'stone_ball'], // its cord goes up to outlet 9 or down to outlet 11
   ['vase_crystal', 'vase_gourd', 'stone_ball_brown'],
   ['plaque_3', 'plaque_4'],
   ['horse', 'vase_white'],
@@ -8269,9 +8269,9 @@ function buildVersion(v) {
       ...(opt3
         ? [
             ['插座 7（新增・懸空矮櫃第 2 格背板上）', -191.2, 246, 24, 'W'],
+            ['插座 16（新增・懸空矮櫃第 3 格背板上）', -191.2, 167.2, 24, 'W'],
             ['插座 8（新增・懸空矮櫃南側板外面）', -179.5, 316.3, 34.3, 'S'],
-            ['插座 9（新增・柚木展示格由上往下第 3 格背板，單孔小插座）', -193.8, 62.3, 126.4, 'W', 0, 1], // in the teak back's cutout
-            ['插座 12（新增・柚木展示格最下面那格背板，單孔小插座，鹽燈用）', -193.8, 62.3, 93.4, 'W', 0, 1],
+            ['插座 9（新增・柚木展示格由上往下第 3 格的側板上：一個插座＋吊扇開關）', -182, 56.6, 135.5, 'S'],
             ['插座 11（新增・展示格下櫃南側板，檯面上方）', -179.5, 97.3, 57.3, 'S'],
             ['插座 10（新增・隔間櫃轉角格，電視牆高櫃北側板上，線從插座 4 原位置拉過來）', -186.5, -32.4, 94.5, 'N'],
             ['插座 13（新增・隔間櫃書架第 2 排最下面那格，立板上，單孔小插座，備用）', -121.35, -62, 112.6, 'W', 0, 1],
@@ -9074,6 +9074,22 @@ function buildVersion(v) {
       const o = g.children.find(c => c.userData.name === '心經書法');
       if (o) pm(o, ['study', 'back']).userData.pianoDz = { study: 36.5 - NORTH3, back: -43.5 };
     } // over the piano (D) or the west-wall desk (E)
+    pm(
+      at(
+        '電話',
+        '約 18 × 22 cm・放在兩張辦公桌中間（屋主 2026-12-09）・電話線從隔間櫃踢腳板的缺口過來',
+        -73,
+        -98,
+        Math.PI,
+        up(74, b => {
+          B(b, 18, 3.5, 21, '#2a2c30', 0, 0, 0, 1);
+          B(b, 5, 3, 20, '#1b1c1f', -5.5, 3.5, 0, 1.4); // handset
+          B(b, 8, 0.4, 9, '#8d9196', 3, 3.5, 3);
+          B(b, 8, 2.5, 4, '#3b4a45', 3, 3.5, -6);
+        }),
+      ),
+      not('study', 'back'),
+    ).userData.pianoDx = { north: 16 }; // follows mom's desk
     for (const c of g.children) {
       if (/^系統櫃・隔間（/.test(c.userData.name || '')) pm(c, /塞鋼琴/.test(c.userData.name) ? ['divider'] : not('divider'));
     } // the step choice applies when the piano is not in the divider
@@ -9104,7 +9120,7 @@ function buildVersion(v) {
     }
     for (const c of g.children)
       if (
-        /^(系統櫃・(隔間|電視牆)|插座 ([789]|1[0-5])（|升降桌|辦公椅$|電腦螢幕|活動抽屜櫃|鋼琴（(辦公室西牆|背靠隔間櫃|推進隔間櫃))/.test(
+        /^(系統櫃・(隔間|電視牆)|插座 ([789]|1[0-6])（|升降桌|電話$|辦公椅$|電腦螢幕|活動抽屜櫃|鋼琴（(辦公室西牆|背靠隔間櫃|推進隔間櫃))/.test(
           c.userData.name || '',
         ) &&
         !((c.userData.pm || []).join() === 'back' && /^(升降桌（白色・靠西牆）|辦公椅|電腦螢幕)$/.test(c.userData.name)) // E's west-wall desk stays against the office cabinet
@@ -10395,7 +10411,8 @@ function tvWallDetail() {
     hi = TVL.top,
     H = TVL.H,
     mA = (t0 + b) / 2,
-    mE = (a + c0) / 2;
+    mE = (a + c0) / 2,
+    NT = [20, 25, zb + 4 + DT.BK, zb + 9 + DT.BK]; // cable notch at the back corner of every upright, one height: the owner pulls the wires (2026-12-09)
   const piano = !!(world && world.pianoAt === 'divider'),
     fst = (world && world.tvFront) || DEF3.tvFront,
     CAV = 4, // back panels of B and E stand 4 off the wall: one channel for cables and warm air
@@ -10411,12 +10428,12 @@ function tvWallDetail() {
   B(g, b - c0, 8, D - 6, D3.dark(), (b + c0) / 2, 0, -3); // recessed plinth under the tall part
 
   // A: tall cupboard body
-  const A = dCarcass(g, t0, b, 8, hi, zb, zf);
+  const A = dCarcass(g, t0, b, 8, hi, zb, zf, undefined, { L: NT, R: NT });
   const T = DT.T,
     pL = mA - T / 2,
     pR = mA + T / 2;
   dShelf(g, A, lo - T, true);
-  dPartition(g, A, mA, A.y0, lo - T, piano ? [A.y0 + 4, lo - T - 4, A.zb + 6.5, A.zf - 8] : null); // centre panel under the files
+  dPartition(g, A, mA, A.y0, lo - T, piano ? [A.y0 + 4, lo - T - 4, A.zb + 6.5, A.zf - 8] : NT); // centre panel under the files
   dPartition(g, A, mA, lo, lo + 33);
   for (const [x0, x1] of [
     [A.x0, pL],
@@ -10430,13 +10447,11 @@ function tvWallDetail() {
   dDoor(g, doors, t0, mA, lo, hi, zf, 'L', '高櫃左上', { part: 'A' });
   dDoor(g, doors, mA, b, lo, hi, zf, 'R', '高櫃右上', { part: 'A' });
   // B: low cupboard under the display cells
-  const Bx = dCarcass(g, c0, t0, 8, lo, zb + CAV, zf);
+  const Bx = dCarcass(g, c0, t0, 8, lo, zb + CAV, zf, undefined, { L: NT, R: NT });
   cavity(c0, t0, 8, lo);
   dShelf(g, Bx, 49, false);
   B(g, 2 * DT.T + 0.4, 10, 3, holeM(), c0, 22, zb + 2); // B and E share the channel: an opening through both sides
-  for (let i = 0; i < 5; i++) B(g, 18, 0.8, 0.3, holeM(), (c0 + t0) / 2, 62 + i * 3, Bx.zb + 0.2); // warm air from the power strip and adapters into the channel
-  B(g, 16, 12, 0.3, holeM(), t0 + 10.4 - NORTH3, 24, zb + 1); // access in the tall cabinet's back panel to the weak-current box on the wall (fibre, TV coax)
-  for (const x of [a + (c0 - a) / 4, mE, a + (3 * (c0 - a)) / 4, t0, mA, b]) B(g, 2 * DT.T + 0.4, 5, 5, holeM(), x, 20, zb + CAV + 3.5); // cable notch at the back corner of every upright: the owner pulls the wires (2026-12-09)
+  B(g, 16, 12, 0.3, holeM(), t0 + 11 - NORTH3, 24, zb + 1); // access in the tall cabinet's back panel to the weak-current box on the wall (fibre, TV coax)
   dDoor(g, doors, c0, t0, 8, lo, zf, 'L', '展示格下門', { part: 'B' });
   // C: open teak display cells lo..hi
   TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0);
@@ -10444,7 +10459,7 @@ function tvWallDetail() {
   for (let i = 0; i < 4; i++) {
     const y = lo + i * TVL.pitch;
     if (i) TB(g, t0 - 2 - c0, 2, D - 1.5, oak, (c0 + t0 - 2) / 2, y, 0.75);
-    else TB(g, t0 - 2 - c0, 2, D - 3, oak, (c0 + t0 - 2) / 2, y, 1.5); // 1.5 gap at the back: warm air out of the channel
+    else TB(g, t0 - 2 - c0, 2, D - 1.5, oak, (c0 + t0 - 2) / 2, y, 0.75);
     decorTvCell(stuff, i, c0 + 3, t0 - 3, y + 2);
   }
   // D: top box hi..253 over A and C
@@ -10454,10 +10469,10 @@ function tvWallDetail() {
   dDoor(g, doors, t0, mA, hi, H, zf, 'L', '頂箱中', { part: 'D' });
   dDoor(g, doors, mA, b, hi, H, zf, 'R', '頂箱右', { part: 'D' });
   // E: floating cabinet
-  const E = dCarcass(g, a, c0, 18, 45, zb + CAV, zf),
+  const E = dCarcass(g, a, c0, 18, 45, zb + CAV, zf, undefined, { R: NT }),
     q = (c0 - a) / 4;
   cavity(a, c0, 18, 45);
-  for (const x of [a + q, mE, mE + q]) dPartition(g, E, x); // four bays, a fixed partition behind every door seam (owner 2026-12-08)
+  for (const x of [a + q, mE, mE + q]) dPartition(g, E, x, E.y0, E.y1, NT); // four bays, a fixed partition behind every door seam (owner 2026-12-08)
   for (const [x0, x1, s, n] of [
     [a, a + q, 'L', '矮櫃 1'],
     [a + q, mE, 'L', '矮櫃 2'],
@@ -10481,30 +10496,34 @@ function tvWallDetail() {
   B(g, 8, 8, 0.6, '#f4f4f2', k.tv - 25, 30, zb + 0.3); // HDMI box at the foot of the conduit from behind the TV
   // owner's outlets (2026-12-08): channel behind the left bay, south side panel, display cell 3, side of B over the counter
   const outlet = (...a) => dOutlet(g, ...a);
+  outlet('16', 2 * mE - a - 70, 20.5, E.zb); // bay 3 gets one too: modem, switch, recorder (owner 2026-12-09)
   outlet('7', a + 70, 20.5, E.zb); // on bay 2's back panel, inside the cabinet (owner 2026-12-09); wall box behind it in the channel
   B(g, 3, DT.T + 0.2, 2.5, holeM(), a + 80, 17.9, E.zb + 1.25); // cord hole in bay 2's bottom beside it: the dock's cord drops to the floor
   B(stuff, 16, 10, 6, '#2b2d31', a + 70, 0, zb + 3); // robot vacuum dock against the wall
   outlet('8', a, 30, zb + 16.5, -Math.PI / 2); // floating cabinet's south side panel (owner 2026-12-09)
-  outlet('3', a + 126, 115, zb); // outlet 3 moved behind the TV (56 north of outlet 7)
-  for (const [n, r] of [
-    ['9', 1],
-    ['12', 0],
-  ])
-    outlet(n, t0 - 8, lo + r * TVL.pitch + 4, zb + 1.5, 0, 3, 4.8, ['#5b5e62', '#4c4f53'], 1); // one small grey module (WNF1101H) in each of the bottom two display cells (owner 2026-12-09: moved down so the salt lamp can stand in the lowest)
+  {
+    const o = new THREE.Group(); // outlet 9: one socket and the ceiling-fan switch, moved off the wall plate the tall cabinet hides (owner 2026-12-09)
+    o.position.set(t0 - 2, lo + TVL.pitch + 12, zb + 14);
+    o.rotation.y = -Math.PI / 2;
+    g.add(o);
+    B(o, 12, 7, 0.6, '#f4f4f2', 0, 0, 0.3).userData.outlet = '9';
+    B(o, 3.4, 3.4, 0.2, '#e4e2dc', 3, 1.8, 0.7);
+    B(o, 2.6, 4.8, 0.5, '#fbfbfa', -3, 1.1, 0.7); // the switch
+  }
   outlet('11', c0, 53, zb + 16.5, -Math.PI / 2); // on B's south side over the counter, box inside B
   const wallBox = (n, x, y, up) => {
     const o = B(g, 12, 7, 0.2, '#f4f4f2', x, y, zb + 0.1);
     o.userData.wallBox = [n, up];
     o.visible = false;
   }; // boxes already in the wall, drawn on the 施工圖 only
-  wallBox('牆上原插座 3 出線盒', t0 + 10.4 - NORTH3, 115); // taped 2026-12-09; the wall boxes stay when the cabinet moves north
-  wallBox('牆上弱電出線盒（光纖、電視線）', t0 + 10.4 - NORTH3, 30, 1);
+  wallBox('牆上原插座 3 出線盒', t0 + 11 - NORTH3, 115); // taped 2026-12-09; the wall boxes stay when the cabinet moves north
+  wallBox('牆上弱電出線盒（光纖、電視線）', t0 + 11 - NORTH3, 30, 1);
   outlet('10', b, 91, zb + 9.5, Math.PI / 2); // north side, in the divider's lowest corner cell; wired from outlet 4's old box
   B(stuff, 38, 6, 26, '#2b2d30', mE + q / 2, 18 + DT.T, 1.6, 0.8); // monitor recorder
   B(stuff, 2, 1.2, 2.5, '#1c1d20', k.tv + 52, 48, D / 2 - 2); // infrared extender eye on the counter, beside the soundbar
   // television on its own wall bracket, soundbar on the top
   const tv = k.tv;
-  B(g, 123, 71, 3.5, '#101113', tv, 80, zb + 3.5, 0.6); // 1.7 off the wall: clear of outlet 3 behind it
+  B(g, 123, 71, 3.5, '#101113', tv, 80, zb + 3.5, 0.6); // 1.7 off the wall on its bracket
   B(g, 121, 69, 0.2, mat('#171b20', { roughness: 0.15 }), tv, 81, zb + 5.4);
   B(g, 92, 6, 9, D3.ink(), tv, 48, -4, 2);
 
@@ -10524,7 +10543,7 @@ function tvWallDetail() {
   stuffBox(stuff, 37, 22, 24, D3.sage(), t0 + 21, lo + 99 + T, -3);
   stuffBox(stuff, 37, 22, 24, D3.linen(), b - 21, lo + 99 + T, -3);
   for (const x of [c0 + 20, t0 + 22, b - 22]) stuffBox(stuff, 34, 26, 28, '#d8d2c4', x, Dx.y0, -2);
-  stuffBox(stuff, 26, 5, 6, '#e8e8e6', (c0 + t0) / 2, Bx.y0, 4); // power strip
+  stuffBox(stuff, 26, 5, 6, '#e8e8e6', mE + (c0 - a) / 8, E.y0, 12); // power strip
   stuffBox(stuff, 23, 4.5, 17, '#1c1d20', mE + (c0 - a) / 8, 18 + DT.T, 0).userData.owned = '數據機（中華電信光世代）';
   stuffBox(stuff, 10, 2.8, 10, '#1c1d20', mE + (c0 - a) / 8 - 4, 18 + DT.T + 4.5, 0).userData.owned = '網路交換器（D-Link 5 埠）';
   stuffBox(stuff, 30, 5, 22, '#1c1d20', mE - q / 2, E.y0, 0);
@@ -10555,14 +10574,14 @@ function tvWallDetail() {
       name: '展示格下櫃',
       dim: `${f1(t0 - c0)} × ${lo - 8} × 35`,
       box: [c0, 8, zb, t0, lo, D / 2],
-      text: '放延長線和雜物。數據機不放這裡，改放電視下面的懸空矮櫃第 3 格（屋主 2026-12-09）。背板離牆 4 cm（跟懸空矮櫃同一條後方走線散熱通道），左側板靠牆那段開孔（約 3 × 10）跟矮櫃的通道接通；左右兩片側板靠背板的角落另開穿線缺口（約 5 × 5，離地 20～25），光纖和網路線從隔壁高櫃穿過這一格到矮櫃。背板在離地約 62～75 開 5 條散熱縫。上面柚木展示格最下面那片層板後緣留 1.5 cm 縫，熱氣從這裡出去。',
+      text: '放延長線和雜物。數據機不放這裡，改放電視下面的懸空矮櫃第 3 格（屋主 2026-12-09）。背板離牆 4 cm（跟懸空矮櫃同一條後方走線散熱通道），左側板靠牆那段開孔（約 3 × 10）跟矮櫃的通道接通；左右兩片側板靠背板的角落另開穿線缺口（約 5 × 5，離地 20～25），光纖和網路線從隔壁高櫃穿過這一格到矮櫃。數據機搬走後這一格沒有發熱的東西：背板原本的 5 條散熱縫取消，展示格層板後緣也不用留縫。',
     },
     {
       key: 'C',
       name: '柚木展示格',
       dim: `${f1(t0 - c0)} × ${hi - lo}，四格各 ${TVL.pitch}`,
       box: [c0, lo, zb, t0, hi, D / 2],
-      text: '開放格，每格淨高 31（層板 2 cm）。朝電視那側不加側板。',
+      text: '開放格，每格淨高 31（層板 2 cm）。朝電視那側不加側板。由上往下第 3 格靠高櫃那片側板上裝插座 9：一個插座＋一個吊扇開關（屋主 2026-12-09）。牆上原插座 3 的面板上有吊扇開關，被高櫃擋住後用不到，所以移到這裡；線從高櫃後面牆上的原出線盒穿過高櫃側板過來，約 10 幾公分。最下面那格不裝插座，背板上不再有小插座。',
     },
     {
       key: 'D',
@@ -10576,7 +10595,7 @@ function tvWallDetail() {
       name: '懸空矮櫃',
       dim: `${f1(c0 - a)} × 27 × 35，離地 18`,
       box: [a, 18, zb, c0, 48, D / 2],
-      text: `上面 3 cm 柚木檯面，離地 18，掃地機器人進得去。分成四格，每兩扇門之間都有一片固定隔板（屋主 2026-12-08）；門 1 鉸鏈在最左、門 4 在最右，中間兩扇（門 2、3）對開，鉸鏈各在外側的隔板上，從中縫打開。機上盒、遊戲機放第 2 格（門 2 後面），監視器主機放第 3 格（門 3 後面），都會發熱，門開槽或鏤空的話正好對著機器；第 1、4 格放遙控器籃等不發熱的東西。背板離牆 4 cm，兩側板和底板做到牆，櫃子後面形成一條封起來的走線散熱通道，三片隔板靠背板的角落各開一個穿線缺口（約 5 × 5，離地 20～25），線由業主自己拉（屋主 2026-12-09）。數據機（中華電信光世代）和網路交換器放第 3 格：光纖和電視線從牆上的弱電出線盒（高櫃左下那格後面、離地 30）出來，經高櫃和展示格下櫃側板的缺口拉過來；電話、傳真和 Wi-Fi 機的線從同一排缺口往北穿過高櫃到隔間櫃。${tvFrontText()}第 2、3 格（放機器的兩格）各：底板在機器正下方開一個鋁通風百葉（約 30 × 10），背板最上面靠中間隔板開一個小穿線孔（約 8 × 4，屋主 2026-12-09 從 40 × 6 縮小）。檯面後緣靠牆、對著通道挖一條長方形槽（約 100 × 3，離牆 0.5～3.5，以中間隔板為中心，藏在聲霸和電視後面），左右各蓋一片有孔的鋁散熱片（各約 47 × 3），兩片中間留約 6 cm 空隙不蓋：電視和聲霸的線從空隙下到通道，再從第 2、3 格背板上面的穿線孔進櫃子（屋主 2026-12-09）。冷空氣從底板百葉進、經過機器，熱氣從中間兩扇門出去，一部分經穿線孔進通道、從檯面後面的散熱片出去。牆上的 HDMI 穿線管從電視後面接到左格後面的通道裡。插座 7 裝在第 2 格裡面的背板上（掃地機器人、監視器主機用，下緣離地約 20.5，屋主 2026-12-09：做在櫃子裡，背板不挖大洞）：牆上原位置留出線盒，線經背板後面的通道接到背板上的插座盒。第 2 格底板靠背板、插座旁邊開一個小線孔（約 3 × 2.5），掃地機器人充電座的線從這裡下到地上，充電座放在櫃子下面靠牆。插座 8 裝在懸空矮櫃南側板外面（橫的、在側板前後正中間，下緣離地約 30，屋主 2026-12-09），暗盒在第 1 格裡面，線從牆上經背板後面的通道拉過來。`,
+      text: `上面 3 cm 柚木檯面，離地 18，掃地機器人進得去。分成四格，每兩扇門之間都有一片固定隔板（屋主 2026-12-08）；門 1 鉸鏈在最左、門 4 在最右，中間兩扇（門 2、3）對開，鉸鏈各在外側的隔板上，從中縫打開。機上盒、遊戲機放第 2 格（門 2 後面），監視器主機放第 3 格（門 3 後面），都會發熱，門開槽或鏤空的話正好對著機器；第 1、4 格放遙控器籃等不發熱的東西。背板離牆 4 cm，兩側板和底板做到牆，櫃子後面形成一條封起來的走線散熱通道，三片隔板靠背板的角落各開一個穿線缺口（約 5 × 5，離地 20～25），線由業主自己拉（屋主 2026-12-09）。數據機（中華電信光世代）和網路交換器放第 3 格：光纖和電視線從牆上的弱電出線盒（高櫃左下那格後面、離地 30）出來，經高櫃和展示格下櫃側板的缺口拉過來；電話、傳真和 Wi-Fi 機的線從同一排缺口往北穿過高櫃到隔間櫃。${tvFrontText()}第 2、3 格（放機器的兩格）各：底板在機器正下方開一個鋁通風百葉（約 30 × 10），背板最上面靠中間隔板開一個小穿線孔（約 8 × 4，屋主 2026-12-09 從 40 × 6 縮小）。檯面後緣靠牆、對著通道挖一條長方形槽（約 100 × 3，離牆 0.5～3.5，以中間隔板為中心，藏在聲霸和電視後面），左右各蓋一片有孔的鋁散熱片（各約 47 × 3），兩片中間留約 6 cm 空隙不蓋：電視和聲霸的線從空隙下到通道，再從第 2、3 格背板上面的穿線孔進櫃子（屋主 2026-12-09）。冷空氣從底板百葉進、經過機器，熱氣從中間兩扇門出去，一部分經穿線孔進通道、從檯面後面的散熱片出去。牆上的 HDMI 穿線管從電視後面接到左格後面的通道裡。第 3 格的背板上也裝一個插座 16（位置跟插座 7 左右對稱，數據機、交換器、監視器主機用；屋主 2026-12-09：中間兩格都要插座）。插座 7 裝在第 2 格裡面的背板上（掃地機器人、監視器主機用，下緣離地約 20.5，屋主 2026-12-09：做在櫃子裡，背板不挖大洞）：牆上原位置留出線盒，線經背板後面的通道接到背板上的插座盒。第 2 格底板靠背板、插座旁邊開一個小線孔（約 3 × 2.5），掃地機器人充電座的線從這裡下到地上，充電座放在櫃子下面靠牆。插座 8 裝在懸空矮櫃南側板外面（橫的、在側板前後正中間，下緣離地約 30，屋主 2026-12-09），暗盒在第 1 格裡面，線從牆上經背板後面的通道拉過來。`,
     },
   ];
   const dims = [
@@ -12127,10 +12146,10 @@ const DETAILS = {
     notes: [
       '高櫃 253 比板材 244 長，分成「高櫃主體 8～219」和「頂箱 219～253」兩段，接縫藏在 219 那條門縫。',
       '展示格朝電視那側沒有側板，層板要用隱藏式鐵件鎖進牆，不能只靠背板。',
-      '走線散熱通道：懸空矮櫃和展示格下櫃的背板離牆 4 cm，側板和底板做到牆，櫃子後面形成一條封起來的通道，所有電線都在通道裡走，從前面和下面都看不到。懸空矮櫃中間兩扇門靠中縫各開 4 條直向透氣槽。冷空氣從懸空矮櫃底板的百葉和門上的透氣槽進、熱空氣從中間兩扇門出去，一部分經背板上面的小穿線孔進通道、從檯面後緣的鋁散熱片出去（展示格下櫃從展示格最下層層板後面的縫出去）。開孔位置見圖。',
-      '電視掛牆，不靠櫃子。施工前水電先在牆裡埋 HDMI 穿線管，從電視後面的插座盒走到懸空矮櫃左格後面的通道裡（出線盒離地約 30）。',
+      '走線散熱通道：懸空矮櫃和展示格下櫃的背板離牆 4 cm，側板和底板做到牆，櫃子後面形成一條封起來的通道，所有電線都在通道裡走，從前面和下面都看不到。懸空矮櫃中間兩扇門靠中縫各開 4 條直向透氣槽。冷空氣從懸空矮櫃底板的百葉和門上的透氣槽進、熱空氣從中間兩扇門出去，一部分經背板上面的小穿線孔進通道、從檯面後緣的鋁散熱片出去。開孔位置見圖。',
+      '電視掛牆，不靠櫃子。牆上不另外做電視插座：電視的電源線和 HDMI 從電視後面往下，經檯面後緣兩片散熱片中間的空隙進通道，接懸空矮櫃裡的插座 7 和機上盒（電視下緣到檯面約 32 cm 這段線露在牆上，前面有聲霸擋住一部分；想完全藏起來可以請水電在牆裡埋一段穿線管）。',
       '機上盒的遙控器是紅外線，門關著會收不到：業主自己買一條紅外線延長線（接收頭貼在檯面上、聲霸旁邊，線從檯面後面兩片散熱片中間的空隙穿下去），櫃子不用另外開孔。遊戲機手把是藍牙，關門也能用。',
-      '西牆離地 115 的插座 3 在高櫃左下那格的後面（圖上畫在原位置）；要不要請水電移到電視後面，業主還沒決定。',
+      '西牆離地 115 的插座 3 不移（屋主 2026-12-09），留在高櫃左下那格的後面，背板對著它開檢修口。電視的電用懸空矮櫃裡的插座 7。',
       '尺寸是照平面圖換算的，請現場丈量後出施工圖給業主確認。',
     ],
   },
@@ -13268,7 +13287,7 @@ function plPlan(img, keys, crop, scale, outs = []) {
     H = z1 - z0;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${plR(x0)} ${plR(z0)} ${plR(W)} ${plR(H)}" class="plan" style="width:${plR((W / scale) * 10)}mm;height:${plR((H / scale) * 10)}mm">${s}</svg>`;
 }
-const PL_OUT_SIDE = { 8: '在側板上，朝南', 11: '在側板上，朝南', 10: '在北側板上' }; // outlets seen edge-on in the front elevations
+const PL_OUT_SIDE = { 9: '在側板上，朝南', 8: '在側板上，朝南', 11: '在側板上，朝南', 10: '在北側板上' }; // outlets seen edge-on in the front elevations
 const PL_OUT_WALL = new Set(['3']); // on the bare wall, not cabinet work: left off the elevations
 const PL_OUT_FEED = { 10: ['電線從這側靠牆進來，接牆上的插座 4'] };
 const PL_OUTLETS = [
@@ -13278,7 +13297,7 @@ const PL_OUTLETS = [
     '3',
     '西牆',
     '115',
-    '圖上畫的是原位置（2026-12-09 實量：北緣離北牆 370），在電視牆高櫃靠展示格那一排的後面。要不要移到電視後面，業主還沒決定；這個出線盒給插座 9、11、12 接線',
+    '圖上畫的是原位置（2026-12-09 實量：北緣離北牆 370），在電視牆高櫃左下那格的後面。不移（屋主 2026-12-09）：高櫃背板對著它開檢修口，這個出線盒給插座 9（含吊扇開關）、11 接線。電視、聲霸的電源接懸空矮櫃裡的插座 7',
   ],
   [
     '4',
@@ -13292,7 +13311,13 @@ const PL_OUTLETS = [
     '7',
     '懸空矮櫃第 2 格背板上（新增）',
     '20.5',
-    '插座做在系統櫃裡面：裝在第 2 格（由左數）背板內側，插座盒在背板上，背板不挖洞露出牆。牆上原位置留出線盒，線經背板後面的通道接到背板上的插座盒。掃地機器人充電座、監視器主機用。橫式面板 12 × 7',
+    '插座做在系統櫃裡面：裝在第 2 格（由左數）背板內側，插座盒在背板上，背板不挖洞露出牆。牆上原位置留出線盒，線經背板後面的通道接到背板上的插座盒。電視、聲霸、機上盒、數據機、掃地機器人充電座、監視器主機用（接延長線）。橫式面板 12 × 7',
+  ],
+  [
+    '16',
+    '懸空矮櫃第 3 格背板上（新增）',
+    '20.5',
+    '做法同插座 7，裝在第 3 格（由左數）背板內側，位置跟插座 7 左右對稱。數據機、網路交換器、監視器主機用。橫式面板 12 × 7',
   ],
   [
     '8',
@@ -13302,9 +13327,9 @@ const PL_OUTLETS = [
   ],
   [
     '9',
-    '柚木展示格第 3 格背板（新增）',
-    '124',
-    '柚木展示格由上往下第 3 格，單孔小插座一個（業主指定的嵌入式單孔接地模組，型號如 WNF1101H，直式，含框約 3 × 4.8），顏色依序選：系列有咖啡色就用咖啡色，沒有用灰色，再沒有用黑色，最後才用牙色；插座盒在柚木背板後面，線從展示格下櫃後面的通道往上拉；背板以實際模組尺寸開孔',
+    '柚木展示格第 3 格的側板上（新增，含吊扇開關）',
+    '132',
+    '柚木展示格由上往下第 3 格，裝在靠高櫃那片側板上、面板朝南（中心離牆約 14）：橫式面板 12 × 7，一個插座＋一個吊扇開關。牆上原插座 3 的面板本來就有吊扇開關，被高櫃擋住，所以開關和一個插座移到這裡；線從高櫃後面牆上的原出線盒穿過高櫃側板過來，插座盒做在高櫃裡面。柚木背板不用開孔',
   ],
   [
     '10',
@@ -13319,32 +13344,26 @@ const PL_OUTLETS = [
     '檯面上方，橫式面板（寬 12 × 高 7），前後置中（中心離牆約 16.5），面板朝南；插座盒裝在下櫃裡面，線從下櫃後面的通道接牆上的出線盒；側板對插座開孔',
   ],
   [
-    '12',
-    '柚木展示格最下面那格背板（新增）',
-    '91',
-    '柚木展示格由上往下第 4 格（最下面，放鹽燈），跟插座 9 同一直線；模組、顏色、做法都同插座 9',
-  ],
-  [
     '13',
     '隔間櫃書架第 2 排最下面那格（新增）',
     '約 110',
-    '備用（檯燈、充電）。模組同插座 9（咖啡色），裝在這一格西側的柚木立板上、靠辦公室側（中心離板緣約 6），面板朝東。線從插座 4 來，走 120 高層板底面的線槽（見「櫃子要開的孔」）',
+    '備用（檯燈、充電）。單孔小插座（業主指定的嵌入式單孔接地模組，型號如 WNF1101H，直式，含框約 3 × 4.8；顏色依序選咖啡色＞灰＞黑＞牙色），裝在這一格西側的柚木立板上、靠辦公室側（中心離板緣約 6），面板朝東。線從插座 4 來，走 120 高層板底面的線槽（見「櫃子要開的孔」）',
   ],
   ['14', '隔間櫃書架第 3 排最下面那格（新增）', '約 110', '做法同插座 13，裝在這一格西側的立板上。備用（檯燈、充電）'],
   [
     '15',
     '隔間櫃 3 階上面的立板（新增）',
     '189',
-    '給 Wi-Fi 機用（放在 3 階頂上，不放櫃子裡）。模組同插座 9，裝在 4 階那排東側立板高出 3 階的那一段，面板朝東；電線和網路線從 120 高的線槽沿這片立板往上',
+    '給 Wi-Fi 機用（放在 3 階頂上，不放櫃子裡）。模組同插座 13，裝在 4 階那排東側立板高出 3 階的那一段，面板朝東；電線和網路線從 120 高的線槽沿這片立板往上',
   ],
 ];
 const PL_HOLES = {
   get tv_wall() {
     return [
-      '1a 懸空矮櫃：背板離牆 4 cm（側板、底板做到牆，後面是走線散熱通道）。分四格（三片固定隔板），中間兩扇門對開。第 2、3 格放機器：各格中心底板開鋁通風百葉約 30 × 10（冷空氣從下面進）；背板最上面各開一個穿線孔約 8 × 4（下緣離地 38.5，中心離中間隔板 10）。熱氣主要從中間兩扇鏤空門出去，一部分經穿線孔進通道、從檯面的散熱片出去。檯面後緣對著通道挖一條長方形槽約 100 × 3（離牆 0.5～3.5，以中間隔板為中心），左右各蓋一片有孔的鋁散熱片（各約 47 × 3），中間留約 6 cm 空隙不蓋：電視和聲霸的線從空隙下到通道，再從第 2、3 格背板上面的穿線孔進櫃子，機器的線也走這兩個孔（檯面不另開穿線孔）。三片隔板靠背板的角落各開穿線缺口約 5 × 5（離地 20～25），數據機和交換器放第 3 格，線由業主自己拉。插座 7 裝在第 2 格背板內側（插座盒做在背板上，背板不開大洞）；南側板外面對插座 8 開孔，插座盒裝在第 1 格裡面（下緣離地 30、中心離牆約 16.5，橫式面板），線走背板後面的通道。第 2 格底板靠後緣、插座 7 旁開小線孔約 3 × 2.5，充電座的線從這裡下到地上。' +
+      '1a 懸空矮櫃：背板離牆 4 cm（側板、底板做到牆，後面是走線散熱通道）。分四格（三片固定隔板），中間兩扇門對開。第 2、3 格放機器：各格中心底板開鋁通風百葉約 30 × 10（冷空氣從下面進）；背板最上面各開一個穿線孔約 8 × 4（下緣離地 38.5，中心離中間隔板 10）。熱氣主要從中間兩扇鏤空門出去，一部分經穿線孔進通道、從檯面的散熱片出去。檯面後緣對著通道挖一條長方形槽約 100 × 3（離牆 0.5～3.5，以中間隔板為中心），左右各蓋一片有孔的鋁散熱片（各約 47 × 3），中間留約 6 cm 空隙不蓋：電視和聲霸的線從空隙下到通道，再從第 2、3 格背板上面的穿線孔進櫃子，機器的線也走這兩個孔（檯面不另開穿線孔）。三片隔板靠背板的角落各開穿線缺口約 5 × 5（離地 20～25），數據機和交換器放第 3 格，線由業主自己拉。插座 7、16 各裝在第 2、3 格背板內側（左右對稱）（插座盒做在背板上，背板不開大洞）；南側板外面對插座 8 開孔，插座盒裝在第 1 格裡面（下緣離地 30、中心離牆約 16.5，橫式面板），線走背板後面的通道。第 2 格底板靠後緣、插座 7 旁開小線孔約 3 × 2.5，充電座的線從這裡下到地上。' +
         tvFrontText(),
-      '1b 展示格下櫃：背板一樣離牆 4 cm；左側板靠牆那段開孔約 3 × 10 接矮櫃的通道；背板離地約 62～75 開 5 條散熱縫。展示格最下層層板後緣留 1.5 cm 縫出風；柚木展示格由上往下第 3、4 格的柚木背板各對插座 9、12 開孔（各一個單孔小插座，型號如 WNF1101H，含框約 3 × 4.8；以實際模組尺寸開孔，插座盒在背板後面，線從下櫃後面的通道往上拉）；下櫃南側板在檯面上方對插座 11 開孔，插座盒裝在下櫃裡面（下緣離地 53、中心離牆約 16.5，橫式面板）。',
-      '弱電穿線缺口（屋主 2026-12-09：只留洞，線業主自己拉）：牆上的弱電出線盒（光纖、電視線）在原插座 3 正下方、離地 30，2026-12-09 實量在高櫃左下那格的後面（中心離高櫃左側板外面約 8.4，面板邊緣離側板約 0.6，請現場對位置）。①高櫃背板對著出線盒和原插座 3 開檢修口約 16 × 12（中心離地 30）。②從懸空矮櫃到高櫃，每一片立著的板子靠背板的角落都開一個穿線缺口約 5 × 5、離地 20～25、同一高度對齊：懸空矮櫃三片隔板、矮櫃和展示格下櫃之間的側板、展示格下櫃和高櫃之間的兩片側板、高櫃中立板、高櫃右側板（朝隔間櫃）。往左：光纖、電視線拉到懸空矮櫃第 3 格的數據機。往右：電話、傳真（影印機）、Wi-Fi 機的線穿到隔間櫃轉角格。踢腳台裡面不用再留空腔。',
+      '1b 展示格下櫃：背板一樣離牆 4 cm；左側板靠牆那段開孔約 3 × 10 接矮櫃的通道；數據機搬走後，背板的散熱縫和展示格層板後緣的縫都取消；高櫃左側板（朝展示格那面，含柚木側板）在由上往下第 3 格對插座 9 開孔（橫式面板 12 × 7，一個插座＋一個吊扇開關，下緣離地約 132、中心離牆約 14），插座盒做在高櫃裡面，線接高櫃後面牆上原插座 3 的出線盒；柚木背板不開孔；下櫃南側板在檯面上方對插座 11 開孔，插座盒裝在下櫃裡面（下緣離地 53、中心離牆約 16.5，橫式面板）。',
+      '弱電穿線缺口（屋主 2026-12-09：只留洞，線業主自己拉）：牆上的弱電出線盒（光纖、電視線）在原插座 3 正下方、離地 30，2026-12-09 實量在高櫃左下那格的後面（中心離高櫃左側板外面約 9，面板邊緣離側板約 1.2，請現場對位置）。①高櫃背板對著出線盒和原插座 3 開檢修口約 16 × 12（中心離地 30）。②從懸空矮櫃到高櫃，每一片立著的板子靠背板的角落都開一個穿線缺口約 5 × 5、離地 20～25、同一高度對齊：懸空矮櫃三片隔板、矮櫃和展示格下櫃之間的側板、展示格下櫃和高櫃之間的兩片側板、高櫃中立板、高櫃右側板（朝隔間櫃）。往左：光纖、電視線拉到懸空矮櫃第 3 格的數據機。往右：電話、傳真（影印機）、Wi-Fi 機的線穿到隔間櫃轉角格。踢腳台裡面不用再留空腔。',
     ];
   }, // the door front follows setTvFront
   divider: [
@@ -13375,7 +13394,7 @@ const PL_BUILD = {
     '柚木展示格朝電視那側沒有側板：層板用隱藏鐵件鎖進牆，不能只靠背板。',
     '高櫃中立板從櫃底做到 120，87 和 120 兩片固定層板放文件（較重）。',
     '懸空矮櫃和展示格下櫃的背板離牆 4 cm，側板和底板做到牆，後面圍成一條走線散熱通道（開孔見「櫃子要開的孔」那頁）。',
-    '電視掛牆，不靠櫃子；電源和 HDMI 穿線管由水電先埋，出線盒在懸空矮櫃後面的通道裡（離地約 30）。',
+    '電視掛牆，不靠櫃子；牆上不另外做電視插座，電視的電源線和 HDMI 從檯面後緣的空隙下到通道，接懸空矮櫃裡的插座 7。',
   ],
   divider: [
     '262 比板材 244 長：下櫃拆 4 個箱體，檯面兩片（145.3＋117.3），接縫都壓在書架立板正下方。',
