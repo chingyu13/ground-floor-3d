@@ -133,6 +133,15 @@ function dividerDetail() {
   // corner cells: open both ways like the stairs; the TV-wall tall cupboard's side closes them on the living-room side
   for (let r = 1; r < steps[0]; r++) TB(g, c - a - t, t, D, oak, (a + t + c) / 2, top(r) - t, 0);
   for (const y of [95, 128, 161, 194]) B(g, 0.3, 1.6, 1.6, metalM(), a + t + 0.15, y, -4);
+  {
+    const one = (n, x, y) => dOutlet(g, n, x, y, -f + 6, Math.PI / 2, 3, 4.8, ['#6b4a34', '#4a3324'], 1), // single flush socket on the post, brown
+      yw = top(1) - t - 1.2;
+    one('13', c + t + cw, yw - 6);
+    one('14', c + t + 2 * cw, yw - 6);
+    one('15', c + t + cw, top(3) + 3);
+    B(g, c + t + 2 * cw - a - t, 1.2, 1.2, oak, (a + t + c + t + 2 * cw) / 2, yw, -f + 1.2); // teak cover strip over the wire groove under the 120 shelf
+    B(g, 1.2, top(3) + 3 - yw, 1.2, oak, c + t + cw + 0.6, yw, -f + 1.2); // and up the post to the router
+  }
   dOutlet(g, '10', a + t + 7, C + 4, f); // owner's outlet in the lowest corner cell, on the TV cupboard's north side, wired from outlet 4's old box
   // around it: the west wall
   {
@@ -159,19 +168,17 @@ function dividerDetail() {
     }
   };
   const box = (x, y) => B(stuff, 28, 18, 24, D3.linen(), x + 17, y, 0, 1),
-    own = (keys, fn, w = cw - t) => (keys ? (x, y) => decorRow(stuff, keys, x - 1, x - 1 + w, y) : fn);
-  const fill = [
-    [books(10), box, books(5), box],
-    [box, books(7), box, books(6)],
-    [box, books(5)],
-  ].map((col, k) => col.map((fn, r) => own(DECOR_DIV.cols[k][r], fn)));
-  [box, books(6), box, box].map((fn, r) => own(DECOR_DIV.corner[r], fn, c - a - t)).forEach((fn, r) => fn(a + t + 0.5, top(r)));
+    cell = (v, w = cw - t) =>
+      v === 'box' ? box : v === 'mags' ? books(10) : v ? (x, y) => decorRow(stuff, v, x - 1, x - 1 + w, y) : () => {};
+  const fill = DECOR_DIV.cols.map(col => col.map(v => cell(v)));
+  DECOR_DIV.corner.map(v => cell(v, c - a - t)).forEach((fn, r) => fn(a + t + 0.5, top(r)));
   steps.forEach((rows, k) => {
     for (let r = 0; r < rows; r++) fill[k][r](c + t + k * cw + 1, top(r));
   });
   {
     const xe = c + t + cw * steps.length;
     decorRow(stuff, DECOR_DIV.step, xe - cw, xe - t, top(steps[2]));
+    wifiRouter(stuff, c + t + cw + (cw - t) / 2, top(steps[1]), 0);
     decorRow(stuff, DECOR_DIV.counter, xe + 2, xe + 108, C);
   }
   for (let k = 0; k < DIV_CHAIR.n; k++) {

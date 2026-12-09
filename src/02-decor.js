@@ -863,8 +863,8 @@ const DECOR = {
   salt_lamp: { name: '鹽燈', size: [15, 26, 15], make: decorSaltLamp },
   mosaic_lamp: { name: '土耳其馬賽克檯燈', size: [15, 31, 15], make: decorMosaicLamp },
   diffuser: { name: '山形水氧機', size: [31, 18, 19], make: decorDiffuser },
-  elephant: { name: '黑木象（大）', size: [24, 17, 12], make: g => decorElephant(g) },
-  elephant_small: { name: '黑木象（小）', size: [19, 14, 10], make: g => decorElephant(g, 0.82) },
+  elephant: { name: '黑木象（大）', size: [12, 9, 6], make: g => decorElephant(g, 0.5) },
+  elephant_small: { name: '黑木象（小）', size: [10, 8, 5], make: g => decorElephant(g, 0.42) },
   orchid_basket: { name: '蝴蝶蘭竹籃（真花）', size: [36, 50, 22], make: decorOrchid },
   poinsettia: { name: '聖誕紅（白馬克杯，真花）', size: [22, 24, 22], make: decorPoinsettia },
   bottle_ledao: { name: '彩繪酒瓶「樂道」', size: [8, 30, 8], make: decorBottle },
@@ -900,19 +900,53 @@ const DECOR_TV = [
   ['horse', 'vase_white'],
 ]; // lit display column, bottom cell first
 const decorTvCell = (g, i, x0, x1, y) => decorRow(g, DECOR_TV[i], x0, x1, y);
-// floating TV cabinet top: flowers at the free end, the two lamps (they need the outlets behind the TV) by the display column
+// floating TV cabinet top: flowers at the free end, the mosaic lamp (outlet 11 beside it) by the display column
 function decorTvTop(g, a, c0, tv) {
   decor(g, 'orchid_basket', a + 20, 48, 0);
   decor(g, 'bottle_ledao', a + 43, 48, 0);
-  decorRow(g, ['mosaic_lamp', 'salt_lamp'], tv + 66, c0 - 2, 48);
+  decor(g, 'mosaic_lamp', c0 - 12, 48, 0);
 }
+// divider cells, bottom first: a list of DECOR keys, 'box', 'mags' (magazines or books) or null (left empty)
 const DECOR_DIV = {
-  corner: [null, null, ['alpaca', 'alpaca', 'gourd_wood'], ['elephant']],
+  corner: ['box', 'box', ['alpaca', 'alpaca', 'gourd_wood'], null], // the column at the wall, reached from the office desk
   cols: [
-    [null, ['pig_black', 'pigs_wood'], ['board_50'], null],
-    [null, ['pig_black_medal', 'tin_box'], ['elephant_small'], null],
-    [['board_licence'], null],
+    ['mags', ['pig_black', 'pig_black_medal'], ['board_50'], null],
+    [['salt_lamp'], ['elephant', 'elephant_small'], ['pigs_wood', 'tin_box'], null], // salt lamp: heavy, so the lowest cell; outlet 13
+    [['board_licence'], 'mags'],
   ],
   step: ['trophy_jade', 'trophy_silver'], // on top of the lowest step
   counter: ['cabbage', 'buddha', 'poinsettia'], // low things only: mom looks over this counter to the entrance
 };
+// 現況: the same things where they stand today (photos in 既有裝飾品/), world coordinates
+function decorExisting(g) {
+  decorRow(g, ['board_50', 'board_licence', 'plaque_3', 'plaque_4', 'plaque_5'], -139, -32, 187, -322); // top of the TV unit, back row
+  decorRow(g, ['trophy_jade', 'trophy_silver', 'trophy_small', 'horse', 'photo_family', 'pothos'], -136, -32, 187, -302);
+  decorRow(g, ['jar_wood', 'alpaca', 'alpaca'], -191.5, -147, 72, -316); // left glass cabinet, bottom to top
+  decor(g, 'flask_box', -170.5, 114.5, -320);
+  decor(g, 'gourd_wood', -152, 114.5, -302);
+  decor(g, 'buddha', -169.3, 155.9, -320);
+  decorRow(g, ['stone_ball', 'pigs_wood', 'stone_ball_brown'], -191.5, -147, 155.9, -303);
+  decor(g, 'cabbage', 30, 72, -321); // right glass cabinet
+  decorRow(g, ['camel', 'tin_box'], 8, 52, 72, -305);
+  decorRow(g, ['pig_black', 'pig_black_medal'], 8, 52, 108, -316);
+  decorRow(g, ['carp_jade', 'vase_crystal'], 8, 52, 134.1, -316);
+  decorRow(g, ['vase_gourd', 'owls', 'vase_white'], -90, 0, 72, -285); // on the counter under the TV
+  decor(g, 'orchid_basket', -20, 52, -28, Math.PI / 2); // tea table
+  decor(g, 'poinsettia', -20, 52, 10, Math.PI / 2);
+  decor(g, 'bottle_ledao', -34, 52, 34);
+  decor(g, 'salt_lamp', 176, 105, 218, -Math.PI / 2); // side cabinet by the calendar
+  decor(g, 'mosaic_lamp', -187, 136, 208, Math.PI / 2); // the bookcase is not in the model: on the west cabinet
+  decor(g, 'diffuser', -169, 136, 229, Math.PI / 2);
+  decor(g, 'elephant', -188, 136, 224, Math.PI / 2);
+  decor(g, 'elephant_small', -188, 136, 238, Math.PI / 2);
+}
+// Wi-Fi router: stands in the open on a step of the divider, not inside a cabinet
+function wifiRouter(g, x, y, z) {
+  const q = new THREE.Group();
+  q.position.set(x, y, z);
+  q.userData.owned = 'Wi-Fi 機（放在外面訊號才出得去）';
+  B(q, 22, 4, 16, '#f4f4f2', 0, 0, 0, 1);
+  for (const s of [-1, 1]) B(q, 0.8, 12, 0.8, '#f4f4f2', s * 8, 4, -6);
+  g.add(q);
+  return q;
+}

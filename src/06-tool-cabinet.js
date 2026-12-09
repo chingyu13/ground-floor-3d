@@ -252,7 +252,6 @@ function d3SideBoards(g) {
     if (i === 3) {
       decor(g, 'carp_jade', 29, y0, 7.5);
       decor(g, 'photo_family', 9, y0, 7.5);
-      decor(g, 'vase_white', -7.5, y0, 7.5);
       decor(g, 'camel', -23, y0, 7.5);
     }
   });

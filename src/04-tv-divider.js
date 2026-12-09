@@ -253,14 +253,10 @@ function d3Divider(g, steps = [3, 2, 1], O) {
     }
   };
   const box = (x, y) => B(g, 28, 18, 24, D3.linen(), x + 17, y, 0, 1),
-    own = (keys, fn, w = cw - t) => (keys ? (x, y) => decorRow(g, keys, x - 1, x - 1 + w, y) : fn); // the family's own things, else books or a box
-  const fill = [
-    [books(10), box, books(5), box],
-    [box, books(7), box, books(6)],
-    [box, books(5)],
-  ].map((col, k) => col.map((fn, r) => own(DECOR_DIV.cols[k][r], fn)));
-  [box, books(6), box, box]
-    .map((fn, r) => own(DECOR_DIV.corner[r], fn, c - a - t))
+    cell = (v, w = cw - t) => (v === 'box' ? box : v === 'mags' ? books(10) : v ? (x, y) => decorRow(g, v, x - 1, x - 1 + w, y) : () => {});
+  const fill = DECOR_DIV.cols.map(col => col.map(v => cell(v)));
+  DECOR_DIV.corner
+    .map(v => cell(v, c - a - t))
     .slice(0, corner ? 3 : steps[0])
     .forEach((fn, r) => fn(a + t + 0.5, corner ? yb + r * p2 : C + r * S)); // the corner cells
   const yc = open ? yb : C;
@@ -282,6 +278,11 @@ function d3Divider(g, steps = [3, 2, 1], O) {
     const flat = steps[0] === steps[steps.length - 1],
       xe = c + t + cw * steps.length; // end of the shelves; the counter runs on from here
     if (!flat) decorRow(g, DECOR_DIV.step, xe - cw, xe - t, top(steps[steps.length - 1]));
+    const kr = Math.max(
+      0,
+      steps.findIndex((n, i) => i && n < steps[i - 1]),
+    ); // first step down: the post beside it carries outlet 15
+    wifiRouter(g, c + t + kr * cw + (cw - t) / 2, top(steps[kr]), 0);
     decorRow(g, DECOR_DIV.counter, xe + 2, xe + 108, C);
   }
 }

@@ -917,10 +917,10 @@ function metalDesk(g, w, d, h) {
   const cols = ['#c8423a', '#3b6aa0', '#e2d9c4', '#5a8a5e', '#8a2c3c'];
   for (let k = 0; k < 9; k++) B(g, 3.5, 26 + ((k * 7) % 9), 22, cols[k % 5], -w / 2 + 30 + k * 4.2, H, -d / 2 + 13); // binders
 }
-function glassCabinet(g, x, y, cw, ch, cd, z, wood, trim) {
+function glassCabinet(g, x, y, cw, ch, cd, z, wood, trim, ys = [1 / 3, 2 / 3]) {
   B(g, cw, ch, 1, wood, x, y, z - cd / 2 + 0.5);
   for (const sx of [-1, 1]) B(g, 2.5, ch, cd, wood, x + sx * (cw / 2 - 1.25), y, z);
-  for (const k of [1, 2]) B(g, cw - 5, 1.2, cd - 2, glassMat, x, y + (ch * k) / 3, z);
+  for (const k of ys) B(g, cw - 5, 1.2, cd - 2, glassMat, x, y + ch * k, z);
   B(g, cw + 4, 7, cd + 4, trim, x, y + ch, z, 1.5); // crown
   const fz = z + cd / 2;
   B(g, cw, 5, 2, wood, x, y, fz);
@@ -968,7 +968,7 @@ function wallUnit(g, w, d, h) {
   const lw = w * 0.22,
     rw = w * 0.2;
   glassCabinet(g, -w / 2 + lw / 2, baseH, lw, upH, cd, cz, wood, trim);
-  glassCabinet(g, w / 2 - rw / 2, baseH, rw, upH * 0.78, cd, cz, wood, trim);
+  glassCabinet(g, w / 2 - rw / 2, baseH, rw, upH * 0.78, cd, cz, wood, trim, [0.36, 0.63]); // uneven shelves: the tall jade carp stands on the top one
   const mw = w - lw - rw,
     mx = -w / 2 + lw + mw / 2,
     top = baseH + upH - 14;

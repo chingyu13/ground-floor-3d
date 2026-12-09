@@ -1630,8 +1630,8 @@ const DECOR = {
   salt_lamp: { name: '鹽燈', size: [15, 26, 15], make: decorSaltLamp },
   mosaic_lamp: { name: '土耳其馬賽克檯燈', size: [15, 31, 15], make: decorMosaicLamp },
   diffuser: { name: '山形水氧機', size: [31, 18, 19], make: decorDiffuser },
-  elephant: { name: '黑木象（大）', size: [24, 17, 12], make: g => decorElephant(g) },
-  elephant_small: { name: '黑木象（小）', size: [19, 14, 10], make: g => decorElephant(g, 0.82) },
+  elephant: { name: '黑木象（大）', size: [12, 9, 6], make: g => decorElephant(g, 0.5) },
+  elephant_small: { name: '黑木象（小）', size: [10, 8, 5], make: g => decorElephant(g, 0.42) },
   orchid_basket: { name: '蝴蝶蘭竹籃（真花）', size: [36, 50, 22], make: decorOrchid },
   poinsettia: { name: '聖誕紅（白馬克杯，真花）', size: [22, 24, 22], make: decorPoinsettia },
   bottle_ledao: { name: '彩繪酒瓶「樂道」', size: [8, 30, 8], make: decorBottle },
@@ -1667,22 +1667,56 @@ const DECOR_TV = [
   ['horse', 'vase_white'],
 ]; // lit display column, bottom cell first
 const decorTvCell = (g, i, x0, x1, y) => decorRow(g, DECOR_TV[i], x0, x1, y);
-// floating TV cabinet top: flowers at the free end, the two lamps (they need the outlets behind the TV) by the display column
+// floating TV cabinet top: flowers at the free end, the mosaic lamp (outlet 11 beside it) by the display column
 function decorTvTop(g, a, c0, tv) {
   decor(g, 'orchid_basket', a + 20, 48, 0);
   decor(g, 'bottle_ledao', a + 43, 48, 0);
-  decorRow(g, ['mosaic_lamp', 'salt_lamp'], tv + 66, c0 - 2, 48);
+  decor(g, 'mosaic_lamp', c0 - 12, 48, 0);
 }
+// divider cells, bottom first: a list of DECOR keys, 'box', 'mags' (magazines or books) or null (left empty)
 const DECOR_DIV = {
-  corner: [null, null, ['alpaca', 'alpaca', 'gourd_wood'], ['elephant']],
+  corner: ['box', 'box', ['alpaca', 'alpaca', 'gourd_wood'], null], // the column at the wall, reached from the office desk
   cols: [
-    [null, ['pig_black', 'pigs_wood'], ['board_50'], null],
-    [null, ['pig_black_medal', 'tin_box'], ['elephant_small'], null],
-    [['board_licence'], null],
+    ['mags', ['pig_black', 'pig_black_medal'], ['board_50'], null],
+    [['salt_lamp'], ['elephant', 'elephant_small'], ['pigs_wood', 'tin_box'], null], // salt lamp: heavy, so the lowest cell; outlet 13
+    [['board_licence'], 'mags'],
   ],
   step: ['trophy_jade', 'trophy_silver'], // on top of the lowest step
   counter: ['cabbage', 'buddha', 'poinsettia'], // low things only: mom looks over this counter to the entrance
 };
+// 現況: the same things where they stand today (photos in 既有裝飾品/), world coordinates
+function decorExisting(g) {
+  decorRow(g, ['board_50', 'board_licence', 'plaque_3', 'plaque_4', 'plaque_5'], -139, -32, 187, -322); // top of the TV unit, back row
+  decorRow(g, ['trophy_jade', 'trophy_silver', 'trophy_small', 'horse', 'photo_family', 'pothos'], -136, -32, 187, -302);
+  decorRow(g, ['jar_wood', 'alpaca', 'alpaca'], -191.5, -147, 72, -316); // left glass cabinet, bottom to top
+  decor(g, 'flask_box', -170.5, 114.5, -320);
+  decor(g, 'gourd_wood', -152, 114.5, -302);
+  decor(g, 'buddha', -169.3, 155.9, -320);
+  decorRow(g, ['stone_ball', 'pigs_wood', 'stone_ball_brown'], -191.5, -147, 155.9, -303);
+  decor(g, 'cabbage', 30, 72, -321); // right glass cabinet
+  decorRow(g, ['camel', 'tin_box'], 8, 52, 72, -305);
+  decorRow(g, ['pig_black', 'pig_black_medal'], 8, 52, 108, -316);
+  decorRow(g, ['carp_jade', 'vase_crystal'], 8, 52, 134.1, -316);
+  decorRow(g, ['vase_gourd', 'owls', 'vase_white'], -90, 0, 72, -285); // on the counter under the TV
+  decor(g, 'orchid_basket', -20, 52, -28, Math.PI / 2); // tea table
+  decor(g, 'poinsettia', -20, 52, 10, Math.PI / 2);
+  decor(g, 'bottle_ledao', -34, 52, 34);
+  decor(g, 'salt_lamp', 176, 105, 218, -Math.PI / 2); // side cabinet by the calendar
+  decor(g, 'mosaic_lamp', -187, 136, 208, Math.PI / 2); // the bookcase is not in the model: on the west cabinet
+  decor(g, 'diffuser', -169, 136, 229, Math.PI / 2);
+  decor(g, 'elephant', -188, 136, 224, Math.PI / 2);
+  decor(g, 'elephant_small', -188, 136, 238, Math.PI / 2);
+}
+// Wi-Fi router: stands in the open on a step of the divider, not inside a cabinet
+function wifiRouter(g, x, y, z) {
+  const q = new THREE.Group();
+  q.position.set(x, y, z);
+  q.userData.owned = 'Wi-Fi 機（放在外面訊號才出得去）';
+  B(q, 22, 4, 16, '#f4f4f2', 0, 0, 0, 1);
+  for (const s of [-1, 1]) B(q, 0.8, 12, 0.8, '#f4f4f2', s * 8, 4, -6);
+  g.add(q);
+  return q;
+}
 function sofa(g, w, d, h, c, c2) {
   const arm = Math.min(22, w * 0.14),
     backD = Math.min(24, d * 0.25),
@@ -3302,10 +3336,10 @@ function metalDesk(g, w, d, h) {
   const cols = ['#c8423a', '#3b6aa0', '#e2d9c4', '#5a8a5e', '#8a2c3c'];
   for (let k = 0; k < 9; k++) B(g, 3.5, 26 + ((k * 7) % 9), 22, cols[k % 5], -w / 2 + 30 + k * 4.2, H, -d / 2 + 13); // binders
 }
-function glassCabinet(g, x, y, cw, ch, cd, z, wood, trim) {
+function glassCabinet(g, x, y, cw, ch, cd, z, wood, trim, ys = [1 / 3, 2 / 3]) {
   B(g, cw, ch, 1, wood, x, y, z - cd / 2 + 0.5);
   for (const sx of [-1, 1]) B(g, 2.5, ch, cd, wood, x + sx * (cw / 2 - 1.25), y, z);
-  for (const k of [1, 2]) B(g, cw - 5, 1.2, cd - 2, glassMat, x, y + (ch * k) / 3, z);
+  for (const k of ys) B(g, cw - 5, 1.2, cd - 2, glassMat, x, y + ch * k, z);
   B(g, cw + 4, 7, cd + 4, trim, x, y + ch, z, 1.5); // crown
   const fz = z + cd / 2;
   B(g, cw, 5, 2, wood, x, y, fz);
@@ -3353,7 +3387,7 @@ function wallUnit(g, w, d, h) {
   const lw = w * 0.22,
     rw = w * 0.2;
   glassCabinet(g, -w / 2 + lw / 2, baseH, lw, upH, cd, cz, wood, trim);
-  glassCabinet(g, w / 2 - rw / 2, baseH, rw, upH * 0.78, cd, cz, wood, trim);
+  glassCabinet(g, w / 2 - rw / 2, baseH, rw, upH * 0.78, cd, cz, wood, trim, [0.36, 0.63]); // uneven shelves: the tall jade carp stands on the top one
   const mw = w - lw - rw,
     mx = -w / 2 + lw + mw / 2,
     top = baseH + upH - 14;
@@ -3983,14 +4017,10 @@ function d3Divider(g, steps = [3, 2, 1], O) {
     }
   };
   const box = (x, y) => B(g, 28, 18, 24, D3.linen(), x + 17, y, 0, 1),
-    own = (keys, fn, w = cw - t) => (keys ? (x, y) => decorRow(g, keys, x - 1, x - 1 + w, y) : fn); // the family's own things, else books or a box
-  const fill = [
-    [books(10), box, books(5), box],
-    [box, books(7), box, books(6)],
-    [box, books(5)],
-  ].map((col, k) => col.map((fn, r) => own(DECOR_DIV.cols[k][r], fn)));
-  [box, books(6), box, box]
-    .map((fn, r) => own(DECOR_DIV.corner[r], fn, c - a - t))
+    cell = (v, w = cw - t) => (v === 'box' ? box : v === 'mags' ? books(10) : v ? (x, y) => decorRow(g, v, x - 1, x - 1 + w, y) : () => {});
+  const fill = DECOR_DIV.cols.map(col => col.map(v => cell(v)));
+  DECOR_DIV.corner
+    .map(v => cell(v, c - a - t))
     .slice(0, corner ? 3 : steps[0])
     .forEach((fn, r) => fn(a + t + 0.5, corner ? yb + r * p2 : C + r * S)); // the corner cells
   const yc = open ? yb : C;
@@ -4012,6 +4042,11 @@ function d3Divider(g, steps = [3, 2, 1], O) {
     const flat = steps[0] === steps[steps.length - 1],
       xe = c + t + cw * steps.length; // end of the shelves; the counter runs on from here
     if (!flat) decorRow(g, DECOR_DIV.step, xe - cw, xe - t, top(steps[steps.length - 1]));
+    const kr = Math.max(
+      0,
+      steps.findIndex((n, i) => i && n < steps[i - 1]),
+    ); // first step down: the post beside it carries outlet 15
+    wifiRouter(g, c + t + kr * cw + (cw - t) / 2, top(steps[kr]), 0);
     decorRow(g, DECOR_DIV.counter, xe + 2, xe + 108, C);
   }
 }
@@ -4782,7 +4817,6 @@ function d3SideBoards(g) {
     if (i === 3) {
       decor(g, 'carp_jade', 29, y0, 7.5);
       decor(g, 'photo_family', 9, y0, 7.5);
-      decor(g, 'vase_white', -7.5, y0, 7.5);
       decor(g, 'camel', -23, y0, 7.5);
     }
   });
@@ -7030,7 +7064,6 @@ function figurines(g) {
   ])
     Cyl(g, 5.4, 5.4, 9, c, 0, 8, z, 18);
   Cyl(g, 3, 3, 22, mat('#dfe9ee', { transparent: true, opacity: 0.6 }), 2, 8, -84, 14);
-  B(g, 12, 8, 24, '#b9bcc0', -2, 8, -104, 1);
 }
 function banner(g) {
   // red temple banner with gold fringe and a lantern, hung from the beam
@@ -8518,6 +8551,7 @@ function buildVersion(v) {
     add('黑色鞋架（安全帽）', '68 × 32 × 92 cm', 176 + cx, 660 + cy, -Math.PI / 2, shoeRack);
     add('大陶甕', '', 122 + cx, 404 + cy, 0, wallJars);
     add('黑色拱形鐵架', '38 × 22 × 119 cm', 182 + cx, 396 + cy, -Math.PI / 2, archShelf);
+    here('家裡的裝飾品（電視櫃、玻璃櫃、茶几、邊櫃上）', '', decorExisting);
     add('櫃上擺飾（工程帽公仔、葫蘆瓶）', '', 176 + cx, 322 + cy, 0, b => {
       const q = new THREE.Group();
       q.position.y = 102;
@@ -10301,7 +10335,7 @@ function tvWallDetail() {
   cavity(c0, t0, 8, lo);
   dShelf(g, Bx, 49, false);
   B(g, 2 * DT.T + 0.4, 10, 3, holeM(), c0, 22, zb + 2); // B and E share the channel: an opening through both sides
-  for (let i = 0; i < 5; i++) B(g, 18, 0.8, 0.3, holeM(), (c0 + t0) / 2, 62 + i * 3, Bx.zb + 0.2); // warm air from the router into the channel
+  for (let i = 0; i < 5; i++) B(g, 18, 0.8, 0.3, holeM(), (c0 + t0) / 2, 62 + i * 3, Bx.zb + 0.2); // warm air from the power strip and adapters into the channel
   dDoor(g, doors, c0, t0, 8, lo, zf, 'L', '展示格下門', { part: 'B' });
   // C: open teak display cells lo..hi
   TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0);
@@ -10382,8 +10416,6 @@ function tvWallDetail() {
   stuffBox(stuff, 37, 22, 24, D3.sage(), t0 + 21, lo + 99 + T, -3);
   stuffBox(stuff, 37, 22, 24, D3.linen(), b - 21, lo + 99 + T, -3);
   for (const x of [c0 + 20, t0 + 22, b - 22]) stuffBox(stuff, 34, 26, 28, '#d8d2c4', x, Dx.y0, -2);
-  stuffBox(stuff, 22, 4, 16, '#f4f4f2', (c0 + t0) / 2, 49 + DT.T, -2);
-  for (const s of [-1, 1]) B(stuff, 0.8, 12, 0.8, '#f4f4f2', (c0 + t0) / 2 + s * 8, 53, -9); // router
   stuffBox(stuff, 26, 5, 6, '#e8e8e6', (c0 + t0) / 2, Bx.y0, 4); // power strip
   stuffBox(stuff, 30, 5, 22, '#1c1d20', mE - q / 2, E.y0, 0);
   stuffBox(stuff, 30, 6, 22, '#f2f2f0', mE - q / 2, E.y0 + 5, 0); // set-top box, game console: behind door 2
@@ -10413,7 +10445,7 @@ function tvWallDetail() {
       name: '展示格下櫃',
       dim: `${f1(t0 - c0)} × ${lo - 8} × 35`,
       box: [c0, 8, zb, t0, lo, D / 2],
-      text: '放路由器和延長線。背板離牆 4 cm（跟懸空矮櫃同一條後方走線散熱通道），左側板靠牆那段開孔（約 3 × 10）跟矮櫃的通道接通。背板在路由器高度開 5 條散熱縫。上面柚木展示格最下面那片層板後緣留 1.5 cm 縫，熱氣從這裡出去。',
+      text: '放延長線和變壓器（Wi-Fi 機不放這裡，改放隔間櫃 3 階上面，訊號才出得去）。背板離牆 4 cm（跟懸空矮櫃同一條後方走線散熱通道），左側板靠牆那段開孔（約 3 × 10）跟矮櫃的通道接通。背板在離地約 62～75 開 5 條散熱縫。上面柚木展示格最下面那片層板後緣留 1.5 cm 縫，熱氣從這裡出去。',
     },
     {
       key: 'C',
@@ -11443,6 +11475,15 @@ function dividerDetail() {
   // corner cells: open both ways like the stairs; the TV-wall tall cupboard's side closes them on the living-room side
   for (let r = 1; r < steps[0]; r++) TB(g, c - a - t, t, D, oak, (a + t + c) / 2, top(r) - t, 0);
   for (const y of [95, 128, 161, 194]) B(g, 0.3, 1.6, 1.6, metalM(), a + t + 0.15, y, -4);
+  {
+    const one = (n, x, y) => dOutlet(g, n, x, y, -f + 6, Math.PI / 2, 3, 4.8, ['#6b4a34', '#4a3324'], 1), // single flush socket on the post, brown
+      yw = top(1) - t - 1.2;
+    one('13', c + t + cw, yw - 6);
+    one('14', c + t + 2 * cw, yw - 6);
+    one('15', c + t + cw, top(3) + 3);
+    B(g, c + t + 2 * cw - a - t, 1.2, 1.2, oak, (a + t + c + t + 2 * cw) / 2, yw, -f + 1.2); // teak cover strip over the wire groove under the 120 shelf
+    B(g, 1.2, top(3) + 3 - yw, 1.2, oak, c + t + cw + 0.6, yw, -f + 1.2); // and up the post to the router
+  }
   dOutlet(g, '10', a + t + 7, C + 4, f); // owner's outlet in the lowest corner cell, on the TV cupboard's north side, wired from outlet 4's old box
   // around it: the west wall
   {
@@ -11469,19 +11510,17 @@ function dividerDetail() {
     }
   };
   const box = (x, y) => B(stuff, 28, 18, 24, D3.linen(), x + 17, y, 0, 1),
-    own = (keys, fn, w = cw - t) => (keys ? (x, y) => decorRow(stuff, keys, x - 1, x - 1 + w, y) : fn);
-  const fill = [
-    [books(10), box, books(5), box],
-    [box, books(7), box, books(6)],
-    [box, books(5)],
-  ].map((col, k) => col.map((fn, r) => own(DECOR_DIV.cols[k][r], fn)));
-  [box, books(6), box, box].map((fn, r) => own(DECOR_DIV.corner[r], fn, c - a - t)).forEach((fn, r) => fn(a + t + 0.5, top(r)));
+    cell = (v, w = cw - t) =>
+      v === 'box' ? box : v === 'mags' ? books(10) : v ? (x, y) => decorRow(stuff, v, x - 1, x - 1 + w, y) : () => {};
+  const fill = DECOR_DIV.cols.map(col => col.map(v => cell(v)));
+  DECOR_DIV.corner.map(v => cell(v, c - a - t)).forEach((fn, r) => fn(a + t + 0.5, top(r)));
   steps.forEach((rows, k) => {
     for (let r = 0; r < rows; r++) fill[k][r](c + t + k * cw + 1, top(r));
   });
   {
     const xe = c + t + cw * steps.length;
     decorRow(stuff, DECOR_DIV.step, xe - cw, xe - t, top(steps[2]));
+    wifiRouter(stuff, c + t + cw + (cw - t) / 2, top(steps[1]), 0);
     decorRow(stuff, DECOR_DIV.counter, xe + 2, xe + 108, C);
   }
   for (let k = 0; k < DIV_CHAIR.n; k++) {
@@ -13152,17 +13191,31 @@ const PL_OUTLETS = [
     '190',
     '柚木展示格由上往下第 1 格，跟插座 9 同一直線、做法一樣：單孔小插座一個（業主指定的嵌入式單孔接地模組，型號如 WNF1101H，直式，含框約 3 × 4.8），顏色依序選：系列有咖啡色就用咖啡色，沒有用灰色，再沒有用黑色，最後才用牙色；插座盒在柚木背板後面，線從展示格下櫃後面的通道往上拉；背板以實際模組尺寸開孔',
   ],
+  [
+    '13',
+    '隔間櫃書架第 2 排最下面那格（新增）',
+    '約 110',
+    '給鹽燈用。單孔小插座（跟插座 9、12 同一種模組，直式，含框約 3 × 4.8，咖啡色），裝在那一格西側的柚木立板上、靠辦公室那一邊（中心離辦公室側板緣約 6），面板朝東。線從插座 4 原位置的出線盒過來（跟插座 10 同一路），走 120 高那片層板底面靠辦公室側的線槽',
+  ],
+  ['14', '隔間櫃書架第 3 排最下面那格（新增）', '約 110', '做法同插座 13，裝在這一格西側的立板上。備用（檯燈、充電）'],
+  [
+    '15',
+    '隔間櫃 3 階上面的立板（新增）',
+    '189',
+    '給 Wi-Fi 機用（Wi-Fi 機放在 3 階頂上，不放櫃子裡）。同一種單孔小插座，裝在 4 階那一排東側立板高出 3 階的那一段上，面板朝東；線從 120 高的線槽沿這片立板靠辦公室側的線槽往上。網路線走同一條線槽',
+  ],
 ];
 const PL_HOLES = {
   get tv_wall() {
     return [
       '1a 懸空矮櫃：背板離牆 4 cm（側板、底板做到牆，後面是走線散熱通道）。分四格（三片固定隔板），中間兩扇門對開。第 2、3 格放機器：各格中心底板開鋁通風百葉約 30 × 10（冷空氣從下面進）；背板最上面各開一個穿線孔約 8 × 4（下緣離地 38.5，中心離中間隔板 10）。熱氣主要從中間兩扇鏤空門出去，一部分經穿線孔進通道、從檯面的散熱片出去。檯面後緣對著通道挖一條長方形槽約 100 × 3（離牆 0.5～3.5，以中間隔板為中心），左右各蓋一片有孔的鋁散熱片（各約 47 × 3），中間留約 6 cm 空隙不蓋：電視和聲霸的線從空隙下到通道，再從第 2、3 格背板上面的穿線孔進櫃子，機器的線也走這兩個孔（檯面不另開穿線孔）。隔板不開孔。插座 7 裝在第 2 格背板內側（插座盒做在背板上，背板不開大洞）；南側板外面對插座 8 開孔，插座盒裝在第 1 格裡面（下緣離地 30、中心離牆約 16.5，橫式面板），線走背板後面的通道。第 2 格底板靠後緣、插座 7 旁開小線孔約 3 × 2.5，充電座的線從這裡下到地上。' +
         tvFrontText(),
-      '1b 展示格下櫃：背板一樣離牆 4 cm；左側板靠牆那段開孔約 3 × 10 接矮櫃的通道；背板路由器高度 5 條散熱縫。展示格最下層層板後緣留 1.5 cm 縫出風；柚木展示格由上往下第 1、2 格的柚木背板各對插座 12、9 開孔（各一個單孔小插座，型號如 WNF1101H，含框約 3 × 4.8；以實際模組尺寸開孔，插座盒在背板後面，線從下櫃後面的通道往上拉）；下櫃南側板在檯面上方對插座 11 開孔，插座盒裝在下櫃裡面（下緣離地 53、中心離牆約 16.5，橫式面板）。',
+      '1b 展示格下櫃：背板一樣離牆 4 cm；左側板靠牆那段開孔約 3 × 10 接矮櫃的通道；背板離地約 62～75 開 5 條散熱縫。展示格最下層層板後緣留 1.5 cm 縫出風；柚木展示格由上往下第 1、2 格的柚木背板各對插座 12、9 開孔（各一個單孔小插座，型號如 WNF1101H，含框約 3 × 4.8；以實際模組尺寸開孔，插座盒在背板後面，線從下櫃後面的通道往上拉）；下櫃南側板在檯面上方對插座 11 開孔，插座盒裝在下櫃裡面（下緣離地 53、中心離牆約 16.5，橫式面板）。',
     ];
   }, // the door front follows setTvFront
   divider: [
     '轉角格最下面那格：西端柚木立板靠客廳那一端，在插座高度（約 91～98）留一個小缺口讓插座 10 的線通過（線從上面插座 4 原位置的出線盒沿牆下來）。',
+    '書架走線（插座 13、14、15 和 Wi-Fi 機的網路線）：120 高那片層板（轉角格到第 3 排）底面、離辦公室側板緣約 1 cm，銑一條約 1.2 × 1.2 的線槽，用同色柚木條蓋住；經過的每片立板在線槽位置鑽 ø1.5 穿線孔。4 階那一排的東側立板，靠辦公室側板緣由 120 往上到 190 也銑同樣的線槽。三個單孔插座以實際模組尺寸在立板上開孔（立板 2.6 cm 厚，模組深度請施工方確認，不夠就用明裝薄型盒）。',
   ],
   tool: ['3a 重機器下櫃四扇門上段各一組透氣百葉（位置見門板圖）。'],
   coat: ['4c 矮櫃門上面兩條透氣縫（位置見門板圖）。'],

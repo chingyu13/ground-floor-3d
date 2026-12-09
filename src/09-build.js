@@ -1055,6 +1055,7 @@ function buildVersion(v) {
     add('黑色鞋架（安全帽）', '68 × 32 × 92 cm', 176 + cx, 660 + cy, -Math.PI / 2, shoeRack);
     add('大陶甕', '', 122 + cx, 404 + cy, 0, wallJars);
     add('黑色拱形鐵架', '38 × 22 × 119 cm', 182 + cx, 396 + cy, -Math.PI / 2, archShelf);
+    here('家裡的裝飾品（電視櫃、玻璃櫃、茶几、邊櫃上）', '', decorExisting);
     add('櫃上擺飾（工程帽公仔、葫蘆瓶）', '', 176 + cx, 322 + cy, 0, b => {
       const q = new THREE.Group();
       q.position.y = 102;

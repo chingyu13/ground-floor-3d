@@ -842,7 +842,6 @@ function figurines(g) {
   ])
     Cyl(g, 5.4, 5.4, 9, c, 0, 8, z, 18);
   Cyl(g, 3, 3, 22, mat('#dfe9ee', { transparent: true, opacity: 0.6 }), 2, 8, -84, 14);
-  B(g, 12, 8, 24, '#b9bcc0', -2, 8, -104, 1);
 }
 function banner(g) {
   // red temple banner with gold fringe and a lantern, hung from the beam
