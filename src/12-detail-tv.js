@@ -55,6 +55,7 @@ function tvWallDetail() {
   dShelf(g, Bx, 49, false);
   B(g, 2 * DT.T + 0.4, 10, 3, holeM(), c0, 22, zb + 2); // B and E share the channel: an opening through both sides
   for (let i = 0; i < 5; i++) B(g, 18, 0.8, 0.3, holeM(), (c0 + t0) / 2, 62 + i * 3, Bx.zb + 0.2); // warm air from the power strip and adapters into the channel
+  B(g, 16, 12, 0.3, holeM(), (c0 + t0) / 2 - 7.4, 28, Bx.zb + 0.2); // access to the weak-current box on the wall (fibre, TV coax; lower edge 30)
   dDoor(g, doors, c0, t0, 8, lo, zf, 'L', '展示格下門', { part: 'B' });
   // C: open teak display cells lo..hi
   TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0);
@@ -136,6 +137,8 @@ function tvWallDetail() {
   stuffBox(stuff, 37, 22, 24, D3.linen(), b - 21, lo + 99 + T, -3);
   for (const x of [c0 + 20, t0 + 22, b - 22]) stuffBox(stuff, 34, 26, 28, '#d8d2c4', x, Dx.y0, -2);
   stuffBox(stuff, 26, 5, 6, '#e8e8e6', (c0 + t0) / 2, Bx.y0, 4); // power strip
+  stuffBox(stuff, 23, 4.5, 17, '#1c1d20', (c0 + t0) / 2, 49 + DT.T, -2).userData.owned = '數據機（中華電信光世代）';
+  stuffBox(stuff, 10, 2.8, 10, '#1c1d20', (c0 + t0) / 2 - 4, 49 + DT.T + 4.5, -2).userData.owned = '網路交換器（D-Link 5 埠）';
   stuffBox(stuff, 30, 5, 22, '#1c1d20', mE - q / 2, E.y0, 0);
   stuffBox(stuff, 30, 6, 22, '#f2f2f0', mE - q / 2, E.y0 + 5, 0); // set-top box, game console: behind door 2
   stuffBox(stuff, 22, 16, 22, '#7c4a36', c0 - 14, E.y0, 0); // remotes basket
@@ -164,7 +167,7 @@ function tvWallDetail() {
       name: '展示格下櫃',
       dim: `${f1(t0 - c0)} × ${lo - 8} × 35`,
       box: [c0, 8, zb, t0, lo, D / 2],
-      text: '放延長線和變壓器（Wi-Fi 機不放這裡，改放隔間櫃 3 階上面，訊號才出得去）。背板離牆 4 cm（跟懸空矮櫃同一條後方走線散熱通道），左側板靠牆那段開孔（約 3 × 10）跟矮櫃的通道接通。背板在離地約 62～75 開 5 條散熱縫。上面柚木展示格最下面那片層板後緣留 1.5 cm 縫，熱氣從這裡出去。',
+      text: '放數據機（中華電信光世代）、網路交換器和延長線；Wi-Fi 機不放這裡，改放隔間櫃 3 階上面，訊號才出得去。光纖和電視線的弱電出線盒就在這一格後面的牆上（原插座 3 下方、離地 30），背板對著它開一個約 16 × 12 的檢修口（下緣離地 28），光纖從這裡進來。網路線四條：監視器主機、電視 MOD 走後面的通道到懸空矮櫃第 3、2 格；Wi-Fi 機和傳真機（多功能影印機）的線經通道穿到隔間櫃轉角格。背板離牆 4 cm（跟懸空矮櫃同一條後方走線散熱通道），左側板靠牆那段開孔（約 3 × 10）跟矮櫃的通道接通。背板在離地約 62～75 開 5 條散熱縫。上面柚木展示格最下面那片層板後緣留 1.5 cm 縫，熱氣從這裡出去。',
     },
     {
       key: 'C',

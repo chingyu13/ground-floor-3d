@@ -940,13 +940,13 @@ function decorExisting(g) {
   decor(g, 'elephant', -188, 136, 224, Math.PI / 2);
   decor(g, 'elephant_small', -188, 136, 238, Math.PI / 2);
 }
-// Wi-Fi router: stands in the open on a step of the divider, not inside a cabinet
+// Wi-Fi unit: stands in the open on a step of the divider; the modem and switch stay in the TV wall's low cupboard
 function wifiRouter(g, x, y, z) {
   const q = new THREE.Group();
   q.position.set(x, y, z);
   q.userData.owned = 'Wi-Fi 機（放在外面訊號才出得去）';
-  B(q, 22, 4, 16, '#f4f4f2', 0, 0, 0, 1);
-  for (const s of [-1, 1]) B(q, 0.8, 12, 0.8, '#f4f4f2', s * 8, 4, -6);
+  B(q, 15, 1.2, 9, '#1c1d20', 0, 0, 0, 0.5); // 中華電信 Wi-Fi 全屋通: a black unit on a foot
+  B(q, 14, 16, 4.5, '#1c1d20', 0, 1.2, 0, 2).rotation.x = -0.12;
   g.add(q);
   return q;
 }

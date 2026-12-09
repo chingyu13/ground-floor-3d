@@ -1707,13 +1707,13 @@ function decorExisting(g) {
   decor(g, 'elephant', -188, 136, 224, Math.PI / 2);
   decor(g, 'elephant_small', -188, 136, 238, Math.PI / 2);
 }
-// Wi-Fi router: stands in the open on a step of the divider, not inside a cabinet
+// Wi-Fi unit: stands in the open on a step of the divider; the modem and switch stay in the TV wall's low cupboard
 function wifiRouter(g, x, y, z) {
   const q = new THREE.Group();
   q.position.set(x, y, z);
   q.userData.owned = 'Wi-Fi 機（放在外面訊號才出得去）';
-  B(q, 22, 4, 16, '#f4f4f2', 0, 0, 0, 1);
-  for (const s of [-1, 1]) B(q, 0.8, 12, 0.8, '#f4f4f2', s * 8, 4, -6);
+  B(q, 15, 1.2, 9, '#1c1d20', 0, 0, 0, 0.5); // 中華電信 Wi-Fi 全屋通: a black unit on a foot
+  B(q, 14, 16, 4.5, '#1c1d20', 0, 1.2, 0, 2).rotation.x = -0.12;
   g.add(q);
   return q;
 }
@@ -10336,6 +10336,7 @@ function tvWallDetail() {
   dShelf(g, Bx, 49, false);
   B(g, 2 * DT.T + 0.4, 10, 3, holeM(), c0, 22, zb + 2); // B and E share the channel: an opening through both sides
   for (let i = 0; i < 5; i++) B(g, 18, 0.8, 0.3, holeM(), (c0 + t0) / 2, 62 + i * 3, Bx.zb + 0.2); // warm air from the power strip and adapters into the channel
+  B(g, 16, 12, 0.3, holeM(), (c0 + t0) / 2 - 7.4, 28, Bx.zb + 0.2); // access to the weak-current box on the wall (fibre, TV coax; lower edge 30)
   dDoor(g, doors, c0, t0, 8, lo, zf, 'L', '展示格下門', { part: 'B' });
   // C: open teak display cells lo..hi
   TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0);
@@ -10417,6 +10418,8 @@ function tvWallDetail() {
   stuffBox(stuff, 37, 22, 24, D3.linen(), b - 21, lo + 99 + T, -3);
   for (const x of [c0 + 20, t0 + 22, b - 22]) stuffBox(stuff, 34, 26, 28, '#d8d2c4', x, Dx.y0, -2);
   stuffBox(stuff, 26, 5, 6, '#e8e8e6', (c0 + t0) / 2, Bx.y0, 4); // power strip
+  stuffBox(stuff, 23, 4.5, 17, '#1c1d20', (c0 + t0) / 2, 49 + DT.T, -2).userData.owned = '數據機（中華電信光世代）';
+  stuffBox(stuff, 10, 2.8, 10, '#1c1d20', (c0 + t0) / 2 - 4, 49 + DT.T + 4.5, -2).userData.owned = '網路交換器（D-Link 5 埠）';
   stuffBox(stuff, 30, 5, 22, '#1c1d20', mE - q / 2, E.y0, 0);
   stuffBox(stuff, 30, 6, 22, '#f2f2f0', mE - q / 2, E.y0 + 5, 0); // set-top box, game console: behind door 2
   stuffBox(stuff, 22, 16, 22, '#7c4a36', c0 - 14, E.y0, 0); // remotes basket
@@ -10445,7 +10448,7 @@ function tvWallDetail() {
       name: '展示格下櫃',
       dim: `${f1(t0 - c0)} × ${lo - 8} × 35`,
       box: [c0, 8, zb, t0, lo, D / 2],
-      text: '放延長線和變壓器（Wi-Fi 機不放這裡，改放隔間櫃 3 階上面，訊號才出得去）。背板離牆 4 cm（跟懸空矮櫃同一條後方走線散熱通道），左側板靠牆那段開孔（約 3 × 10）跟矮櫃的通道接通。背板在離地約 62～75 開 5 條散熱縫。上面柚木展示格最下面那片層板後緣留 1.5 cm 縫，熱氣從這裡出去。',
+      text: '放數據機（中華電信光世代）、網路交換器和延長線；Wi-Fi 機不放這裡，改放隔間櫃 3 階上面，訊號才出得去。光纖和電視線的弱電出線盒就在這一格後面的牆上（原插座 3 下方、離地 30），背板對著它開一個約 16 × 12 的檢修口（下緣離地 28），光纖從這裡進來。網路線四條：監視器主機、電視 MOD 走後面的通道到懸空矮櫃第 3、2 格；Wi-Fi 機和傳真機（多功能影印機）的線經通道穿到隔間櫃轉角格。背板離牆 4 cm（跟懸空矮櫃同一條後方走線散熱通道），左側板靠牆那段開孔（約 3 × 10）跟矮櫃的通道接通。背板在離地約 62～75 開 5 條散熱縫。上面柚木展示格最下面那片層板後緣留 1.5 cm 縫，熱氣從這裡出去。',
     },
     {
       key: 'C',
@@ -13202,7 +13205,7 @@ const PL_OUTLETS = [
     '15',
     '隔間櫃 3 階上面的立板（新增）',
     '189',
-    '給 Wi-Fi 機用（Wi-Fi 機放在 3 階頂上，不放櫃子裡）。同一種單孔小插座，裝在 4 階那一排東側立板高出 3 階的那一段上，面板朝東；線從 120 高的線槽沿這片立板靠辦公室側的線槽往上。網路線走同一條線槽',
+    '給 Wi-Fi 機用（Wi-Fi 機放在 3 階頂上，不放櫃子裡）。同一種單孔小插座，裝在 4 階那一排東側立板高出 3 階的那一段上，面板朝東；線從 120 高的線槽沿這片立板靠辦公室側的線槽往上。網路線（從電視牆展示格下櫃的數據機來）走同一條線槽',
   ],
 ];
 const PL_HOLES = {
@@ -13210,7 +13213,7 @@ const PL_HOLES = {
     return [
       '1a 懸空矮櫃：背板離牆 4 cm（側板、底板做到牆，後面是走線散熱通道）。分四格（三片固定隔板），中間兩扇門對開。第 2、3 格放機器：各格中心底板開鋁通風百葉約 30 × 10（冷空氣從下面進）；背板最上面各開一個穿線孔約 8 × 4（下緣離地 38.5，中心離中間隔板 10）。熱氣主要從中間兩扇鏤空門出去，一部分經穿線孔進通道、從檯面的散熱片出去。檯面後緣對著通道挖一條長方形槽約 100 × 3（離牆 0.5～3.5，以中間隔板為中心），左右各蓋一片有孔的鋁散熱片（各約 47 × 3），中間留約 6 cm 空隙不蓋：電視和聲霸的線從空隙下到通道，再從第 2、3 格背板上面的穿線孔進櫃子，機器的線也走這兩個孔（檯面不另開穿線孔）。隔板不開孔。插座 7 裝在第 2 格背板內側（插座盒做在背板上，背板不開大洞）；南側板外面對插座 8 開孔，插座盒裝在第 1 格裡面（下緣離地 30、中心離牆約 16.5，橫式面板），線走背板後面的通道。第 2 格底板靠後緣、插座 7 旁開小線孔約 3 × 2.5，充電座的線從這裡下到地上。' +
         tvFrontText(),
-      '1b 展示格下櫃：背板一樣離牆 4 cm；左側板靠牆那段開孔約 3 × 10 接矮櫃的通道；背板離地約 62～75 開 5 條散熱縫。展示格最下層層板後緣留 1.5 cm 縫出風；柚木展示格由上往下第 1、2 格的柚木背板各對插座 12、9 開孔（各一個單孔小插座，型號如 WNF1101H，含框約 3 × 4.8；以實際模組尺寸開孔，插座盒在背板後面，線從下櫃後面的通道往上拉）；下櫃南側板在檯面上方對插座 11 開孔，插座盒裝在下櫃裡面（下緣離地 53、中心離牆約 16.5，橫式面板）。',
+      '1b 展示格下櫃：背板一樣離牆 4 cm；左側板靠牆那段開孔約 3 × 10 接矮櫃的通道；背板離地約 62～75 開 5 條散熱縫；背板對牆上的弱電出線盒（光纖、電視線，原插座 3 正下方、離地 30）開檢修口約 16 × 12（下緣離地 28，中心在這一格中線往南 7.4），請現場對實際位置；數據機和交換器放這一格。北側（靠隔間櫃）通道留一個 ø2.5 的孔讓兩條網路線穿到隔間櫃轉角格（給 Wi-Fi 機和影印機）。展示格最下層層板後緣留 1.5 cm 縫出風；柚木展示格由上往下第 1、2 格的柚木背板各對插座 12、9 開孔（各一個單孔小插座，型號如 WNF1101H，含框約 3 × 4.8；以實際模組尺寸開孔，插座盒在背板後面，線從下櫃後面的通道往上拉）；下櫃南側板在檯面上方對插座 11 開孔，插座盒裝在下櫃裡面（下緣離地 53、中心離牆約 16.5，橫式面板）。',
     ];
   }, // the door front follows setTvFront
   divider: [
