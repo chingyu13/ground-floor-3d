@@ -625,7 +625,7 @@ function closeDetail() {
   if (!DV.open) return;
   DV.open = null;
   document.getElementById('detail').hidden = true;
-  document.title = '一樓改造平面圖';
+  document.title = '一樓平面圖';
   render();
 }
 function routeDetail() {

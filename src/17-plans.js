@@ -900,7 +900,7 @@ function closePlans() {
   if (!el || el.hidden) return;
   el.hidden = true;
   document.body.classList.remove('plans-on');
-  document.title = '一樓改造平面圖';
+  document.title = '一樓平面圖';
 }
 function routePlans() {
   if (location.hash === '#plans' && world) openPlans();
