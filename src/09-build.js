@@ -1,5 +1,5 @@
 // ---------- build one version ----------
-const NORTH3 = 10; // divider, TV wall and the desks stand this far north of where they were drawn (owner 2026-12-09)
+const NORTH3 = 3; // divider, TV wall and the desks stand this far north of where they were drawn (owner 2026-12-09)
 const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black', floor: 'curve3', tvFront: 'grille' };
 const STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' },
   PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
