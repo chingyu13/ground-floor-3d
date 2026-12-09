@@ -10051,6 +10051,15 @@ function applyToggles() {
           (!night || o.userData.name !== '機車（白天停在門口）');
   });
   for (const c of world.caps) c.visible = cut;
+  world.group.traverse(o => {
+    if (!/^(窗戶|樓梯)/.test(o.userData.name || '')) return;
+    o.traverse(q => {
+      if (!q.material) return;
+      const full = (q.userData.fullMat = q.userData.fullMat || q.material),
+        clip = m => gardenMat(m, clipPlane, 'cut');
+      q.material = !cut ? full : Array.isArray(full) ? full.map(clip) : clip(full);
+    });
+  }); // windows and stairs are cut at the same height as the walls (owner 2026-12-09)
   for (const m of layers.wallMats) {
     m.clippingPlanes = cut ? [clipPlane] : [];
     m.needsUpdate = true;
