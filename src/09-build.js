@@ -1,4 +1,5 @@
 // ---------- build one version ----------
+const NORTH3 = 10; // divider, TV wall and the desks stand this far north of where they were drawn (owner 2026-12-09)
 const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black', floor: 'curve3', tvFront: 'grille' };
 const STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' },
   PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
@@ -1564,7 +1565,7 @@ function buildVersion(v) {
     } // D: in the north-west corner, trays facing east; F: on the living room's east wall between the windows, north of the sofa
     {
       const o = g.children.find(c => c.userData.name === '心經書法');
-      if (o) pm(o, ['study', 'back']).userData.pianoDz = { study: 36.5, back: -43.5 };
+      if (o) pm(o, ['study', 'back']).userData.pianoDz = { study: 36.5 - NORTH3, back: -43.5 };
     } // over the piano (D) or the west-wall desk (E)
     for (const c of g.children) {
       if (/^系統櫃・隔間（/.test(c.userData.name || '')) pm(c, /塞鋼琴/.test(c.userData.name) ? ['divider'] : not('divider'));
@@ -1594,6 +1595,14 @@ function buildVersion(v) {
         u.hideGroup = choiceGroup(c);
       }
     }
+    for (const c of g.children)
+      if (
+        /^(系統櫃・(隔間|電視牆)|插座 ([789]|1[0-5])（|升降桌|辦公椅$|電腦螢幕|活動抽屜櫃|鋼琴（(辦公室西牆|背靠隔間櫃|推進隔間櫃))/.test(
+          c.userData.name || '',
+        ) &&
+        !((c.userData.pm || []).join() === 'back' && /^(升降桌（白色・靠西牆）|辦公椅|電腦螢幕)$/.test(c.userData.name)) // E's west-wall desk stays against the office cabinet
+      )
+        c.position.z -= NORTH3;
     const edge = mine.find(r => r.edge).edge,
       trim = new THREE.CatmullRomCurve3(edge.map(p => new THREE.Vector3(p.x - cx, 0, p.y - cy)));
     const tr = new THREE.Mesh(new THREE.TubeGeometry(trim, 260, 0.9, 6), mat('#6b5136', { roughness: 0.4, metalness: 0.3 }));

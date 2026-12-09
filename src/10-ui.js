@@ -859,7 +859,7 @@ const SEAT = [
   [-117, -145],
   [-113, -125],
   [-129, -145],
-  [48, -152],
+  [48, -152 - NORTH3],
 ]; // seated eye position at the desk, per version (eye height 118 cm)
 // seated on the sofa that faces the TV
 function sofaSeat() {
