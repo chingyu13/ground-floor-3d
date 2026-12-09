@@ -116,8 +116,8 @@ function tvWallDetail() {
     o.userData.wallBox = [n, up];
     o.visible = false;
   }; // boxes already in the wall, drawn on the 施工圖 only
-  wallBox('牆上原插座 3 出線盒', (c0 + t0) / 2 - 7.4, 115);
-  wallBox('牆上弱電出線盒（光纖、電視線）', (c0 + t0) / 2 - 7.4, 30, 1);
+  wallBox('牆上原插座 3 出線盒', t0 + 11.5, 115); // taped 2026-12-09: behind the tall cabinet's south bay
+  wallBox('牆上弱電出線盒（光纖、電視線）', t0 + 11.5, 30, 1);
   outlet('10', b, 91, zb + 9.5, Math.PI / 2); // north side, in the divider's lowest corner cell; wired from outlet 4's old box
   B(stuff, 38, 6, 26, '#2b2d30', mE + q / 2, 18 + DT.T, 1.6, 0.8); // monitor recorder
   B(stuff, 2, 1.2, 2.5, '#1c1d20', k.tv + 52, 48, D / 2 - 2); // infrared extender eye on the counter, beside the soundbar
@@ -174,7 +174,7 @@ function tvWallDetail() {
       name: '展示格下櫃',
       dim: `${f1(t0 - c0)} × ${lo - 8} × 35`,
       box: [c0, 8, zb, t0, lo, D / 2],
-      text: '放數據機（中華電信光世代）、網路交換器和延長線；Wi-Fi 機不放這裡，改放隔間櫃 3 階上面，訊號才出得去。光纖和電視線的弱電出線盒就在這一格後面的牆上（原插座 3 下方、離地 30），背板對著它開一個約 16 × 12 的檢修口（下緣離地 28），光纖從這裡進來。網路線四條：監視器主機、電視 MOD 走後面的通道到懸空矮櫃第 3、2 格；Wi-Fi 機和傳真機（多功能影印機）的線經通道穿到隔間櫃轉角格。背板離牆 4 cm（跟懸空矮櫃同一條後方走線散熱通道），左側板靠牆那段開孔（約 3 × 10）跟矮櫃的通道接通。背板在離地約 62～75 開 5 條散熱縫。上面柚木展示格最下面那片層板後緣留 1.5 cm 縫，熱氣從這裡出去。',
+      text: '放數據機（中華電信光世代）、網路交換器和延長線；Wi-Fi 機不放這裡，改放隔間櫃 3 階上面，訊號才出得去。光纖和電視線的弱電出線盒在牆上（原插座 3 下方、離地 30），2026-12-09 實量是在隔壁高櫃左下那格的後面，離這一格約 11 cm；檢修口和光纖穿線孔的位置待確認。網路線四條：監視器主機、電視 MOD 走後面的通道到懸空矮櫃第 3、2 格；Wi-Fi 機和傳真機（多功能影印機）的線經通道穿到隔間櫃轉角格。背板離牆 4 cm（跟懸空矮櫃同一條後方走線散熱通道），左側板靠牆那段開孔（約 3 × 10）跟矮櫃的通道接通。背板在離地約 62～75 開 5 條散熱縫。上面柚木展示格最下面那片層板後緣留 1.5 cm 縫，熱氣從這裡出去。',
     },
     {
       key: 'C',
