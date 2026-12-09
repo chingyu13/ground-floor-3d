@@ -81,7 +81,15 @@ function plShapes(m, mode, view = 'front') {
   m.stuff.traverse(o => skip.add(o));
   for (const d of m.doors) d.pv.traverse(o => (mode === 'in' && plFacing(d) === view ? skip.add(o) : doorOf.set(o, d)));
   m.group.traverse(o => {
-    if (!o.isMesh || o.isInstancedMesh || skip.has(o) || o.userData.latch || !/Box|Cylinder|Extrude/.test(o.geometry.type)) return;
+    if (
+      !o.isMesh ||
+      o.isInstancedMesh ||
+      skip.has(o) ||
+      o.userData.latch ||
+      o.userData.outlet ||
+      !/Box|Cylinder|Extrude/.test(o.geometry.type)
+    )
+      return;
     let own = null;
     for (let q = o; q && !own; q = q.parent) if (q.userData.owned) own = q;
     if (own) {
@@ -160,12 +168,24 @@ function plElevation(m, mode, view = 'front', crop, subs = []) {
   }
   const own = (sh.owned || []).filter(b => !crop || (b.x1 > crop[0] && b.x0 < crop[1]));
   sh = sh.slice();
+  const outBoxes = [];
+  m.group.traverse(o => o.userData.outlet && outBoxes.push(Object.assign(pj(new THREE.Box3().setFromObject(o)), { n: o.userData.outlet }))); // outlets beside the cabinet widen the margin
+  const textW = t => [...t].reduce((w, c) => w + (c.charCodeAt(0) > 255 ? 1 : 0.55), 0) * PL.small; // rough label width
   const x0 = Math.min(...sh.map(r => r.x0)),
     x1 = Math.max(...sh.map(r => r.x1)),
     y0 = Math.min(...sh.map(r => r.y0)),
     y1 = Math.max(...sh.map(r => r.y1)),
     P = PL.pad,
-    L = Math.max(16, ...own.map(b => x0 - Math.max(b.x0, x0 - 30) + 4)), // left and top margins: room for what sticks out only
+    outs = outBoxes.filter(r => r.x1 - r.x0 >= 3 && (!crop || (r.x1 > crop[0] - 30 && r.x0 < crop[1]))),
+    L = Math.max(
+      16,
+      ...own.map(b => x0 - Math.max(b.x0, x0 - 30) + 4),
+      ...outs.map(r => x0 - (r.x0 + r.x1) / 2 + 9),
+      ...outBoxes
+        .filter(r => r.x1 - r.x0 < 3 && PL_OUT_SIDE[r.n] && r.x0 < x0 + 3)
+        // side labels run left
+        .map(r => x0 - r.x0 + 4 + textW(`插座 ${r.n}・離地 00（${PL_OUT_SIDE[r.n]}）`)),
+    ), // left and top margins: room for what sticks out only
     T = Math.max(10, ...own.map(b => b.y1 - y1 + 10)),
     W = x1 - x0 + P + L,
     H = y1 - y0 + P + T + 10,
@@ -249,6 +269,23 @@ function plElevation(m, mode, view = 'front', crop, subs = []) {
         h.lines.forEach((t, k) => (s += plText(X(h.x) - 18, Y(h.y0 + 12) + k * (PL.small + 1.5), t, 'reachl', PL.small)));
       } // a reach-through cut in two side panels, seen edge-on
   }
+  m.group.traverse(o => {
+    if (!o.userData.outlet) return;
+    const bb = new THREE.Box3().setFromObject(o),
+      r = pj(bb);
+    const side = r.x1 - r.x0 < 3 && PL_OUT_SIDE[o.userData.outlet];
+    if ((r.x1 - r.x0 < 3 && !side) || !inside(r.x0, r.x1)) return; // edge-on in this view
+    if (side) [r.x0, r.x1] = [(r.x0 + r.x1) / 2 - 1.5, (r.x0 + r.x1) / 2 + 1.5]; // on a side panel: a thin mark at its edge
+    const cx = X((r.x0 + r.x1) / 2);
+    s += `<rect x="${plR(X(r.x0))}" y="${plR(Y(bb.max.y))}" width="${plR(r.x1 - r.x0)}" height="${plR(bb.max.y - bb.min.y)}" class="outd"/>`;
+    const n = `插座 ${o.userData.outlet}`,
+      h = `離地 ${plR(bb.min.y)}`;
+    if (side)
+      s += plText(X(r.x0) - 1.5, Y(bb.max.y) - 2, `${n}・${h}（${side}）`, 'outl2 halo end', PL.small); // label clear of the cabinet
+    else if (r.x1 <= x0 || r.x0 >= x1)
+      s += plText(cx, Y(bb.max.y) - 2, n, 'outl2 halo', PL.small) + plText(cx, Y(bb.min.y) + PL.small + 1, h, 'outl2 halo', PL.small); // outside the cabinet: narrow, two lines
+    else s += plText(cx, Y(bb.max.y) - 2, `${n}・${h}`, 'outl2 halo', PL.small);
+  }); // owner's outlets, numbered as on the 插座 sheet
   for (const k of m.noKick || []) {
     if (mode === 'door' && view === 'front') continue; // the living-room plinth strip runs on there as a trim
     const r = pj(k.box),
@@ -496,32 +533,51 @@ function plPlan(img, keys, crop, scale, outs = []) {
     H = z1 - z0;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${plR(x0)} ${plR(z0)} ${plR(W)} ${plR(H)}" class="plan" style="width:${plR((W / scale) * 10)}mm;height:${plR((H / scale) * 10)}mm">${s}</svg>`;
 }
+const PL_OUT_SIDE = { 8: '在側板上，朝南', 11: '在側板上，朝南' }; // outlets seen edge-on in the front elevations
 const PL_OUTLETS = [
   ['1', '東牆，電子鐘旁', '約 210', '不受影響'],
   ['2', '東牆，插座 6 正對面（有定時器）', '115', '不受影響'],
   ['3', '西牆', '115', '原位置會被電視牆的柚木展示格蓋住：水電移到電視後面（往南約 1.1 m），圖上畫的是移過去以後的位置'],
-  ['4', '西牆', '90', '原位置會被隔間櫃西端蓋住：業主的水電自己移，往北 30 cm、往下 25 cm（下緣離地 90），圖上畫的是移過去以後的位置'],
+  [
+    '4',
+    '西牆',
+    '90',
+    '原位置會被隔間櫃西端蓋住：業主的水電自己移，往北 30 cm、往下 25 cm（下緣離地 90），圖上畫的是移過去以後的位置。原位置（下緣 115）留出線盒，給插座 10 拉線用',
+  ],
   ['5', '西牆', '115', '不受影響'],
   ['6', '西牆', '115', '不受影響（電視牆南端外面）'],
-  ['7', '西牆（新增）', '20', '在懸空矮櫃左格後面的通道裡：掃地機器人充電座、監視器主機用；背板對插座開孔'],
-  ['8', '西牆（新增）', '30', '懸空矮櫃南端外面，緊貼櫃子'],
-  ['9', '西牆（新增）', '124', '柚木展示格第 2 格（由下往上數）的背板後面，備用小插座；背板對插座開孔'],
+  ['7', '西牆（新增）', '20', '在懸空矮櫃第 2 格（由左數）後面的通道裡：掃地機器人充電座、監視器主機用；背板對插座開孔'],
+  [
+    '8',
+    '懸空矮櫃南側板（新增）',
+    '30',
+    '不在西牆上：裝在懸空矮櫃南側板外面，橫式面板（寬 12 × 高 8.6），前後置中（中心離牆約 16.5），面板朝南；插座盒裝在第 1 格裡面，線從背板後面的通道接牆上的出線盒；側板對插座開孔。門 1 開到 120° 不會撞到插頭',
+  ],
+  ['9', '西牆（新增）', '157', '柚木展示格由上往下第 2 格的背板後面，備用小插座；背板對插座開孔'],
   [
     '10',
     '隔間櫃轉角格（新增）',
     '91',
-    '轉角格最下面那格，裝在電視牆高櫃北側板上（明裝插座盒），從辦公室用；水電在西牆、柚木立板後面埋出線盒，線從轉角出來',
+    '轉角格最下面那格，裝在電視牆高櫃北側板上、靠牆角（明裝插座盒），從辦公室用。水電從插座 4 原位置的出線盒（西牆、下緣 115）拉兩～三條線下來，沿牆走、藏在柚木立板後面，從轉角出來接到側板上；幾條線、北側板要裝幾個插座，請施工方確認',
+  ],
+  [
+    '11',
+    '電視牆展示格下櫃南側板（新增）',
+    '53',
+    '檯面上方，橫式面板（寬 12 × 高 8.6），前後置中（中心離牆約 16.5），面板朝南；插座盒裝在下櫃裡面，線從下櫃後面的通道接牆上的出線盒；側板對插座開孔',
   ],
 ];
 const PL_HOLES = {
   get tv_wall() {
     return [
-      '1a 懸空矮櫃：背板離牆 4 cm（側板、底板做到牆，後面是走線散熱通道）。每格：底板鋁通風百葉約 30 × 10、背板最上面開孔約 60 × 6、檯面後緣鋁線型出風口約 80 × 3（對著通道）。中立板不開孔。背板對插座 7 開孔約 14 × 13，通道底板在插座下開小缺口約 3 × 2.5（充電座的線）。' +
+      '1a 懸空矮櫃：背板離牆 4 cm（側板、底板做到牆，後面是走線散熱通道）。分四格（三片固定隔板），中間兩扇門對開。散熱只做第 2、3 格（放機器）：各格中心底板鋁通風百葉約 30 × 10、背板最上面開孔約 40 × 6、檯面後緣鋁線型出風口約 50 × 3（對著通道）。檯面靠背板正中間開穿線孔約 10 × 4.5（加線孔蓋），橫跨中間隔板，第 2、3 格都接得到。隔板不開孔。背板對插座 7 開孔約 14 × 13；南側板外面對插座 8 開孔，插座盒裝在第 1 格裡面（下緣離地 30、中心離牆約 16.5，橫式面板），線走背板後面的通道。通道底板在插座 7 下開小缺口約 3 × 2.5（充電座的線）。' +
         tvFrontText(),
-      '1b 展示格下櫃：背板一樣離牆 4 cm；左側板靠牆那段開孔約 3 × 10 接矮櫃的通道；背板路由器高度 5 條散熱縫。展示格最下層層板後緣留 1.5 cm 縫出風；第 2 格的柚木背板對插座 9 開孔。',
+      '1b 展示格下櫃：背板一樣離牆 4 cm；左側板靠牆那段開孔約 3 × 10 接矮櫃的通道；背板路由器高度 5 條散熱縫。展示格最下層層板後緣留 1.5 cm 縫出風；柚木展示格由上往下第 2 格的背板對插座 9 開孔；下櫃南側板在檯面上方對插座 11 開孔，插座盒裝在下櫃裡面（下緣離地 53、中心離牆約 16.5，橫式面板）。',
     ];
   }, // the door front follows setTvFront
-  divider: ['轉角格最下面那格：西端柚木立板靠客廳那一端，在插座高度（約 91～103）留一個小缺口讓插座 10 的線通過。'],
+  divider: [
+    '轉角格最下面那格：西端柚木立板靠客廳那一端，在插座高度（約 91～103）留一個小缺口讓插座 10 的線通過（線從上面插座 4 原位置的出線盒沿牆下來）。',
+  ],
   tool: ['3a 重機器下櫃四扇門上段各一組透氣百葉（位置見門板圖）。'],
   coat: ['4c 矮櫃門上面兩條透氣縫（位置見門板圖）。'],
 };
@@ -545,7 +601,7 @@ const PL_BUILD = {
     '柚木展示格朝電視那側沒有側板：層板用隱藏鐵件鎖進牆，不能只靠背板。',
     '高櫃中立板從櫃底做到 120，87 和 120 兩片固定層板放文件（較重）。',
     '懸空矮櫃和展示格下櫃的背板離牆 4 cm，側板和底板做到牆，後面圍成一條走線散熱通道（開孔見插座和開孔那頁）。',
-    '電視掛牆，不靠櫃子；電源和 HDMI 穿線管由水電先埋，出線盒在懸空矮櫃左格後面的通道裡（離地約 30）。',
+    '電視掛牆，不靠櫃子；電源和 HDMI 穿線管由水電先埋，出線盒在懸空矮櫃後面的通道裡（離地約 30）。',
   ],
   divider: [
     '262 比板材 244 長：下櫃拆 4 個箱體，檯面兩片（145.3＋117.3），接縫都壓在書架立板正下方。',
@@ -729,7 +785,7 @@ function buildPlans() {
      <div class="pltext half"><h3>牆上插座（櫃內沒有插座和開關；移位由水電做，不在系統櫃報價內）</h3>
      <table class="pltab"><tr><th>#</th><th>位置</th><th>下緣離地</th><th>跟櫃子的關係</th></tr>${PL_OUTLETS.map(r => `<tr>${r.map((c, i) => `<td class="${i === 3 ? 'l' : ''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</table>
      <h3>櫃子要開的孔</h3>${models.map(([k, d, m, subs], i) => `<h4>${i + 1}　${esc(d.short)}</h4><ul>${li(PL_HOLES[k] || [])}</ul>`).join('')}
-     <h3>燈</h3><ul><li>LED 燈條不含在系統櫃內：業主自己貼電池式燈條，櫃子不用預留線路和開關。</li></ul></div>`,
+     <h3>燈</h3><ul><li>沒有燈條、線燈，櫃子不用預留線路和開關。</li></ul></div>`,
   ]);
   // 施工重點: one sheet, only what the drawings can't show
   sheets.push([

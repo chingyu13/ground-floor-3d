@@ -261,17 +261,15 @@ const TB_PAL = {
     wood: () => tbWood('khaki', '#80756b', '#4f463f', '#a3978b'),
     body: '#b3a698',
     edge: '#a89b8d',
-    led: true,
   },
   black: {
     label: '黑木紋＋鐵灰',
     wood: () => tbWood('black1', '#594d45', '#342c27', '#786b61'),
     body: '#3f4043',
     edge: '#4a4b4e',
-    led: true,
   },
-  light: { label: '米白＋淺木，顏色是假設的', wood: () => D3.oak(), body: '#d6cfc0', edge: '#b89f80', flute: () => D3.oak(), led: true },
-  grey: { label: '深灰', wood: () => tbWood('greywd', '#8a7e74', '#5d534b', '#a99d92'), body: '#55565a', edge: '#94897f', led: true },
+  light: { label: '米白＋淺木，顏色是假設的', wood: () => D3.oak(), body: '#d6cfc0', edge: '#b89f80', flute: () => D3.oak() },
+  grey: { label: '深灰', wood: () => tbWood('greywd', '#8a7e74', '#5d534b', '#a99d92'), body: '#55565a', edge: '#94897f' },
 };
 
 const tbGrid = (xs, ys, kind) => xs.slice(1).flatMap((x, i) => ys.slice(1).map((y, k) => [xs[i], x, ys[k], y, kind]));
@@ -436,7 +434,6 @@ function tbCabinet(g, id) {
     if (kind === 'open' || kind === 'glass') {
       for (const x of [x0 + 0.5, x1 - 0.5]) B(g, 1.1, h, D - 2, body, X(x), y0, -0.6);
       for (const y of [y0 - 0.9, y1 - 0.9]) B(g, w - 0.6, t, D - 1, edge, xc, y, -0.3);
-      if (P0.led && w > 24) B(g, w - 5, 0.6, 1, D3.led(), xc, y1 - 1.6, -f + 5);
       tbFill(g, X(x0) + 1.6, X(x1) - 1.6, y0 + 0.9, h - t, f - 5, parseInt(id) * 13 + i * 5 + 2);
       if (kind === 'glass' && y0 === 83) {
         const gh = 199 - 83,

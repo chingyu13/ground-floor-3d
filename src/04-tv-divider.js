@@ -31,7 +31,6 @@ const D3 = {
   gap: () => mat('#8f877a'),
   dark: () => mat('#3d3730'),
   ink: () => mat('#2b2b2b', { roughness: 0.4 }),
-  led: () => mat('#fff0d6', { emissive: '#ffd79a', emissiveIntensity: 0.95 }),
   linen: () => mat('#b9b0a0', { roughness: 0.95 }),
   sage: () => mat('#7d8a72', { roughness: 0.95 }),
 };
@@ -43,13 +42,13 @@ function d3Doors(g, x0, x1, y0, y1, zf, n, rows = 1) {
     for (let r = 0; r < rows; r++) B(g, w - 0.7, h - 0.7, 1.8, D3.paint(), x0 + w * (k + 0.5), y0 + h * r + 0.35, zf - 0.9, 0.3);
 }
 // vertical vent slots routed through a door (owner 2026-12-08): 4 going away from a seam at x, d = -1 or 1
-const VSLOT = { w: 1.2, h: 9, first: 5.5, pitch: 4.2, n: 4 }; // first slot clear of the hinge cups at the seam
+const VSLOT = { w: 1.2, h: 9, first: 5.5, pitch: 4.2, n: 4 }; // first slot 5.5 from the middle seam
 function ventSlots(g, x, d, yc, z) {
   for (let k = 0; k < VSLOT.n; k++)
     B(g, VSLOT.w, VSLOT.h, 0.4, '#1f2124', x + d * (VSLOT.first + k * VSLOT.pitch), yc - VSLOT.h / 2, z - 0.15);
 }
 // floating TV cabinet door fronts (owner 2026-12-08): slot = 4 slots by the middle seam; flute = ribbed face with short slots in the grooves;
-// slat = framed slats; grille = slats on a dark frame; see-through on doors 2 and 3 only, doors 1 and 4 the same face but solid; white or teak
+// slat = framed slats; grille = slats on a frame; truly see-through (no mesh, owner 2026-12-08) on doors 2 and 3 only, doors 1 and 4 the same face but solid; white or teak
 const TV_FRONTS = [
     ['slot', '開槽'],
     ['flute', '直紋短槽'],
@@ -61,19 +60,19 @@ const TV_FRONTS = [
     ['teak', '柚木'],
   ];
 const TV_FRONT_TEXT = {
-    slot: '中間兩扇門（門 2、3）靠中縫各開 4 條直向透氣槽：寬 1.2 × 高 9，間距 4.2，第一條離中縫 5.5（避開鉸鏈），上下置中。',
+    slot: '中間兩扇門（門 2、3）靠中縫各開 4 條直向透氣槽：寬 1.2 × 高 9，間距 4.2，第一條離中縫 5.5，上下置中。',
     flute:
       '四扇門正面做直紋：門板上貼凸條（寬約 1.8、間距 2.4、凸 0.8）；每扇門中間那段每隔一條凹溝開一條短透氣槽（寬 0.6 × 高 8，穿透門板，每扇約 6 條），遠看只看到直紋。',
-    slat: '四扇門做成一樣的直條門：外框左右 4.5、上下 3.5（鉸鏈鎖在外框上），中間直條寬約 2.4、空隙 1.6。只有中間兩扇（門 2、3）鏤空：空隙上下通透，門後貼一層黑色透氣網布，看不到裡面的機器；最左、最右兩扇（門 1、4）門後封一片同色實心背板，不透氣。機上盒、遊戲機和監視器主機就放在這兩扇後面。遙控器的紅外線多半可以直接穿過空隙。',
+    slat: '四扇門做成一樣的直條門：外框左右 4.5、上下 3.5（鉸鏈鎖在外框上），中間直條寬約 2.4、空隙 1.6。只有中間兩扇（門 2、3）鏤空：空隙前後通透，門後不貼網布，看得到裡面的機器；最左、最右兩扇（門 1、4）門後封一片同色實心背板，不透氣。機上盒、遊戲機和監視器主機就放在這兩扇後面。遙控器的紅外線多半可以直接穿過空隙。',
     grille:
-      '四扇門正面都貼一樣的直條（寬 2.2、厚 1.2、空隙 1.4），門縫剛好落在空隙裡，看起來是一整排格柵。只有中間兩扇（門 2、3）鏤空：直條貼在 1.8 厚的黑色外框上（左右 5、上下 3，鉸鏈鎖在框上），框後貼黑色透氣網布；最左、最右兩扇（門 1、4）直條貼在同色的 1.8 實心門板上，不透氣。機上盒、遊戲機和監視器主機就放在這兩扇後面。遙控器的紅外線多半可以直接穿過空隙。',
+      '四扇門正面都貼一樣的直條（寬 2.2、厚 1.2、空隙 1.4），門縫剛好落在空隙裡，看起來是一整排格柵。只有中間兩扇（門 2、3）鏤空：直條貼在 1.8 厚的同色外框上（左右 5、上下 3，鉸鏈鎖在框上），框後不貼網布，空隙前後通透，看得到裡面的機器；最左、最右兩扇（門 1、4）直條貼在同色的 1.8 實心門板上，不透氣。機上盒、遊戲機和監視器主機就放在這兩扇後面。遙控器的紅外線多半可以直接穿過空隙。',
   },
   tvFrontText = () => {
     const [st, cl] = ((world && world.tvFront) || DEF3.tvFront).split('|');
     return TV_FRONT_TEXT[st] + (cl === 'teak' ? '門片柚木色（跟檯面同色）。' : '門片奶油白（跟櫃體同色）。');
   };
 function tvFace(g, x0, x1, y0, y1, zf, style, col, seam, leaf) {
-  // one door x0..x1, y0..y1, front at zf; seam: x of the middle seam on this door's hinge edge or null; leaf: draw the plain leaf too
+  // one door x0..x1, y0..y1, front at zf; seam: x of this door's edge at the middle seam, or null; leaf: draw the plain leaf too
   const teak = col === 'teak',
     bd = (w, h, d, x, y, z) => (teak ? TB(g, w, h, d, D3.oak(), x, y, z) : B(g, w, h, d, D3.paint(), x, y, z)),
     w = x1 - x0,
@@ -90,9 +89,7 @@ function tvFace(g, x0, x1, y0, y1, zf, style, col, seam, leaf) {
     for (let i = 1; i < n; i++)
       if (i % 2 === 0 && Math.abs(x0 + p * i - xm) < w * 0.25) B(g, 0.6, 8, 0.6, '#1f2124', x0 + p * i, (y0 + y1) / 2 - 4, zf + 0.3); // slots in the grooves
   }
-  if (open)
-    B(g, w - 1, h - 1, 0.2, '#16171a', xm, y0 + 0.5, zf - 1.9); // black breathable mesh behind
-  else if (style === 'slat') bd(w - 1, h - 1, 0.2, xm, y0 + 0.5, zf - 1.9); // solid back board, door colour
+  if (!open && style === 'slat') bd(w - 1, h - 1, 0.2, xm, y0 + 0.5, zf - 1.9); // solid back board, door colour
   if (style === 'slat') {
     const sw = 4.5,
       rh = 3.5,
@@ -108,8 +105,8 @@ function tvFace(g, x0, x1, y0, y1, zf, style, col, seam, leaf) {
     if (!open)
       bd(w, h, 1.8, xm, y0, zf - 0.9); // solid leaf under the slats, door colour
     else {
-      for (const x of [x0 + 2.5, x1 - 2.5]) B(g, 5, h, 1.8, D3.dark(), x, y0, zf - 0.9); // back frame, dark so the gaps read as one grille
-      for (const y of [y0, y1 - 3]) B(g, w - 10, 3, 1.8, D3.dark(), xm, y, zf - 0.9);
+      for (const x of [x0 + 2.5, x1 - 2.5]) bd(5, h, 1.8, x, y0, zf - 0.9); // back frame, door colour
+      for (const y of [y0, y1 - 3]) bd(w - 10, 3, 1.8, xm, y, zf - 0.9);
     }
     for (let i = 0; i < n; i++) bd(p - 1.4, h, 1.2, x0 + p * (i + 0.5), y0, zf + 0.6);
   }
@@ -205,7 +202,6 @@ function d3TvWall(g, k = 'orig') {
   rows.forEach((y, i) => {
     TB(g, w - 2.4, 2, D - 1, oak, x - 0.8, y, 0);
     d3Deco(g, c0 + 4, t0 - 2, y + 2, -1, TVL.pitch - 2, [23, 42, 57, 34][i]);
-    B(g, w - 6, 0.6, 1, D3.led(), x, y + TVL.pitch - 0.4, f - 4);
   });
   B(g, w, 1.2, D, D3.paint(), x, H - 0.9, 0);
   for (const [y, h] of [
@@ -230,16 +226,17 @@ function d3TvWall(g, k = 'orig') {
     } // every door front, one shown (setTvFront)
   TB(g, L, 3, D, oak, m, 45, 0);
   B(g, 1.2, 27, D, D3.paint(), a - 0.2, 18, 0);
-  B(g, L - 14, 0.8, 1.6, D3.led(), m, 17, f - 10);
-  for (const [y, z, w, d] of [
-    [17.7, 0, 30, 10],
-    [48, -f + 4.5, 40, 5],
-  ])
-    B(g, w, 0.3, d, '#3a3d40', m + L / 8, y, z); // NVR vents, behind door 3: bottom grille in, top grille out
+  for (const x of [m - L / 8, m + L / 8])
+    for (const [y, z, w, d] of [
+      [17.7, 0, 30, 10],
+      [48, -f + 2, 50, 3],
+    ])
+      B(g, w, 0.3, d, '#3a3d40', x, y, z); // vents of bays 2 and 3 (the machines): louver in the bottom, slot in the counter over the channel
+  B(g, 10, 0.3, 4.5, '#1f2124', m, 48, -f + 7.05); // cable hole in the counter at the middle partition, for the TV's cords
   const tv = TVW[k].tv;
   B(g, 123, 71, 3.5, '#101113', tv, 80, -f + 2.4, 0.6);
   B(g, 121, 69, 0.2, mat('#171b20', { roughness: 0.15 }), tv, 81, -f + 4.3);
-  B(g, 92, 6, 9, D3.ink(), tv, 48, -4, 2);
+  B(g, 92, 6, 9, D3.ink(), tv, 48, -3, 2); // soundbar, clear of the cable hole behind it
   const vase = new THREE.LatheGeometry(
       [
         [5, 0],

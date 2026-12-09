@@ -448,7 +448,6 @@ function d3PegWall(g, bare) {
   if (!bare) {
     for (const s2 of [-1, 1]) B(g, 1.8, h, D, p, s2 * (W / 2 - 0.9), y0, 0);
     B(g, W, 2, D, p, 0, y1 - 2, 0);
-    B(g, W - 8, 0.8, 1.2, D3.led(), 0, y1 - 3, 0);
   }
   if (!bare) pegFit(g);
   pegTools(g);

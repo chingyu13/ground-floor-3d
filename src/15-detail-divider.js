@@ -133,7 +133,7 @@ function dividerDetail() {
   // corner cells: open both ways like the stairs; the TV-wall tall cupboard's side closes them on the living-room side
   for (let r = 1; r < steps[0]; r++) TB(g, c - a - t, t, D, oak, (a + t + c) / 2, top(r) - t, 0);
   for (const y of [95, 128, 161, 194]) B(g, 0.3, 1.6, 1.6, metalM(), a + t + 0.15, y, -4);
-  B(g, 8.6, 12, 0.8, '#f4f4f2', a + t + 7, C + 4, f + 0.4); // owner's outlet in the lowest corner cell, on the TV cupboard's north side, fed from the wall
+  B(g, 8.6, 12, 0.8, '#f4f4f2', a + t + 7, C + 4, f + 0.4).userData.outlet = '10'; // owner's outlet in the lowest corner cell, on the TV cupboard's north side, wired from outlet 4's old box
   // around it: the west wall
   {
     const q = B(g, 35, TVL.H, 14, mat('#b9b4a8', { transparent: true, opacity: 0.35, depthWrite: false }), a + 18, 0, f + 0.8 + 7);
@@ -263,7 +263,7 @@ function dividerDetail() {
       dim: `36 × ${n1(H - C)}，四格`,
       box: [a, C, -f, c, H, f],
       cam: [a + 170, 175, -330],
-      text: `跟階梯書架一樣是開放格，柚木 25 mm 板，兩面都不封板。朝客廳那面緊貼電視牆高櫃的側板（畫面上那塊白色的就是電視牆高櫃，只畫一小段），所以從辦公室拿東西；如果不做電視牆高櫃（1b），這一排從客廳也看得到。每格淨寬 ${n1(c - a - t)}、深 ${D}。整座櫃子防傾倒靠這裡：最西邊的立板鎖進西牆（畫面上的小鐵點是螺絲位置）。最下面那格有一個插座（屋主 2026-12-08）：裝在電視牆高櫃朝北的側板上、靠牆角，下緣離地約 91；水電在西牆上做出線盒（藏在柚木立板後面），線從牆角穿出接到側板上的明裝插座盒，柚木立板靠牆那一側在插座高度留一個小缺口讓線通過。`,
+      text: `跟階梯書架一樣是開放格，柚木 25 mm 板，兩面都不封板。朝客廳那面緊貼電視牆高櫃的側板（畫面上那塊白色的就是電視牆高櫃，只畫一小段），所以從辦公室拿東西；如果不做電視牆高櫃（1b），這一排從客廳也看得到。每格淨寬 ${n1(c - a - t)}、深 ${D}。整座櫃子防傾倒靠這裡：最西邊的立板鎖進西牆（畫面上的小鐵點是螺絲位置）。最下面那格有一個插座（插座 10，屋主 2026-12-08）：裝在電視牆高櫃朝北的側板上、靠牆角，下緣離地約 91。水電直接從牆上拉線過來：插座 4 原本的位置（西牆、下緣離地 115，被隔間櫃西端蓋住）留出線盒，從那裡拉兩～三條線到電視牆高櫃北側，接這個插座，線沿著牆走、藏在柚木立板後面，柚木立板靠牆那一側留缺口讓線通過。`,
     },
     {
       key: 'F',

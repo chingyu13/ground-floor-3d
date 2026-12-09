@@ -40,7 +40,6 @@ function d3Entry(g, NI = COAT.NI) {
       TB(g, dd, 1.8, NI.w + 3.6, oak, xm, NI.y0 - 1.8, 0);
       TB(g, dd, 1.8, NI.w + 3.6, oak, xm, NI.y1, 0); // back and sides in the cabinet's cream, only the horizontal boards are teak
       for (const sz of [-1, 1]) B(g, dd, NI.y1 - NI.y0, 1.8, p, xm, NI.y0, sz * (NI.w / 2 + 0.9));
-      B(g, 1, 0.6, NI.w - 4, D3.led(), a + 4, NI.y1 - 0.6, 0);
       if (big) for (const y of [NI.y0 + 28, NI.y0 + 58, NI.y0 + 88]) TB(g, dd, 2, NI.w, oak, xm, y, 0); // three teak shelves: four levels of 30, like the tall cabinet's old recess
       const brass = mat('#c2a060', { roughness: 0.3, metalness: 0.2 }),
         vase = (y, z, h, c) =>
