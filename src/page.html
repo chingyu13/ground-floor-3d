@@ -236,6 +236,15 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 #plans .clr.end { text-anchor: end; }
 #plans .clr.start { text-anchor: start; }
 #plans .outn { fill: #2f6f9f; font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+#plans .outl.hit, #plans .outn.hit { fill: #d9822b; }
+#plans .outl.new, #plans .outn.new { fill: #c2412d; }
+.plfig .k.wall, .plouts .n.wall { color: #2f6f9f; } .plfig .k.hit, .plouts .n.hit { color: #d9822b; } .plfig .k.new, .plouts .n.new { color: #c2412d; }
+.plouts { font-size: 10pt; line-height: 1.35; } .plouts .n { font-weight: 700; }
+.plouts tr.kind td { font-weight: 700; text-align: left; background: #f3f1ec; } .plouts tr.kind.wall td { color: #2f6f9f; } .plouts tr.kind.hit td { color: #d9822b; } .plouts tr.kind.new td { color: #c2412d; }
+.plholes { flex: 0 0 auto; font-size: 8.5pt; line-height: 1.4; margin: 3mm 0 0; }
+.plholes h4 { margin: 0 0 1mm; font-size: 10pt; }
+.plholes ul { margin: 0; padding-left: 4mm; columns: 3; column-gap: 8mm; }
+.plholes li { break-inside: avoid; margin-bottom: 0.8mm; }
 .pltext { align-self: stretch; flex: 1 1 100%; font-size: 8pt; line-height: 1.4; text-align: left; overflow: hidden; }
 .pltext.half { flex: 1 1 150mm; max-width: 215mm; }
 .pltext.cols { column-count: 3; column-gap: 9mm; font-size: 8pt; line-height: 1.45; }
@@ -261,6 +270,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .plrow .plfig { margin: 0; }
 .pl3d { margin: 0; text-align: center; }
 .pl3d img { display: block; height: 84mm; width: auto; border: 1px solid #ddd; }
+.pl3d > div { position: relative; display: inline-block; }
+.pl3d svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#plans .sub3 { fill: none; stroke: #c2412d; stroke-width: 2.5; stroke-dasharray: 12 8; }
+#plans .pl3d .subt { stroke-width: 2; }
 .pl3d figcaption { font-size: 10pt; margin-top: 1.5mm; }
 .plsubs { font-size: 9.5pt; line-height: 1.6; align-self: center; }
 .plsubs h4 { margin: 0 0 1mm; font-size: 10pt; color: #c2412d; }

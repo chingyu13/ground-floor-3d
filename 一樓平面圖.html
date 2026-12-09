@@ -236,6 +236,15 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 #plans .clr.end { text-anchor: end; }
 #plans .clr.start { text-anchor: start; }
 #plans .outn { fill: #2f6f9f; font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+#plans .outl.hit, #plans .outn.hit { fill: #d9822b; }
+#plans .outl.new, #plans .outn.new { fill: #c2412d; }
+.plfig .k.wall, .plouts .n.wall { color: #2f6f9f; } .plfig .k.hit, .plouts .n.hit { color: #d9822b; } .plfig .k.new, .plouts .n.new { color: #c2412d; }
+.plouts { font-size: 10pt; line-height: 1.35; } .plouts .n { font-weight: 700; }
+.plouts tr.kind td { font-weight: 700; text-align: left; background: #f3f1ec; } .plouts tr.kind.wall td { color: #2f6f9f; } .plouts tr.kind.hit td { color: #d9822b; } .plouts tr.kind.new td { color: #c2412d; }
+.plholes { flex: 0 0 auto; font-size: 8.5pt; line-height: 1.4; margin: 3mm 0 0; }
+.plholes h4 { margin: 0 0 1mm; font-size: 10pt; }
+.plholes ul { margin: 0; padding-left: 4mm; columns: 3; column-gap: 8mm; }
+.plholes li { break-inside: avoid; margin-bottom: 0.8mm; }
 .pltext { align-self: stretch; flex: 1 1 100%; font-size: 8pt; line-height: 1.4; text-align: left; overflow: hidden; }
 .pltext.half { flex: 1 1 150mm; max-width: 215mm; }
 .pltext.cols { column-count: 3; column-gap: 9mm; font-size: 8pt; line-height: 1.45; }
@@ -261,6 +270,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .plrow .plfig { margin: 0; }
 .pl3d { margin: 0; text-align: center; }
 .pl3d img { display: block; height: 84mm; width: auto; border: 1px solid #ddd; }
+.pl3d > div { position: relative; display: inline-block; }
+.pl3d svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#plans .sub3 { fill: none; stroke: #c2412d; stroke-width: 2.5; stroke-dasharray: 12 8; }
+#plans .pl3d .subt { stroke-width: 2; }
 .pl3d figcaption { font-size: 10pt; margin-top: 1.5mm; }
 .plsubs { font-size: 9.5pt; line-height: 1.6; align-self: center; }
 .plsubs h4 { margin: 0 0 1mm; font-size: 10pt; color: #c2412d; }
@@ -8278,8 +8291,8 @@ function buildVersion(v) {
             ['插座 12（新增・柚木展示格最下面那格背板，黑色兩孔小插座，鹽燈用）', -193.8, 62.3, 93.4, 'W', 0, 1],
             ['插座 11（新增・展示格下櫃南側板，檯面上方）', -179.5, 97.3, 57.3, 'S'],
             ['插座 10（新增・隔間櫃轉角格，電視牆高櫃北側板上，線從插座 4 原位置拉過來）', -186.5, -32.4, 94.5, 'N'],
-            ['插座 13（新增・隔間櫃書架第 2 排最下面那格，立板上，單孔小插座，備用）', -121.35, -62, 112.6, 'W', 0, 1],
-            ['插座 14（新增・隔間櫃書架第 3 排最下面那格，立板上，單孔小插座，備用）', -85.35, -62, 112.6, 'W', 0, 1],
+            ['插座 13（新增・隔間櫃 2 階那排最下面那格的檯面上，朝上，帶線的嵌入式插座）', -68.75, -49, 87, 'U'],
+            ['插座 14（新增・隔間櫃朝辦公室那面靠東端、檯面下，帶線的嵌入式插座）', 46, -67.4, 78.5, 'N'],
             ['插座 15（新增・隔間櫃 3 階上面的立板，單孔小插座，Wi-Fi 機用）', -121.35, -62, 191.4, 'W', 0, 1],
           ]
         : []),
@@ -8291,11 +8304,20 @@ function buildVersion(v) {
           ? '單孔小插座約 3 × 4.8（照片型號 WNF1101H 灰）・顏色依序：咖啡色＞灰＞黑＞牙色'
           : side === 'W'
             ? '12 cm 寬・西牆四個的間距是實測（以插座 6 為準）'
-            : '約 12 × 7 cm・位置照照片估計（±10 cm）',
+            : /新增/.test(n)
+              ? '約 12 × 7 cm・做在系統櫃上'
+              : '約 12 × 7 cm・位置照照片估計（±10 cm）',
         x + cx,
         z + cy,
-        side === 'E' ? -Math.PI / 2 : side === 'N' ? Math.PI : side === 'S' ? 0 : Math.PI / 2,
-        grp => {
+        side === 'E' ? -Math.PI / 2 : side === 'N' ? Math.PI : side === 'S' || side === 'U' ? 0 : Math.PI / 2,
+        g0 => {
+          let grp = g0;
+          if (side === 'U') {
+            grp = new THREE.Group(); // let into a counter, face up
+            grp.rotation.x = -Math.PI / 2;
+            grp.position.set(0, y, y);
+            g0.add(grp);
+          }
           const [w, h, c0, c1] = mini
             ? /黑色/.test(n)
               ? [/開關/.test(n) ? 6.8 : 3, 4.8, '#1f2022', '#303236']
@@ -11383,7 +11405,7 @@ function coatDetail() {
       name: '上層・柚木帽架',
       dim: `層板離地 ${hat}，上面淨高 ${f1(H - T - hat - T)}`,
       box: [a - 1.3, hat, zb, t, H, f],
-      text: `整座 ${H - 3} 高（離地 3～${H}），比 244 板材短，一個箱體做到頂，不另外疊頂箱。掛衣桿上方 ${hat} 一片固定柚木層板（帽架），兩邊鎖進側板、中間立板上下對齊；上面淨高約 ${Math.floor(H - T - hat - T)}，放帽子和安全帽，跟衣櫃同一對門。`,
+      text: `整座 ${H - 3} 高（離地 3～${H}），比 244 板材短，一個箱體做到櫃頂（不到天花板），不另外疊頂箱。掛衣桿上方 ${hat} 一片固定柚木層板（帽架），兩邊鎖進側板、中間立板上下對齊；上面淨高約 ${Math.floor(H - T - hat - T)}，放帽子和安全帽，跟衣櫃同一對門。`,
     },
     {
       key: 'D',
@@ -11411,9 +11433,9 @@ function coatDetail() {
     {
       key: 'G',
       name: '朝客廳那面',
-      dim: `${D} × ${H - 3} 素面側板，一片到頂`,
+      dim: `${D} × ${H - 3} 素面側板，一片到櫃頂`,
       box: [a - 14, 3, zb, a, H, f],
-      text: `素面側板，不挖凹格，側板＋12 mm 封板都是一片到頂，沒有接縫。掛業主的書法（約 28 × 90，下緣離地 116）。下面不裝橫板。`,
+      text: `素面側板，不挖凹格，側板＋12 mm 封板都是一片到櫃頂，沒有接縫。掛業主的書法（約 28 × 90，下緣離地 116）。下面不裝橫板。`,
     },
     {
       key: 'H',
@@ -11615,10 +11637,14 @@ function dividerDetail() {
   {
     const one = (n, x, y) => dOutlet(g, n, x, y, -f + 6, Math.PI / 2, 3, 4.8, ['#6b4a34', '#4a3324'], 1), // single flush socket on the post, brown
       yw = top(1) - t - 1.2;
-    one('13', c + t + cw, yw - 6);
-    one('14', c + t + 2 * cw, yw - 6);
+    {
+      const xm = c + t + 2 * cw + (cw - t) / 2; // 13: corded socket let into the counter, bottom cell of the two-high column, facing up (owner 2026-12-09)
+      B(g, 12, 0.5, 7, '#1f2022', xm, C, 0).userData.outlet = '13';
+      for (const sx of [-3, 3]) B(g, 3.4, 0.2, 3.4, '#303236', xm + sx, C + 0.5, 0);
+    }
+    dOutlet(g, '14', e - 20, C - 12, -f, Math.PI, 12, 7, ['#1f2022', '#303236']); // 14: corded socket on the office face near the east end, under the counter
     one('15', c + t + cw, top(3) + 3);
-    B(g, c + t + 2 * cw - a - t, 1.2, 1.2, oak, (a + t + c + t + 2 * cw) / 2, yw, -f + 1.2); // teak cover strip over the wire groove under the 120 shelf
+    B(g, c + t + cw - a - t, 1.2, 1.2, oak, (a + t + c + t + cw) / 2, yw, -f + 1.2); // teak cover strip over the wire groove under the 120 shelf
     B(g, 1.2, top(3) + 3 - yw, 1.2, oak, c + t + cw + 0.6, yw, -f + 1.2); // and up the post to the router
   }
   dOutlet(g, '10', a + t + 7, C + 4, f); // owner's outlet in the lowest corner cell, on the TV cupboard's north side, wired from outlet 4's old box
@@ -12216,9 +12242,9 @@ const DETAILS = {
     ],
     notes: [
       '外套櫃正面由北到南：固定面板 15、衣櫃門 45、45，接安全帽格 37 和穿鞋椅；下面矮櫃四扇門各 37（平分），第一扇跟安全帽格同寬、對齊。外套櫃下段鞋架和離地 64 那片固定層板 101.5 寬，加一片立板（對齊上面兩扇門的門縫，離櫃子北側 60）分成左右兩格（約 57 和 42）；衣櫃裡的中隔板也對齊同一條門縫。',
-      '最左邊 15 cm 固定面板（避開隔屏的木柱）後面加一支 10 cm 深的立料（不是整片立板，裡面空間不隔開），左邊那扇門的鉸鏈鎖在這支上，從 64 通到頂。',
+      '最左邊 15 cm 固定面板（避開隔屏的木柱）後面加一支 10 cm 深的立料（不是整片立板，裡面空間不隔開），左邊那扇門的鉸鏈鎖在這支上，從 64 通到櫃頂。',
       '矮櫃做成兩個箱體併在一起，中間是兩片側板，四扇門的鉸鏈都鎖得到。安全帽格北側不另做側板，直接用外套櫃的側板（內寬 35.2），抽屜那一段（離地 77.6～86.2）左邊墊一片 1.8 板給滑軌鎖，抽屜面板也跟著內縮 1.8。',
-      '外套櫃 213 高，比板材 244 短：一個箱體（離地 3～213）做到頂，側板和兩端 12 mm 見光封板都是一片，沒有接縫。帽架是箱體裡面一片固定柚木層板（離地 178）。最長的板是側板 210，最長的橫板是柚木椅面 134.7。',
+      '外套櫃 213 高，比板材 244 短：一個箱體從離地 3 做到櫃頂 213（不到天花板），側板和兩端 12 mm 見光封板都是一片，沒有接縫。帽架是箱體裡面一片固定柚木層板（離地 178）。最長的板是側板 210，最長的橫板是柚木椅面 134.7。',
       '靠隔屏的衣櫃左門開到約 95° 會碰到隔屏的木柱和上橫桿（圖上畫開到 95°）；業主說碰到沒關係，不另外加限位。鉸鏈角度照廠商標準。',
       '玄關隔屏跟外套櫃做成一個 L：隔屏東端頂在外套櫃正面最北邊（28 寬、58 高），北側面跟外套櫃北側面切齊。下面兩層鞋板（離地 3 和 21.6）跟外套櫃的鞋架在轉角對接，用木榫或連接螺絲接起來，所以外套櫃鞋架正面不加門或擋板。先裝外套櫃，再裝隔屏。',
       '隔屏鞋櫃：西端一片側板、中間一片立板，兩扇門都掛左邊、往走道那邊開（東端跟外套櫃連通，沒有側板可以掛）。層板 110 長，中間立板分成兩格各 54.2，中層層板分左右兩片。朝客廳那面一片 18 mm 背板到離地 54，直條貼在上面，層板從背後鎖。木柱下端插在花槽後緣的柚木下橫桿（離地 54～58）。',
@@ -13058,29 +13084,6 @@ function plElevation(m, mode, view = 'front', crop, subs = []) {
       (t, j) => (s += plText(X((r.x0 + r.x1) / 2), Y(yt) - 2 - (k.lines.length - 1 - j) * (PL.small + 1.5), t, 'reachl halo', PL.small)),
     );
   } // a bay standing on the floor with no plinth
-  for (const u of subs) {
-    const fd = u.doors.map(plFacing);
-    if (fd.length && !fd.includes(view)) continue; // drawn where its doors face
-    let rs = u.boxes.map(b => ({ ...pj(b), y0: b.min.y, y1: b.max.y })).filter(r => fd.length || r.x1 - r.x0 >= (r.z1 - r.z0) * 0.6); // no doors: not edge-on
-    if (crop)
-      rs = rs
-        .filter(r => Math.min(r.x1, crop[1]) - Math.max(r.x0, crop[0]) > 2)
-        .map(r => ({ ...r, x0: Math.max(r.x0, crop[0]), x1: Math.min(r.x1, crop[1]) }));
-    if (!rs.length) continue;
-    const U = {
-      x0: Math.min(...rs.map(r => r.x0)),
-      x1: Math.max(...rs.map(r => r.x1)),
-      y0: Math.min(...rs.map(r => r.y0)),
-      y1: Math.max(...rs.map(r => r.y1)),
-    };
-    if (rs.reduce((n, r) => n + (r.x1 - r.x0) * (r.y1 - r.y0), 0) > (U.x1 - U.x0) * (U.y1 - U.y0) * 0.97) rs = [U]; // one rectangle when the parts fill it
-    for (const r of rs)
-      s += `<rect x="${plR(X(r.x0) + 0.8)}" y="${plR(Y(r.y1) + 0.8)}" width="${plR(r.x1 - r.x0 - 1.6)}" height="${plR(r.y1 - r.y0 - 1.6)}" class="sub"/>`;
-    const t = rs.reduce((a, r) => (r.y1 > a.y1 + 1 || (Math.abs(r.y1 - a.y1) <= 1 && r.x0 < a.x0) ? r : a)),
-      w = Math.min(14, t.x1 - t.x0 - 2);
-    s += `<rect x="${plR(X(t.x0) + 1.5)}" y="${plR(Y(t.y1) + 1.5)}" width="${plR(w)}" height="9" rx="1.5" class="subt"/>`;
-    s += plText(X(t.x0) + 1.5 + w / 2, Y(t.y1) + 8.4, u.id, 'subn', 7);
-  }
   const by = Y(y0) + 12,
     rx = X(x1) + 12,
     inCrop = r => !crop || Math.min(r.x1, crop[1]) - Math.max(r.x0, crop[0]) > 2,
@@ -13108,7 +13111,7 @@ const PL_SHOTS = {
   empty: { dir: [0.62, 0.12, 0.8], d: 1, w: 1100, cap: '門全開（不放東西）' },
   full: { dir: [0, 0.08, 1], d: 1, w: 1500, cap: '門全開（放東西的樣子）' },
 };
-function plShot(def, mode) {
+function plShot(def, mode, subs = []) {
   const V = PL_SHOTS[mode],
     open = mode !== 'shut',
     things = mode !== 'empty',
@@ -13198,7 +13201,29 @@ function plShot(def, mode) {
   renderer.setPixelRatio(pr);
   renderer.setSize(sz.x, sz.y, false);
   render();
-  return url;
+  // sub-items ringed on the closed picture, so the elevations stay clean (owner 2026-12-09)
+  let ring = '';
+  for (const u of mode === 'shut' ? subs : []) {
+    const pts = u.boxes
+      .flatMap(b =>
+        [0, 1, 2, 3, 4, 5, 6, 7].map(
+          i => new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z),
+        ),
+      )
+      .map(p => p.project(cam))
+      .map(p => [((p.x + 1) / 2) * w, ((1 - p.y) / 2) * h])
+      .sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+    const cross = (o, p, q) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]),
+      half = ps =>
+        ps.reduce((hl, p) => {
+          while (hl.length > 1 && cross(hl[hl.length - 2], hl[hl.length - 1], p) <= 0) hl.pop();
+          return [...hl, p];
+        }, []),
+      hull = [...half(pts).slice(0, -1), ...half([...pts].reverse()).slice(0, -1)],
+      t = [hull.reduce((n, p) => n + p[0], 0) / hull.length, hull.reduce((n, p) => n + p[1], 0) / hull.length - 26]; // tag in the middle
+    ring += `<polygon points="${hull.map(p => p.map(plR).join(',')).join(' ')}" class="sub3"/><rect x="${plR(t[0] - 30)}" y="${plR(t[1] + 6)}" width="60" height="40" rx="6" class="subt"/><text x="${plR(t[0])}" y="${plR(t[1] + 36)}" class="subn" font-size="30">${u.id}</text>`;
+  }
+  return [url, ring && `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${ring}</svg>`];
 }
 // two eye-level pictures of the whole room for sheet 1: from the front door, and from the living room's south-east corner
 function plOverview() {
@@ -13288,8 +13313,12 @@ function plPlan(img, keys, crop, scale, outs = []) {
   outs.forEach(o => {
     const p = o.position,
       n = (o.userData.name.match(/插座 (\d+)/) || [])[1],
+      k = (PL_OUTLETS.find(r => r[0] === n) || [])[1] || 'hit',
       dx = p.x < 0 ? 16 : -16;
-    s += `<rect x="${plR(p.x - 5)}" y="${plR(p.z - 6)}" width="10" height="12" class="outl"/>` + plText(p.x + dx, p.z + 6, n, 'outn', 18);
+    if (n)
+      s +=
+        `<rect x="${plR(p.x - 5)}" y="${plR(p.z - 6)}" width="10" height="12" class="outl ${k}"/>` +
+        plText(p.x + dx, p.z + 6, n, 'outn ' + k, 18); // the weak-current box sits under outlet 3: one mark
   });
   const W = x1 - x0,
     H = z1 - z0;
@@ -13298,95 +13327,84 @@ function plPlan(img, keys, crop, scale, outs = []) {
 const PL_OUT_SIDE = { 9: '在側板上，朝南', 8: '在側板上，朝南', 11: '在側板上，朝南', 10: '在北側板上' }; // outlets seen edge-on in the front elevations
 const PL_OUT_WALL = new Set(['3']); // on the bare wall, not cabinet work: left off the elevations
 const PL_OUT_FEED = { 10: ['電線從這側靠牆進來，接牆上的插座 4'] };
+// [number, kind, where, lower edge, note]; kind: wall = on the wall today and untouched, hit = on the wall but behind a cabinet, new = made on a cabinet
 const PL_OUTLETS = [
-  ['1', '東牆，電子鐘旁', '約 210', '不受影響'],
-  ['2', '東牆，插座 6 正對面（有定時器）', '115', '不受影響'],
-  [
-    '3',
-    '西牆',
-    '115',
-    '圖上畫的是原位置（2026-12-09 實量：北緣離北牆 370），在電視牆高櫃左下那格的後面。不移（屋主 2026-12-09）：高櫃背板對著它開檢修口，這個出線盒給插座 9（含吊扇開關）、11、12 接線。電視、聲霸的電源接懸空矮櫃裡的插座 7',
-  ],
-  [
-    '4',
-    '西牆',
-    '115',
-    '2026-12-09 實量：北緣離北牆 234.5，在隔間櫃北邊約 17 cm，沒有被櫃子蓋住，不用移（之前以為會被蓋住）。插座 10、13～15 的線從這個插座拉',
-  ],
-  ['5', '西牆（北緣在插座 4 北緣往北 163.5）', '115', '不受影響'],
-  ['6', '西牆', '115', '不受影響（電視牆南端外面）'],
-  [
-    '7',
-    '懸空矮櫃第 2 格背板上（新增）',
-    '30',
-    '插座做在系統櫃裡面：裝在第 2 格（由左數）背板內側、左右置中，插座盒在背板上，背板不挖洞露出牆。牆上原位置留出線盒，線經背板後面的通道接到背板上的插座盒。電視、聲霸、機上盒、數據機、掃地機器人充電座、監視器主機用（接延長線）。橫式面板 12 × 7',
-  ],
-  [
-    '16',
-    '懸空矮櫃第 3 格背板上（新增）',
-    '30',
-    '做法同插座 7，裝在第 3 格（由左數）背板內側，在第 3 格左右置中，高度同插座 7。數據機、網路交換器、監視器主機用。橫式面板 12 × 7',
-  ],
-  [
-    '8',
-    '懸空矮櫃南側板（新增）',
-    '30',
-    '不在西牆上：裝在懸空矮櫃南側板外面，橫式面板（寬 12 × 高 7），前後置中（中心離牆約 16.5），面板朝南；插座盒裝在第 1 格裡面，線從背板後面的通道接牆上的出線盒；側板對插座開孔。門 1 開到 120° 不會撞到插頭',
-  ],
+  ['1', 'wall', '東牆，電子鐘旁', '約 210', '不動'],
+  ['2', 'wall', '東牆（有定時器）', '115', '不動'],
+  ['4', 'wall', '西牆，隔間櫃北邊 17 cm', '115', '不動。插座 10 的電從這裡拉'],
+  ['5', 'wall', '西牆，辦公室', '115', '不動'],
+  ['6', 'wall', '西牆，電視牆南端外面', '115', '不動'],
+  ['3', 'hit', '西牆，電視牆高櫃左下那格的後面（北緣離北牆 370）', '115', '不移。高櫃背板對著它開檢修口。插座 9、11、12 從這個出線盒接線'],
+  ['弱電', 'hit', '弱電出線盒（光纖、電視線），插座 3 正下方', '30', '同一個檢修口。線經各立板的穿線缺口拉到懸空矮櫃第 3 格（業主自己拉）'],
+  ['7', 'new', '懸空矮櫃第 2 格，背板內側，左右置中', '30', '橫式 12 × 7。插座盒做在背板上，線走背板後面的通道'],
+  ['16', 'new', '懸空矮櫃第 3 格，背板內側，左右置中', '30', '同插座 7'],
+  ['8', 'new', '懸空矮櫃南側板外面，前後置中', '30', '橫式 12 × 7，面板朝南。插座盒在第 1 格裡面，側板開孔。門 1 開到 120° 不會撞到插頭'],
+  ['11', 'new', '展示格下櫃南側板，檯面上方，前後置中', '53', '橫式 12 × 7，面板朝南。插座盒在下櫃裡面，側板開孔'],
   [
     '9',
-    '柚木展示格第 3 格側板的角落（新增，含吊扇開關）',
+    'new',
+    '柚木展示格由上往下第 3 格，靠高櫃的側板，靠牆靠上的角落',
     '145',
-    '柚木展示格由上往下第 3 格，裝在靠高櫃那片側板上、面板朝南，位置在靠牆、靠上面層板的角落（中心離牆約 7.5，上緣離上面層板約 3），從正面不顯眼。兩個黑色小模組並排：一個吊扇開關＋一個插座（含框約 7 × 4.8）。牆上原插座 3 的面板本來就有吊扇開關，被高櫃擋住，所以移到這裡；線從高櫃後面牆上的原出線盒穿過高櫃側板過來，插座盒做在高櫃裡面',
+    '兩個黑色小模組並排（吊扇開關＋插座，含框約 7 × 4.8），面板朝南，中心離牆 7.5。插座盒在高櫃裡面',
   ],
+  ['12', 'new', '柚木展示格最下面那格，背板上', '91', '黑色兩孔小插座一個（含框約 3 × 4.8），離高櫃側板 8。柚木背板開孔'],
   [
     '10',
-    '隔間櫃轉角格（新增）',
+    'new',
+    '隔間櫃轉角格最下面那格，電視牆高櫃北側板上',
     '91',
-    '轉角格最下面那格，裝在電視牆高櫃北側板上、靠牆角（明裝插座盒，橫式面板 12 × 7，中心離牆約 9.5），從辦公室用。水電從插座 4（西牆、下緣 115，在隔間櫃北邊約 17 cm）拉兩～三條線過來，沿牆走、藏在柚木立板後面，從轉角出來接到側板上；幾條線、北側板要裝幾個插座，請施工方確認',
-  ],
-  [
-    '11',
-    '電視牆展示格下櫃南側板（新增）',
-    '53',
-    '檯面上方，橫式面板（寬 12 × 高 7），前後置中（中心離牆約 16.5），面板朝南；插座盒裝在下櫃裡面，線從下櫃後面的通道接牆上的出線盒；側板對插座開孔',
-  ],
-  [
-    '12',
-    '柚木展示格最下面那格背板（新增）',
-    '91',
-    '柚木展示格由上往下第 4 格（最下面，放鹽燈）：黑色兩孔小插座一個（嵌入式單插座模組，直式，含框約 3 × 4.8），裝在柚木背板上、離高櫃側板約 8；插座盒在背板後面，線從展示格下櫃後面的通道往上拉；背板以實際模組尺寸開孔',
+    '明裝橫式 12 × 7，靠牆角（中心離牆 9.5）。線從插座 4 沿牆過來。插座 13、14 的插頭插在這裡',
   ],
   [
     '13',
-    '隔間櫃書架第 2 排最下面那格（新增）',
-    '約 110',
-    '備用（檯燈、充電）。單孔小插座（業主指定的嵌入式單孔接地模組，型號如 WNF1101H，直式，含框約 3 × 4.8；顏色依序選咖啡色＞灰＞黑＞牙色），裝在這一格西側的柚木立板上、靠辦公室側（中心離板緣約 6），面板朝東。線從插座 4 來，走 120 高層板底面的線槽（見「櫃子要開的孔」）',
+    'new',
+    '隔間櫃 2 階那排最下面那格，檯面上',
+    '87',
+    '帶線的嵌入式插座（自帶插頭），面板朝上。檯面依實際產品開孔，線進下櫃往西，插頭插插座 10',
   ],
-  ['14', '隔間櫃書架第 3 排最下面那格（新增）', '約 110', '做法同插座 13，裝在這一格西側的立板上。備用（檯燈、充電）'],
+  [
+    '14',
+    'new',
+    '隔間櫃朝辦公室那面，靠東端（離東端 20），檯面下',
+    '75',
+    '帶線的嵌入式插座（自帶插頭），面板朝北。背板開孔，線在下櫃裡往西，插頭插插座 10',
+  ],
   [
     '15',
-    '隔間櫃 3 階上面的立板（新增）',
+    'new',
+    '隔間櫃 4 階那排東側立板，高出 3 階的那一段',
     '189',
-    '給 Wi-Fi 機用（放在 3 階頂上，不放櫃子裡）。模組同插座 13，裝在 4 階那排東側立板高出 3 階的那一段，面板朝東；電線和網路線從 120 高的線槽沿這片立板往上',
+    '咖啡色單孔小插座（型號如 WNF1101H，含框約 3 × 4.8），面板朝東，Wi-Fi 機用。線走 120 高層板底面的線槽',
   ],
 ];
+const PL_OUT_KIND = {
+  wall: '牆上既有（不動）',
+  hit: '牆上既有，被櫃子擋住（櫃子要配合）',
+  new: '做在系統櫃上（新增；水電配線，櫃子開孔）',
+};
 const PL_HOLES = {
   get tv_wall() {
     return [
-      '1a 懸空矮櫃：背板離牆 4 cm（側板、底板做到牆，後面是走線散熱通道）。分四格（三片固定隔板），中間兩扇門對開。第 2、3 格放機器：各格中心底板開鋁通風百葉約 30 × 10（冷空氣從下面進）；背板最上面各開一個穿線孔約 8 × 4（下緣離地 38.5，中心離中間隔板 10）。熱氣主要從中間兩扇鏤空門出去，一部分經穿線孔進通道、從檯面的散熱片出去。檯面後緣對著通道挖一條長方形槽約 100 × 3（離牆 0.5～3.5，以中間隔板為中心），左右各蓋一片有孔的鋁散熱片（各約 47 × 3），中間留約 6 cm 空隙不蓋：電視和聲霸的線從空隙下到通道，再從第 2、3 格背板上面的穿線孔進櫃子，機器的線也走這兩個孔（檯面不另開穿線孔）。三片隔板靠背板的角落各開穿線缺口約 5 × 5（離地 20～25），數據機和交換器放第 3 格，線由業主自己拉。插座 7、16 各裝在第 2、3 格背板內側（每格左右置中、下緣離地 30，在機器上方）（插座盒做在背板上，背板不開大洞）；南側板外面對插座 8 開孔，插座盒裝在第 1 格裡面（下緣離地 30、中心離牆約 16.5，橫式面板），線走背板後面的通道。第 2 格底板靠後緣、插座 7 旁開小線孔約 3 × 2.5，充電座的線從這裡下到地上。' +
-        tvFrontText(),
-      '1b 展示格下櫃：背板一樣離牆 4 cm；左側板靠牆那段開孔約 3 × 10 接矮櫃的通道；數據機搬走後，背板的散熱縫和展示格層板後緣的縫都取消；高櫃左側板（朝展示格那面，含柚木側板）在由上往下第 3 格對插座 9 開孔（兩個黑色小模組並排，含框約 7 × 4.8：吊扇開關＋插座；下緣離地約 145、中心離牆約 7.5，在靠牆靠上的角落），插座盒做在高櫃裡面，線接高櫃後面牆上原插座 3 的出線盒；最下面那格的柚木背板對插座 12 開孔（黑色兩孔小插座一個，含框約 3 × 4.8，下緣離地約 91）；下櫃南側板在檯面上方對插座 11 開孔，插座盒裝在下櫃裡面（下緣離地 53、中心離牆約 16.5，橫式面板）。',
-      '弱電穿線缺口（屋主 2026-12-09：只留洞，線業主自己拉）：牆上的弱電出線盒（光纖、電視線）在原插座 3 正下方、離地 30，2026-12-09 實量在高櫃左下那格的後面（中心離高櫃左側板外面約 9，面板邊緣離側板約 1.2，請現場對位置）。①高櫃背板對著出線盒和原插座 3 開檢修口約 16 × 12（中心離地 30）。②從懸空矮櫃到高櫃，每一片立著的板子靠背板的角落都開一個穿線缺口約 5 × 5、離地 20～25、同一高度對齊：懸空矮櫃三片隔板、矮櫃和展示格下櫃之間的側板、展示格下櫃和高櫃之間的兩片側板、高櫃中立板、高櫃右側板（朝隔間櫃）。往左：光纖、電視線拉到懸空矮櫃第 3 格的數據機。往右：電話、傳真（影印機）、Wi-Fi 機的線穿到隔間櫃轉角格。踢腳台裡面不用再留空腔。',
+      '懸空矮櫃、展示格下櫃：背板離牆 4 cm，側板和底板做到牆，後面是走線通道。',
+      '穿線缺口 5 × 5：每片立板靠背板的角落，離地 20～25，同高對齊。矮櫃三片隔板、矮櫃和展示格下櫃之間、展示格下櫃和高櫃之間（兩片）、高櫃中立板、高櫃右側板。',
+      '高櫃背板：左下那格對著牆上的出線盒開檢修口 16 × 12（中心離地 30，離左側板內面約 8，現場對位置）。',
+      '矮櫃第 2、3 格：底板中央鋁百葉 30 × 10；背板上緣穿線孔 8 × 4（靠中間隔板）；背板內側各一個插座。',
+      '矮櫃第 2 格底板：線孔 3 × 2.5（掃地機器人充電線）。',
+      '檯面後緣：長槽 100 × 3（離牆 0.5～3.5，以中間隔板為中心），蓋兩片有孔鋁片各 47 × 3，中間留 6 cm 不蓋（電視的線從這裡下去）。',
+      '插座開孔：8、11（側板）、9（高櫃左側板）、12（柚木背板），尺寸見「插座位置」。',
+      tvFrontText(),
     ];
   }, // the door front follows setTvFront
   divider: [
-    '轉角格最下面那格：西端柚木立板靠客廳那一端，在插座高度（約 91～98）留一個小缺口讓插座 10 的線通過（線從隔間櫃北邊的插座 4 沿牆過來）。',
-    '書架走線（插座 13、14、15 和 Wi-Fi 機的網路線）：120 高那片層板（轉角格到第 3 排）底面、離辦公室側板緣約 1 cm，銑一條約 1.2 × 1.2 的線槽，用同色柚木條蓋住；經過的每片立板在線槽位置鑽 ø2 穿線孔（網路線水晶頭要過得去）。4 階那一排的東側立板，靠辦公室側板緣由 120 往上到 190 也銑同樣的線槽。三個單孔插座以實際模組尺寸在立板上開孔（立板 2.6 cm 厚，模組深度請施工方確認，不夠就用明裝薄型盒）。',
-    '電話、傳真、Wi-Fi 機的線（接電視牆高櫃右側板的穿線缺口，離地 20～25）：④轉角下櫃朝電視牆高櫃那一面（西端）在同一位置開 5 × 5 缺口，線進到轉角下櫃裡面；⑤轉角下櫃底板靠西牆、靠辦公室側鑽 ø3 孔，線下到踢腳台；朝辦公室那一面的踢腳板靠西牆處開 3 × 3 缺口，電話線和傳真線從這裡出來，貼西牆牆腳或隔間櫃踢腳板走壓條；⑥Wi-Fi 機那條線往上：轉角下櫃的頂板（87 那片）靠西牆、靠辦公室側鑽 ø2 孔，線進到轉角格最下面那格，接 120 高的線槽。',
+    '轉角格最下面那格：西端立板靠客廳那端留缺口（離地 91～98），插座 10 的線從牆邊過來。',
+    '插座 13：2 階那排最下面那格的檯面開孔，尺寸依實際產品；線往下進下櫃。',
+    '插座 14：朝辦公室那面的背板，靠東端、檯面下開孔。',
+    '下櫃走線：每個箱體側板靠背板的上角開 5 × 5 缺口，插座 13、14 的線往西走到轉角下櫃；轉角格檯面靠牆角鑽 ø4 孔，插頭上來插插座 10。',
+    'Wi-Fi 機的線：120 高那片層板底面銑線槽 1.2 × 1.2（柚木條蓋住），從轉角格到 4 階那排東側立板，再沿立板往上到 190；經過的立板鑽 ø2 孔。',
+    '電話、傳真、網路線：轉角下櫃西端對齊電視牆高櫃右側板開 5 × 5 缺口（離地 20～25）；底板靠西牆鑽 ø3 孔到踢腳台；朝辦公室的踢腳板靠西牆開 3 × 3 缺口出線；頂板靠西牆鑽 ø2 孔（網路線往上）。',
   ],
-  tool: ['3a 重機器下櫃四扇門上段各一組透氣百葉（位置見門板圖）。'],
-  coat: ['4c 矮櫃門上面兩條透氣縫（位置見門板圖）。'],
+  tool: ['重機器下櫃四扇門上段各一組透氣百葉（位置見門板圖）。'],
+  coat: ['矮櫃門上面兩條透氣縫（位置見門板圖）。'],
 };
 // sub-items that hang outside the cabinet body: dimensioned apart from the cabinet's own total
 const PL_EXTRA = ['3c'];
@@ -13399,6 +13417,7 @@ const PL_BUILD = {
     '鉸鏈：用規格表上的品牌，角度和數量照貴公司標準做法。',
     '把手：只有外套櫃中段兩扇大門、工具高櫃的抽屜（和旁邊固定板）有柚木把手，其他門都用反彈器。',
     '活動層板用層板粒，可以調高低。',
+    '沒有燈條、線燈，櫃子不用預留燈的線路和開關。',
     '圖上的物品、植物、電視、舊櫃子都不在施工範圍。',
     '尺寸是照平面圖換算的：請現場丈量，出正式施工圖給業主確認後再下料。',
   ],
@@ -13427,7 +13446,7 @@ const PL_BUILD = {
     '工具牆承重：固定層板每小格 20 公斤以內，活動層板每片 15 公斤以內。',
   ],
   coat: [
-    '外套櫃一個箱體（離地 3～213）做到頂，兩端加 12 mm 見光封板；掛衣桿兩支，中心離地 171。',
+    '外套櫃是一個箱體，從離地 3 到櫃頂 213（不到天花板，不另外疊頂箱），兩端加 12 mm 見光封板；掛衣桿兩支，中心離地 171。',
     '不鎖牆：外套櫃、安全帽格、矮櫃用連接螺絲鎖成一排，隔屏東端也鎖在外套櫃上，靠 L 形站穩。請確認夠不夠，不夠的話提出不鑽牆的做法。東牆有一根白色凸條（約 9 寬、凸 4），櫃背要避開。',
     '安裝順序：外套櫃 → 矮櫃和安全帽格 → 隔屏（裝好鎖上之前先暫時撐住）。',
     '隔屏：16 支圓木柱插進上下橫桿；上橫桿東端從外套櫃裡面鎖，頂上加一片 L 形鐵片。',
@@ -13466,28 +13485,38 @@ function buildPlans() {
       html: `<figure class="plfig">${e.svg}<figcaption>${esc(cap)}</figcaption></figure>`,
       mm: Math.max(e.mm, cap.length * 4.6) + 10,
     });
-    const groups = views.map((v, j) => {
-      const us = m.doors.filter(d => plFacing(d) === v).map(d => plProj(v)(new THREE.Box3().setFromObject(d.leaf))),
-        crop = j ? [Math.min(...us.map(b => b.x0)) - 1, Math.max(...us.map(b => b.x1)) + 1] : null, // a side view shows only the piece with those doors
-        door = plElevation(m, 'door', v, crop, subs),
-        inn = plElevation(m, 'in', v, crop),
-        lab = j ? { left: '左側面', right: '右側面', back: '背面・朝辦公室' }[v] : '',
-        side = lab ? `${lab}－` : '';
-      if (!j) sz[i] = [door.bw, door.w];
-      return Object.assign([fig(door, `${side}門板`), fig(inn, `${side}內配`)], { lab });
-    });
+    const mk = whole =>
+      views.map((v, j) => {
+        const us = m.doors.filter(d => plFacing(d) === v).map(d => plProj(v)(new THREE.Box3().setFromObject(d.leaf))),
+          crop = j && !(whole && v === 'right') ? [Math.min(...us.map(b => b.x0)) - 1, Math.max(...us.map(b => b.x1)) + 1] : null, // a side view shows only the piece with those doors
+          door = plElevation(m, 'door', v, crop, subs),
+          inn = plElevation(m, 'in', v, crop),
+          lab = j ? { left: '左側面', right: '右側面', back: '背面・朝辦公室' }[v] : '',
+          side = lab ? `${lab}－` : '';
+        if (!j) sz[i] = [door.bw, door.w];
+        return Object.assign([fig(door, `${side}門板`), fig(inn, `${side}內配`)], { lab });
+      });
+    const groups = mk(false);
     const xr = plElevation(m, 'door', 'right', null, subs);
     sz[i].splice(1, 0, xr.w);
+    const paged = groups => {
+      const pages = []; // drawings side by side, a new sheet when the row is full
+      for (const g of groups) {
+        const w = g.reduce((n, f) => n + f.mm, 0),
+          last = pages.at(-1);
+        if (last && last.w + w <= 410) {
+          last.figs.push(...g);
+          last.w += w;
+          if (g.lab) last.labs.push(g.lab);
+        } else pages.push({ figs: [...g], w, labs: g.lab ? [g.lab] : [] });
+      }
+      return pages;
+    };
     groups[0].push(fig({ ...xr, svg: xr.svg.replace('<svg ', '<svg class="xray" ') }, '側視（從右側看，透視）')); // boards drawn see-through
-    const pages = []; // drawings side by side, a new sheet when the row is full
-    for (const g of groups) {
-      const w = g.reduce((n, f) => n + f.mm, 0),
-        last = pages.at(-1);
-      if (last && last.w + w <= 395) {
-        last.figs.push(...g);
-        last.w += w;
-        if (g.lab) last.labs.push(g.lab);
-      } else pages.push({ figs: [...g], w, labs: g.lab ? [g.lab] : [] });
+    let pages = paged(groups);
+    if (pages.length > 1 && views.includes('right')) {
+      const one = paged(mk(true)); // the whole right side instead of the see-through view and the cropped pair: one sheet (owner 2026-12-09)
+      if (one.length < pages.length) pages = one;
     }
     const li = subs.flatMap(u => {
       const a = PL_ASK[u.id];
@@ -13496,15 +13525,19 @@ function buildPlans() {
         : [`<li class="go"><b>${u.id}</b>${esc(u.name)}</li>`, ...(a ? [`<li class="ask"><b></b>${u.id} 的${esc(a)}</li>`] : [])];
     });
     const top = `<div class="plrow top"><div class="plleft"><figure class="plkey">${key}<figcaption>位置 1/100</figcaption></figure>
-       <div class="plsubs"><h4>分項（圖上紅色虛線）</h4><p><span class="go">紅字</span>確定要做；<span class="ask">橘黃字</span>先問價</p><ul>${li.join('')}</ul></div></div>
+       <div class="plsubs"><h4>分項（右邊第一張圖的紅色虛線）</h4><p><span class="go">紅字</span>確定要做；<span class="ask">橘黃字</span>先問價</p><ul>${li.join('')}</ul></div></div>
        ${Object.keys(PL_SHOTS)
-         .map(k => `<figure class="pl3d"><img src="${plShot(def, k)}" alt=""><figcaption>${PL_SHOTS[k].cap}</figcaption></figure>`)
+         .map(k => {
+           const [url, ring] = plShot(def, k, subs);
+           return `<figure class="pl3d"><div><img src="${url}" alt="">${ring}</div><figcaption>${PL_SHOTS[k].cap}</figcaption></figure>`;
+         })
          .join('')}</div>`;
+    const holes = `<div class="plholes"><h4>要開的孔</h4><ul>${(PL_HOLES[k] || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
     pages.forEach((p, q) =>
       sheets.push([
         30,
         `${i + 1}${pages.length > 1 ? `-${q + 1}` : ''}　${def.title}${q ? `（${p.labs.join('、')}）` : ''}`,
-        `${q ? '' : top}<div class="plrow">${p.figs.map(f => f.html).join('')}</div>`,
+        `${q ? '' : top + holes}<div class="plrow">${p.figs.map(f => f.html).join('')}</div>`,
       ]),
     );
     models.push([k, def, m, subs]);
@@ -13583,21 +13616,25 @@ function buildPlans() {
        .join('')}</tr></table>
      </div>`,
   ]);
-  // 插座位置: plan and the outlet table
-  const outs = world.group.children.filter(o => o.userData.outlet && o.visible);
+  // 插座位置: plan and the outlet table, three kinds apart
+  const outs = world.group.children.filter(o => (o.userData.outlet || /^弱電出線盒/.test(o.userData.name || '')) && o.visible);
   sheets.push([
     '50（平面）',
     '插座位置',
-    `<figure class="plfig">${plPlan(img, PLANS, null, 50, outs)}<figcaption>藍色方塊＝插座（編號見右表）</figcaption></figure>
-     <div class="pltext half"><h3>插座（插座盒、配線和移位由水電做，不在系統櫃報價內；裝在櫃子上的插座，櫃子要配合開孔）</h3>
-     <table class="pltab" style="font-size:10pt;line-height:1.35"><tr><th>#</th><th style="width:46mm">位置</th><th>下緣離地</th><th>跟櫃子的關係</th></tr>${PL_OUTLETS.map(r => `<tr>${r.map((c, i) => `<td class="${i === 3 ? 'l' : ''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`,
-  ]);
-  // 開孔: every hole the maker has to cut, own sheet (the outlet table fills the one above)
-  sheets.push([
-    '—',
-    '櫃子要開的孔（線孔、散熱孔、插座孔）',
-    `<div class="pltext cols build">${models.map(([k, d], i) => `<h3>${i + 1}　${esc(d.title)}</h3><ul>${li(PL_HOLES[k] || [])}</ul>`).join('')}
-     <h3>燈</h3><ul><li>沒有燈條、線燈，櫃子不用預留線路和開關。</li></ul></div>`,
+    `<figure class="plfig">${plPlan(img, PLANS, null, 50, outs)}<figcaption><span class="k wall">■</span>牆上既有　<span class="k hit">■</span>被櫃子擋住　<span class="k new">■</span>做在系統櫃上</figcaption></figure>
+     <div class="pltext half"><h3>插座（插座盒、配線由水電做，不在系統櫃報價內；櫃子要配合開孔）</h3>
+     <table class="pltab plouts"><tr><th>#</th><th style="width:62mm">位置</th><th>下緣離地</th><th>做法</th></tr>${Object.keys(PL_OUT_KIND)
+       .map(
+         k =>
+           `<tr class="kind ${k}"><td colspan="4">${PL_OUT_KIND[k]}</td></tr>` +
+           PL_OUTLETS.filter(r => r[1] === k)
+             .map(
+               r =>
+                 `<tr><td class="n ${k}">${esc(r[0])}</td><td class="l">${esc(r[2])}</td><td>${esc(r[3])}</td><td class="l">${esc(r[4])}</td></tr>`,
+             )
+             .join(''),
+       )
+       .join('')}</table></div>`,
   ]);
   // 施工重點: one sheet, only what the drawings can't show
   sheets.push([

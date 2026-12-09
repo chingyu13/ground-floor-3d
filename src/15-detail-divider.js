@@ -136,10 +136,14 @@ function dividerDetail() {
   {
     const one = (n, x, y) => dOutlet(g, n, x, y, -f + 6, Math.PI / 2, 3, 4.8, ['#6b4a34', '#4a3324'], 1), // single flush socket on the post, brown
       yw = top(1) - t - 1.2;
-    one('13', c + t + cw, yw - 6);
-    one('14', c + t + 2 * cw, yw - 6);
+    {
+      const xm = c + t + 2 * cw + (cw - t) / 2; // 13: corded socket let into the counter, bottom cell of the two-high column, facing up (owner 2026-12-09)
+      B(g, 12, 0.5, 7, '#1f2022', xm, C, 0).userData.outlet = '13';
+      for (const sx of [-3, 3]) B(g, 3.4, 0.2, 3.4, '#303236', xm + sx, C + 0.5, 0);
+    }
+    dOutlet(g, '14', e - 20, C - 12, -f, Math.PI, 12, 7, ['#1f2022', '#303236']); // 14: corded socket on the office face near the east end, under the counter
     one('15', c + t + cw, top(3) + 3);
-    B(g, c + t + 2 * cw - a - t, 1.2, 1.2, oak, (a + t + c + t + 2 * cw) / 2, yw, -f + 1.2); // teak cover strip over the wire groove under the 120 shelf
+    B(g, c + t + cw - a - t, 1.2, 1.2, oak, (a + t + c + t + cw) / 2, yw, -f + 1.2); // teak cover strip over the wire groove under the 120 shelf
     B(g, 1.2, top(3) + 3 - yw, 1.2, oak, c + t + cw + 0.6, yw, -f + 1.2); // and up the post to the router
   }
   dOutlet(g, '10', a + t + 7, C + 4, f); // owner's outlet in the lowest corner cell, on the TV cupboard's north side, wired from outlet 4's old box
