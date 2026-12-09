@@ -1,5 +1,5 @@
 // ---------- build one version ----------
-const NORTH3 = 3; // divider, TV wall and the desks stand this far north of where they were drawn (owner 2026-12-09)
+const NORTH3 = 2; // divider, TV wall and the desks stand this far north of where they were drawn (owner 2026-12-09)
 const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black', floor: 'curve3', tvFront: 'grille' };
 const STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' },
   PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
@@ -800,6 +800,10 @@ function buildVersion(v) {
           }
         },
       ).userData.outlet = true;
+    add('弱電出線盒（光纖、電視線）', '約 12 × 7 cm・西牆，插座 3 正下方、離地約 30', -196 + cx, oN + 376.3 + cy, Math.PI / 2, grp => {
+      B(grp, 12, 7, 0.6, mat('#ece3cf', { roughness: 0.5 }), 0, 26.5, 0.3, 0.3);
+      for (const sx of [-2.5, 2.5]) B(grp, 1.6, 1.6, 0.2, mat('#3a3d42'), sx, 29.2, 0.65); // two cable ports
+    });
   }
   // the white post where the living room's plastered east wall meets the garage's
   add('牆面交界突起（白色凸條）', '約 9 寬 × 凸出 4 cm・地面到大樑下', cx, cy + SOUTH_ADD, 0, grp =>
