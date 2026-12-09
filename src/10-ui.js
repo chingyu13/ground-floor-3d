@@ -482,7 +482,7 @@ const stepNow = () => {
 };
 // Option 3's three tones
 const TONE_REF = { paint: '#d9d3c5', wood: '#b89f80', floor: '#dbd3c5' },
-  TONE_DEF = { paint: '#e6dccb', wood: '#8a5a33', floor: '#c8baa7' },
+  TONE_DEF = { paint: '#e6dccb', wood: '#8a5a33', floor: '#d7cebc' },
   tones = { ...TONE_DEF }; // default: cream + teak (owner's pick)
 function toneTargets() {
   if (world.toneMats) return world.toneMats;
@@ -845,7 +845,7 @@ function renderRooms() {
   for (const r of world.rooms) if (r.by) r.area = r.by[world.floorLine || DEF3.floor];
   document.getElementById('rooms').innerHTML = world.rooms
     .map(r => {
-      const sw = { stone_1105: '#b8705c', wood_15_2: '#dcd1c1', tile_1164: '#c9c3b9', tile_1142: '#e3e7e6', stone_1056: '#c2b8b6' }[
+      const sw = { stone_1105: '#b8705c', wood_15_2: '#d7cebc', tile_1164: '#c9c3b9', tile_1142: '#e3e7e6', stone_1056: '#c2b8b6' }[
         r.floor
       ];
       return `<li><span class="sw" style="background:${sw}"></span><span class="nm">${r.name}<small>${r.en} · ${r.mat}</small></span>

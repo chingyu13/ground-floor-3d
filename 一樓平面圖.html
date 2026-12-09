@@ -377,12 +377,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       <div class="palette">
         <label><input type="color" data-tone="paint" value="#e6dccb"> 櫃子</label>
         <label><input type="color" data-tone="wood" value="#8a5a33"> 木頭</label>
-        <label><input type="color" data-tone="floor" value="#c8baa7"> 木地板</label>
+        <label><input type="color" data-tone="floor" value="#d7cebc"> 木地板</label>
         <button type="button" data-tone-reset>恢復預設</button>
       </div>
       <div class="palette" style="margin-top:8px">
         <button type="button" data-tone-preset='{"paint":"#d9d3c5","wood":"#b89f80","floor":"#dbd3c5"}'>米白＋淺木</button>
-        <button type="button" data-tone-preset='{"paint":"#e6dccb","wood":"#8a5a33","floor":"#c8baa7"}'>奶油白＋柚木</button>
+        <button type="button" data-tone-preset='{"paint":"#e6dccb","wood":"#8a5a33","floor":"#d7cebc"}'>奶油白＋柚木</button>
         <button type="button" data-tone-preset='{"paint":"#e6dccb","wood":"#6b4a34","floor":"#d2bea0"}'>奶油白＋胡桃木</button>
       </div>
       <h2 style="margin-top:16px">木地板和車庫的交界</h2>
@@ -553,7 +553,7 @@ const TEX = {
       160,
     ),
   wood_15_2: () => {
-    // pale whitewashed oak in fine
+    // the owner's PVC plank sample, white-balanced on A4 paper: light greige oak, about #d7cebc (darkest grain #bbb09f, lightest #ede5d4)
     const t = canvasTex(
       1024,
       (g, s) => {
@@ -564,9 +564,9 @@ const TEX = {
           let x = -r() * s;
           while (x < s) {
             const len = s * (1.2 + r() * 1.5),
-              l = 80 + r() * 6,
-              sat = 12 + r() * 10;
-            g.fillStyle = `hsl(36 ${sat}% ${l}%)`;
+              l = 76 + r() * 6,
+              sat = 21 + r() * 8;
+            g.fillStyle = `hsl(40 ${sat}% ${l}%)`;
             g.fillRect(x, row * ph, len, ph);
             for (let k = 0; k < 7; k++) {
               // streaky grain along the strip
@@ -9733,7 +9733,7 @@ const stepNow = () => {
 };
 // Option 3's three tones
 const TONE_REF = { paint: '#d9d3c5', wood: '#b89f80', floor: '#dbd3c5' },
-  TONE_DEF = { paint: '#e6dccb', wood: '#8a5a33', floor: '#c8baa7' },
+  TONE_DEF = { paint: '#e6dccb', wood: '#8a5a33', floor: '#d7cebc' },
   tones = { ...TONE_DEF }; // default: cream + teak (owner's pick)
 function toneTargets() {
   if (world.toneMats) return world.toneMats;
@@ -10096,7 +10096,7 @@ function renderRooms() {
   for (const r of world.rooms) if (r.by) r.area = r.by[world.floorLine || DEF3.floor];
   document.getElementById('rooms').innerHTML = world.rooms
     .map(r => {
-      const sw = { stone_1105: '#b8705c', wood_15_2: '#dcd1c1', tile_1164: '#c9c3b9', tile_1142: '#e3e7e6', stone_1056: '#c2b8b6' }[
+      const sw = { stone_1105: '#b8705c', wood_15_2: '#d7cebc', tile_1164: '#c9c3b9', tile_1142: '#e3e7e6', stone_1056: '#c2b8b6' }[
         r.floor
       ];
       return `<li><span class="sw" style="background:${sw}"></span><span class="nm">${r.name}<small>${r.en} · ${r.mat}</small></span>

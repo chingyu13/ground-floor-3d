@@ -69,7 +69,7 @@ const TEX = {
       160,
     ),
   wood_15_2: () => {
-    // pale whitewashed oak in fine
+    // the owner's PVC plank sample, white-balanced on A4 paper: light greige oak, about #d7cebc (darkest grain #bbb09f, lightest #ede5d4)
     const t = canvasTex(
       1024,
       (g, s) => {
@@ -80,9 +80,9 @@ const TEX = {
           let x = -r() * s;
           while (x < s) {
             const len = s * (1.2 + r() * 1.5),
-              l = 80 + r() * 6,
-              sat = 12 + r() * 10;
-            g.fillStyle = `hsl(36 ${sat}% ${l}%)`;
+              l = 76 + r() * 6,
+              sat = 21 + r() * 8;
+            g.fillStyle = `hsl(40 ${sat}% ${l}%)`;
             g.fillRect(x, row * ph, len, ph);
             for (let k = 0; k < 7; k++) {
               // streaky grain along the strip
