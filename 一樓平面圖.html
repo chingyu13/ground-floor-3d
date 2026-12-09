@@ -7531,7 +7531,7 @@ const PIANOS = ['divider', 'study', 'back', 'north', 'sofa', 'no'],
 // Option 3's wood floor toward the garage
 function floorEdge3(r, mode) {
   // mode: 'rounded' (default), 'straight', or 'curve3': one soft S ending at the helmet cell's south edge
-  const X = 42,
+  const X = 15, // the rounded line's north-south run: in line with the entry screen's west end
     XB = 166 - COAT.D / 2, // the bench's front
     Z0 = 448,
     ZH = 540.3 + COAT.t + COAT.TW, // the helmet cell's south edge: where the rounded line and the S curve reach the east wall
@@ -11965,7 +11965,7 @@ function floorDetail() {
       ],
       rounded: [
         '直角＋兩個 R40 圓角，接安全帽格南緣',
-        `從西牆沿 834 那條線往東，離西牆 198 開始轉 R40 圓角往南，直線段在離西牆 238，再轉 R40 圓角往東，沿安全帽格南緣（離北牆 ${Math.round((zMax + 341) * 10) / 10}）到東牆。收邊條約 ${tl} 長（工具高櫃正面那段不用）。外套高櫃和安全帽格站在木地板上，穿鞋椅在車庫石材上。`,
+        `從西牆沿 834 那條線往東，離西牆 171 開始轉 R40 圓角往南，直線段在離西牆 211（對齊玄關隔屏西端），再轉 R40 圓角往東，沿安全帽格南緣（離北牆 ${Math.round((zMax + 341) * 10) / 10}）到東牆。收邊條約 ${tl} 長（工具高櫃正面那段不用）。外套高櫃和安全帽格站在木地板上，穿鞋椅在車庫石材上。`,
       ],
       curve3: [
         'S 形曲線，接安全帽格南緣',
@@ -12021,13 +12021,13 @@ function floorDetail() {
     );
   else if (mode === 'rounded') {
     dims.push(
-      D([-196, 493], [2, 493], [0, -30], '198'),
-      D([-196, 493], [42, 493], [0, -70], '238'),
-      D([42, 493], [42, 585.3 + COAT.t + COAT.TW], [-40, 0], `${+(92.3 + COAT.t + COAT.TW).toFixed(1)}`),
-      D([82, 585.3 + COAT.t + COAT.TW], [196, 585.3 + COAT.t + COAT.TW], [0, 30], '114'),
+      D([-196, 493], [-25, 493], [0, -30], '171'),
+      D([-196, 493], [15, 493], [0, -70], '211'),
+      D([15, 493], [15, 585.3 + COAT.t + COAT.TW], [-40, 0], `${+(92.3 + COAT.t + COAT.TW).toFixed(1)}`),
+      D([55, 585.3 + COAT.t + COAT.TW], [196, 585.3 + COAT.t + COAT.TW], [0, 30], '141'),
     );
-    tag('R40', 22, 12, 512);
-    tag('R40', 62, 12, 562);
+    tag('R40', -5, 12, 512);
+    tag('R40', 35, 12, 562);
   } else {
     dims.push(D([-196, 493], [-105, 493], [0, -30], '91（直線）'), D([136, zMax], [196, zMax], [0, 30], '60（直線）'));
     for (const x of [-30, 30, 90]) dims.push(D([x, 493], [x, zOn(x)], [0, 0], f1(zOn(x) - 493)));
