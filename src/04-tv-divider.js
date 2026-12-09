@@ -107,55 +107,6 @@ function d3Tall(g, x0, x1, H, D, n, splits = [90, 205]) {
   B(g, w, 1.2, D, D3.paint(), x, H - 0.9, 0);
   for (const sx of [x0 - 0.1, x1 + 0.1]) B(g, 1.2, H - 8, D, D3.paint(), sx, 8, 0); // top and side panels in the door colour
 }
-// a few belongings on a shelf: books, vases, frames, small plants, boxes
-function d3Deco(g, x0, x1, y, z, hMax, seed) {
-  const r = rng(seed * 977 + 13),
-    cols = ['#cfc7b6', '#8a9680', '#b5674a', '#5f6f7a', '#e4dccb', '#3f4a44', '#c9a56c'];
-  let x = x0 + 3 + r() * 3;
-  while (x < x1 - 9) {
-    const k = r(),
-      left = x1 - x;
-    if (k < 0.42 && left > 16) {
-      const n = 4 + ((r() * 5) | 0);
-      for (let i = 0; i < n && x < x1 - 4; i++) {
-        const t = 2 + r() * 2,
-          h = Math.min(hMax - 4, 19 + r() * 9);
-        B(g, t, h, 17, cols[(r() * 7) | 0], x + t / 2, y, z);
-        x += t + 0.25;
-      }
-    } else if (k < 0.6) {
-      const R = 4 + r() * 3,
-        h = Math.min(hMax - 4, 13 + r() * 12),
-        v = new THREE.LatheGeometry(
-          [
-            [R * 0.6, 0],
-            [R, h * 0.35],
-            [R * 0.8, h * 0.7],
-            [R * 0.35, h * 0.88],
-            [R * 0.45, h],
-          ].map(p => new THREE.Vector2(...p)),
-          18,
-        );
-      P(g, v, mat(cols[(r() * 7) | 0], { roughness: 0.35, side: THREE.DoubleSide }), x + R, y, z);
-      x += R * 2 + 1;
-    } else if (k < 0.74 && left > 18) {
-      const h = Math.min(hMax - 4, 22);
-      B(g, 17, h, 1.6, D3.ink(), x + 8, y, z - 4);
-      B(g, 14, h - 3, 0.4, '#e8e2d4', x + 8, y + 1.5, z - 3);
-      x += 19;
-    } else if (k < 0.86 && hMax > 24 && left > 16) {
-      const q = new THREE.Group();
-      q.position.set(x + 8, y, z);
-      plant(q, 17, 17, Math.min(hMax - 5, 26), '#efece6', Math.abs(seed + (x | 0)) + 1);
-      g.add(q);
-      x += 18;
-    } else {
-      B(g, 15, 11, 18, r() > 0.5 ? D3.linen() : mat('#a98b66'), x + 7.5, y, z, 1);
-      x += 17;
-    }
-    x += 4 + r() * 9;
-  }
-}
 // Living room's west side
 const TVW = { orig: { tall: 105, disp: 38, a: -199.5, tv: -19.5 }, mid: { tall: 85.3, disp: 42.7, a: -147.5, tv: -38 } }; // only 'mid' is built now; 347 long, three equal columns (文公尺)
 // horizontal lines shared with the divider beside it
@@ -185,7 +136,7 @@ function d3TvWall(g, k = 'orig') {
   TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0); // the side toward the television is its own piece (d3TvSide)
   rows.forEach((y, i) => {
     TB(g, w - 2.4, 2, D - 1, oak, x - 0.8, y, 0);
-    d3Deco(g, c0 + 4, t0 - 2, y + 2, -1, TVL.pitch - 2, [23, 42, 57, 34][i]);
+    decorTvCell(g, i, c0 + 4, t0 - 2, y + 2);
   });
   B(g, w, 1.2, D, D3.paint(), x, H - 0.9, 0);
   for (const [y, h] of [
@@ -216,43 +167,7 @@ function d3TvWall(g, k = 'orig') {
   B(g, 123, 71, 3.5, '#101113', tv, 80, -f + 3.5, 0.6); // 1.7 off the wall: clear of outlet 3 behind it
   B(g, 121, 69, 0.2, mat('#171b20', { roughness: 0.15 }), tv, 81, -f + 5.4);
   B(g, 92, 6, 9, D3.ink(), tv, 48, -4, 2);
-  const vase = new THREE.LatheGeometry(
-      [
-        [5, 0],
-        [8, 9],
-        [6.4, 18],
-        [2.8, 23],
-        [3.6, 26],
-      ].map(p => new THREE.Vector2(...p)),
-      20,
-    ),
-    vm = mat('#b5674a', { roughness: 0.4, side: THREE.DoubleSide });
-  if (k === 'mid') {
-    // a plant and a vase at the free end
-    const q = new THREE.Group();
-    q.position.set(a + 20, 48, 0);
-    plant(q, 28, 28, 42, '#efece6', 3);
-    g.add(q);
-    P(g, vase, vm, a + 48, 48, 0);
-    for (const [n, c] of [
-      [0, '#8a9680'],
-      [1, '#e4dccb'],
-      [2, '#5f6f7a'],
-    ])
-      B(g, 26 - n * 2, 3, 19 - n, c, c0 - 22, 48 + n * 3, 0, 0.3);
-  } else {
-    const q = new THREE.Group();
-    q.position.set(a + 27.5, 48, 0);
-    plant(q, 30, 30, 44, '#efece6', 3);
-    g.add(q);
-    P(g, vase, vm, a + 59.5, 48, 0);
-    for (const [n, c] of [
-      [0, '#8a9680'],
-      [1, '#e4dccb'],
-      [2, '#5f6f7a'],
-    ])
-      B(g, 26 - n * 2, 3, 19 - n, c, a + 85.5, 48 + n * 3, 0, 0.3);
-  }
+  decorTvTop(g, a, c0, tv);
 }
 // Divider between office and living room
 const DIV = { L: 262, cw: 36 }; // length; shelf column pitch = the 36 corner behind the TV cupboard, so all four columns are equal
@@ -328,25 +243,7 @@ function d3Divider(g, steps = [3, 2, 1], O) {
   }
   // open shelves go down like stairs
   const rr = rng(5),
-    cols = ['#cfc7b6', '#8a9680', '#b5674a', '#5f6f7a', '#e4dccb', '#c9a56c'],
-    pot = (x, y, c, h) =>
-      P(
-        g,
-        new THREE.LatheGeometry(
-          [
-            [0.2, 0],
-            [0.33, 0.28],
-            [0.29, 0.62],
-            [0.12, 0.86],
-            [0.16, 1],
-          ].map(q => new THREE.Vector2(q[0] * h, q[1] * h)),
-          20,
-        ),
-        mat(c, { roughness: 0.4, side: THREE.DoubleSide }),
-        x,
-        y,
-        0,
-      );
+    cols = ['#cfc7b6', '#8a9680', '#b5674a', '#5f6f7a', '#e4dccb', '#c9a56c'];
   const books = m => (x, y) => {
     for (let i = 0; i < m; i++) {
       const w = 2.2 + rr() * 1.6,
@@ -356,14 +253,16 @@ function d3Divider(g, steps = [3, 2, 1], O) {
     }
   };
   const box = (x, y) => B(g, 28, 18, 24, D3.linen(), x + 17, y, 0, 1),
-    jar = (x, y) => pot(x + 17, y, '#e4dccb', 22),
-    pile = (x, y) => [0, 1, 2].forEach(i => B(g, 24 - i * 2, 3, 18 - i, cols[i + 1], x + 15, y + i * 3, 0, 0.3));
+    own = (keys, fn, w = cw - t) => (keys ? (x, y) => decorRow(g, keys, x - 1, x - 1 + w, y) : fn); // the family's own things, else books or a box
   const fill = [
-    [books(10), jar, books(5), box],
-    [box, books(7), jar, books(6)],
-    [pile, books(5)],
-  ];
-  [box, books(6), jar, pile].slice(0, corner ? 3 : steps[0]).forEach((fn, r) => fn(a + t + 0.5, corner ? yb + r * p2 : C + r * S)); // the corner cells
+    [books(10), box, books(5), box],
+    [box, books(7), box, books(6)],
+    [box, books(5)],
+  ].map((col, k) => col.map((fn, r) => own(DECOR_DIV.cols[k][r], fn)));
+  [box, books(6), box, box]
+    .map((fn, r) => own(DECOR_DIV.corner[r], fn, c - a - t))
+    .slice(0, corner ? 3 : steps[0])
+    .forEach((fn, r) => fn(a + t + 0.5, corner ? yb + r * p2 : C + r * S)); // the corner cells
   const yc = open ? yb : C;
   TB(g, 36 + cw + t, t, D, oak, a + (36 + cw + t) / 2, top(steps[0]) - t, 0);
   TB(g, t, top(steps[0]) - yc - t, D, oak, c + t / 2, yc, 0); // over the piano the first post starts on the bridge
@@ -379,12 +278,10 @@ function d3Divider(g, steps = [3, 2, 1], O) {
       fill[k][r](x0 + 1, T(k, r));
     }
   }
-  if (steps.length > 2) pot(c + t + cw * 1.55, T(1, rowsOf(1)), '#b5674a', 20);
   if (!open) {
     const flat = steps[0] === steps[steps.length - 1],
-      q = new THREE.Group();
-    q.position.set(c + t + cw * (steps.length - 0.5) + (flat ? 32 : 0), flat ? C : top(steps[steps.length - 1]), 0);
-    plant(q, 20, 20, 23, '#efece6', 5);
-    g.add(q);
-  } else Cyl(g, 11, 6, 6, mat('#8a9680', { roughness: 0.4 }), open ? 90 : 40, C, 0, 24);
+      xe = c + t + cw * steps.length; // end of the shelves; the counter runs on from here
+    if (!flat) decorRow(g, DECOR_DIV.step, xe - cw, xe - t, top(steps[steps.length - 1]));
+    decorRow(g, DECOR_DIV.counter, xe + 2, xe + 108, C);
+  }
 }

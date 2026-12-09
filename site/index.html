@@ -1623,8 +1623,8 @@ const DECOR = {
   cabbage: { name: '瓷白菜（紅色中國結，木架）', size: [30, 28, 13], make: decorCabbage },
   vase_crystal: { name: '結晶釉長頸瓶', size: [15, 27, 15], make: decorCrystalVase },
   vase_gourd: { name: '白瓷瓶（藍色瓶座）', size: [13, 23, 13], make: decorGourdVase },
-  pig_black: { name: '黑木雕豬（一對之一）', size: [20, 19, 30], make: g => decorPig(g, 1, '#241c1c') },
-  pig_black_medal: { name: '黑木雕豬（掛金牌，一對之一）', size: [20, 19, 30], make: g => decorPig(g, 1, '#241c1c', true) },
+  pig_black: { name: '黑木雕豬（一對之一）', size: [16, 17, 29], make: g => decorPig(g, 0.85, '#241c1c') },
+  pig_black_medal: { name: '黑木雕豬（掛金牌，一對之一）', size: [16, 17, 29], make: g => decorPig(g, 0.85, '#241c1c', true) },
   tin_box: { name: '紅黃圓鐵盒', size: [13, 6, 13], make: decorTin },
   camel: { name: '金色駱駝', size: [13, 13, 5], make: decorCamel },
   salt_lamp: { name: '鹽燈', size: [15, 26, 15], make: decorSaltLamp },
@@ -1648,6 +1648,41 @@ function decor(parent, key, x = 0, y = 0, z = 0, ry = 0) {
   parent.add(g);
   return g;
 }
+// several decorations side by side between x0 and x1, evenly spaced
+function decorRow(g, keys, x0, x1, y, z = 0) {
+  const ws = keys.map(k => DECOR[k].size[0]),
+    gap = (x1 - x0 - ws.reduce((a, b) => a + b, 0)) / (keys.length + 1);
+  let x = x0;
+  keys.forEach((k, i) => {
+    x += gap + ws[i] / 2;
+    decor(g, k, x, y, z);
+    x += ws[i] / 2;
+  });
+}
+// where the family's things stand in 方案 3 (house model and detail pages share these)
+const DECOR_TV = [
+  ['jar_wood', 'stone_ball'],
+  ['vase_crystal', 'vase_gourd', 'stone_ball_brown'],
+  ['plaque_3', 'plaque_4'],
+  ['horse', 'vase_white'],
+]; // lit display column, bottom cell first
+const decorTvCell = (g, i, x0, x1, y) => decorRow(g, DECOR_TV[i], x0, x1, y);
+// floating TV cabinet top: flowers at the free end, the two lamps (they need the outlets behind the TV) by the display column
+function decorTvTop(g, a, c0, tv) {
+  decor(g, 'orchid_basket', a + 20, 48, 0);
+  decor(g, 'bottle_ledao', a + 43, 48, 0);
+  decorRow(g, ['mosaic_lamp', 'salt_lamp'], tv + 66, c0 - 2, 48);
+}
+const DECOR_DIV = {
+  corner: [null, null, ['alpaca', 'alpaca', 'gourd_wood'], ['elephant']],
+  cols: [
+    [null, ['pig_black', 'pigs_wood'], ['board_50'], null],
+    [null, ['pig_black_medal', 'tin_box'], ['elephant_small'], null],
+    [['board_licence'], null],
+  ],
+  step: ['trophy_jade', 'trophy_silver'], // on top of the lowest step
+  counter: ['cabbage', 'buddha', 'poinsettia'], // low things only: mom looks over this counter to the entrance
+};
 function sofa(g, w, d, h, c, c2) {
   const arm = Math.min(22, w * 0.14),
     backD = Math.min(24, d * 0.25),
@@ -3802,55 +3837,6 @@ function d3Tall(g, x0, x1, H, D, n, splits = [90, 205]) {
   B(g, w, 1.2, D, D3.paint(), x, H - 0.9, 0);
   for (const sx of [x0 - 0.1, x1 + 0.1]) B(g, 1.2, H - 8, D, D3.paint(), sx, 8, 0); // top and side panels in the door colour
 }
-// a few belongings on a shelf: books, vases, frames, small plants, boxes
-function d3Deco(g, x0, x1, y, z, hMax, seed) {
-  const r = rng(seed * 977 + 13),
-    cols = ['#cfc7b6', '#8a9680', '#b5674a', '#5f6f7a', '#e4dccb', '#3f4a44', '#c9a56c'];
-  let x = x0 + 3 + r() * 3;
-  while (x < x1 - 9) {
-    const k = r(),
-      left = x1 - x;
-    if (k < 0.42 && left > 16) {
-      const n = 4 + ((r() * 5) | 0);
-      for (let i = 0; i < n && x < x1 - 4; i++) {
-        const t = 2 + r() * 2,
-          h = Math.min(hMax - 4, 19 + r() * 9);
-        B(g, t, h, 17, cols[(r() * 7) | 0], x + t / 2, y, z);
-        x += t + 0.25;
-      }
-    } else if (k < 0.6) {
-      const R = 4 + r() * 3,
-        h = Math.min(hMax - 4, 13 + r() * 12),
-        v = new THREE.LatheGeometry(
-          [
-            [R * 0.6, 0],
-            [R, h * 0.35],
-            [R * 0.8, h * 0.7],
-            [R * 0.35, h * 0.88],
-            [R * 0.45, h],
-          ].map(p => new THREE.Vector2(...p)),
-          18,
-        );
-      P(g, v, mat(cols[(r() * 7) | 0], { roughness: 0.35, side: THREE.DoubleSide }), x + R, y, z);
-      x += R * 2 + 1;
-    } else if (k < 0.74 && left > 18) {
-      const h = Math.min(hMax - 4, 22);
-      B(g, 17, h, 1.6, D3.ink(), x + 8, y, z - 4);
-      B(g, 14, h - 3, 0.4, '#e8e2d4', x + 8, y + 1.5, z - 3);
-      x += 19;
-    } else if (k < 0.86 && hMax > 24 && left > 16) {
-      const q = new THREE.Group();
-      q.position.set(x + 8, y, z);
-      plant(q, 17, 17, Math.min(hMax - 5, 26), '#efece6', Math.abs(seed + (x | 0)) + 1);
-      g.add(q);
-      x += 18;
-    } else {
-      B(g, 15, 11, 18, r() > 0.5 ? D3.linen() : mat('#a98b66'), x + 7.5, y, z, 1);
-      x += 17;
-    }
-    x += 4 + r() * 9;
-  }
-}
 // Living room's west side
 const TVW = { orig: { tall: 105, disp: 38, a: -199.5, tv: -19.5 }, mid: { tall: 85.3, disp: 42.7, a: -147.5, tv: -38 } }; // only 'mid' is built now; 347 long, three equal columns (文公尺)
 // horizontal lines shared with the divider beside it
@@ -3880,7 +3866,7 @@ function d3TvWall(g, k = 'orig') {
   TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0); // the side toward the television is its own piece (d3TvSide)
   rows.forEach((y, i) => {
     TB(g, w - 2.4, 2, D - 1, oak, x - 0.8, y, 0);
-    d3Deco(g, c0 + 4, t0 - 2, y + 2, -1, TVL.pitch - 2, [23, 42, 57, 34][i]);
+    decorTvCell(g, i, c0 + 4, t0 - 2, y + 2);
   });
   B(g, w, 1.2, D, D3.paint(), x, H - 0.9, 0);
   for (const [y, h] of [
@@ -3911,43 +3897,7 @@ function d3TvWall(g, k = 'orig') {
   B(g, 123, 71, 3.5, '#101113', tv, 80, -f + 3.5, 0.6); // 1.7 off the wall: clear of outlet 3 behind it
   B(g, 121, 69, 0.2, mat('#171b20', { roughness: 0.15 }), tv, 81, -f + 5.4);
   B(g, 92, 6, 9, D3.ink(), tv, 48, -4, 2);
-  const vase = new THREE.LatheGeometry(
-      [
-        [5, 0],
-        [8, 9],
-        [6.4, 18],
-        [2.8, 23],
-        [3.6, 26],
-      ].map(p => new THREE.Vector2(...p)),
-      20,
-    ),
-    vm = mat('#b5674a', { roughness: 0.4, side: THREE.DoubleSide });
-  if (k === 'mid') {
-    // a plant and a vase at the free end
-    const q = new THREE.Group();
-    q.position.set(a + 20, 48, 0);
-    plant(q, 28, 28, 42, '#efece6', 3);
-    g.add(q);
-    P(g, vase, vm, a + 48, 48, 0);
-    for (const [n, c] of [
-      [0, '#8a9680'],
-      [1, '#e4dccb'],
-      [2, '#5f6f7a'],
-    ])
-      B(g, 26 - n * 2, 3, 19 - n, c, c0 - 22, 48 + n * 3, 0, 0.3);
-  } else {
-    const q = new THREE.Group();
-    q.position.set(a + 27.5, 48, 0);
-    plant(q, 30, 30, 44, '#efece6', 3);
-    g.add(q);
-    P(g, vase, vm, a + 59.5, 48, 0);
-    for (const [n, c] of [
-      [0, '#8a9680'],
-      [1, '#e4dccb'],
-      [2, '#5f6f7a'],
-    ])
-      B(g, 26 - n * 2, 3, 19 - n, c, a + 85.5, 48 + n * 3, 0, 0.3);
-  }
+  decorTvTop(g, a, c0, tv);
 }
 // Divider between office and living room
 const DIV = { L: 262, cw: 36 }; // length; shelf column pitch = the 36 corner behind the TV cupboard, so all four columns are equal
@@ -4023,25 +3973,7 @@ function d3Divider(g, steps = [3, 2, 1], O) {
   }
   // open shelves go down like stairs
   const rr = rng(5),
-    cols = ['#cfc7b6', '#8a9680', '#b5674a', '#5f6f7a', '#e4dccb', '#c9a56c'],
-    pot = (x, y, c, h) =>
-      P(
-        g,
-        new THREE.LatheGeometry(
-          [
-            [0.2, 0],
-            [0.33, 0.28],
-            [0.29, 0.62],
-            [0.12, 0.86],
-            [0.16, 1],
-          ].map(q => new THREE.Vector2(q[0] * h, q[1] * h)),
-          20,
-        ),
-        mat(c, { roughness: 0.4, side: THREE.DoubleSide }),
-        x,
-        y,
-        0,
-      );
+    cols = ['#cfc7b6', '#8a9680', '#b5674a', '#5f6f7a', '#e4dccb', '#c9a56c'];
   const books = m => (x, y) => {
     for (let i = 0; i < m; i++) {
       const w = 2.2 + rr() * 1.6,
@@ -4051,14 +3983,16 @@ function d3Divider(g, steps = [3, 2, 1], O) {
     }
   };
   const box = (x, y) => B(g, 28, 18, 24, D3.linen(), x + 17, y, 0, 1),
-    jar = (x, y) => pot(x + 17, y, '#e4dccb', 22),
-    pile = (x, y) => [0, 1, 2].forEach(i => B(g, 24 - i * 2, 3, 18 - i, cols[i + 1], x + 15, y + i * 3, 0, 0.3));
+    own = (keys, fn, w = cw - t) => (keys ? (x, y) => decorRow(g, keys, x - 1, x - 1 + w, y) : fn); // the family's own things, else books or a box
   const fill = [
-    [books(10), jar, books(5), box],
-    [box, books(7), jar, books(6)],
-    [pile, books(5)],
-  ];
-  [box, books(6), jar, pile].slice(0, corner ? 3 : steps[0]).forEach((fn, r) => fn(a + t + 0.5, corner ? yb + r * p2 : C + r * S)); // the corner cells
+    [books(10), box, books(5), box],
+    [box, books(7), box, books(6)],
+    [box, books(5)],
+  ].map((col, k) => col.map((fn, r) => own(DECOR_DIV.cols[k][r], fn)));
+  [box, books(6), box, box]
+    .map((fn, r) => own(DECOR_DIV.corner[r], fn, c - a - t))
+    .slice(0, corner ? 3 : steps[0])
+    .forEach((fn, r) => fn(a + t + 0.5, corner ? yb + r * p2 : C + r * S)); // the corner cells
   const yc = open ? yb : C;
   TB(g, 36 + cw + t, t, D, oak, a + (36 + cw + t) / 2, top(steps[0]) - t, 0);
   TB(g, t, top(steps[0]) - yc - t, D, oak, c + t / 2, yc, 0); // over the piano the first post starts on the bridge
@@ -4074,14 +4008,12 @@ function d3Divider(g, steps = [3, 2, 1], O) {
       fill[k][r](x0 + 1, T(k, r));
     }
   }
-  if (steps.length > 2) pot(c + t + cw * 1.55, T(1, rowsOf(1)), '#b5674a', 20);
   if (!open) {
     const flat = steps[0] === steps[steps.length - 1],
-      q = new THREE.Group();
-    q.position.set(c + t + cw * (steps.length - 0.5) + (flat ? 32 : 0), flat ? C : top(steps[steps.length - 1]), 0);
-    plant(q, 20, 20, 23, '#efece6', 5);
-    g.add(q);
-  } else Cyl(g, 11, 6, 6, mat('#8a9680', { roughness: 0.4 }), open ? 90 : 40, C, 0, 24);
+      xe = c + t + cw * steps.length; // end of the shelves; the counter runs on from here
+    if (!flat) decorRow(g, DECOR_DIV.step, xe - cw, xe - t, top(steps[steps.length - 1]));
+    decorRow(g, DECOR_DIV.counter, xe + 2, xe + 108, C);
+  }
 }
 // Entry along the garage's east wall
 const COAT = { a: -153, t: -48, b: 100, H: 213, D: 60, TW: 37, TH: 88, hat: 178, rail: 171, NI: { y0: 100, y1: 220, d: 20, w: 50 } }; // TW/TH: helmet cell under the window sill, one door wide; b: four doors of 37, 254.3 long (文公尺)
@@ -4804,77 +4736,9 @@ const SIDE_BOARDS = {
   ],
 }; // rows: [height, length, centre]; deliberately uneven spacing (32, 21, 43)
 function d3SideBoards(g) {
-  // after the owner's reference photo
+  // four teak boards with the family's own things (DECOR) and a few books
   const oak = D3.oak(),
-    { d, t, rows } = SIDE_BOARDS,
-    blk = mat('#232326', { roughness: 0.5 }),
-    white = mat('#ece8df', { roughness: 0.5 }),
-    greens = ['#4f7f46', '#5f9150', '#3f6b3c', '#76a35c'];
-  let seed = 7;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const leaf = (x, y, z, r, k) => {
-    const m = P(g, new THREE.IcosahedronGeometry(r, 1), greens[k % 4], x, y, z, { flatShading: true });
-    m.scale.set(1, 1.25, 0.45);
-    m.rotation.z = (rnd() - 0.5) * 1.6;
-    return m;
-  };
-  const pot = (x, y, r, h, m = blk) => Cyl(g, r, r * 0.85, h, m, x, y, 7.5, 18);
-  const bush = (x, y, r, h, n = 9) => {
-    for (let k = 0; k < n; k++) {
-      const a = (k / n) * 6.283,
-        q = r * (0.35 + rnd() * 0.5);
-      leaf(x + Math.cos(a) * q, y + h * (0.35 + rnd() * 0.65), 7.5 + Math.sin(a) * q * 0.7, r * (0.42 + rnd() * 0.2), k);
-    }
-  };
-  const vine = (x, y, len, z) => {
-    let px = x;
-    for (let q = 0; q < len; q += 3.4) {
-      px = Math.min(39.5, Math.max(x - 4, px + (rnd() - 0.5) * 2.4));
-      leaf(px, y - q, z + rnd(), 1.9 + rnd() * 0.7, Math.floor(rnd() * 4));
-    }
-  };
-  const blades = (x, y, n, h) => {
-    for (let k = 0; k < n; k++) {
-      const m = B(g, 2.2, h * (0.6 + rnd() * 0.4), 0.5, greens[k % 4], x, y, 7.5);
-      m.rotation.z = (k - (n - 1) / 2) * 0.16;
-      m.rotation.y = k * 0.9;
-    }
-  }; // snake plant
-  const frame = (x, y, w, h) => {
-    const f = new THREE.Group();
-    f.position.set(x, y, 5);
-    f.rotation.x = -0.12;
-    B(f, w, h, 1.4, oak, 0, 0, 0);
-    B(f, w - 3, h - 3, 0.3, '#f1ede4', 0, 1.5, 0.8);
-    for (const [yy, r, c] of [
-      [h * 0.68, 3.2, '#c9a878'],
-      [h * 0.46, 3.6, '#59636e'],
-      [h * 0.22, 4.2, '#7f8c98'],
-    ]) {
-      const m = Cyl(f, r, r, 0.2, c, 0, 0, 0, 24);
-      m.rotation.x = Math.PI / 2;
-      m.position.set(0, yy, 1.05);
-    }
-    g.add(f);
-  };
-  const vase = (x, y, h, m = blk) =>
-    P(
-      g,
-      new THREE.LatheGeometry(
-        [
-          [0.2, 0],
-          [0.4, 0.25],
-          [0.36, 0.5],
-          [0.12, 0.78],
-          [0.14, 1],
-        ].map(v => new THREE.Vector2(v[0] * h, v[1] * h)),
-        24,
-      ),
-      m,
-      x,
-      y,
-      7.5,
-    );
+    { d, t, rows } = SIDE_BOARDS;
   const books = (x, y, list) =>
     list.reduce((px, [w, h, c]) => {
       B(g, w, h, 11, c, px + w / 2, y, 7.5, 0.2);
@@ -4887,7 +4751,7 @@ function d3SideBoards(g) {
     }, y); // a pile lying flat
   rows.forEach(([y, L, cx], i) => {
     TB(g, L, t, d, oak, cx, y, d / 2).userData.board = true;
-    const y0 = y + t; // same teak as the rest of the woodwork, plain panel behind
+    const y0 = y + t;
     if (i === 0) {
       books(-24, y0, [
         [2.4, 17, '#232326'],
@@ -4895,15 +4759,8 @@ function d3SideBoards(g) {
         [2.6, 18, '#232326'],
         [2.2, 16, '#3a3a40'],
       ]);
-      pot(-9, y0, 4.4, 9);
-      bush(-9, y0 + 7, 5, 5, 7);
-      flat(8, y0, [
-        [14, 2.2, '#3a3a40'],
-        [13, 2, '#8a8d92'],
-        [12, 1.8, '#232326'],
-      ]);
-      vase(8, y0 + 6, 10);
-    } // black books, a succulent, a pile with a black vase on it
+      decor(g, 'owls', 6, y0, 7.5);
+    }
     if (i === 1) {
       books(27, y0, [
         [2.2, 17, '#e8e4da'],
@@ -4912,40 +4769,22 @@ function d3SideBoards(g) {
         [2.6, 17, '#232326'],
         [2.2, 15, '#2e2e33'],
       ]);
-      flat(14, y0, [
-        [13, 2, '#e8e4da'],
-        [12, 1.8, '#b9bcc0'],
-      ]);
-      pot(2, y0, 4.6, 8);
-      bush(2, y0 + 6, 5.5, 6, 8);
-    } // books at the wall end, a low pile, a plant in a black pot
+      decor(g, 'trophy_small', 14, y0, 7.5);
+      decor(g, 'plaque_5', 3, y0, 7.5);
+    }
     if (i === 2) {
-      flat(-1, y0, [
+      flat(3, y0, [
         [14, 1.8, '#8a8d92'],
         [13.5, 1.8, '#e8e4da'],
-        [13, 1.6, '#e8e4da'],
       ]);
-      pot(-18, y0, 5, 9);
-      bush(-18, y0 + 7, 7, 9, 10);
-      vine(-21, y0 + 6, 24, d + 0.5);
-      vine(-15, y0 + 6, 14, d + 0.2);
-    } // a pile, pothos trailing toward the bottom board
+      decor(g, 'pothos', -21.5, y0, 7.5); // under the open part of the board above
+    }
     if (i === 3) {
-      pot(33, y0, 5, 9, white);
-      blades(33, y0 + 8, 7, 17);
-      frame(13, y0, 19, 25);
-      {
-        const gl = P(g, new THREE.SphereGeometry(4.5, 20, 14), mat('#2c3238', { roughness: 0.4 }), -3, y0 + 6.5, 7.5);
-        Cyl(g, 2.6, 3, 1, '#c2a060', -3, y0, 7.5, 16);
-        Cyl(g, 0.4, 0.4, 2, '#c2a060', -3, y0 + 1, 7.5, 8);
-      }
-      flat(-18, y0, [
-        [14, 2.2, '#232326'],
-        [13.5, 2, '#e8e4da'],
-        [13, 2, '#e8e4da'],
-        [12.5, 1.8, '#b9bcc0'],
-      ]);
-    } // snake plant in a white pot, a large leaning print, a globe, a pile of books
+      decor(g, 'carp_jade', 29, y0, 7.5);
+      decor(g, 'photo_family', 9, y0, 7.5);
+      decor(g, 'vase_white', -7.5, y0, 7.5);
+      decor(g, 'camel', -23, y0, 7.5);
+    }
   });
 }
 function d3RunHeavy(g) {
@@ -10471,7 +10310,7 @@ function tvWallDetail() {
     const y = lo + i * TVL.pitch;
     if (i) TB(g, t0 - 2 - c0, 2, D - 1.5, oak, (c0 + t0 - 2) / 2, y, 0.75);
     else TB(g, t0 - 2 - c0, 2, D - 3, oak, (c0 + t0 - 2) / 2, y, 1.5); // 1.5 gap at the back: warm air out of the channel
-    d3Deco(stuff, c0 + 3, t0 - 3, y + 2, -1, TVL.pitch - 2, [23, 42, 57, 34][i]);
+    decorTvCell(stuff, i, c0 + 3, t0 - 3, y + 2);
   }
   // D: top box hi..253 over A and C
   const Dx = dCarcass(g, c0, b, hi, H, zb, zf);
@@ -10551,10 +10390,7 @@ function tvWallDetail() {
   stuffBox(stuff, 22, 16, 22, '#7c4a36', c0 - 14, E.y0, 0); // remotes basket
   const vac = Cyl(stuff, 17, 17, 9, mat('#2b2d31', { roughness: 0.4 }), a + 70, 0, 6, 28);
   vac.castShadow = true; // robot vacuum fits under (18 cm)
-  const pl = new THREE.Group();
-  pl.position.set(a + 20, 48, 0);
-  plant(pl, 28, 28, 42, '#efece6', 3);
-  stuff.add(pl);
+  decorTvTop(stuff, a, c0, k.tv);
 
   const sh = [49, lo - T, lo + 33, lo + 66, lo + 99],
     f1 = v => +v.toFixed(1),
@@ -10680,7 +10516,7 @@ function toolWallDetail() {
       [10, '#e0b021'],
     ])
       B(box, 8, 6, 14, c, x, 2.4, -14, 0.6);
-    for (let x = gx0 + 0.4; ; ) {
+    for (let x = gx0 + 0.4; ;) {
       const th = Math.min(2 + Math.round(r() * 8) / 2, 6);
       if (x + th > gx1 - 0.3) break;
       B(stuff, th, 60, 42, blue, x + th / 2, 3 + T, zf - 28, 0.3);
@@ -11623,25 +11459,7 @@ function dividerDetail() {
 
   // what stands on the shelves: the same things as in the house model
   const rr = rng(5),
-    cols = ['#cfc7b6', '#8a9680', '#b5674a', '#5f6f7a', '#e4dccb', '#c9a56c'],
-    pot = (x, y, col, h) =>
-      P(
-        stuff,
-        new THREE.LatheGeometry(
-          [
-            [0.2, 0],
-            [0.33, 0.28],
-            [0.29, 0.62],
-            [0.12, 0.86],
-            [0.16, 1],
-          ].map(q => new THREE.Vector2(q[0] * h, q[1] * h)),
-          20,
-        ),
-        mat(col, { roughness: 0.4, side: THREE.DoubleSide }),
-        x,
-        y,
-        0,
-      );
+    cols = ['#cfc7b6', '#8a9680', '#b5674a', '#5f6f7a', '#e4dccb', '#c9a56c'];
   const books = m => (x, y) => {
     for (let i = 0; i < m; i++) {
       const w = 2.2 + rr() * 1.6,
@@ -11651,25 +11469,21 @@ function dividerDetail() {
     }
   };
   const box = (x, y) => B(stuff, 28, 18, 24, D3.linen(), x + 17, y, 0, 1),
-    jar = (x, y) => pot(x + 17, y, '#e4dccb', 22),
-    pile = (x, y) => [0, 1, 2].forEach(i => B(stuff, 24 - i * 2, 3, 18 - i, cols[i + 1], x + 15, y + i * 3, 0, 0.3));
+    own = (keys, fn, w = cw - t) => (keys ? (x, y) => decorRow(stuff, keys, x - 1, x - 1 + w, y) : fn);
   const fill = [
-    [books(10), jar, books(5), box],
-    [box, books(7), jar, books(6)],
-    [pile, books(5)],
-  ];
-  [box, books(6), jar, pile].forEach((fn, r) => fn(a + t + 0.5, top(r)));
+    [books(10), box, books(5), box],
+    [box, books(7), box, books(6)],
+    [box, books(5)],
+  ].map((col, k) => col.map((fn, r) => own(DECOR_DIV.cols[k][r], fn)));
+  [box, books(6), box, box].map((fn, r) => own(DECOR_DIV.corner[r], fn, c - a - t)).forEach((fn, r) => fn(a + t + 0.5, top(r)));
   steps.forEach((rows, k) => {
     for (let r = 0; r < rows; r++) fill[k][r](c + t + k * cw + 1, top(r));
   });
-  pot(c + t + cw * 1.55, top(steps[1]), '#b5674a', 20);
   {
-    const q = new THREE.Group();
-    q.position.set(c + t + cw * 2.5, top(steps[2]), 0);
-    plant(q, 20, 20, 23, '#efece6', 5);
-    stuff.add(q);
+    const xe = c + t + cw * steps.length;
+    decorRow(stuff, DECOR_DIV.step, xe - cw, xe - t, top(steps[2]));
+    decorRow(stuff, DECOR_DIV.counter, xe + 2, xe + 108, C);
   }
-  Cyl(stuff, 11, 6, 6, mat('#8a9680', { roughness: 0.4 }), 40, C, 0, 24);
   for (let k = 0; k < DIV_CHAIR.n; k++) {
     const q = new THREE.Group(),
       { cw: w, ch: h, ct, n } = DIV_CHAIR,

@@ -206,77 +206,9 @@ const SIDE_BOARDS = {
   ],
 }; // rows: [height, length, centre]; deliberately uneven spacing (32, 21, 43)
 function d3SideBoards(g) {
-  // after the owner's reference photo
+  // four teak boards with the family's own things (DECOR) and a few books
   const oak = D3.oak(),
-    { d, t, rows } = SIDE_BOARDS,
-    blk = mat('#232326', { roughness: 0.5 }),
-    white = mat('#ece8df', { roughness: 0.5 }),
-    greens = ['#4f7f46', '#5f9150', '#3f6b3c', '#76a35c'];
-  let seed = 7;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const leaf = (x, y, z, r, k) => {
-    const m = P(g, new THREE.IcosahedronGeometry(r, 1), greens[k % 4], x, y, z, { flatShading: true });
-    m.scale.set(1, 1.25, 0.45);
-    m.rotation.z = (rnd() - 0.5) * 1.6;
-    return m;
-  };
-  const pot = (x, y, r, h, m = blk) => Cyl(g, r, r * 0.85, h, m, x, y, 7.5, 18);
-  const bush = (x, y, r, h, n = 9) => {
-    for (let k = 0; k < n; k++) {
-      const a = (k / n) * 6.283,
-        q = r * (0.35 + rnd() * 0.5);
-      leaf(x + Math.cos(a) * q, y + h * (0.35 + rnd() * 0.65), 7.5 + Math.sin(a) * q * 0.7, r * (0.42 + rnd() * 0.2), k);
-    }
-  };
-  const vine = (x, y, len, z) => {
-    let px = x;
-    for (let q = 0; q < len; q += 3.4) {
-      px = Math.min(39.5, Math.max(x - 4, px + (rnd() - 0.5) * 2.4));
-      leaf(px, y - q, z + rnd(), 1.9 + rnd() * 0.7, Math.floor(rnd() * 4));
-    }
-  };
-  const blades = (x, y, n, h) => {
-    for (let k = 0; k < n; k++) {
-      const m = B(g, 2.2, h * (0.6 + rnd() * 0.4), 0.5, greens[k % 4], x, y, 7.5);
-      m.rotation.z = (k - (n - 1) / 2) * 0.16;
-      m.rotation.y = k * 0.9;
-    }
-  }; // snake plant
-  const frame = (x, y, w, h) => {
-    const f = new THREE.Group();
-    f.position.set(x, y, 5);
-    f.rotation.x = -0.12;
-    B(f, w, h, 1.4, oak, 0, 0, 0);
-    B(f, w - 3, h - 3, 0.3, '#f1ede4', 0, 1.5, 0.8);
-    for (const [yy, r, c] of [
-      [h * 0.68, 3.2, '#c9a878'],
-      [h * 0.46, 3.6, '#59636e'],
-      [h * 0.22, 4.2, '#7f8c98'],
-    ]) {
-      const m = Cyl(f, r, r, 0.2, c, 0, 0, 0, 24);
-      m.rotation.x = Math.PI / 2;
-      m.position.set(0, yy, 1.05);
-    }
-    g.add(f);
-  };
-  const vase = (x, y, h, m = blk) =>
-    P(
-      g,
-      new THREE.LatheGeometry(
-        [
-          [0.2, 0],
-          [0.4, 0.25],
-          [0.36, 0.5],
-          [0.12, 0.78],
-          [0.14, 1],
-        ].map(v => new THREE.Vector2(v[0] * h, v[1] * h)),
-        24,
-      ),
-      m,
-      x,
-      y,
-      7.5,
-    );
+    { d, t, rows } = SIDE_BOARDS;
   const books = (x, y, list) =>
     list.reduce((px, [w, h, c]) => {
       B(g, w, h, 11, c, px + w / 2, y, 7.5, 0.2);
@@ -289,7 +221,7 @@ function d3SideBoards(g) {
     }, y); // a pile lying flat
   rows.forEach(([y, L, cx], i) => {
     TB(g, L, t, d, oak, cx, y, d / 2).userData.board = true;
-    const y0 = y + t; // same teak as the rest of the woodwork, plain panel behind
+    const y0 = y + t;
     if (i === 0) {
       books(-24, y0, [
         [2.4, 17, '#232326'],
@@ -297,15 +229,8 @@ function d3SideBoards(g) {
         [2.6, 18, '#232326'],
         [2.2, 16, '#3a3a40'],
       ]);
-      pot(-9, y0, 4.4, 9);
-      bush(-9, y0 + 7, 5, 5, 7);
-      flat(8, y0, [
-        [14, 2.2, '#3a3a40'],
-        [13, 2, '#8a8d92'],
-        [12, 1.8, '#232326'],
-      ]);
-      vase(8, y0 + 6, 10);
-    } // black books, a succulent, a pile with a black vase on it
+      decor(g, 'owls', 6, y0, 7.5);
+    }
     if (i === 1) {
       books(27, y0, [
         [2.2, 17, '#e8e4da'],
@@ -314,40 +239,22 @@ function d3SideBoards(g) {
         [2.6, 17, '#232326'],
         [2.2, 15, '#2e2e33'],
       ]);
-      flat(14, y0, [
-        [13, 2, '#e8e4da'],
-        [12, 1.8, '#b9bcc0'],
-      ]);
-      pot(2, y0, 4.6, 8);
-      bush(2, y0 + 6, 5.5, 6, 8);
-    } // books at the wall end, a low pile, a plant in a black pot
+      decor(g, 'trophy_small', 14, y0, 7.5);
+      decor(g, 'plaque_5', 3, y0, 7.5);
+    }
     if (i === 2) {
-      flat(-1, y0, [
+      flat(3, y0, [
         [14, 1.8, '#8a8d92'],
         [13.5, 1.8, '#e8e4da'],
-        [13, 1.6, '#e8e4da'],
       ]);
-      pot(-18, y0, 5, 9);
-      bush(-18, y0 + 7, 7, 9, 10);
-      vine(-21, y0 + 6, 24, d + 0.5);
-      vine(-15, y0 + 6, 14, d + 0.2);
-    } // a pile, pothos trailing toward the bottom board
+      decor(g, 'pothos', -21.5, y0, 7.5); // under the open part of the board above
+    }
     if (i === 3) {
-      pot(33, y0, 5, 9, white);
-      blades(33, y0 + 8, 7, 17);
-      frame(13, y0, 19, 25);
-      {
-        const gl = P(g, new THREE.SphereGeometry(4.5, 20, 14), mat('#2c3238', { roughness: 0.4 }), -3, y0 + 6.5, 7.5);
-        Cyl(g, 2.6, 3, 1, '#c2a060', -3, y0, 7.5, 16);
-        Cyl(g, 0.4, 0.4, 2, '#c2a060', -3, y0 + 1, 7.5, 8);
-      }
-      flat(-18, y0, [
-        [14, 2.2, '#232326'],
-        [13.5, 2, '#e8e4da'],
-        [13, 2, '#e8e4da'],
-        [12.5, 1.8, '#b9bcc0'],
-      ]);
-    } // snake plant in a white pot, a large leaning print, a globe, a pile of books
+      decor(g, 'carp_jade', 29, y0, 7.5);
+      decor(g, 'photo_family', 9, y0, 7.5);
+      decor(g, 'vase_white', -7.5, y0, 7.5);
+      decor(g, 'camel', -23, y0, 7.5);
+    }
   });
 }
 function d3RunHeavy(g) {

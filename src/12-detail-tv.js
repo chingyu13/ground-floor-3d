@@ -63,7 +63,7 @@ function tvWallDetail() {
     const y = lo + i * TVL.pitch;
     if (i) TB(g, t0 - 2 - c0, 2, D - 1.5, oak, (c0 + t0 - 2) / 2, y, 0.75);
     else TB(g, t0 - 2 - c0, 2, D - 3, oak, (c0 + t0 - 2) / 2, y, 1.5); // 1.5 gap at the back: warm air out of the channel
-    d3Deco(stuff, c0 + 3, t0 - 3, y + 2, -1, TVL.pitch - 2, [23, 42, 57, 34][i]);
+    decorTvCell(stuff, i, c0 + 3, t0 - 3, y + 2);
   }
   // D: top box hi..253 over A and C
   const Dx = dCarcass(g, c0, b, hi, H, zb, zf);
@@ -143,10 +143,7 @@ function tvWallDetail() {
   stuffBox(stuff, 22, 16, 22, '#7c4a36', c0 - 14, E.y0, 0); // remotes basket
   const vac = Cyl(stuff, 17, 17, 9, mat('#2b2d31', { roughness: 0.4 }), a + 70, 0, 6, 28);
   vac.castShadow = true; // robot vacuum fits under (18 cm)
-  const pl = new THREE.Group();
-  pl.position.set(a + 20, 48, 0);
-  plant(pl, 28, 28, 42, '#efece6', 3);
-  stuff.add(pl);
+  decorTvTop(stuff, a, c0, k.tv);
 
   const sh = [49, lo - T, lo + 33, lo + 66, lo + 99],
     f1 = v => +v.toFixed(1),

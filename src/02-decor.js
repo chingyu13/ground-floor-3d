@@ -856,8 +856,8 @@ const DECOR = {
   cabbage: { name: '瓷白菜（紅色中國結，木架）', size: [30, 28, 13], make: decorCabbage },
   vase_crystal: { name: '結晶釉長頸瓶', size: [15, 27, 15], make: decorCrystalVase },
   vase_gourd: { name: '白瓷瓶（藍色瓶座）', size: [13, 23, 13], make: decorGourdVase },
-  pig_black: { name: '黑木雕豬（一對之一）', size: [20, 19, 30], make: g => decorPig(g, 1, '#241c1c') },
-  pig_black_medal: { name: '黑木雕豬（掛金牌，一對之一）', size: [20, 19, 30], make: g => decorPig(g, 1, '#241c1c', true) },
+  pig_black: { name: '黑木雕豬（一對之一）', size: [16, 17, 29], make: g => decorPig(g, 0.85, '#241c1c') },
+  pig_black_medal: { name: '黑木雕豬（掛金牌，一對之一）', size: [16, 17, 29], make: g => decorPig(g, 0.85, '#241c1c', true) },
   tin_box: { name: '紅黃圓鐵盒', size: [13, 6, 13], make: decorTin },
   camel: { name: '金色駱駝', size: [13, 13, 5], make: decorCamel },
   salt_lamp: { name: '鹽燈', size: [15, 26, 15], make: decorSaltLamp },
@@ -881,3 +881,38 @@ function decor(parent, key, x = 0, y = 0, z = 0, ry = 0) {
   parent.add(g);
   return g;
 }
+// several decorations side by side between x0 and x1, evenly spaced
+function decorRow(g, keys, x0, x1, y, z = 0) {
+  const ws = keys.map(k => DECOR[k].size[0]),
+    gap = (x1 - x0 - ws.reduce((a, b) => a + b, 0)) / (keys.length + 1);
+  let x = x0;
+  keys.forEach((k, i) => {
+    x += gap + ws[i] / 2;
+    decor(g, k, x, y, z);
+    x += ws[i] / 2;
+  });
+}
+// where the family's things stand in 方案 3 (house model and detail pages share these)
+const DECOR_TV = [
+  ['jar_wood', 'stone_ball'],
+  ['vase_crystal', 'vase_gourd', 'stone_ball_brown'],
+  ['plaque_3', 'plaque_4'],
+  ['horse', 'vase_white'],
+]; // lit display column, bottom cell first
+const decorTvCell = (g, i, x0, x1, y) => decorRow(g, DECOR_TV[i], x0, x1, y);
+// floating TV cabinet top: flowers at the free end, the two lamps (they need the outlets behind the TV) by the display column
+function decorTvTop(g, a, c0, tv) {
+  decor(g, 'orchid_basket', a + 20, 48, 0);
+  decor(g, 'bottle_ledao', a + 43, 48, 0);
+  decorRow(g, ['mosaic_lamp', 'salt_lamp'], tv + 66, c0 - 2, 48);
+}
+const DECOR_DIV = {
+  corner: [null, null, ['alpaca', 'alpaca', 'gourd_wood'], ['elephant']],
+  cols: [
+    [null, ['pig_black', 'pigs_wood'], ['board_50'], null],
+    [null, ['pig_black_medal', 'tin_box'], ['elephant_small'], null],
+    [['board_licence'], null],
+  ],
+  step: ['trophy_jade', 'trophy_silver'], // on top of the lowest step
+  counter: ['cabbage', 'buddha', 'poinsettia'], // low things only: mom looks over this counter to the entrance
+};

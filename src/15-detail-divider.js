@@ -149,25 +149,7 @@ function dividerDetail() {
 
   // what stands on the shelves: the same things as in the house model
   const rr = rng(5),
-    cols = ['#cfc7b6', '#8a9680', '#b5674a', '#5f6f7a', '#e4dccb', '#c9a56c'],
-    pot = (x, y, col, h) =>
-      P(
-        stuff,
-        new THREE.LatheGeometry(
-          [
-            [0.2, 0],
-            [0.33, 0.28],
-            [0.29, 0.62],
-            [0.12, 0.86],
-            [0.16, 1],
-          ].map(q => new THREE.Vector2(q[0] * h, q[1] * h)),
-          20,
-        ),
-        mat(col, { roughness: 0.4, side: THREE.DoubleSide }),
-        x,
-        y,
-        0,
-      );
+    cols = ['#cfc7b6', '#8a9680', '#b5674a', '#5f6f7a', '#e4dccb', '#c9a56c'];
   const books = m => (x, y) => {
     for (let i = 0; i < m; i++) {
       const w = 2.2 + rr() * 1.6,
@@ -177,25 +159,21 @@ function dividerDetail() {
     }
   };
   const box = (x, y) => B(stuff, 28, 18, 24, D3.linen(), x + 17, y, 0, 1),
-    jar = (x, y) => pot(x + 17, y, '#e4dccb', 22),
-    pile = (x, y) => [0, 1, 2].forEach(i => B(stuff, 24 - i * 2, 3, 18 - i, cols[i + 1], x + 15, y + i * 3, 0, 0.3));
+    own = (keys, fn, w = cw - t) => (keys ? (x, y) => decorRow(stuff, keys, x - 1, x - 1 + w, y) : fn);
   const fill = [
-    [books(10), jar, books(5), box],
-    [box, books(7), jar, books(6)],
-    [pile, books(5)],
-  ];
-  [box, books(6), jar, pile].forEach((fn, r) => fn(a + t + 0.5, top(r)));
+    [books(10), box, books(5), box],
+    [box, books(7), box, books(6)],
+    [box, books(5)],
+  ].map((col, k) => col.map((fn, r) => own(DECOR_DIV.cols[k][r], fn)));
+  [box, books(6), box, box].map((fn, r) => own(DECOR_DIV.corner[r], fn, c - a - t)).forEach((fn, r) => fn(a + t + 0.5, top(r)));
   steps.forEach((rows, k) => {
     for (let r = 0; r < rows; r++) fill[k][r](c + t + k * cw + 1, top(r));
   });
-  pot(c + t + cw * 1.55, top(steps[1]), '#b5674a', 20);
   {
-    const q = new THREE.Group();
-    q.position.set(c + t + cw * 2.5, top(steps[2]), 0);
-    plant(q, 20, 20, 23, '#efece6', 5);
-    stuff.add(q);
+    const xe = c + t + cw * steps.length;
+    decorRow(stuff, DECOR_DIV.step, xe - cw, xe - t, top(steps[2]));
+    decorRow(stuff, DECOR_DIV.counter, xe + 2, xe + 108, C);
   }
-  Cyl(stuff, 11, 6, 6, mat('#8a9680', { roughness: 0.4 }), 40, C, 0, 24);
   for (let k = 0; k < DIV_CHAIR.n; k++) {
     const q = new THREE.Group(),
       { cw: w, ch: h, ct, n } = DIV_CHAIR,
