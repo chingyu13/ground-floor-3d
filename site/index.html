@@ -1700,9 +1700,9 @@ function decorExisting(g) {
   decorRow(g, ['pig_black', 'pig_black_medal'], 8, 52, 108, -316);
   decorRow(g, ['carp_jade', 'vase_crystal'], 8, 52, 134.1, -316);
   decorRow(g, ['vase_gourd', 'owls', 'vase_white'], -90, 0, 72, -285); // on the counter under the TV
-  decor(g, 'orchid_basket', -20, 52, -28, Math.PI / 2); // tea table
-  decor(g, 'poinsettia', -20, 52, 10, Math.PI / 2);
-  decor(g, 'bottle_ledao', -34, 52, 34);
+  decor(g, 'orchid_basket', -20, 52, -8, Math.PI / 2); // tea table
+  decor(g, 'poinsettia', -20, 52, 30, Math.PI / 2);
+  decor(g, 'bottle_ledao', -34, 52, 54);
   decor(g, 'salt_lamp', 176, 105, 218, -Math.PI / 2); // side cabinet by the calendar
   decor(g, 'mosaic_lamp', -187, 136, 208, Math.PI / 2); // the bookcase is not in the model: on the west cabinet
   decor(g, 'diffuser', -169, 136, 229, Math.PI / 2);
@@ -8555,6 +8555,19 @@ function buildVersion(v) {
     add('黑色鞋架（安全帽）', '68 × 32 × 92 cm', 176 + cx, 660 + cy, -Math.PI / 2, shoeRack);
     add('大陶甕', '', 122 + cx, 404 + cy, 0, wallJars);
     add('黑色拱形鐵架', '38 × 22 × 119 cm', 182 + cx, 396 + cy, -Math.PI / 2, archShelf);
+    for (const c of g.children) {
+      const n = c.userData.name || '',
+        west = c.position.x < -100,
+        dz = [
+          [/^實木書桌/, 29],
+          [/^電腦螢幕（Dell）/, 24],
+          [/^(黑色皮沙發（[三二]人座|古典木茶几)/, 20],
+          [/^桌子$/, west ? 20 : 0],
+          [/^櫃子$/, west ? 2 : 0],
+          [/^辦公椅$/, -40],
+        ].find(r => r[0].test(n));
+      if (dz) c.position.z += dz[1];
+    } // Planner 5D positions put right against the taped outlets (sofa photo 2026-12-09)
     here('家裡的裝飾品（電視櫃、玻璃櫃、茶几、邊櫃上）', '', decorExisting);
     add('櫃上擺飾（工程帽公仔、葫蘆瓶）', '', 176 + cx, 322 + cy, 0, b => {
       const q = new THREE.Group();

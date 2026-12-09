@@ -931,9 +931,9 @@ function decorExisting(g) {
   decorRow(g, ['pig_black', 'pig_black_medal'], 8, 52, 108, -316);
   decorRow(g, ['carp_jade', 'vase_crystal'], 8, 52, 134.1, -316);
   decorRow(g, ['vase_gourd', 'owls', 'vase_white'], -90, 0, 72, -285); // on the counter under the TV
-  decor(g, 'orchid_basket', -20, 52, -28, Math.PI / 2); // tea table
-  decor(g, 'poinsettia', -20, 52, 10, Math.PI / 2);
-  decor(g, 'bottle_ledao', -34, 52, 34);
+  decor(g, 'orchid_basket', -20, 52, -8, Math.PI / 2); // tea table
+  decor(g, 'poinsettia', -20, 52, 30, Math.PI / 2);
+  decor(g, 'bottle_ledao', -34, 52, 54);
   decor(g, 'salt_lamp', 176, 105, 218, -Math.PI / 2); // side cabinet by the calendar
   decor(g, 'mosaic_lamp', -187, 136, 208, Math.PI / 2); // the bookcase is not in the model: on the west cabinet
   decor(g, 'diffuser', -169, 136, 229, Math.PI / 2);
