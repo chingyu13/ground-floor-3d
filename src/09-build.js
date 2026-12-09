@@ -4,7 +4,7 @@ const STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' },
   PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
   OFFICE_GROUP = { id: 'office', name: '辦公櫃的其他款式' };
 const choiceGroup = o => (o.userData.step ? STEP_GROUP : o.userData.pm || o.userData.sm ? PIANO_GROUP : OFFICE_GROUP);
-const PIANOS = ['divider', 'study', 'back', 'north', 'no'],
+const PIANOS = ['divider', 'study', 'back', 'north', 'sofa', 'no'],
   SOFAS = ['fabric', 'black', 'lshape'],
   planFits = (u, p, s) => (!u.pm || u.pm.includes(p)) && (!u.sm || u.sm.includes(s)); // pm: piano places, sm: sofas
 // Option 3's wood floor toward the garage
@@ -758,7 +758,7 @@ function buildVersion(v) {
       // west wall: taped from the north wall along the outlets' north edges (owner 2026-12-09): 40 | 234.5 | +135.8 | +254.5, plates 12 wide
       ['插座 1（東牆・電子鐘旁，高）', 196, 263, 213, 'E'],
       ['插座 2（東牆・插座 6 正對面，有定時器）', 196, oN + 630.8, 118.5, 'E', 1],
-      opt3 ? ['插座 3（移到電視後面）', -196, 190, 118.5, 'W'] : ['插座 3（西牆・三人座沙發上方）', -196, oN + 376.3, 118.5, 'W'],
+      [opt3 ? '插座 3（西牆・原位置，在電視牆高櫃後面）' : '插座 3（西牆・三人座沙發上方）', -196, oN + 376.3, 118.5, 'W'],
       ['插座 4（西牆・沙發北端和書桌之間）', -196, oN + 240.5, 118.5, 'W'],
       ['插座 5（西牆・插座 4 往北 163.5）', -196, oN + 77, 118.5, 'W'], // 234.5 - 163.5 (owner's second tape, 2026-12-09)
       ['插座 6（西牆・影印機後面）', -196, oN + 630.8, 118.5, 'W'],
@@ -1477,8 +1477,20 @@ function buildVersion(v) {
     );
     {
       const o = g.children.find(c => c.userData.name === '黑色皮沙發（沿用・三人座）');
-      o.userData.pianoDz = { north: 28 };
-    } // clears the piano's south end
+      o.userData.pianoDz = { north: 28, sofa: -12 };
+      g.children.find(c => c.userData.name === '黑色皮沙發（沿用・二人座）').userData.pianoDz = { sofa: -35 };
+    } // clears the piano's south end; G: both sofas step north for the piano behind the two-seater
+    pm(
+      at(
+        '鋼琴（兩人座沙發後面）', // 沙發 in the name: add() leaves its z as written
+        '155 × 66 × 131 cm（實測）・背靠兩人座沙發的椅背、琴鍵朝玄關・離玄關隔屏約 2 cm・不彈，留著',
+        42,
+        385.5,
+        0,
+        d3PianoPlain,
+      ),
+      ['sofa'],
+    ).userData.piano = 'sofa';
     // a white fabric L instead
     sm(at('灰褐色 L 型沙發（布面）', '長邊 312 × 短邊 173 × 深 92 × 高 85 cm・坐 5 人', 191.5, 385.8, 0, d3LSofa), [
       'lshape',
@@ -1491,7 +1503,7 @@ function buildVersion(v) {
           pianoDx: { black: -10 },
         });
       const q = g.children.find(c => c.userData.name === '植物（大盆栽）' && !c.userData.startHidden);
-      if (q) pm(q, not('north')).userData.pianoDz = { black: -10, lshape: -10 };
+      if (q) pm(q, not('north')).userData.pianoDz = { black: -10, lshape: -10, sofa: -12 };
     } // the big plant steps back off the sofa's north arm
     // on the coat cabinet's entry side
     at(

@@ -601,8 +601,9 @@ document.getElementById('planSec').addEventListener('click', e => {
     d = e.target.closest('[data-step]'),
     oc = e.target.closest('[data-office]');
   if (!k && !d && !oc) return;
-  const pp = kp ? kp.dataset.piano : pianoNow(),
+  let pp = kp ? kp.dataset.piano : pianoNow(),
     ss = ks ? ks.dataset.sofa : sofaNow();
+  if (pp === 'sofa' && ss !== 'black') kp ? (ss = 'black') : (pp = 'no'); // G needs the two black sofas
   if (d && !k && !oc && pianoNow() === 'divider') return;
   const flip = (tag, key) =>
     world.group.children
