@@ -196,6 +196,25 @@ function buildVersion(v) {
     }
   }
 
+  // owner's tape 2026-12-09: north wall to the west-wall crack is 768, longer than the Planner file; the extra length goes south of the TV wall
+  const SOUTH_Z = 330,
+    SOUTH_ADD = v === 0 ? 54 : 45,
+    fy = y => (y - cy >= SOUTH_Z ? y + SOUTH_ADD : y);
+  {
+    const seen = new Set(),
+      mv = p => {
+        if (!p || seen.has(p)) return;
+        seen.add(p);
+        if (Array.isArray(p)) p[1] = fy(p[1]);
+        else p.y = fy(p.y);
+      };
+    for (const r of mine) {
+      for (const l of [r.pts, r.floorPts, r.edge || [], ...Object.values(r.straight || {})]) l.forEach(mv);
+      for (const w of [...r.walls, ...r.raw]) (mv(w.a), mv(w.b));
+    }
+    for (const it of items) it.y = fy(it.y);
+  }
+
   // Floors
   mine.forEach((r, k) => {
     const shape = new THREE.Shape(r.floorPts.map(p => new THREE.Vector2(p[0] - cx, -(p[1] - cy))));
@@ -597,7 +616,7 @@ function buildVersion(v) {
         Object.assign(it, { x: cx + 20, y: cy - 300, z: 0 }); // copier, down on the floor
       else if (en === 'Garage') {
         const big = it.w === 88;
-        Object.assign(it, { x: cx + (big ? -71 : 5), y: cy + (big ? 628 : 634), a: 0, fx: 0 });
+        Object.assign(it, { x: cx + (big ? -71 : 5), y: fy(cy + (big ? 628 : 634)), a: 0, fx: 0 });
       } // scooters side by side, a clear lane from the door
       else if (en === 'Coffee tables' && it.w === 125) Object.assign(it, { x: cx + 34, y: cy + 175 });
       else if (en === 'Paintings' && s === '60x1x120')
@@ -718,9 +737,9 @@ function buildVersion(v) {
     g.add(grp);
   }
 
-  const add = (name, size, px, py, rot, build, kind) => {
+  const add = (name, size, px, py, rot, build, kind, raw) => {
     const grp = new THREE.Group();
-    grp.position.set(px - cx, 0, py - cy);
+    grp.position.set(px - cx, 0, (raw ? py : /沙發/.test(name) ? py : fy(py)) - cy); // sofas stay with the TV wall
     grp.rotation.y = rot;
     build(grp);
     if (kind === 'wall') structure(grp, name, size);
@@ -782,7 +801,7 @@ function buildVersion(v) {
       ).userData.outlet = true;
   }
   // the white post where the living room's plastered east wall meets the garage's
-  add('牆面交界突起（白色凸條）', '約 9 寬 × 凸出 4 cm・地面到大樑下', cx, cy, 0, grp =>
+  add('牆面交界突起（白色凸條）', '約 9 寬 × 凸出 4 cm・地面到大樑下', cx, cy + SOUTH_ADD, 0, grp =>
     B(grp, 6.5, 284, 8.5, mat('#ebe6dc', { roughness: 0.7 }), 195.25, 0, 381.75),
   ).userData.post = true;
   // Stair hall, bathroom and archway (owner's photos): same in every version
@@ -1013,10 +1032,19 @@ function buildVersion(v) {
     });
   };
   for (const c of g.children) if (c.userData.name === '機車' && /^76/.test(c.userData.size)) red(c);
-  add('機車（白天停在門口）', '76 × 204 × 108 cm', -112 + cx, zW + 80 + cy, Math.PI / 2, b => {
-    scooter(b, 76, 204, 108);
-    red(b);
-  });
+  add(
+    '機車（白天停在門口）',
+    '76 × 204 × 108 cm',
+    -112 + cx,
+    zW + 80 + cy,
+    Math.PI / 2,
+    b => {
+      scooter(b, 76, 204, 108);
+      red(b);
+    },
+    undefined,
+    true,
+  ); // zW already carries the added length
   if (bath) {
     const bW = Math.min(...bath.pts.map(p => p[0])),
       bN = Math.min(...bath.pts.map(p => p[1]));
@@ -1053,7 +1081,7 @@ function buildVersion(v) {
   }
   if (v === 0) {
     // what is really standing around today
-    here('車庫雜物（紙箱、紙袋、工具箱、影印紙）', '沿牆約 4.4 公尺', q => garageClutter(q, X0 + 5));
+    add('車庫雜物（紙箱、紙袋、工具箱、影印紙）', '沿牆約 4.4 公尺', cx, cy + SOUTH_ADD, 0, q => garageClutter(q, X0 + 5));
     add('黑色鞋架（安全帽）', '68 × 32 × 92 cm', 176 + cx, 660 + cy, -Math.PI / 2, shoeRack);
     add('大陶甕', '', 122 + cx, 404 + cy, 0, wallJars);
     add('黑色拱形鐵架', '38 × 22 × 119 cm', 182 + cx, 396 + cy, -Math.PI / 2, archShelf);
@@ -1077,12 +1105,21 @@ function buildVersion(v) {
       figurines(q);
       b.add(q);
     });
-    add('廟會紅布條與燈籠', '', -20 + cx, gz + 9 + tiltZ(-20) + cy, SHUTTER_TILT, b => {
-      const q = new THREE.Group();
-      q.position.y = 302;
-      banner(q);
-      b.add(q);
-    }).userData.high = true;
+    add(
+      '廟會紅布條與燈籠',
+      '',
+      -20 + cx,
+      gz + 9 + tiltZ(-20) + cy,
+      SHUTTER_TILT,
+      b => {
+        const q = new THREE.Group();
+        q.position.y = 302;
+        banner(q);
+        b.add(q);
+      },
+      undefined,
+      true,
+    ).userData.high = true;
     here('天花板喇叭（兩支，花玻璃旁）', '', b => {
       for (const x of [-172, 172]) ceilSpeaker(b, x, gz - 94, TRAY.y[0]);
     }).userData.high = true;
@@ -1564,6 +1601,7 @@ function buildVersion(v) {
     st.userData.floorLine = 'straight';
     B(st, 306.3, 0.8, 1.8, '#6b5136', 42.85, 0, 448);
     B(st, 50, 0.3, 31, '#d8cbb4', 171, 0.1, 463.5);
+    st.position.z = SOUTH_ADD;
     g.add(st); // the pad under the coat cabinet continues the wood so the cabinet stands level
     // the shell follows: off-white walls and skirting, arch casing in the same oak
     const paint3 = smat(
@@ -1628,6 +1666,6 @@ function buildVersion(v) {
       return info;
     })
     .sort((p, q) => ROOM_ORDER.indexOf(p.name) - ROOM_ORDER.indexOf(q.name));
-  const size = { w: Math.max(...xs) - Math.min(...xs), d: Math.max(...ys) - Math.min(...ys) };
+  const size = { w: Math.max(...xs) - Math.min(...xs), d: Math.max(...ys) - Math.min(...ys) + 2 * SOUTH_ADD }; // origin stays put, the south end moves
   return { group: g, rooms: roomsInfo, size, caps };
 }
