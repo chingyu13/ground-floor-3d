@@ -111,6 +111,13 @@ function tvWallDetail() {
   ])
     outlet(n, t0 - 8, lo + r * TVL.pitch + 4, zb + 1.5, 0, 3, 4.8, ['#5b5e62', '#4c4f53'], 1); // one small grey module (WNF1101H) in each of the bottom two display cells (owner 2026-12-09: moved down so the salt lamp can stand in the lowest)
   outlet('11', c0, 53, zb + 16.5, -Math.PI / 2); // on B's south side over the counter, box inside B
+  const wallBox = (n, x, y, up) => {
+    const o = B(g, 12, 7, 0.2, '#f4f4f2', x, y, zb + 0.1);
+    o.userData.wallBox = [n, up];
+    o.visible = false;
+  }; // boxes already in the wall, drawn on the 施工圖 only
+  wallBox('牆上原插座 3 出線盒', (c0 + t0) / 2 - 7.4, 115);
+  wallBox('牆上弱電出線盒（光纖、電視線）', (c0 + t0) / 2 - 7.4, 30, 1);
   outlet('10', b, 91, zb + 9.5, Math.PI / 2); // north side, in the divider's lowest corner cell; wired from outlet 4's old box
   B(stuff, 38, 6, 26, '#2b2d30', mE + q / 2, 18 + DT.T, 1.6, 0.8); // monitor recorder
   B(stuff, 2, 1.2, 2.5, '#1c1d20', k.tv + 52, 48, D / 2 - 2); // infrared extender eye on the counter, beside the soundbar

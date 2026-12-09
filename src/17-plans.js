@@ -87,6 +87,7 @@ function plShapes(m, mode, view = 'front') {
       skip.has(o) ||
       o.userData.latch ||
       o.userData.outlet ||
+      o.userData.wallBox ||
       !/Box|Cylinder|Extrude/.test(o.geometry.type)
     )
       return;
@@ -170,7 +171,7 @@ function plElevation(m, mode, view = 'front', crop, subs = []) {
   sh = sh.slice();
   const outBoxes = [];
   m.group.traverse(o => {
-    if (!o.userData.outlet) return;
+    if (!o.userData.outlet || PL_OUT_WALL.has(o.userData.outlet)) return;
     const b = new THREE.Box3().setFromObject(o);
     outBoxes.push({ ...pj(b), y0: b.min.y, y1: b.max.y, n: o.userData.outlet });
   }); // outlets beside the cabinet widen the margin; their boxes also keep 淨高 labels clear
@@ -186,7 +187,7 @@ function plElevation(m, mode, view = 'front', crop, subs = []) {
       ...own.map(b => x0 - Math.max(b.x0, x0 - 30) + 4),
       ...outs.map(r => x0 - (r.x0 + r.x1) / 2 + 9),
       ...outBoxes
-        .filter(r => r.x1 - r.x0 < 3 && PL_OUT_SIDE[r.n] && r.x0 < x0 + 3)
+        .filter(r => view === 'front' && r.x1 - r.x0 < 3 && PL_OUT_SIDE[r.n] && r.x0 < x0 + 3)
         // side labels run left
         .map(r => x0 - r.x0 + 4 + textW(`插座 ${r.n}・離地 00（${PL_OUT_SIDE[r.n]}）`)),
     ), // left and top margins: room for what sticks out only
@@ -279,22 +280,37 @@ function plElevation(m, mode, view = 'front', crop, subs = []) {
       } // a reach-through cut in two side panels, seen edge-on
   }
   m.group.traverse(o => {
-    if (!o.userData.outlet) return;
+    if (!o.userData.outlet || PL_OUT_WALL.has(o.userData.outlet)) return;
     const bb = new THREE.Box3().setFromObject(o),
       r = pj(bb);
-    const side = r.x1 - r.x0 < 3 && PL_OUT_SIDE[o.userData.outlet];
+    const side = view === 'front' && r.x1 - r.x0 < 3 && PL_OUT_SIDE[o.userData.outlet];
     if ((r.x1 - r.x0 < 3 && !side) || !inside(r.x0, r.x1)) return; // edge-on in this view
     if (side) [r.x0, r.x1] = [(r.x0 + r.x1) / 2 - 1.5, (r.x0 + r.x1) / 2 + 1.5]; // on a side panel: a thin mark at its edge
     const cx = X((r.x0 + r.x1) / 2);
     s += `<rect x="${plR(X(r.x0))}" y="${plR(Y(bb.max.y))}" width="${plR(r.x1 - r.x0)}" height="${plR(bb.max.y - bb.min.y)}" class="outd"/>`;
     const n = `插座 ${o.userData.outlet}`,
       h = `離地 ${plR(bb.min.y)}`;
-    if (side)
+    if (side && r.x1 > x1 - 3)
+      [`${n}・${h}（${side}）`, ...(PL_OUT_FEED[o.userData.outlet] || [])].forEach(
+        (t, j) => (s += plText(X(r.x0) - 1.5, Y(bb.min.y) + 4 + (j + 1) * (PL.small + 1.5), t, 'outl2 halo end', PL.small)),
+      ); // right end: label runs back over the cabinet, under the mark
+    else if (side)
       s += plText(X(r.x0) - 1.5, Y(bb.max.y) - 2, `${n}・${h}（${side}）`, 'outl2 halo end', PL.small); // label clear of the cabinet
     else if (r.x1 <= x0 || r.x0 >= x1)
       s += plText(cx, Y(bb.max.y) - 2, n, 'outl2 halo', PL.small) + plText(cx, Y(bb.min.y) + PL.small + 1, h, 'outl2 halo', PL.small); // outside the cabinet: narrow, two lines
     else s += plText(cx, Y(bb.max.y) - 2, `${n}・${h}`, 'outl2 halo', PL.small);
   }); // owner's outlets, numbered as on the 插座 sheet
+  if (view === 'front')
+    m.group.traverse(o => {
+      if (!o.userData.wallBox) return;
+      const bb = new THREE.Box3().setFromObject(o),
+        r = pj(bb),
+        cx = X((r.x0 + r.x1) / 2);
+      if (!inside(r.x0, r.x1)) return;
+      s += `<rect x="${plR(X(r.x0))}" y="${plR(Y(bb.max.y))}" width="${plR(r.x1 - r.x0)}" height="${plR(bb.max.y - bb.min.y)}" class="wbox"/>`;
+      const [t, up] = o.userData.wallBox;
+      s += plText(cx, up ? Y(bb.max.y) - 2 : Y(bb.min.y) + PL.small + 1, `${t}・離地 ${plR(bb.min.y)}`, 'wboxl halo', PL.small);
+    }); // boxes already in the wall behind the cabinet: where the electrician's wires start
   for (const k of m.noKick || []) {
     if (mode === 'door' && view === 'front') continue; // the living-room plinth strip runs on there as a trim
     const r = pj(k.box),
@@ -542,11 +558,18 @@ function plPlan(img, keys, crop, scale, outs = []) {
     H = z1 - z0;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${plR(x0)} ${plR(z0)} ${plR(W)} ${plR(H)}" class="plan" style="width:${plR((W / scale) * 10)}mm;height:${plR((H / scale) * 10)}mm">${s}</svg>`;
 }
-const PL_OUT_SIDE = { 8: '在側板上，朝南', 11: '在側板上，朝南' }; // outlets seen edge-on in the front elevations
+const PL_OUT_SIDE = { 8: '在側板上，朝南', 11: '在側板上，朝南', 10: '在北側板上' }; // outlets seen edge-on in the front elevations
+const PL_OUT_WALL = new Set(['3']); // on the bare wall, not cabinet work: left off the elevations
+const PL_OUT_FEED = { 10: ['電線從這側靠牆進來，接牆上原插座 4'] };
 const PL_OUTLETS = [
   ['1', '東牆，電子鐘旁', '約 210', '不受影響'],
   ['2', '東牆，插座 6 正對面（有定時器）', '115', '不受影響'],
-  ['3', '西牆', '115', '原位置會被電視牆的柚木展示格蓋住：水電移到電視後面（往南約 1.1 m），圖上畫的是移過去以後的位置'],
+  [
+    '3',
+    '西牆',
+    '115',
+    '原位置會被電視牆的柚木展示格蓋住：水電移到電視後面（往南約 1.1 m），圖上畫的是移過去以後的位置。原位置留出線盒，給插座 9、11、12 接線',
+  ],
   [
     '4',
     '西牆',
