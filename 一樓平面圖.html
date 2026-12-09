@@ -9053,12 +9053,16 @@ function buildVersion(v) {
     ); // D: west end where the 140 was, 80 cm to the east wall
     {
       const o = g.children.find(c => c.userData.name === '多功能影印機');
-      if (o)
+      if (o) {
+        o.rotation.y += Math.PI / 2; // faces east, beside the office cabinet: mom's chair gets the room (owner 2026-12-09)
+        o.position.x -= 16.5;
+        o.position.z -= 4.5;
         Object.assign(o.userData, {
-          pianoDx: { study: -177, north: 136 },
-          pianoDz: { study: -4, north: 342, 'north+lshape': -4 },
-          pianoRy: { study: Math.PI / 2, north: -Math.PI / 2 },
+          pianoDx: { study: -160.5, north: 152.5 },
+          pianoDz: { study: 0.5, north: 346.5, 'north+lshape': -4 },
+          pianoRy: { north: -Math.PI },
         });
+      }
     } // D: in the north-west corner, trays facing east; F: on the living room's east wall between the windows, north of the sofa
     {
       const o = g.children.find(c => c.userData.name === '心經書法');
