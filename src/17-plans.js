@@ -719,7 +719,7 @@ const PL_BUILD = {
 };
 const PL_NOTES = [
   'D = 深度。固 = 固定層板（鎖死）；活 = 活動層板（層板粒，3.2 cm 一段可調）。抽 H = 抽屜側板高。淨高 = 兩片板之間的空間。',
-  '門板圖的虛線：開門方向，尖端那一邊是鉸鏈。灰底是木紋色板件（圖上寫「柚木」，顏色還沒定，考慮中：柚木、胡桃木、煙燻橡木、原色橡木），白底是暖白櫃體／門片。',
+  '門板圖的虛線：開門方向，尖端那一邊是鉸鏈。灰底是木紋色板件（圖上寫「柚木」，顏色還沒定，見規格表），白底是暖白櫃體／門片。',
   '尺寸單位 cm，照平面圖換算，以現場丈量為準。',
 ];
 function plSheet(no, total, title, body, scale) {
@@ -801,7 +801,7 @@ function buildPlans() {
       sheets.push([
         30,
         `${i + 1}${pages.length > 1 ? `-${q + 1}` : ''}　${def.title}${q ? `（${p.labs.join('、')}）` : ''}`,
-        `<div class="plname">${i + 1}　${PL_NAME[k]}</div>${q ? '' : top + holes}<div class="plrow">${p.figs.map(f => f.html).join('')}</div>`,
+        `<div class="plhead"><span class="plname">${i + 1}　${PL_NAME[k]}</span>${plLink(k)}</div>${q ? '' : top + holes}<div class="plrow">${p.figs.map(f => f.html).join('')}</div>`,
       ]),
     );
     models.push([k, def, m, subs]);
@@ -818,12 +818,12 @@ function buildPlans() {
     1,
     '…',
     '一樓平面配置（系統櫃位置）',
-    `<figure class="plfig plmain"><h1 class="pltitle">1F 系統櫃詢價</h1>${plPlan(img, PLANS, zc, 40)}<figcaption>一樓平面配置 1/40（上方為北，牆面切在 120 cm 高）</figcaption></figure>
+    `<div class="plhead"><h1 class="pltitle">1F 系統櫃詢價</h1>${plLink('home')}</div><div class="plcover"><figure class="plfig plmain">${plPlan(img, PLANS, zc, 40)}<figcaption>一樓平面配置 1/40（上方為北，牆面切在 120 cm 高）</figcaption></figure>
      <div class="plside"><div><p class="plintro">總共 4 座系統櫃，預計做其中 3～4 座。每座下面的分項：<span class="go">紅字</span>是確定要做的；<span class="ask">橘黃字</span>是想先了解價錢，再決定請貴公司施作，或是買相似的現成品。每一項分開報價，下面有附上項目表，謝謝！</p><ul class="pllist">${list}</ul></div><div class="plovs">${plOverview()
        .map(
          (u, q) => `<figure class="plov"><img src="${u}" alt=""><figcaption>${q ? '從客廳東南角看' : '站在大門口看'}</figcaption></figure>`,
        )
-       .join('')}</div></div>`,
+       .join('')}</div></div></div>`,
     '40（平面）',
   );
   const li = a => a.map(t => `<li>${esc(t)}</li>`).join(''),

@@ -192,8 +192,14 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 #plans { position: fixed; inset: 0; z-index: 50; overflow: auto; background: #8d9196; padding: 52px 0 40px; }
 .plbar { position: fixed; top: 0; left: 0; right: 0; z-index: 51; display: flex; gap: 8px; padding: 10px 14px; background: var(--ink); }
 .plbar button { font: 600 13px var(--font-body); padding: 6px 12px; border-radius: 6px; border: 0; background: var(--sheet); color: var(--ink); cursor: pointer; }
-.plname { position: absolute; top: 2.5mm; left: 10mm; font-size: 14pt; font-weight: 700; letter-spacing: 0.06em; }
-.plsheet { position: relative; width: 420mm; height: 297mm; box-sizing: border-box; margin: 0 auto 14px; padding: 10mm 10mm 8mm; background: #fff; color: #111; display: flex; flex-direction: column; font-family: var(--font-body); overflow: hidden; }
+.plhead { flex: 0 0 auto; display: flex; align-items: center; gap: 8mm; margin-bottom: 2.5mm; }
+.plname { font-size: 16pt; font-weight: 700; letter-spacing: 0.06em; }
+.pllink { display: flex; align-items: center; gap: 2.5mm; color: #111; text-decoration: none; font-size: 8.5pt; line-height: 1.5; }
+.pllink b { display: block; font-weight: 500; color: #2f6f9f; }
+.plqr { width: 13mm; height: 13mm; flex: 0 0 auto; }
+.plbody:has(.plcover) { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 0; }
+.plcover { flex: 0 0 auto; display: flex; gap: 10mm; align-items: stretch; }
+.plsheet { width: 420mm; height: 297mm; box-sizing: border-box; margin: 0 auto 14px; padding: 10mm 10mm 8mm; background: #fff; color: #111; display: flex; flex-direction: column; font-family: var(--font-body); overflow: hidden; }
 .plbody { flex: 1; min-height: 0; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 4mm 10mm; overflow: hidden; }
 .plfig, .plkey { margin: 0; text-align: center; }
 .plkey { align-self: flex-start; }
@@ -286,8 +292,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .plsubs p { margin: 0 0 1mm; font-size: 8.5pt; color: #444; }
 .plleft { display: flex; flex-direction: column; gap: 5mm; align-self: flex-start; }
 .plleft .plsubs { align-self: flex-start; }
-.plmain { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
-.pltitle { margin: 0; align-self: flex-start; font-size: 22pt; letter-spacing: 0.06em; }
+.plmain { display: flex; flex-direction: column; align-items: center; }
+.pltitle { margin: 0; font-size: 22pt; letter-spacing: 0.06em; }
 .plside { flex: 1 1 0; min-width: 0; display: flex; gap: 8mm; align-self: stretch; }
 .plside > div:first-child { flex: 1 1 0; min-width: 0; }
 .plintro { margin: 0 0 6mm; font-size: 12pt; line-height: 1.7; }
@@ -296,7 +302,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .plovs { display: flex; flex-direction: column; justify-content: space-between; width: 128mm; }
 .plov { margin: 0; text-align: center; }
 .plov img { display: block; width: 100%; height: auto; border: 1px solid #ddd; }
-.plov figcaption { font-size: 11pt; margin-top: 1.5mm; }
+.plov figcaption { font-size: 12pt; margin-top: 2mm; letter-spacing: 0.08em; }
 #plans .sub { fill: none; stroke: #c2412d; stroke-width: 0.7; stroke-dasharray: 4 2.5; }
 #plans .subt { fill: #fff; stroke: #c2412d; stroke-width: 0.6; }
 #plans .subn { fill: #c2412d; font-weight: 700; text-anchor: middle; }
