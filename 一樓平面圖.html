@@ -12741,6 +12741,11 @@ if (!window.THREE || !THREE.OrbitControls) {
 }
 // ---------- 施工圖 (#plans): plan and elevations for the cabinet maker, drawn from the detail models, 1/30 on A3
 const PLANS = ['tv_wall', 'divider', 'tool', 'coat'];
+// ?only=divider,coat in the address: sheets for those cabinets only (their numbers stay the same)
+const PL_ONLY = (new URLSearchParams(location.search).get('only') || '').split(',').filter(k => PLANS.includes(k)),
+  PL_SHOW = PL_ONLY.length ? PLANS.filter(k => PL_ONLY.includes(k)) : PLANS,
+  PL_ALL = PL_SHOW.length === PLANS.length,
+  plNo = k => PLANS.indexOf(k) + 1;
 const PL_NAME = { tv_wall: '電視櫃', divider: '隔間櫃', tool: '工具櫃', coat: '外套櫃' }; // short name in the top left corner of each cabinet sheet
 // sub-items the maker prices one by one (some are options): [letter, name, part keys, needs]
 const PL_SUBS = {
@@ -13474,7 +13479,7 @@ function buildPlans() {
   const img = plPlanImage(),
     sheets = [],
     models = [];
-  const built = PLANS.map(k => {
+  const built = PL_SHOW.map(k => {
       const m = DETAILS[k].build();
       m.plSubs = plSubs(k, m);
       return [k, m, m.plSubs];
@@ -13541,8 +13546,8 @@ function buildPlans() {
     pages.forEach((p, q) =>
       sheets.push([
         30,
-        `${i + 1}${pages.length > 1 ? `-${q + 1}` : ''}　${def.title}${q ? `（${p.labs.join('、')}）` : ''}`,
-        `<div class="plhead"><span class="plname">${i + 1}　${PL_NAME[k]}</span>${plLink(k)}</div>${q ? '' : top + holes}<div class="plrow">${p.figs.map(f => f.html).join('')}</div>`,
+        `${plNo(k)}${pages.length > 1 ? `-${q + 1}` : ''}　${def.title}${q ? `（${p.labs.join('、')}）` : ''}`,
+        `<div class="plhead"><span class="plname">${plNo(k)}　${PL_NAME[k]}</span>${plLink(k)}</div>${q ? '' : top + holes}<div class="plrow">${p.figs.map(f => f.html).join('')}</div>`,
       ]),
     );
     models.push([k, def, m, subs]);
@@ -13550,17 +13555,17 @@ function buildPlans() {
   const list = built
     .map(
       ([k, , subs], i) =>
-        `<li><b>${i + 1}</b> ${esc(DETAILS[k].title)}<span class="sz">約 ${plR(sz[i][0])} × ${plR(sz[i][1])}${sz[i][2] - sz[i][0] > 1 ? `（加側面柚木層板，總長 ${plR(sz[i][2])}）` : ''}</span><small>${subLine(subs)}</small></li>`,
+        `<li><b>${plNo(k)}</b> ${esc(DETAILS[k].title)}<span class="sz">約 ${plR(sz[i][0])} × ${plR(sz[i][1])}${sz[i][2] - sz[i][0] > 1 ? `（加側面柚木層板，總長 ${plR(sz[i][2])}）` : ''}</span><small>${subLine(subs)}</small></li>`,
     )
     .join('');
-  const fb = PLANS.map(plFoot).filter(Boolean),
+  const fb = PL_SHOW.map(plFoot).filter(Boolean),
     zc = [img.x0, img.x1, Math.min(...fb.map(b => b.min.z)) - 90, Math.max(...fb.map(b => b.max.z)) + 25]; // only the rooms with cabinets
   const html = plSheet(
     1,
     '…',
     '一樓平面配置（系統櫃位置）',
-    `<div class="plhead"><h1 class="pltitle">1F 系統櫃詢價</h1>${plLink('home')}</div><div class="plcover"><figure class="plfig plmain">${plPlan(img, PLANS, zc, 40)}<figcaption>一樓平面配置 1/40（上方為北，牆面切在 120 cm 高）</figcaption></figure>
-     <div class="plside"><div><p class="plintro">總共 4 座系統櫃，預計做其中 3～4 座。每座下面的分項：<span class="go">紅字</span>是確定要做的；<span class="ask">橘黃字</span>是想先了解價錢，再決定請貴公司施作，或是買相似的現成品。每一項分開報價，下面有附上項目表，謝謝！</p><ul class="pllist">${list}</ul></div><div class="plovs">${plOverview()
+    `<div class="plhead"><h1 class="pltitle">1F 系統櫃詢價</h1>${plLink('home')}</div><div class="plcover"><figure class="plfig plmain">${plPlan(img, PL_SHOW, zc, 40)}<figcaption>一樓平面配置 1/40（上方為北，牆面切在 120 cm 高）</figcaption></figure>
+     <div class="plside"><div><p class="plintro">${PL_ALL ? '總共 4 座系統櫃，預計做其中 3～4 座。' : `這份是其中 ${PL_SHOW.length} 座系統櫃。`}每座下面的分項：<span class="go">紅字</span>是確定要做的；<span class="ask">橘黃字</span>是想先了解價錢，再決定請貴公司施作，或是買相似的現成品。每一項分開報價，下面有附上項目表，謝謝！</p><ul class="pllist">${list}</ul></div><div class="plovs">${plOverview()
        .map(
          (u, q) => `<figure class="plov"><img src="${u}" alt=""><figcaption>${q ? '從客廳東南角看' : '站在大門口看'}</figcaption></figure>`,
        )
@@ -13593,8 +13598,8 @@ function buildPlans() {
     `<div class="pltext"><h3>分項報價表</h3><p>有些項目業主還沒決定要不要做：請每一項分開報價（每項含它自己的板材、門片、五金、安裝）。某一項不做時，旁邊那項要補的側板或收邊，請寫在「不做時要補」那一欄並另外報價。</p>
      <table class="pltab sub"><tr><th>編號</th><th>項目</th><th>包含</th><th>約 寬 × 高 × 深</th><th>門／抽屜</th><th>跟別項的關係</th><th>報價（廠商填）</th><th>不做時要補（廠商填）</th></tr>
      ${models
-       .flatMap(([, d, , subs], i) => [
-         `<tr class="grp"><th colspan="8">${i + 1}　${esc(d.title)}</th></tr>`,
+       .flatMap(([k, d, , subs]) => [
+         `<tr class="grp"><th colspan="8">${plNo(k)}　${esc(d.title)}</th></tr>`,
          ...subs.map(u => {
            const c = count(u.doors);
            const ask = PL_ASK[u.id];
@@ -13608,8 +13613,8 @@ function buildPlans() {
   sheets.push([
     '—',
     '規格表（板材、五金、尺寸和個別規格）',
-    `<div class="pltext"><h3>共同規格（四座都一樣）</h3><table class="pltab">${COMMON_SPEC.map(row).join('')}</table>
-     <h3>各座尺寸和個別規格</h3><table class="pltab"><tr><th></th>${models.map(([, d], i) => `<th>${i + 1}　${esc(d.short)}</th>`).join('')}</tr>
+    `<div class="pltext"><h3>共同規格（每座都一樣）</h3><table class="pltab">${COMMON_SPEC.map(row).join('')}</table>
+     <h3>各座尺寸和個別規格</h3><table class="pltab"><tr><th></th>${models.map(([k, d]) => `<th>${plNo(k)}　${esc(d.short)}</th>`).join('')}</tr>
      ${[...new Set(models.flatMap(([, d, m]) => (m.facts || d.facts).map(x => x[0])))].map(f => `<tr><th>${esc(f)}</th>${models.map(([, d, m]) => `<td>${esc(((m.facts || d.facts).find(x => x[0] === f) || [])[1] || '—')}</td>`).join('')}</tr>`).join('')}
      ${[0, 1].map(q => `<tr><th>${count([])[q][0]}</th>${models.map(([, , m]) => `<td>${count(m.doors)[q][1]}</td>`).join('')}</tr>`).join('')}
      <tr><th>個別規格</th>${models
@@ -13625,10 +13630,11 @@ function buildPlans() {
   ]);
   // 插座位置: plan and the outlet table, three kinds apart
   const outs = world.group.children.filter(o => (o.userData.outlet || /^弱電出線盒/.test(o.userData.name || '')) && o.visible);
-  sheets.push([
-    '50（平面）',
-    '插座位置',
-    `<figure class="plfig">${plPlan(img, PLANS, null, 50, outs)}<figcaption><span class="k wall">■</span>牆上既有　<span class="k hit">■</span>被櫃子擋住　<span class="k elec">■</span>水電明裝　<span class="k new">■</span>做在系統櫃上</figcaption></figure>
+  if (PL_ALL)
+    sheets.push([
+      '50（平面）',
+      '插座位置',
+      `<figure class="plfig">${plPlan(img, PLANS, null, 50, outs)}<figcaption><span class="k wall">■</span>牆上既有　<span class="k hit">■</span>被櫃子擋住　<span class="k elec">■</span>水電明裝　<span class="k new">■</span>做在系統櫃上</figcaption></figure>
      <div class="pltext half"><h3>插座（插座盒、配線由水電做，不在系統櫃報價內；櫃子要配合開孔）</h3>
      <table class="pltab plouts"><tr><th>#</th><th style="width:62mm">位置</th><th>下緣離地</th><th>做法</th></tr>${Object.keys(PL_OUT_KIND)
        .map(
@@ -13642,12 +13648,12 @@ function buildPlans() {
              .join(''),
        )
        .join('')}</table></div>`,
-  ]);
+    ]);
   // 施工重點: one sheet, only what the drawings can't show
   sheets.push([
     '—',
     '施工重點（圖上看不出來的）',
-    `<div class="pltext cols build"><h3>四座共通</h3><ul>${li(PL_BUILD.common)}</ul>${models.map(([k, d], i) => `<h3>${i + 1}　${esc(d.title)}</h3><ul>${li(PL_BUILD[k] || [])}</ul>`).join('')}</div>`,
+    `<div class="pltext cols build"><h3>每座共通</h3><ul>${li(PL_BUILD.common)}</ul>${models.map(([k, d]) => `<h3>${plNo(k)}　${esc(d.title)}</h3><ul>${li(PL_BUILD[k] || [])}</ul>`).join('')}</div>`,
   ]);
   return (
     html.replace('1 / …', `1 / ${sheets.length + 1}`) +
