@@ -38,8 +38,8 @@ function canvasTex(size, draw, worldSize) {
   t.anisotropy = 4;
   return t;
 }
-// the lights add up to about 1.3 on a floor: this tint brings the lit floor back to the sample's colour
-const WOOD_LIT = [0.68, 0.69, 0.75];
+// the lights add up to about 1.2 on a floor: this tint brings the lit floor back to the sample's colour
+const WOOD_LIT = [0.82, 0.83, 0.9];
 function rng(seed) {
   return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 }

@@ -960,6 +960,12 @@ function buildVersion(v) {
   }).userData.post = true;
   solid(X1 - X0 - 10, 45, 42, 0, 344.5, kS2 - 21, '大樑・廚房');
   const here = (name, size, f, kind) => add(name, size, cx, cy, 0, f, kind);
+  const ceilLamps = () =>
+    (here('吊扇、日光燈、三燈吸頂燈', '', b => {
+      ceilingFan(b, 0, 20, TRAY.y[2]);
+      tubeLight(b, 0, -130, TRAY.y[2]);
+      bulbLight(b, 0, 140, TRAY.y[2]);
+    }).userData.high = true); // the lamps on the ceiling today: 方案 3 keeps them (owner 2026-12-10)
   {
     const tm = bathLike('kitTile', '#e6e6e3', '#77716a', 20, 25),
       L = X1 - 5,
@@ -1145,11 +1151,7 @@ function buildVersion(v) {
     here('天花板喇叭（兩支，花玻璃旁）', '', b => {
       for (const x of [-172, 172]) ceilSpeaker(b, x, gz - 94, TRAY.y[0]);
     }).userData.high = true;
-    here('吊扇、日光燈、三燈吸頂燈', '', b => {
-      ceilingFan(b, 0, 20, TRAY.y[2]);
-      tubeLight(b, 0, -130, TRAY.y[2]);
-      bulbLight(b, 0, 140, TRAY.y[2]);
-    }).userData.high = true;
+    ceilLamps();
     add('電風扇', '', -178 + cx, -196 + cy, 0.9, b => {
       Cyl(b, 11, 12, 3, '#e6e3da', 0, 0, 0, 22);
       const c = Cyl(b, 12, 12, 16, '#e6e3da', 0, 0, 0, 26);
@@ -1358,12 +1360,7 @@ function buildVersion(v) {
     at('傘桶', '22 × 46 cm', 108, 672, 0, d3UmbrellaStand); // west of the bench end, beside the fixed panels, clear of the doors
     at('布沙發', '220 × 92 × 93 cm', 147, 175, -Math.PI / 2, b => d3Sofa(b, 220, 92));
     at('單椅', '72 × 74 × 80 cm', 62, 312, Math.PI + 0.35, d3Chair);
-    at('地毯', '200 × 280 cm', 48, 182, 0, b => d3Rug(b, 200, 280));
-    const lantern = at('紙燈籠吊燈', '直徑 60 cm', 34, 175, 0, b => d3Lantern(b, 228, trayCeil(34, 175)));
-    lantern.traverse(o => {
-      o.castShadow = false;
-    });
-    lantern.userData.high = true;
+    ceilLamps();
     at('立燈', '40 × 152 cm', 172, 318, 0, d3Lamp);
     at('植物（大盆栽）', '55 × 55 × 150 cm', 170, 28, 0, b => plant(b, 55, 55, 148, '#efece6', 9));
     at('升降桌（白色・媽媽的位置，斜對大門）', '150 × 70 cm・高度可調', 3, -104, 0, b => standDesk(b, 150, 70, 74));
@@ -1685,15 +1682,6 @@ function buildVersion(v) {
     g.traverse(o => {
       if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(m => swap.get(m) || m) : swap.get(o.material) || o.material;
     });
-    for (const [x, y, z, i] of [
-      [34, 200, 175, 0.32],
-      [-40, 215, -180, 0.28],
-      [90, 215, 560, 0.25],
-    ]) {
-      const l = new THREE.PointLight(0xffd9a8, i, 520, 1.4);
-      l.position.set(x, y, z);
-      g.add(l);
-    }
   }
   const polyArea = pts =>
     Math.abs(

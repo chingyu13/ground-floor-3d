@@ -148,44 +148,6 @@ function d3Chair(g) {
   const b = B(g, 60, 44, 13, c, 0, 36, -26, 5.5);
   b.rotation.x = -0.22;
 }
-function d3Lantern(g, y, top = 290) {
-  // paper lantern on a cord
-  const s = P(
-    g,
-    new THREE.SphereGeometry(30, 32, 20),
-    mat('#f6efdf', { roughness: 0.9, emissive: '#ffe3b4', emissiveIntensity: 0.5 }),
-    0,
-    y,
-    0,
-  );
-  s.scale.y = 0.72;
-  for (let k = 1; k < 12; k++) {
-    const a = (k / 12) * Math.PI,
-      t = P(g, new THREE.TorusGeometry(30 * Math.sin(a) + 0.1, 0.25, 5, 40), '#d8ccb4', 0, y + Math.cos(a) * 21.6, 0);
-    t.rotation.x = Math.PI / 2;
-  }
-  Cyl(g, 0.4, 0.4, top - y - 20, D3.ink(), 0, y + 20, 0, 6);
-}
-function d3Rug(g, w, d) {
-  const t = canvasTex(
-    256,
-    (c, s) => {
-      const r = rng(77);
-      c.fillStyle = '#93a0a8'; // muted grey-blue: stands apart from the greige floor (owner 2026-12-10)
-      c.fillRect(0, 0, s, s);
-      for (let i = 0; i < 9000; i++) {
-        c.fillStyle = r() > 0.5 ? 'rgba(235,242,246,.18)' : 'rgba(70,82,92,.14)';
-        c.fillRect(r() * s, r() * s, 3, 1);
-      }
-      for (let i = 0; i < 8; i++) {
-        c.fillStyle = 'rgba(70,82,92,.12)';
-        c.fillRect(0, i * 32, s, 2);
-      }
-    },
-    60,
-  );
-  TB(g, w, 1.4, d, new THREE.MeshStandardMaterial({ map: t, roughness: 1, color: new THREE.Color(...WOOD_LIT) }), 0, 0.4, 0);
-}
 function d3Lamp(g) {
   Cyl(g, 14, 14, 2, D3.ink(), 0, 0, 0, 28);
   Cyl(g, 0.9, 0.9, 130, D3.ink(), 0, 2, 0, 10);

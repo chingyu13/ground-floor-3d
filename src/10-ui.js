@@ -22,8 +22,8 @@ function init() {
   controls.maxDistance = 5000;
   controls.addEventListener('change', render);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xb3b3b3, 0.67)); // neutral lights: colours on screen stay close to their swatches
-  const sun = new THREE.DirectionalLight(0xffffff, 0.76);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xdddddd, 0.9)); // neutral lights: colours on screen stay close to their swatches
+  const sun = new THREE.DirectionalLight(0xffffff, 0.35);
   sun.position.set(700, 1400, 500);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
