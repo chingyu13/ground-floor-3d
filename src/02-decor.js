@@ -877,6 +877,7 @@ function decor(parent, key, x = 0, y = 0, z = 0, ry = 0) {
   g.position.set(x, y, z);
   g.rotation.y = ry;
   g.userData.owned = d.name;
+  g.userData.decor = true; // left off the 施工圖 elevations
   g.userData.decor = key;
   parent.add(g);
   return g;

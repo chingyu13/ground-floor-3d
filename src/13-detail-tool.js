@@ -72,6 +72,7 @@ function toolWallDetail() {
     q.rotation.y = Math.PI / 2;
     oldWoodCabinet(q);
     q.userData.owned = '舊實木鞋櫃（業主既有櫃子）';
+    q.userData.plName = '舊實木鞋櫃預留區'; // 施工圖: written down the space it slides into
     q.userData.stuff = true;
     g.add(q);
   } // wood cabinet (reused), doors to the living room

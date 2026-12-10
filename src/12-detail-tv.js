@@ -55,7 +55,8 @@ function tvWallDetail() {
   cavity(c0, t0, 8, lo);
   dShelf(g, Bx, 49, false);
   B(g, 2 * DT.T + 0.4, 10, 3, holeM(), c0, 22, zb + 2); // B and E share the channel: an opening through both sides
-  B(g, 16, 12, 0.3, holeM(), t0 + 11 - NORTH3, 24, zb + 1); // access in the tall cabinet's back panel to the weak-current box on the wall (fibre, TV coax)
+  B(g, 16, 12, 0.3, holeM(), t0 + 11 - NORTH3, 27.5, zb + 1); // access in the tall cabinet's back panel, centred on the weak-current box on the wall (30 to 37)
+  B(g, 16, 12, 0.3, holeM(), t0 + 11 - NORTH3, lo + 33 - 12, zb + 1); // second access right under the fixed shelf: old outlet 3's box (115 to 122)
   dDoor(g, doors, c0, t0, 8, lo, zf, 'L', '展示格下門', { part: 'B' });
   // C: open teak display cells lo..hi
   TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0);
@@ -166,7 +167,7 @@ function tvWallDetail() {
       name: '高櫃主體',
       dim: `${f1(b - t0)} × ${hi - 8} × 35`,
       box: [t0, 8, zb, b, hi, D / 2],
-      text: `穿線：背板對著牆上的弱電出線盒和原插座 3 開檢修口（左下那格，約 16 × 12，中心離地 30、離左側板內面約 8）；左側板、中立板、右側板靠背板的角落各開穿線缺口（約 5 × 5，離地 20～25）：往左到展示格下櫃和懸空矮櫃（數據機），往右到隔間櫃轉角格（電話、傳真、Wi-Fi 機）。中立板（在門縫後面）從櫃底到 ${lo + TVL.pitch}，撐住 ${lo} 和 ${lo + TVL.pitch} 兩片固定層板，這兩層放文件（較重）。下段每邊一片活動層板；上面兩片活動層板全寬、不加中立板，只承輕物。每格淨高由下往上 ${net
+      text: `穿線：背板對著牆上的兩個出線盒各開一個檢修口（各約 16 × 12，離左側板內面約 8）：下面那個對弱電出線盒（盒子離地 30～37，開口約 27.5～39.5）；上面那個對原插座 3 的出線盒（盒子離地 115～122），開在離地 ${lo + 33} 那片固定層板的正下方（開口約 ${lo + 21}～${lo + 33}），現場對位置；左側板、中立板、右側板靠背板的角落各開穿線缺口（約 5 × 5，離地 20～25）：往左到展示格下櫃和懸空矮櫃（數據機），往右到隔間櫃轉角格（電話、傳真、Wi-Fi 機）。中立板（在門縫後面）從櫃底到 ${lo + TVL.pitch}，撐住 ${lo} 和 ${lo + TVL.pitch} 兩片固定層板，這兩層放文件（較重）。下段每邊一片活動層板；上面兩片活動層板全寬、不加中立板，只承輕物。每格淨高由下往上 ${net
         .slice(0, 6)
         .map(([y0, y1]) => f1(y1 - y0))
         .join(
@@ -224,7 +225,17 @@ function tvWallDetail() {
       `淨 ${TVL.pitch - 2}`,
     ]),
   ];
-  return { group: g, stuff, doors, parts, dims, center: [(a + b) / 2, 125, 0], span: b - a, mode: ['f:' + fst] };
+  return {
+    group: g,
+    stuff,
+    doors,
+    parts,
+    dims,
+    center: [(a + b) / 2, 125, 0],
+    span: b - a,
+    mode: ['f:' + fst],
+    notch: { y0: NT[0], y1: NT[1], z0: NT[2], z1: NT[3], x0: a, x1: b },
+  };
 }
 
 // a drawer on runners: the front slides out (+z) by `slide` when opened

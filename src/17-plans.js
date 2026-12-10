@@ -94,6 +94,7 @@ function plShapes(m, mode, view = 'front') {
     let own = null;
     for (let q = o; q && !own; q = q.parent) if (q.userData.owned) own = q;
     if (own) {
+      if (own.userData.decor) return; // decorations are not the vendor's business
       own.userData.plBox ||= new THREE.Box3().setFromObject(own);
       return void owned.add(own);
     }
@@ -110,7 +111,8 @@ function plShapes(m, mode, view = 'front') {
     ...pj(q.userData.plBox),
     y0: q.userData.plBox.min.y,
     y1: q.userData.plBox.max.y,
-    name: q.userData.owned.split('（')[0],
+    name: q.userData.plName || q.userData.owned.split('（')[0],
+    fill: !!q.userData.plName,
   }));
   return out;
 }
@@ -147,7 +149,7 @@ function plChain(pts, at, horiz, X, Y, ext) {
   return s;
 }
 // one elevation: 'door' = the front as built (門板), 'in' = doors off (內配)
-function plElevation(m, mode, view = 'front', crop, subs = []) {
+function plElevation(m, mode, view = 'front', crop, subs = [], xray) {
   m.group.updateMatrixWorld(true);
   const pj = plProj(view);
   let sh = plShapes(m, mode, view);
@@ -175,6 +177,11 @@ function plElevation(m, mode, view = 'front', crop, subs = []) {
     const b = new THREE.Box3().setFromObject(o);
     outBoxes.push({ ...pj(b), y0: b.min.y, y1: b.max.y, n: o.userData.outlet });
   }); // outlets beside the cabinet widen the margin; their boxes also keep 淨高 labels clear
+  const nb = xray && m.notch,
+    nr =
+      nb &&
+      pj(new THREE.Box3(new THREE.Vector3(nb.x0, nb.y0, nb.z0), new THREE.Vector3(nb.x1, nb.y1, nb.z1)).applyMatrix4(m.group.matrixWorld)),
+    nt = nb && { ...nr, y0: nb.y0, y1: nb.y1, t: `穿線缺口 ${plR(nr.x1 - nr.x0)} × ${plR(nb.y1 - nb.y0)}・離地 ${nb.y0}～${nb.y1}` };
   const textW = t => [...t].reduce((w, c) => w + (c.charCodeAt(0) > 255 ? 1 : 0.55), 0) * PL.small; // rough label width
   const x0 = Math.min(...sh.map(r => r.x0)),
     x1 = Math.max(...sh.map(r => r.x1)),
@@ -186,6 +193,7 @@ function plElevation(m, mode, view = 'front', crop, subs = []) {
       16,
       ...own.map(b => x0 - Math.max(b.x0, x0 - 30) + 4),
       ...outs.map(r => x0 - (r.x0 + r.x1) / 2 + 9),
+      nt ? textW(nt.t) + 4 - (nt.x0 - x0) : 0, // the notch label runs left
       ...outBoxes
         .filter(r => view === 'front' && r.x1 - r.x0 < 3 && PL_OUT_SIDE[r.n] && r.x0 < x0 + 3)
         // side labels run left
@@ -207,7 +215,13 @@ function plElevation(m, mode, view = 'front', crop, subs = []) {
       bx1 = Math.min(b.x1, x1 + 30);
     if (bx1 - bx0 < 1) continue;
     s += `<rect x="${plR(X(bx0))}" y="${plR(Y(b.y1))}" width="${plR(bx1 - bx0)}" height="${plR(b.y1 - b.y0)}" class="own"/>`;
-    s += plText(X((bx0 + bx1) / 2), Y(b.y1) - 2, b.name, 'ownl', PL.small);
+    if (b.fill) {
+      const cs = [...b.name],
+        pitch = (b.y1 - b.y0) / (cs.length + 1),
+        fs = Math.min(pitch * 0.8, (bx1 - bx0) * 0.7, 7);
+      cs.forEach((c, k) => (s += plText(X((bx0 + bx1) / 2), Y(b.y1) + pitch * (k + 1) + fs * 0.35, c, 'ownl halo', fs)));
+    } // a reserved space: its name runs down the whole box
+    else s += plText(X((bx0 + bx1) / 2), Y(b.y1) - 2, b.name, 'ownl', PL.small);
   }
   const xs = [x0, x1],
     ys = [y0, y1],
@@ -232,6 +246,7 @@ function plElevation(m, mode, view = 'front', crop, subs = []) {
         s += `<polyline points="${plR(X(fx))},${plR(Y(b.y1))} ${plR(X(hx))},${plR(Y(ym))} ${plR(X(fx))},${plR(Y(b.y0))}" class="swing"/>`;
       }
       if (d.fixed) s += plText(X((a + c) / 2), Y(lo) - 4, '固定', 'lbl', PL.small);
+      else if (d.hinges > 2) s += plText(X((a + c) / 2), Y((lo + hi) / 2) + 12, `鉸鏈 ${d.hinges} 個`, 'reachl halo', PL.small); // only where it is more than the usual two
     }
   } else {
     const vert = sh.filter(r => !r.cyl && r.x1 - r.x0 <= 2.6 && r.y1 - r.y0 >= 15 && r.z1 - r.z0 >= 10),
@@ -311,6 +326,10 @@ function plElevation(m, mode, view = 'front', crop, subs = []) {
       const [t, up] = o.userData.wallBox;
       s += plText(cx, up ? Y(bb.max.y) - 2 : Y(bb.min.y) + PL.small + 1, `${t}・離地 ${plR(bb.min.y)}`, 'wboxl halo', PL.small);
     }); // boxes already in the wall behind the cabinet: where the electrician's wires start
+  if (nt) {
+    s += `<rect x="${plR(X(nt.x0))}" y="${plR(Y(nt.y1))}" width="${plR(nt.x1 - nt.x0)}" height="${plR(nt.y1 - nt.y0)}" class="notch"/>`;
+    s += plText(X(nt.x0) - 2, Y(nt.y0) + PL.small + 2.5, nt.t, 'reachl halo end', PL.small);
+  } // cable notch at the back corner of every upright, seen through the side
   for (const k of m.noKick || []) {
     if (mode === 'door' && view === 'front') continue; // the living-room plinth strip runs on there as a trim
     const r = pj(k.box),
@@ -571,8 +590,20 @@ const PL_OUTLETS = [
   ['4', 'wall', '西牆，隔間櫃北邊 17 cm', '115', '不動。插座 10 的電從這裡拉'],
   ['5', 'wall', '西牆，辦公室', '115', '不動'],
   ['6', 'wall', '西牆，電視牆南端外面', '115', '不動'],
-  ['3', 'hit', '西牆，電視牆高櫃左下那格的後面（北緣離北牆 370）', '115', '不移。高櫃背板對著它開檢修口。插座 9、11、12 從這個出線盒接線'],
-  ['弱電', 'hit', '弱電出線盒（光纖、電視線），插座 3 正下方', '30', '同一個檢修口。線經各立板的穿線缺口拉到懸空矮櫃第 3 格（業主自己拉）'],
+  [
+    '3',
+    'hit',
+    '西牆，電視牆高櫃左下那格的後面（北緣離北牆 370）',
+    '115',
+    '不移。高櫃背板對著它開檢修口（離地 120 固定層板正下方）。插座 9、11、12 從這個出線盒接線',
+  ],
+  [
+    '弱電',
+    'hit',
+    '弱電出線盒（光纖、電視線），插座 3 正下方',
+    '30',
+    '高櫃背板另開一個檢修口。線經各立板的穿線缺口拉到懸空矮櫃第 3 格（業主自己拉）',
+  ],
   [
     '10',
     'elec',
@@ -623,7 +654,7 @@ const PL_OUT_KIND = {
 const PL_HOLES = {
   tv_wall: [
     '穿線缺口 5 × 5：每片立板靠背板的角落，離地 20～25，同高對齊（矮櫃三片隔板、矮櫃和展示格下櫃之間、展示格下櫃和高櫃之間、高櫃中立板、高櫃右側板）。業主自己拉線。',
-    '高櫃背板：左下那格對著牆上的出線盒（插座 3、弱電）開檢修口，現場對位置。',
+    '高櫃背板：對著牆上的兩個出線盒各開一個檢修口（弱電：左下那格，離地約 27.5～39.5；原插座 3：離地 120 固定層板正下方），現場對位置。',
     '插座開孔：7、16、8、11、9、12，見「插座位置」。',
     '矮櫃中間兩片門要散熱，目前考慮三種：開槽／四片都貼直條、中間兩片鏤空／格柵（中間兩片鏤空）。可現場討論。',
   ],
@@ -646,7 +677,7 @@ const PL_SPEC_SKIP = ['高櫃主體中立板', '東端', '轉角下櫃', '隔屏
 const PL_BUILD = {
   common: [
     '板材：櫃體、層板、門片 18 mm，背板 8 mm（例外寫在各座）。',
-    '鉸鏈：用規格表上的品牌，角度和數量照貴公司標準做法。',
+    '鉸鏈：用規格表上的品牌，角度照貴公司標準做法；數量每扇 2 個，門板圖上另外標「鉸鏈 N 個」的門照圖。',
     '把手：只有外套櫃中段兩扇大門、工具高櫃的抽屜（和旁邊固定板）有柚木把手，其他門都用反彈器。',
     '活動層板用層板粒，可以調高低。',
     '沒有燈條、線燈，櫃子不用預留燈的線路和開關。',
@@ -673,14 +704,13 @@ const PL_BUILD = {
     '重機器下櫃沒有底板，側板直接站在磁磚上（地面要平），活動層板用 25 mm 厚板。左格活動隔板插在檯面下 3 條鋁 U 槽裡，只是分隔、不承重。',
     '高櫃下段沒有底板，北面開口給舊實木鞋櫃推進去。上面的重量靠中間立板、正面那片落地固定板（要鎖進橫板，不是貼皮）和牆上兩支 L 型鐵件（圖上有畫）：這是設計判斷，請廠商確認。',
     '高櫃 253 分下段（0～108.5）和上段箱體（108.5～253），接縫在 108.5。',
-    '工具牆的門兩片各約 20 公斤（貼直條），每片至少 5 個鉸鏈，請確認不會下垂。',
+    '工具牆的門：柚木色直條紋面，貴公司有現成的格柵板／直條板材就直接用。兩片各估約 20 公斤（依板材），每片 4 個鉸鏈，請確認不會下垂。',
     '工具牆北端側板鎖進實牆；南端側板站在窗戶前面，下端鎖在重機器下櫃上，上端怎麼固定請現場確認。',
     '工具牆承重：固定層板每小格 20 公斤以內，活動層板每片 15 公斤以內。',
   ],
   coat: [
     '外套櫃是一個箱體，從離地 3 到櫃頂 213（不到天花板，不另外疊頂箱），兩端加 12 mm 見光封板；掛衣桿兩支，中心離地 171。',
     '不鎖牆：外套櫃、安全帽格、矮櫃用連接螺絲鎖成一排，隔屏東端也鎖在外套櫃上，靠 L 形站穩。請確認夠不夠，不夠的話提出不鑽牆的做法。東牆有一根白色凸條（約 9 寬、凸 4），櫃背要避開。',
-    '安裝順序：外套櫃 → 矮櫃和安全帽格 → 隔屏（裝好鎖上之前先暫時撐住）。',
     '隔屏：16 支圓木柱插進上下橫桿；上橫桿東端從外套櫃裡面鎖，頂上加一片 L 形鐵片。',
     '花槽：304 不鏽鋼接水盤（四角焊接、焊道打磨），花槽木頭內側先上防水漆；盆栽連濕土約 30 公斤。',
   ],
@@ -729,7 +759,7 @@ function buildPlans() {
         return Object.assign([fig(door, `${side}門板`), fig(inn, `${side}內配`)], { lab });
       });
     const groups = mk(false);
-    const xr = plElevation(m, 'door', 'right', null, subs);
+    const xr = plElevation(m, 'door', 'right', null, subs, true);
     sz[i].splice(1, 0, xr.w);
     const paged = groups => {
       const pages = []; // drawings side by side, a new sheet when the row is full
