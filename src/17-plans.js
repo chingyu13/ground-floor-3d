@@ -666,6 +666,7 @@ const PL_HOLES = {
     '電話、傳真、網路線：轉角下櫃西端對齊電視牆高櫃右側板開 5 × 5 缺口（離地 20～25）；底板靠西牆鑽 ø3 孔到踢腳台；朝辦公室的踢腳板靠西牆開 3 × 3 缺口出線；頂板靠西牆鑽 ø2 孔（網路線往上）。',
   ],
   tool: [
+    '重機器下櫃（左側下方）沒有底板、沒有踢腳：側板直接站在地上，機器直接放地上推進去。',
     '重機器下櫃四扇門要透氣（圖上畫每扇上段一組百葉，款式可提供貴公司現有的與業主討論）。',
     '重機器下櫃的門下緣可以離地留空隙（約 1～3 cm），可討論。',
   ],
@@ -794,7 +795,7 @@ function buildPlans() {
            return `<figure class="pl3d"><div><img src="${url}" alt="">${ring}</div><figcaption>${PL_SHOTS[k].cap}</figcaption></figure>`;
          })
          .join('')}</div>`;
-    const holes = `<div class="plholes"><h4>要開的孔</h4><ul>${(PL_HOLES[k] || []).map(t => (t[0] === '？' ? `<li class="ask">${esc(t.slice(1))}</li>` : `<li>${esc(t)}</li>`)).join('')}</ul></div>`;
+    const holes = `<div class="plholes"><h4>要開的孔／要注意</h4><ul>${(PL_HOLES[k] || []).map(t => (t[0] === '？' ? `<li class="ask">${esc(t.slice(1))}</li>` : `<li>${esc(t)}</li>`)).join('')}</ul></div>`;
     pages.forEach((p, q) =>
       sheets.push([
         30,
