@@ -24,6 +24,14 @@ sub('？先問價：由貴公司提供並裝好嵌入式延長線插座 13、14�
     '？插座 13、14 是嵌入式延長線插座（台灣規格，業主自己買），請只報開孔的價錢；開孔尺寸之後提供。')
 sub('請帶色卡，先用不加價的標準色報價', '請提供色卡照片，先用不加價的標準色報價')
 sub('請帶實品樣板給業主挑', '請提供樣板照片')
+# the seller prices everything: no "sure / ask first" colours
+i = src.index('const PL_ASK = {'); j = src.index('};', i) + 2
+src = src[:i] + 'const PL_ASK = {};' + src[j:]
+sub('<p><span class="go">紅字</span>確定要做；<span class="ask">橘黃字</span>先問價</p>', '')
+src = src.replace("'？", "'")
+sub('有些項目業主還沒決定要不要做：請每一項分開報價', '請每一項分開報價')
+# self-installed: holes for the wall screws drilled at the factory
+sub("    'Wi-Fi 機的線：", "    '書架最西邊靠牆那片立板：請先鑽好 3～4 個鎖牆用的小孔（上下平均分開），業主自己鎖進磚牆；孔徑和位置請貴店建議。',\n    'Wi-Fi 機的線：")
 cc = OpenCC('tw2sp'); cache = {}
 def conv(m):
     t = m.group(0)
