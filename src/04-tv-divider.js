@@ -61,7 +61,7 @@ const TV_FRONT_TEXT = {
       '四扇門正面都貼一樣的直條（寬 2.2、厚 1.2、空隙 1.4），門縫剛好落在空隙裡，看起來是一整排格柵。只有中間兩扇（門 2、3）鏤空：直條貼在 1.8 厚的同色外框上（左右 5、上下 3，鉸鏈鎖在框上），框後不貼網布，空隙前後通透，看得到裡面的機器；最左、最右兩扇（門 1、4）直條貼在同色的 1.8 實心門板上，不透氣。機上盒、遊戲機和監視器主機就放在這兩扇後面。遙控器的紅外線多半可以直接穿過空隙。',
   },
   tvFrontText = () => {
-    return TV_FRONT_TEXT[(world && world.tvFront) || DEF3.tvFront] + '門片奶油白（跟櫃體同色）。';
+    return TV_FRONT_TEXT[(world && world.tvFront) || DEF3.tvFront] + '門片暖白（跟櫃體同色）。';
   };
 function tvFace(g, x0, x1, y0, y1, zf, style, seam, leaf) {
   // one door x0..x1, y0..y1, front at zf; seam: x of this door's edge at the middle seam, or null; leaf: draw the plain leaf too
