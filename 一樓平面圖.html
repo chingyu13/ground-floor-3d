@@ -524,6 +524,8 @@ function canvasTex(size, draw, worldSize) {
   t.anisotropy = 4;
   return t;
 }
+// the lights add up to about 1.45 on a floor, which washed the plank out to cream: this tint brings the lit floor back to the sample's colour
+const WOOD_LIT = [0.64, 0.66, 0.72];
 function rng(seed) {
   return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 }
@@ -7750,7 +7752,10 @@ function buildVersion(v) {
     // bathroom sits on top of the living room outline
     m.position.y = r.floor === 'tile_1142' ? 0.6 : r.floor === 'stone_1056' ? 0.12 : 0.2 + k * 0.05;
     m.receiveShadow = true;
-    if (r.floor === 'wood_15_2') m.userData.woodFloor = true;
+    if (r.floor === 'wood_15_2') {
+      m.userData.woodFloor = true;
+      m.material.color.setRGB(...WOOD_LIT);
+    }
     g.add(m);
     if (r.straight) {
       // all three outlines are there, one shows (setFloor)
@@ -11888,6 +11893,7 @@ function floorDetail() {
       [x0, z1],
     ];
   const woodM = new THREE.MeshStandardMaterial({ map: floorTex('wood_15_2'), roughness: 0.85 });
+  woodM.color.setRGB(...WOOD_LIT);
   for (const p of straight ? [pts, rect(...FLOOR_PAD.slice(0, 2), ...FLOOR_PAD.slice(2))] : [pts]) {
     const m = shape(p);
     m.material = woodM;

@@ -226,7 +226,10 @@ function buildVersion(v) {
     // bathroom sits on top of the living room outline
     m.position.y = r.floor === 'tile_1142' ? 0.6 : r.floor === 'stone_1056' ? 0.12 : 0.2 + k * 0.05;
     m.receiveShadow = true;
-    if (r.floor === 'wood_15_2') m.userData.woodFloor = true;
+    if (r.floor === 'wood_15_2') {
+      m.userData.woodFloor = true;
+      m.material.color.setRGB(...WOOD_LIT);
+    }
     g.add(m);
     if (r.straight) {
       // all three outlines are there, one shows (setFloor)

@@ -68,6 +68,7 @@ function floorDetail() {
       [x0, z1],
     ];
   const woodM = new THREE.MeshStandardMaterial({ map: floorTex('wood_15_2'), roughness: 0.85 });
+  woodM.color.setRGB(...WOOD_LIT);
   for (const p of straight ? [pts, rect(...FLOOR_PAD.slice(0, 2), ...FLOOR_PAD.slice(2))] : [pts]) {
     const m = shape(p);
     m.material = woodM;
