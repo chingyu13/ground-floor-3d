@@ -171,20 +171,20 @@ function d3Rug(g, w, d) {
     256,
     (c, s) => {
       const r = rng(77);
-      c.fillStyle = '#c9c1b0';
+      c.fillStyle = '#93a0a8'; // muted grey-blue: stands apart from the greige floor (owner 2026-12-10)
       c.fillRect(0, 0, s, s);
       for (let i = 0; i < 9000; i++) {
-        c.fillStyle = r() > 0.5 ? 'rgba(255,250,238,.18)' : 'rgba(110,98,80,.14)';
+        c.fillStyle = r() > 0.5 ? 'rgba(235,242,246,.18)' : 'rgba(70,82,92,.14)';
         c.fillRect(r() * s, r() * s, 3, 1);
       }
       for (let i = 0; i < 8; i++) {
-        c.fillStyle = 'rgba(120,108,90,.12)';
+        c.fillStyle = 'rgba(70,82,92,.12)';
         c.fillRect(0, i * 32, s, 2);
       }
     },
     60,
   );
-  TB(g, w, 1.4, d, new THREE.MeshStandardMaterial({ map: t, roughness: 1 }), 0, 0.4, 0);
+  TB(g, w, 1.4, d, new THREE.MeshStandardMaterial({ map: t, roughness: 1, color: new THREE.Color(...WOOD_LIT) }), 0, 0.4, 0);
 }
 function d3Lamp(g) {
   Cyl(g, 14, 14, 2, D3.ink(), 0, 0, 0, 28);

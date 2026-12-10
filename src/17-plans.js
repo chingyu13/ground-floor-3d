@@ -374,10 +374,10 @@ function plShot(def, mode, subs = []) {
     things = mode !== 'empty',
     m = def.build(),
     sc = new THREE.Scene(),
-    sun = new THREE.DirectionalLight(0xfff6e8, 0.75),
+    sun = new THREE.DirectionalLight(0xffffff, 0.75),
     fill = new THREE.DirectionalLight(0xffffff, 0.3);
   sc.background = new THREE.Color(0xffffff);
-  sc.add(new THREE.HemisphereLight(0xffffff, 0xb9b2a6, 0.7), sun, fill, m.group);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0xb3b3b3, 0.7), sun, fill, m.group);
   if (things && m.stuff) sc.add(m.stuff);
   for (const d of m.doors)
     if (open && !d.fixed) {

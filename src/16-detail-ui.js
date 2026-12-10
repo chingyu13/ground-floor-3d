@@ -347,8 +347,8 @@ function initDetail() {
   DV.controls.addEventListener('start', () => {
     DV.fly = null;
   });
-  sc.add(new THREE.HemisphereLight(0xffffff, 0xb9b2a6, 0.7));
-  const sun = (DV.sun = new THREE.DirectionalLight(0xfff6e8, 0.75));
+  sc.add(new THREE.HemisphereLight(0xffffff, 0xb3b3b3, 0.7));
+  const sun = (DV.sun = new THREE.DirectionalLight(0xffffff, 0.75));
   sun.position.set(-150, 420, 520);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);

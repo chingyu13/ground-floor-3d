@@ -22,8 +22,8 @@ function init() {
   controls.maxDistance = 5000;
   controls.addEventListener('change', render);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b2a6, 0.75));
-  const sun = new THREE.DirectionalLight(0xfff6e8, 0.85);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb3b3b3, 0.67)); // neutral lights: colours on screen stay close to their swatches
+  const sun = new THREE.DirectionalLight(0xffffff, 0.76);
   sun.position.set(700, 1400, 500);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -482,8 +482,8 @@ const stepNow = () => {
 };
 // Option 3's three tones
 const TONE_REF = { paint: '#d9d3c5', wood: '#b89f80', floor: '#dbd3c5' },
-  TONE_DEF = { paint: '#e6dccb', wood: '#8a5a33', floor: '#d7cebc' },
-  tones = { ...TONE_DEF }; // default: cream + teak (owner's pick)
+  TONE_DEF = { paint: '#efebe3', wood: '#8a5a33', floor: '#d7cebc' },
+  tones = { ...TONE_DEF }; // default: warm white + teak
 function toneTargets() {
   if (world.toneMats) return world.toneMats;
   const out = { paint: new Set(), wood: new Set(), floor: new Set() },
