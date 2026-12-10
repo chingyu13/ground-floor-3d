@@ -1,5 +1,6 @@
 // ---------- 施工圖 (#plans): plan and elevations for the cabinet maker, drawn from the detail models, 1/30 on A3
 const PLANS = ['tv_wall', 'divider', 'tool', 'coat'];
+const PL_NAME = { tv_wall: '電視櫃', divider: '隔間櫃', tool: '工具櫃', coat: '外套櫃' }; // short name in the top left corner of each cabinet sheet
 // sub-items the maker prices one by one (some are options): [letter, name, part keys, needs]
 const PL_SUBS = {
   tv_wall: [
@@ -800,7 +801,7 @@ function buildPlans() {
       sheets.push([
         30,
         `${i + 1}${pages.length > 1 ? `-${q + 1}` : ''}　${def.title}${q ? `（${p.labs.join('、')}）` : ''}`,
-        `${q ? '' : top + holes}<div class="plrow">${p.figs.map(f => f.html).join('')}</div>`,
+        `<div class="plname">${i + 1}　${PL_NAME[k]}</div>${q ? '' : top + holes}<div class="plrow">${p.figs.map(f => f.html).join('')}</div>`,
       ]),
     );
     models.push([k, def, m, subs]);
