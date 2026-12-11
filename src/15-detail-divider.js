@@ -144,7 +144,7 @@ function dividerDetail() {
     }
     dOutlet(g, '14', e - 20, C - 12, -f, Math.PI, 12, 7, ['#1f2022', '#303236']); // 14: corded socket on the office face near the east end, under the counter
     one('15', c + t + cw, top(3) + 3);
-    B(g, c + t + cw - a - t, 0.15, 1.2, holeM(), (a + t + c + t + cw) / 2, yw + 1.05, -f + 1.2); // open wire groove routed in the underside of the 120 shelf (no cover strip, owner 2026-12-10)
+    B(g, c + t + cw - a - t, 0.15, 2, holeM(), (a + t + c + t + cw) / 2, yw + 1.05, -f + 1.6); // open wire groove routed in the underside of the 120 shelf (no cover strip, owner 2026-12-10)
     B(g, 1.2, top(3) + 3 - yw, 1.2, oak, c + t + cw + 0.6, yw, -f + 1.2); // and up the post to the router
   }
   dOutlet(g, '10', a + t + 7, C + 4, f); // owner's outlet in the lowest corner cell, on the TV cupboard's north side, wired from outlet 4's old box

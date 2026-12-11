@@ -11647,7 +11647,7 @@ function dividerDetail() {
     }
     dOutlet(g, '14', e - 20, C - 12, -f, Math.PI, 12, 7, ['#1f2022', '#303236']); // 14: corded socket on the office face near the east end, under the counter
     one('15', c + t + cw, top(3) + 3);
-    B(g, c + t + cw - a - t, 0.15, 1.2, holeM(), (a + t + c + t + cw) / 2, yw + 1.05, -f + 1.2); // open wire groove routed in the underside of the 120 shelf (no cover strip, owner 2026-12-10)
+    B(g, c + t + cw - a - t, 0.15, 2, holeM(), (a + t + c + t + cw) / 2, yw + 1.05, -f + 1.6); // open wire groove routed in the underside of the 120 shelf (no cover strip, owner 2026-12-10)
     B(g, 1.2, top(3) + 3 - yw, 1.2, oak, c + t + cw + 0.6, yw, -f + 1.2); // and up the post to the router
   }
   dOutlet(g, '10', a + t + 7, C + 4, f); // owner's outlet in the lowest corner cell, on the TV cupboard's north side, wired from outlet 4's old box
@@ -12817,7 +12817,12 @@ const PL_SUBSPEC = {
     '朝辦公室加一片 18 mm 暖白見光背板（約 262 × 82）',
     '走線缺口和開孔見隔間櫃那一頁',
   ],
-  '2b': ['木紋色 25 mm 厚板，深 35', '開放格，沒有門、沒有背板，兩面見光', '層板底面銑線槽 1 條'],
+  '2b': [
+    '木紋色 25 mm 厚板，深 35',
+    '開放格，沒有門、沒有背板，兩面見光',
+    '層板底面和立板銑線槽 1 條（約 2 cm 寬，放插座 15 的電線和網路線）',
+    '立板上插座 15 的開孔 1 處',
+  ],
   '3a': [
     '暖白櫃體 18 mm；下櫃深 50，上面工具牆深 33',
     '下櫃 4 扇門，落地、沒有底板；每格一片可拿掉的厚層板',
@@ -13496,7 +13501,7 @@ const PL_HOLES = {
     '？先問價：由貴公司提供並裝好嵌入式延長線插座 13、14（自帶電線和插頭，像延長線，不接牆內配線），連下面的開孔一起要加多少。不做的話，這一條的孔和插座都不用。',
     '？插座 13：2 階那排最下面那格的檯面開孔，面板朝上。插座 14：朝辦公室那面的背板，靠東端、檯面下開孔。',
     '？走線：下櫃箱體側板靠背板的上角開缺口，線往西走到轉角下櫃；轉角格檯面靠牆角鑽孔，插頭上來插轉角格裡的插座 10（水電明裝，不是櫃子的工作）。',
-    'Wi-Fi 機的線：從轉角格走到 4 階那排東側立板上端的插座 15（離地 189），沿路在層板底面和立板上銑線槽就好，不用蓋起來。',
+    'Wi-Fi 機的線：電源（插座 15，離地 189，在 4 階那排東側立板上端）和一條網路線都從轉角格過來，沿路在層板底面和立板上銑一條線槽（要放得下插座的電線和網路線，約 2 cm 寬），不用蓋起來。網路線從下櫃頂板靠西牆的孔上來。',
     '電話、傳真、網路線：轉角下櫃西端對齊電視牆高櫃右側板開 5 × 5 缺口（離地 20～25）；底板靠西牆鑽 ø3 孔到踢腳台；朝辦公室的踢腳板靠西牆開 3 × 3 缺口出線；頂板靠西牆鑽 ø2 孔（網路線往上）。',
   ],
   tool: [
