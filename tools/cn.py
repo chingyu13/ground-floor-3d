@@ -39,15 +39,6 @@ src = src[:i] + """const COMMON_SPEC = [
 sub2 = lambda a, b: src.replace(a, b) if a in src else (_ for _ in ()).throw(AssertionError(a[:40]))
 src = sub2('PL_ALL = PL_SHOW.length === PLANS.length', 'PL_ALL = false')
 src = sub2('`這份是其中 ${PL_SHOW.length} 座系統櫃。`', '`共 ${PL_SHOW.length} 座系統櫃。`')
-# one more sheet: how to price, pack, freeze sizes and pay
-TERMS = [
-  ('計價', ['每一項（1a、1b…）分開報價，並寫明計算方式：按投影面積、按米或按件，面積怎麼算。', '階梯書架的缺角是否扣除、屏風按組或按平方米、直條門補差是哪幾片門、開孔幾個和每個的價錢，請在報價上列出。']),
-  ('尺寸', ['下料尺寸以本圖標註為準（單位 cm，1 cm = 10 mm）；需要改動請先書面確認。', '下料前請提供生產圖和板件清單給業主確認。', '現場尺寸由業主自己丈量；靠牆、到頂的地方業主會另外告知要留的縫和收口條位置。']),
-  ('試組裝和包裝', ['出貨前請在廠內預組裝並拍照或錄影：門關起來、門全開、背面、直條門。', '每片板編號貼標，附板件清單和組裝圖，編號對得上。', '包裝方式（建議全封閉木箱）、送到哪個集運倉、每一項的體積和重量，請寫明。', '請附備用五金、收口條和修補蠟筆。']),
-  ('付款和售後', ['款項只走淘寶平台。', '訂金比例、尾款什麼時候付，請寫明。', '板件做錯或缺件：補件的運費由誰負擔、需要幾天，請寫明。']),
-]
-terms = ''.join('<h3>%s</h3><ul>%s</ul>' % (h, ''.join('<li>%s</li>' % t for t in ts)) for h, ts in TERMS)
-src = sub2("  sheets.push([\n    '—',\n    '施工重點（圖上看不出來的）',", "  sheets.push(['—', '報價、尺寸、包裝、付款', `<div class=\"pltext cols build\">" + terms + "</div>`]);\n  sheets.push([\n    '—',\n    '施工重點（圖上看不出來的）',")
 sub("'照「分項報價表」每一項（1a、1b…）分開報價，再加總；業主可能只做其中幾項。', ...QUOTE_NOTES", '...QUOTE_NOTES')
 # the seller prices everything: no "sure / ask first" colours
 i = src.index('const PL_ASK = {'); j = src.index('};', i) + 2
