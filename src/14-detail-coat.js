@@ -43,9 +43,9 @@ function coatDetail() {
       [m + T / 2, xs],
     ])
       if (y > 30)
-        TB(g, x1 - x0, T, D - BK, oak, (x0 + x1) / 2, y, BK / 2); // 40.2 stays fixed: it ties the centre panel
+        TB(g, x1 - x0, T, D - BK, oak, (x0 + x1) / 2, y, BK / 2).userData.shelf = '固'; // 40.2 stays fixed: it ties the centre panel
       else {
-        TB(g, x1 - x0 - 0.4, T, D - BK - 1, oak, (x0 + x1) / 2, y, BK / 2 - 0.5); // loose, on pins
+        TB(g, x1 - x0 - 0.4, T, D - BK - 1, oak, (x0 + x1) / 2, y, BK / 2 - 0.5).userData.shelf = '活'; // loose, on pins
         dPins(g, x0, x1, y, [zb + BK + 4, f - 6]);
       }
   dBoard(g, xs - xn, T, CD - BK, p, wm, lo - T, zc + BK / 2);
@@ -91,7 +91,7 @@ function coatDetail() {
       cx = (x0 + x1) / 2;
     B(g, x1 - x0, 3, D - BK - 6, D3.dark(), cx, 0, BK / 2 - 3);
     TB(g, x1 - x0, T, D - BK, oak, cx, 3, BK / 2); // same tiers as the wardrobe's shoe rack
-    TB(g, x1 - x0 - 0.4, T, D - BK - 1, oak, cx, 21.6, BK / 2 - 0.5); // loose, on pins
+    TB(g, x1 - x0 - 0.4, T, D - BK - 1, oak, cx, 21.6, BK / 2 - 0.5).userData.shelf = '活'; // loose, on pins
     dPins(g, x0, x1, 21.6, [zb + BK + 4, f - 6]);
     for (const [y, c1] of [
       [3 + T, '#2d2b2a'],
@@ -114,7 +114,7 @@ function coatDetail() {
     const cx = (x0 + x1) / 2;
     dBoard(g, x1 - x0, T, CD - BK, p, cx, 3, zc + BK / 2); // bottom 3 off the floor, a rail under its front edge
     dBoard(g, x1 - x0, 3, T, p, cx, 0, zf - T / 2);
-    dBoard(g, x1 - x0 - 0.4, T, 50, p, cx, 20.4, -1.4); // loose board shelf on pins
+    dBoard(g, x1 - x0 - 0.4, T, 50, p, cx, 20.4, -1.4).userData.shelf = '活'; // loose board shelf on pins
     dPins(g, x0, x1, 20.4, [-20, 17]);
     for (const [y, r] of [
       [3 + T, 0],
@@ -196,9 +196,9 @@ function coatDetail() {
     [SJ + T, W1],
   ])
     if (x1 === W1)
-      TB(sg, x1 - x0, T, SD, oak, (x0 + x1) / 2, 21.6, 0); // fixed: the east end is open to the wardrobe, no side for pins
+      TB(sg, x1 - x0, T, SD, oak, (x0 + x1) / 2, 21.6, 0).userData.shelf = '固'; // fixed: the east end is open to the wardrobe, no side for pins
     else {
-      TB(sg, x1 - x0 - 0.4, T, SD - 1, oak, (x0 + x1) / 2, 21.6, -0.5); // west bay: loose, on pins
+      TB(sg, x1 - x0 - 0.4, T, SD - 1, oak, (x0 + x1) / 2, 21.6, -0.5).userData.shelf = '活'; // west bay: loose, on pins
       dPins(sg, x0, x1, 21.6, [SC.B + 3, SC.F - 5]);
     }
   for (const [x0, x1, n] of [
@@ -283,7 +283,7 @@ function coatDetail() {
       cx = (x0 + x1) / 2,
       sd = zf - 3 - (zb + BK + 0.5);
     for (const y of COAT_SH) {
-      dBoard(g, x1 - x0 - 0.4, T, sd, p, cx, y, zf - 3 - sd / 2); // loose shelf, 3 back from the front: clears the hinge plates
+      dBoard(g, x1 - x0 - 0.4, T, sd, p, cx, y, zf - 3 - sd / 2).userData.shelf = '活'; // loose shelf, 3 back from the front: clears the hinge plates
       dPins(g, x0, x1, y, [zb + BK + 4, zf - 7]);
     }
     const bag = (x, y, w, h, c) => {

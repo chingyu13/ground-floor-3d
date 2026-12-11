@@ -375,7 +375,8 @@ function pegFit(g, board = B) {
   for (const y of ys)
     for (const sx of [-1, 1]) {
       const f = fixed.includes(y);
-      board(g, bay - (f ? 0 : 0.4), 1.8, d - (f ? 0 : 1), p, sx * mid, y - 1.8, z - (f ? 0 : 0.5));
+      const sb = board(g, bay - (f ? 0 : 0.4), 1.8, d - (f ? 0 : 1), p, sx * mid, y - 1.8, z - (f ? 0 : 0.5));
+      if (sb) sb.userData.shelf = f ? '固' : '活'; // for the 施工圖
       if (!f)
         for (const ex of [1.3, bay + 0.5])
           for (const dz of [-d / 2 + 2.5, d / 2 - 3.5]) Cyl(g, 0.25, 0.25, 0.8, pin, sx * ex, y - 2.6, z + dz, 8);

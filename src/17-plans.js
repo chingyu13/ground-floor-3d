@@ -136,6 +136,7 @@ function plShapes(m, mode, view = 'front') {
     v = new THREE.Vector3();
   m.stuff.traverse(o => skip.add(o));
   for (const d of m.doors) d.pv.traverse(o => (mode === 'in' && plFacing(d) === view ? skip.add(o) : doorOf.set(o, d)));
+  if (mode === 'in') m.group.traverse(o => o.userData.plFace === view && o.traverse(c => skip.add(c))); // a fixed front panel hides the inside like a door
   m.group.traverse(o => {
     if (
       !o.isMesh ||
@@ -347,7 +348,7 @@ function plElevation(m, mode, view = 'front', crop, subs = [], xray) {
     if (view === 'front')
       for (const h of m.reach || []) {
         s += `<rect x="${plR(X(h.x) - 5)}" y="${plR(Y(h.y1))}" width="10" height="${plR(h.y1 - h.y0)}" class="reach"/>`;
-        h.lines.forEach((t, k) => (s += plText(X(h.x) - 18, Y(h.y0 + 12) + k * (PL.small + 1.5), t, 'reachl', PL.small)));
+        h.lines.forEach((t, k) => (s += plText(X(h.x) - 18, Y(h.y0 + 3) + k * (PL.small + 1.5), t, 'reachl halo', PL.small)));
       } // a reach-through cut in two side panels, seen edge-on
   }
   m.group.traverse(o => {

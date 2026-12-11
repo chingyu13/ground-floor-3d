@@ -158,7 +158,7 @@ function toolWallDetail() {
     [rm + T / 2, r1 - T, 38],
   ]) {
     if (sh) {
-      dBoard(g, x1 - x0 - 0.4, 2.5, R.D - DR - BK - 6, p, (x0 + x1) / 2, sh - 1.3, rzc + BK / 2); // 25 mm board shelf on pins
+      dBoard(g, x1 - x0 - 0.4, 2.5, R.D - DR - BK - 6, p, (x0 + x1) / 2, sh - 1.3, rzc + BK / 2).userData.shelf = '活'; // 25 mm board shelf on pins
       dPins(g, x0, x1, sh - 1.3, [zb + BK + 6, rzf - 9]);
     }
   }

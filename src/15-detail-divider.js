@@ -70,7 +70,8 @@ function dividerDetail() {
       dBoard(g, x1 - x0 - 0.4, 2.5, inn.zf - inn.zb - 2, p, (x0 + x1) / 2, 47, inn.zb + (inn.zf - inn.zb - 2) / 2); // long shelf in 25 mm board
       dPins(g, x0, x1, 47, [inn.zb + 4, inn.zf - 6]);
     }
-  TB(g, c - a, yc - 8, T, oak, (a + c) / 2, 8, zf + T / 2); // fixed front of the corner box, teak like the doors
+  const kf = TB(g, c - a, yc - 8, T, oak, (a + c) / 2, 8, zf + T / 2); // fixed front of the corner box, teak like the doors
+  if (kf) kf.userData.plFace = 'front'; // left off the 內配 drawing, like a door
   for (const [x0, x1] of [
     [a, s2],
     [s2, end],
