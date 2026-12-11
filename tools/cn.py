@@ -11,7 +11,6 @@ sub('每座下面的分項：<span class="go">紅字</span>是確定要做的；
     '想請貴店照圖報價，每一項分開報。不需要上門丈量和安裝，貨寄到台灣。請一併告知：板材和五金的品牌、包裝方式、運費、交期。下面有附上項目表，謝謝！')
 i = src.index('const QUOTE_NOTES = ['); j = src.index('];', i) + 2
 src = src[:i] + """const QUOTE_NOTES = [
-  '每一項的價格（含板材、門板、五金），未稅／含稅請註明。',
   '見光板、收邊條、踢腳板：含在價格內或另計。',
   '每一項的計算方式：按投影面積、按米或按件，面積怎麼算（階梯書架的缺角、屏風、直條門的補差、開孔每個多少）。',
   '板材和五金的品牌、系列、型號和數量；板材請附檢測報告。',
@@ -49,6 +48,7 @@ TERMS = [
 ]
 terms = ''.join('<h3>%s</h3><ul>%s</ul>' % (h, ''.join('<li>%s</li>' % t for t in ts)) for h, ts in TERMS)
 src = sub2("  sheets.push([\n    '—',\n    '施工重點（圖上看不出來的）',", "  sheets.push(['—', '報價、尺寸、包裝、付款', `<div class=\"pltext cols build\">" + terms + "</div>`]);\n  sheets.push([\n    '—',\n    '施工重點（圖上看不出來的）',")
+sub("'照「分項報價表」每一項（1a、1b…）分開報價，再加總；業主可能只做其中幾項。', ...QUOTE_NOTES", '...QUOTE_NOTES')
 # the seller prices everything: no "sure / ask first" colours
 i = src.index('const PL_ASK = {'); j = src.index('};', i) + 2
 src = src[:i] + 'const PL_ASK = {};' + src[j:]
