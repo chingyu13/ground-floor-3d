@@ -241,7 +241,7 @@ function coatDetail() {
   }
   // J: bottom rail on the back panel
   TB(sg, W1 - SX, 4, SC.RZ - SC.B + T, oak, (SX + W1) / 2, SH - 4, (SC.RZ + SC.B - T) / 2);
-  for (let k = 0; k < SC.n; k++) Cyl(sg, 1.15, 1.15, H - 4 - SH, oak, W0 + 2 + ((SC.L - 4) * k) / (SC.n - 1), SH, SC.dz, 12);
+  for (let k = 0; k < SC.n; k++) B(sg, 1.8, H - 4 - SH, 4, oak, W0 + 2 + ((SC.L - 4) * k) / (SC.n - 1), SH, SC.dz);
   TB(sg, SC.L, 4, 5, oak, 0, H - 4, SC.dz);
   B(g, 4, 0.3, 44, metalM(), SC.x + SC.dz, H, f + 6);
   B(g, 26, 0.3, 4, metalM(), SC.x + SC.dz + 15, H, f - 14);
@@ -449,11 +449,11 @@ function coatDetail() {
     },
     {
       key: 'J',
-      name: '隔屏上段・細圓木柱＋上下橫桿',
-      dim: `木柱 ${SC.n} 支・直徑 2.3・淨高 ${H - 4 - SH}；上橫桿 ${SC.L} × 5 × 4`,
+      name: '隔屏上段・直立木條格柵＋上下橫桿',
+      dim: `木條 ${SC.n} 支・1.8 寬 × 4 深・淨高 ${H - 4 - SH}；上橫桿 ${SC.L} × 5 × 4`,
       box: [SC.x - 14, SH, f, SC.x - 6, H, f + SC.L],
       cam: [SC.x + 420, 150, SC.z + 130],
-      text: `木柱在靠客廳那側，中心間距 ${f1((SC.L - 4) / (SC.n - 1))}（空隙約 5）。下端插進花槽後緣的木紋下橫桿（離地 54～58），上端插進上橫桿，各插 2.5 cm 上膠。上橫桿頂 ${H}，跟外套櫃等高，不碰天花板；東端鎖在外套櫃最北邊的固定面板上，頂上再壓一片 L 形鐵片（在 ${H} 高的地方，看不到）。`,
+      text: `直立的長木條（木紋色 18 mm 板裁條），在靠客廳那側，中心間距 ${f1((SC.L - 4) / (SC.n - 1))}（空隙約 5.4）。下端接在花槽後緣的木紋下橫桿（離地 54～58），上端接在上橫桿。上橫桿頂 ${H}，跟外套櫃等高，不碰天花板；東端鎖在外套櫃最北邊的固定面板上，頂上再壓一片 L 形鐵片（在 ${H} 高的地方，看不到）。`,
     },
   ];
   const zd = f + 2,
@@ -488,7 +488,7 @@ function coatDetail() {
     [[SC.x + 14, 0, SC.z - SJ], [SC.x + 14, 0, SC.z - SX], [14, 0, 0], `門 ${SC.L / 2}`],
     [[SC.x + 14, 0, f + SC.L], [SC.x + 14, ST, f + SC.L], [0, 0, 12], `鞋櫃 ${ST}`],
     [[SC.x + 14, ST, f + SC.L], [SC.x + 14, SH, f + SC.L], [0, 0, 12], `花槽 ${SH - ST}`],
-    [[SC.x + 14, SH, f + SC.L], [SC.x + 14, H, f + SC.L], [0, 0, 12], `木柱＋橫桿 ${H - SH}`],
+    [[SC.x + 14, SH, f + SC.L], [SC.x + 14, H, f + SC.L], [0, 0, 12], `木條＋橫桿 ${H - SH}`],
     [[SC.x - 14, SH, f + SC.L], [SC.x + 14, SH, f + SC.L], [0, 8, 8], `隔屏深 ${PB.D}`],
   ];
   return { group: g, stuff, doors, parts, dims, center: [(xl + b) / 2 - 25, 112, 25], span: b - xl + 50, wallZ: zb - 0.1 }; // centre and span widened for the screen
