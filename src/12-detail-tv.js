@@ -124,6 +124,11 @@ function tvWallDetail() {
     o.userData.wallBox = [n, up];
     o.visible = false;
   }; // boxes already in the wall, drawn on the 施工圖 only
+  for (const x of [a + q, mE, mE + q, c0, t0, mA, b - DT.T / 2]) {
+    const o = B(g, 3, NT[1] - NT[0], NT[3] - NT[2], '#c2412d', x, NT[0], (NT[2] + NT[3]) / 2);
+    o.userData.cableNotch = true;
+    o.visible = false;
+  } // the cable notches, marked on the 內配 drawing only
   wallBox('牆上原插座 3 出線盒', t0 + 11 - NORTH3, 115); // taped 2026-12-09; the wall boxes stay when the cabinet moves north
   wallBox('牆上弱電出線盒（光纖、電視線）', t0 + 11 - NORTH3, 30, 1);
   outlet('10', b, 91, zb + 9.5, Math.PI / 2); // north side, in the divider's lowest corner cell; wired from outlet 4's old box

@@ -385,6 +385,14 @@ function plElevation(m, mode, view = 'front', crop, subs = [], xray) {
     s += `<rect x="${plR(X(nt.x0))}" y="${plR(Y(nt.y1))}" width="${plR(nt.x1 - nt.x0)}" height="${plR(nt.y1 - nt.y0)}" class="notch"/>`;
     s += plText(X(nt.x0) - 2, Y(nt.y0) + PL.small + 2.5, nt.t, 'reachl halo end', PL.small);
   } // cable notch at the back corner of every upright, seen through the side
+  if (mode === 'in' && view === 'front') {
+    const ns = [];
+    m.group.traverse(o => o.userData.cableNotch && ns.push(pj(new THREE.Box3().setFromObject(o))));
+    ns.sort((p, q) => p.x0 - q.x0);
+    for (const r of ns) s += `<rect x="${plR(X(r.x0))}" y="${plR(Y(25))}" width="${plR(r.x1 - r.x0)}" height="5" class="notch"/>`;
+    if (ns.length)
+      s += plText(X(ns[0].x0), Y(20) + PL.small + 2, `穿線缺口 5 × 5・離地 20～25（${ns.length} 處，紅色）`, 'reachl halo', PL.small);
+  } // the same notches from the front, one mark an upright
   for (const k of m.noKick || []) {
     if (mode === 'door' && view === 'front') continue; // the living-room plinth strip runs on there as a trim
     const r = pj(k.box),

@@ -235,7 +235,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 #plans .footx { stroke: #c2412d; stroke-width: 0.5; }
 #plans svg.xray .part, #plans svg.xray .teak, #plans svg.xray .leaf, #plans svg.xray .cyl { fill: none; }
 #plans .outl { fill: #2f6f9f; stroke: #fff; stroke-width: 1; }
-#plans .outd { fill: #c2412d; stroke: #c2412d; stroke-width: 0.4; }
+#plans .outd { fill: rgba(47, 111, 159, 0.15); stroke: #2f6f9f; stroke-width: 0.6; stroke-dasharray: 1.5 1; }
 #plans .outl2 { fill: #2f6f9f; font-weight: 600; }
 #plans .wbox { fill: none; stroke: #b0562a; stroke-width: 0.6; stroke-dasharray: 2 1.2; }
 #plans .wboxl { fill: #b0562a; font-weight: 600; text-anchor: middle; }
@@ -10529,6 +10529,11 @@ function tvWallDetail() {
     o.userData.wallBox = [n, up];
     o.visible = false;
   }; // boxes already in the wall, drawn on the 施工圖 only
+  for (const x of [a + q, mE, mE + q, c0, t0, mA, b - DT.T / 2]) {
+    const o = B(g, 3, NT[1] - NT[0], NT[3] - NT[2], '#c2412d', x, NT[0], (NT[2] + NT[3]) / 2);
+    o.userData.cableNotch = true;
+    o.visible = false;
+  } // the cable notches, marked on the 內配 drawing only
   wallBox('牆上原插座 3 出線盒', t0 + 11 - NORTH3, 115); // taped 2026-12-09; the wall boxes stay when the cabinet moves north
   wallBox('牆上弱電出線盒（光纖、電視線）', t0 + 11 - NORTH3, 30, 1);
   outlet('10', b, 91, zb + 9.5, Math.PI / 2); // north side, in the divider's lowest corner cell; wired from outlet 4's old box
@@ -13140,6 +13145,14 @@ function plElevation(m, mode, view = 'front', crop, subs = [], xray) {
     s += `<rect x="${plR(X(nt.x0))}" y="${plR(Y(nt.y1))}" width="${plR(nt.x1 - nt.x0)}" height="${plR(nt.y1 - nt.y0)}" class="notch"/>`;
     s += plText(X(nt.x0) - 2, Y(nt.y0) + PL.small + 2.5, nt.t, 'reachl halo end', PL.small);
   } // cable notch at the back corner of every upright, seen through the side
+  if (mode === 'in' && view === 'front') {
+    const ns = [];
+    m.group.traverse(o => o.userData.cableNotch && ns.push(pj(new THREE.Box3().setFromObject(o))));
+    ns.sort((p, q) => p.x0 - q.x0);
+    for (const r of ns) s += `<rect x="${plR(X(r.x0))}" y="${plR(Y(25))}" width="${plR(r.x1 - r.x0)}" height="5" class="notch"/>`;
+    if (ns.length)
+      s += plText(X(ns[0].x0), Y(20) + PL.small + 2, `穿線缺口 5 × 5・離地 20～25（${ns.length} 處，紅色）`, 'reachl halo', PL.small);
+  } // the same notches from the front, one mark an upright
   for (const k of m.noKick || []) {
     if (mode === 'door' && view === 'front') continue; // the living-room plinth strip runs on there as a trim
     const r = pj(k.box),
