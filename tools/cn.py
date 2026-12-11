@@ -53,7 +53,7 @@ sub('<p><span class="go">紅字</span>確定要做；<span class="ask">橘黃字
 src = src.replace("'？", "'")
 sub('有些項目業主還沒決定要不要做：請每一項分開報價', '請每一項分開報價')
 # self-installed: holes for the wall screws drilled at the factory
-sub("    'Wi-Fi 機放在 3 階頂上，", "    '書架最西邊靠牆那片立板：請先鑽好 3～4 個鎖牆用的小孔（上下平均分開），業主自己鎖進磚牆；孔徑和位置請貴店建議。',\n    'Wi-Fi 機放在 3 階頂上，")
+sub("    'Wi-Fi 機的線：", "    '書架最西邊靠牆那片立板：請先鑽好 3～4 個鎖牆用的小孔（上下平均分開），業主自己鎖進磚牆；孔徑和位置請貴店建議。',\n    'Wi-Fi 機的線：")
 cc = OpenCC('tw2sp'); cache = {}
 def conv(m):
     t = m.group(0)

@@ -8281,6 +8281,7 @@ function buildVersion(v) {
             ['插座 10（新增・隔間櫃轉角格，電視牆高櫃北側板上，線從插座 4 原位置拉過來）', -186.5, -32.4, 94.5, 'N'],
             ['插座 13（新增・隔間櫃 2 階那排最下面那格的檯面上，朝上，帶線的嵌入式插座）', -68.75, -49, 87, 'U'],
             ['插座 14（新增・隔間櫃朝辦公室那面靠東端、檯面下，帶線的嵌入式插座）', 46, -67.4, 78.5, 'N'],
+            ['插座 15（新增・隔間櫃 3 階上面的立板，單孔小插座，Wi-Fi 機用）', -121.35, -62, 191.4, 'W', 0, 1],
           ]
         : []),
     ];
@@ -11637,15 +11638,17 @@ function dividerDetail() {
   for (let r = 1; r < steps[0]; r++) TB(g, c - a - t, t, D, oak, (a + t + c) / 2, top(r) - t, 0);
   for (const y of [95, 128, 161, 194]) B(g, 0.3, 1.6, 1.6, metalM(), a + t + 0.15, y, -4);
   {
-    const yw = top(1) - t - 1.2;
+    const one = (n, x, y) => dOutlet(g, n, x, y, -f + 6, Math.PI / 2, 3, 4.8, ['#6b4a34', '#4a3324'], 1), // single flush socket on the post, brown
+      yw = top(1) - t - 1.2;
     {
       const xm = c + t + 2 * cw + (cw - t) / 2; // 13: corded socket let into the counter, bottom cell of the two-high column, facing up (owner 2026-12-09)
       B(g, 12, 0.5, 7, '#1f2022', xm, C, 0).userData.outlet = '13';
       for (const sx of [-3, 3]) B(g, 3.4, 0.2, 3.4, '#303236', xm + sx, C + 0.5, 0);
     }
     dOutlet(g, '14', e - 20, C - 12, -f, Math.PI, 12, 7, ['#1f2022', '#303236']); // 14: corded socket on the office face near the east end, under the counter
+    one('15', c + t + cw, top(3) + 3);
     B(g, c + t + cw - a - t, 0.15, 1.2, holeM(), (a + t + c + t + cw) / 2, yw + 1.05, -f + 1.2); // open wire groove routed in the underside of the 120 shelf (no cover strip, owner 2026-12-10)
-    B(g, 1.2, top(3) + 3 - yw, 1.2, oak, c + t + cw + 0.6, yw, -f + 1.2); // and up the post to the router: its own power cord and network cable, plugged into outlet 10 (no outlet 15, owner 2026-12-11)
+    B(g, 1.2, top(3) + 3 - yw, 1.2, oak, c + t + cw + 0.6, yw, -f + 1.2); // and up the post to the router
   }
   dOutlet(g, '10', a + t + 7, C + 4, f); // owner's outlet in the lowest corner cell, on the TV cupboard's north side, wired from outlet 4's old box
   // around it: the west wall
@@ -13467,6 +13470,13 @@ const PL_OUTLETS = [
     '75',
     '先問價，不一定做。延長線式的嵌入插座（同 13），面板朝北。線在下櫃裡往西，插頭插插座 10',
   ],
+  [
+    '15',
+    'new',
+    '隔間櫃 4 階那排東側立板，高出 3 階的那一段',
+    '189',
+    '咖啡色單孔小插座（型號如 WNF1101H，含框約 3 × 4.8），面板朝東，Wi-Fi 機用。線走層板底面的線槽',
+  ],
 ];
 const PL_OUT_KIND = {
   wall: '牆上既有（不動）',
@@ -13486,7 +13496,7 @@ const PL_HOLES = {
     '？先問價：由貴公司提供並裝好嵌入式延長線插座 13、14（自帶電線和插頭，像延長線，不接牆內配線），連下面的開孔一起要加多少。不做的話，這一條的孔和插座都不用。',
     '？插座 13：2 階那排最下面那格的檯面開孔，面板朝上。插座 14：朝辦公室那面的背板，靠東端、檯面下開孔。',
     '？走線：下櫃箱體側板靠背板的上角開缺口，線往西走到轉角下櫃；轉角格檯面靠牆角鑽孔，插頭上來插轉角格裡的插座 10（水電明裝，不是櫃子的工作）。',
-    'Wi-Fi 機放在 3 階頂上，它自己的電源線和網路線從轉角格（插座 10）過來：沿路在層板底面和立板上銑線槽就好，不用蓋起來。',
+    'Wi-Fi 機的線：從轉角格走到 4 階那排東側立板上端的插座 15（離地 189），沿路在層板底面和立板上銑線槽就好，不用蓋起來。',
     '電話、傳真、網路線：轉角下櫃西端對齊電視牆高櫃右側板開 5 × 5 缺口（離地 20～25）；底板靠西牆鑽 ø3 孔到踢腳台；朝辦公室的踢腳板靠西牆開 3 × 3 缺口出線；頂板靠西牆鑽 ø2 孔（網路線往上）。',
   ],
   tool: [
