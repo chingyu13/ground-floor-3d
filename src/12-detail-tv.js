@@ -16,7 +16,7 @@ function tvWallDetail() {
     H = TVL.H,
     mA = (t0 + b) / 2,
     mE = (a + c0) / 2,
-    NT = [20, 25, zb + 4 + DT.BK, zb + 9 + DT.BK]; // cable notch at the back corner of every upright, one height: the owner pulls the wires (2026-12-09)
+    NT = [20, 25, zb + 4 + DT.BK, zb + 9 + DT.BK]; // cable notch at the back corner of the tall cabinet's uprights; the floating cabinet's wires run in the channel behind it (owner 2026-12-11)
   const piano = !!(world && world.pianoAt === 'divider'),
     fst = (world && world.tvFront) || DEF3.tvFront,
     CAV = 4, // back panels of B and E stand 4 off the wall: one channel for cables and warm air
@@ -51,12 +51,13 @@ function tvWallDetail() {
   dDoor(g, doors, t0, mA, lo, hi, zf, 'L', '高櫃左上', { part: 'A' });
   dDoor(g, doors, mA, b, lo, hi, zf, 'R', '高櫃右上', { part: 'A' });
   // B: low cupboard under the display cells
-  const Bx = dCarcass(g, c0, t0, 8, lo, zb + CAV, zf, undefined, { L: NT, R: NT });
+  const Bx = dCarcass(g, c0, t0, 8, lo, zb + CAV, zf, undefined, { R: NT });
+  B(g, 5, 5, 0.3, holeM(), t0 - DT.T - 4, NT[0], zb + CAV + 0.2); // cable hole through B's back panel into the channel: from here on the wires run behind the back panels (owner 2026-12-11)
   cavity(c0, t0, 8, lo);
   dShelf(g, Bx, 49, false);
   B(g, 2 * DT.T + 0.4, 10, 3, holeM(), c0, 22, zb + 2); // B and E share the channel: an opening through both sides
   B(g, 16, 12, 0.3, holeM(), t0 + 11 - NORTH3, 27.5, zb + 1); // access in the tall cabinet's back panel, centred on the weak-current box on the wall (30 to 37)
-  B(g, 16, 12, 0.3, holeM(), t0 + 11 - NORTH3, lo + 33 - 12, zb + 1); // second access right under the fixed shelf: old outlet 3's box (115 to 122)
+  B(g, 8, 8, 0.3, holeM(), t0 + 11 - NORTH3, lo + 25, zb + 1); // small wire outlet right under the fixed shelf: old outlet 3's box (114 to 122) only feeds wires, no plate (owner 2026-12-11)
   dDoor(g, doors, c0, t0, 8, lo, zf, 'L', '展示格下門', { part: 'B' });
   // C: open teak display cells lo..hi
   TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0);
@@ -74,10 +75,10 @@ function tvWallDetail() {
   dDoor(g, doors, t0, mA, hi, H, zf, 'L', '頂箱中', { part: 'D' });
   dDoor(g, doors, mA, b, hi, H, zf, 'R', '頂箱右', { part: 'D' });
   // E: floating cabinet
-  const E = dCarcass(g, a, c0, 18, 45, zb + CAV, zf, undefined, { R: NT }),
+  const E = dCarcass(g, a, c0, 18, 45, zb + CAV, zf),
     q = (c0 - a) / 4;
   cavity(a, c0, 18, 45);
-  for (const x of [a + q, mE, mE + q]) dPartition(g, E, x, E.y0, E.y1, NT); // four bays, a fixed partition behind every door seam (owner 2026-12-08)
+  for (const x of [a + q, mE, mE + q]) dPartition(g, E, x, E.y0, E.y1); // four bays, a fixed partition behind every door seam (owner 2026-12-08)
   for (const [x0, x1, s, n] of [
     [a, a + q, 'L', '矮櫃 1'],
     [a + q, mE, 'L', '矮櫃 2'],
@@ -119,17 +120,22 @@ function tvWallDetail() {
     B(o12, 3, 4.8, 0.4, '#1f2022', 0, 0, 0.2).userData.outlet = '12';
   }
   outlet('11', c0, 53, zb + 16.5, -Math.PI / 2); // on B's south side over the counter, box inside B
-  const wallBox = (n, x, y, up) => {
-    const o = B(g, 12, 7, 0.2, '#f4f4f2', x, y, zb + 0.1);
+  const wallBox = (n, x, y, up, h = 7) => {
+    const o = B(g, 12, h, 0.2, '#f4f4f2', x, y, zb + 0.1);
     o.userData.wallBox = [n, up];
     o.visible = false;
   }; // boxes already in the wall, drawn on the 施工圖 only
-  for (const x of [a + q, mE, mE + q, c0, t0, mA, b - DT.T / 2]) {
-    const o = B(g, 3, NT[1] - NT[0], NT[3] - NT[2], '#c2412d', x, NT[0], (NT[2] + NT[3]) / 2);
+  for (const [x, w] of [
+    [t0 - DT.T - 4, 5],
+    [t0, 3],
+    [mA, 3],
+    [b - DT.T / 2, 3],
+  ]) {
+    const o = B(g, w, NT[1] - NT[0], NT[3] - NT[2], '#c2412d', x, NT[0], (NT[2] + NT[3]) / 2);
     o.userData.cableNotch = true;
     o.visible = false;
   } // the cable notches, marked on the 內配 drawing only
-  wallBox('牆上原插座 3 出線盒', t0 + 11 - NORTH3, 115); // taped 2026-12-09; the wall boxes stay when the cabinet moves north
+  wallBox('牆上原插座 3 出線盒', t0 + 11 - NORTH3, 114, 0, 8); // taped 2026-12-09; the wall boxes stay when the cabinet moves north
   wallBox('牆上弱電出線盒（光纖、電視線）', t0 + 11 - NORTH3, 30, 1);
   outlet('10', b, 91, zb + 9.5, Math.PI / 2); // north side, in the divider's lowest corner cell; wired from outlet 4's old box
   B(stuff, 38, 6, 26, '#2b2d30', mE + q / 2, 18 + DT.T, 1.6, 0.8); // monitor recorder
@@ -175,7 +181,7 @@ function tvWallDetail() {
       name: '高櫃主體',
       dim: `${f1(b - t0)} × ${hi - 8} × 35`,
       box: [t0, 8, zb, b, hi, D / 2],
-      text: `穿線：背板對著牆上的兩個出線盒各開一個檢修口（各約 16 × 12，離左側板內面約 8）：下面那個對弱電出線盒（盒子離地 30～37，開口約 27.5～39.5）；上面那個對原插座 3 的出線盒（盒子離地 115～122），開在離地 ${lo + 33} 那片固定層板的正下方（開口約 ${lo + 21}～${lo + 33}），現場對位置；左側板、中立板、右側板靠背板的角落各開穿線缺口（約 5 × 5，離地 20～25）：往左到展示格下櫃和懸空矮櫃（數據機），往右到隔間櫃轉角格（電話、傳真、Wi-Fi 機）。中立板（在門縫後面）從櫃底到 ${lo + TVL.pitch}，撐住 ${lo} 和 ${lo + TVL.pitch} 兩片固定層板，這兩層放文件（較重）。下段每邊一片活動層板；上面兩片活動層板全寬、不加中立板，只承輕物。每格淨高由下往上 ${net
+      text: `穿線：背板對著牆上的兩個出線盒各開一個口（離左側板內面約 8）：下面那個是弱電出線盒的檢修口（約 16 × 12，盒子離地 30～37，開口約 27.5～39.5）；上面那個對原插座 3 的出線盒（盒子離地 114～122，之後不裝面板、只出線），只要一個約 8 × 8 的出線口，開在離地 ${lo + 33} 那片固定層板的正下方（約 ${lo + 25}～${lo + 33}），現場對位置；左側板、中立板、右側板靠背板的角落各開穿線缺口（約 5 × 5，離地 20～25）：往左到展示格下櫃和懸空矮櫃（數據機），往右到隔間櫃轉角格（電話、傳真、Wi-Fi 機）。中立板（在門縫後面）從櫃底到 ${lo + TVL.pitch}，撐住 ${lo} 和 ${lo + TVL.pitch} 兩片固定層板，這兩層放文件（較重）。下段每邊一片活動層板；上面兩片活動層板全寬、不加中立板，只承輕物。每格淨高由下往上 ${net
         .slice(0, 6)
         .map(([y0, y1]) => f1(y1 - y0))
         .join(
@@ -187,7 +193,7 @@ function tvWallDetail() {
       name: '展示格下櫃',
       dim: `${f1(t0 - c0)} × ${lo - 8} × 35`,
       box: [c0, 8, zb, t0, lo, D / 2],
-      text: '放延長線和雜物。數據機不放這裡，改放電視下面的懸空矮櫃第 3 格（屋主 2026-12-09）。背板離牆 4 cm（跟懸空矮櫃同一條後方走線散熱通道），左側板靠牆那段開孔（約 3 × 10）跟矮櫃的通道接通；左右兩片側板靠背板的角落另開穿線缺口（約 5 × 5，離地 20～25），光纖和網路線從隔壁高櫃穿過這一格到矮櫃。數據機搬走後這一格沒有發熱的東西：背板原本的 5 條散熱縫取消，展示格層板後緣也不用留縫。',
+      text: '放延長線和雜物。數據機不放這裡，改放電視下面的懸空矮櫃第 3 格（屋主 2026-12-09）。背板離牆 4 cm（跟懸空矮櫃同一條後方走線散熱通道），左側板靠牆那段開孔（約 3 × 10）跟矮櫃的通道接通；右側板靠背板的角落開穿線缺口（約 5 × 5，離地 20～25），背板在同高開一個 5 × 5 的孔，光纖和網路線從隔壁高櫃進這一格、再進背板後面的通道到矮櫃。數據機搬走後這一格沒有發熱的東西：背板原本的 5 條散熱縫取消，展示格層板後緣也不用留縫。',
     },
     {
       key: 'C',

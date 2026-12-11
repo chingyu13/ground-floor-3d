@@ -48,7 +48,8 @@ function dividerDetail() {
   for (const x of [a + 3 + T / 2, c, s2, s4, s5 - T / 2]) B(g, T, 8, D - 6 - 2 * T, dark, x, 0, 0);
   // base 8..77: K1 the closed corner behind the TV cupboard
   const hole = [16, yc - 8, zb + 6.5, zf - 8]; // corner box: reach in from door 1's bay through both sides
-  dCarcass(g, a, c, 8, yc, zb, zf, undefined, { R: hole });
+  const K1 = dCarcass(g, a, c, 8, yc, zb, zf, undefined, { R: hole });
+  dShelf(g, K1, 47, false); // same loose shelf as door 1's bay beside it (owner 2026-12-11)
   const K2 = dCarcass(g, c, s2, 8, yc, zb, zf, undefined, { L: hole }),
     K3 = dCarcass(g, s2, s5, 8, yc, zb, zf); // doors 4 and 5 open one wide bay: no upright between them
   const zc9 = f - 3 - T; // chair bay floor: from the office back to the front plinth strip
@@ -260,7 +261,7 @@ function dividerDetail() {
       dim: `36 × ${n1(yc - 8)} × 35，開口約 ${n1(hole[3] - hole[2])} × ${n1(hole[1] - hole[0])}`,
       box: [a, 8, -f, c, yc, f],
       cam: [a + 170, 100, -300],
-      text: `在電視牆高櫃後面，客廳這一面打不開，所以正面是一片固定面板，木紋色（跟旁邊的直條門同色，不用暖白）；辦公室那面也不開門（門打開會撞到辦公桌）。它和門 1 那格之間的兩片側板各挖一個對齊的開口（離地 ${hole[0]}～${n1(hole[1])}，深 ${n1(hole[3] - hole[2])}；前後各留 8 和 6.5 cm 給層板粒），打開門 1 就能伸手進去。上面書架立板的重量從開口前後的板條和上下橫條往下傳。`,
+      text: `在電視牆高櫃後面，客廳這一面打不開，所以正面是一片固定面板，木紋色（跟旁邊的直條門同色，不用暖白）；辦公室那面也不開門（門打開會撞到辦公桌）。它和門 1 那格之間的兩片側板各挖一個對齊的開口（離地 ${hole[0]}～${n1(hole[1])}，深 ${n1(hole[3] - hole[2])}；前後各留 8 和 6.5 cm 給層板粒），打開門 1 就能伸手進去。裡面一片活動層板，跟門 1 那格的同高。上面書架立板的重量從開口前後的板條和上下橫條往下傳。`,
     },
     {
       key: 'G',
