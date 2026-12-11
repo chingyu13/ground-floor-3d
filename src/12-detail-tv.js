@@ -85,9 +85,8 @@ function tvWallDetail() {
     [mE + q, c0, 'R', '矮櫃 4'],
   ]) {
     const d = dDoor(g, doors, x0, x1, 18, 45, zf, s, n, { part: 'E' }),
-      dw = d.s * (x1 - x0 - DT.gap); // the chosen front (setTvFront), drawn on the leaf; doors 2 and 3 a pair, free edges at the middle seam
-    if (!tvFace(d.pv, Math.min(0, dw), Math.max(0, dw), 0, 45 - 18 - DT.gap, DT.DR, fst, x0 === mE || x1 === mE ? dw : null, false))
-      d.leaf.visible = false;
+      dw = d.s * (x1 - x0 - DT.gap); // the chosen front (setTvFront), drawn on the leaf; all four alike (owner 2026-12-11), slots by each free edge
+    if (!tvFace(d.pv, Math.min(0, dw), Math.max(0, dw), 0, 45 - 18 - DT.gap, DT.DR, fst, dw, false)) d.leaf.visible = false;
   }
   TB(g, c0 - a, 3, D, oak, mE, 45, 0);
   for (const x of [a + 6, c0 - 6]) B(g, 5, 5, 3, metalM(), x, 45 - DT.T - 5, zb + 1.5); // hanging brackets into the wall, in the channel
