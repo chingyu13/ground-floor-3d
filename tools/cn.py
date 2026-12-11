@@ -40,6 +40,12 @@ sub2 = lambda a, b: src.replace(a, b) if a in src else (_ for _ in ()).throw(Ass
 src = sub2('PL_ALL = PL_SHOW.length === PLANS.length', 'PL_ALL = false')
 src = sub2('`這份是其中 ${PL_SHOW.length} 座系統櫃。`', '`共 ${PL_SHOW.length} 座系統櫃。`')
 sub("'照「分項報價表」每一項（1a、1b…）分開報價，再加總；業主可能只做其中幾項。', ...QUOTE_NOTES", '...QUOTE_NOTES')
+# no "if left out" column for the seller; say where the specs are instead
+sub('某一項不做時，旁邊那項要補的側板或收邊，請寫在「不做時要補」那一欄並另外報價。', '共同規格（板材、封邊、五金品牌）在規格表；每一項的規格在下表；開孔和內部尺寸在各櫃那一頁。')
+sub('<th>不做時要補（廠商填）</th>', '')
+sub('</td><td></td><td></td></tr>`', '</td><td></td></tr>`')
+sub('<tr class="grp"><th colspan="9">', '<tr class="grp"><th colspan="8">')
+sub('.pltab.sub td:nth-child(n+8) { width: 34mm; }', '.pltab.sub td:nth-child(n+8) { width: 40mm; }')
 # the seller prices everything: no "sure / ask first" colours
 i = src.index('const PL_ASK = {'); j = src.index('};', i) + 2
 src = src[:i] + 'const PL_ASK = {};' + src[j:]
