@@ -67,6 +67,7 @@ function tvWallDetail() {
     if (i) TB(g, t0 - 2 - c0, 2, D - 1.5, oak, (c0 + t0 - 2) / 2, y, 0.75);
     else TB(g, t0 - 2 - c0, 2, D - 1.5, oak, (c0 + t0 - 2) / 2, y, 0.75);
     decorTvCell(stuff, i, c0 + 3, t0 - 3, y + 2);
+    if (i === 2) wifiRouter(stuff, (c0 + t0) / 2, y + 2, 0);
   }
   // D: top box hi..253 over A and C
   const Dx = dCarcass(g, c0, b, hi, H, zb, zf);
@@ -118,6 +119,11 @@ function tvWallDetail() {
     o12.rotation.y = -Math.PI / 2;
     g.add(o12);
     B(o12, 3, 4.8, 0.4, '#1f2022', 0, 0, 0.2).userData.outlet = '12';
+    const o15 = new THREE.Group(); // outlet 15: the same again one cell up, for the Wi-Fi unit (owner 2026-12-11)
+    o15.position.set(t0 - 2, lo + 2 * TVL.pitch + 4, zb + 7.5);
+    o15.rotation.y = -Math.PI / 2;
+    g.add(o15);
+    B(o15, 3, 4.8, 0.4, '#1f2022', 0, 0, 0.2).userData.outlet = '15';
   }
   outlet('11', c0, 53, zb + 16.5, -Math.PI / 2); // on B's south side over the counter, box inside B
   const wallBox = (n, x, y, up, h = 7) => {

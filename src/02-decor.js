@@ -900,7 +900,7 @@ const decorCell = (g, v, x0, x1, y) =>
 const DECOR_TV = [
   ['salt_lamp', 'stone_ball'], // its cord goes up to outlet 9 or down to outlet 11
   ['vase_crystal', 'vase_gourd', 'stone_ball_brown'],
-  ['plaque_3', 'plaque_4'],
+  [], // the Wi-Fi unit stands here, outlet 15 beside it (owner 2026-12-11); the plaques moved to the divider's step
   ['horse', 'vase_white'],
 ]; // lit display column, bottom cell first
 const decorTvCell = (g, i, x0, x1, y) => decorRow(g, DECOR_TV[i], x0, x1, y);
@@ -919,6 +919,7 @@ const DECOR_DIV = {
     [['board_licence'], 'mags'],
   ],
   step: ['trophy_jade', 'trophy_silver'], // on top of the lowest step
+  step2: ['plaque_3', 'plaque_4'], // on the step above it, where the Wi-Fi unit stood
   counter: [], // kept clear in front of mom's desk (owner 2026-12-09)
 };
 // 現況: the same things where they stand today (photos in 既有裝飾品/), world coordinates
@@ -944,7 +945,7 @@ function decorExisting(g) {
   decor(g, 'elephant', -188, 136, 224, Math.PI / 2);
   decor(g, 'elephant_small', -188, 136, 238, Math.PI / 2);
 }
-// Wi-Fi unit: stands in the open on a step of the divider; the modem and switch are in the floating cabinet under the TV
+// Wi-Fi unit: stands in the open in the TV wall's display column; the modem and switch are in the floating cabinet under the TV
 function wifiRouter(g, x, y, z) {
   const q = new THREE.Group();
   q.position.set(x, y, z);

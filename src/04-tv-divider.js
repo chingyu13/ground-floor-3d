@@ -137,6 +137,7 @@ function d3TvWall(g, k = 'orig') {
   rows.forEach((y, i) => {
     TB(g, w - 2.4, 2, D - 1, oak, x - 0.8, y, 0);
     decorTvCell(g, i, c0 + 4, t0 - 2, y + 2);
+    if (i === 2) wifiRouter(g, (c0 + t0) / 2, y + 2, 0);
   });
   B(g, w, 1.2, D, D3.paint(), x, H - 0.9, 0);
   for (const [y, h] of [
@@ -282,8 +283,8 @@ function d3Divider(g, steps = [3, 2, 1], O) {
     const kr = Math.max(
       0,
       steps.findIndex((n, i) => i && n < steps[i - 1]),
-    ); // first step down: the post beside it carries outlet 15
-    wifiRouter(g, c + t + kr * cw + (cw - t) / 2, top(steps[kr]), 0);
+    ); // first step down
+    decorRow(g, DECOR_DIV.step2, c + t + kr * cw, c + kr * cw + cw, top(steps[kr]));
     decorRow(g, DECOR_DIV.counter, xe + 2, xe + 108, C);
   }
 }

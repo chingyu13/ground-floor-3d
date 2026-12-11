@@ -135,17 +135,12 @@ function dividerDetail() {
   for (let r = 1; r < steps[0]; r++) TB(g, c - a - t, t, D, oak, (a + t + c) / 2, top(r) - t, 0);
   for (const y of [95, 128, 161, 194]) B(g, 0.3, 1.6, 1.6, metalM(), a + t + 0.15, y, -4);
   {
-    const one = (n, x, y) => dOutlet(g, n, x, y, -f + 6, Math.PI / 2, 3, 4.8, ['#6b4a34', '#4a3324'], 1), // single flush socket on the post, brown
-      yw = top(1) - t - 1.2;
     {
       const xm = c + t + 2 * cw + (cw - t) / 2; // 13: corded socket let into the counter, bottom cell of the two-high column, facing up (owner 2026-12-09)
       B(g, 12, 0.5, 7, '#1f2022', xm, C, 0).userData.outlet = '13';
       for (const sx of [-3, 3]) B(g, 3.4, 0.2, 3.4, '#303236', xm + sx, C + 0.5, 0);
     }
     dOutlet(g, '14', e - 20, C - 12, -f, Math.PI, 12, 7, ['#1f2022', '#303236']); // 14: corded socket on the office face near the east end, under the counter
-    one('15', c + t + cw, top(3) + 3);
-    B(g, c + t + cw - a - t, 0.15, 2, holeM(), (a + t + c + t + cw) / 2, yw + 1.05, -f + 1.6); // open wire groove routed in the underside of the 120 shelf (no cover strip, owner 2026-12-10)
-    B(g, 1.2, top(3) + 3 - yw, 1.2, oak, c + t + cw + 0.6, yw, -f + 1.2); // and up the post to the router
   }
   dOutlet(g, '10', a + t + 7, C + 4, f); // owner's outlet in the lowest corner cell, on the TV cupboard's north side, wired from outlet 4's old box
   // around it: the west wall
@@ -183,7 +178,7 @@ function dividerDetail() {
   {
     const xe = c + t + cw * steps.length;
     decorRow(stuff, DECOR_DIV.step, xe - cw, xe - t, top(steps[2]));
-    wifiRouter(stuff, c + t + cw + (cw - t) / 2, top(steps[1]), 0);
+    decorRow(stuff, DECOR_DIV.step2, c + t + cw, c + 2 * cw, top(steps[1]));
     decorRow(stuff, DECOR_DIV.counter, xe + 2, xe + 108, C);
   }
   for (let k = 0; k < DIV_CHAIR.n; k++) {
