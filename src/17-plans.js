@@ -928,7 +928,7 @@ function buildPlans() {
     '—',
     '規格表（板材、五金、尺寸和個別規格）',
     `<div class="pltext"><h3>共同規格（每座都一樣）</h3><table class="pltab">${COMMON_SPEC.map(row).join('')}</table>
-     <h3>各座尺寸和個別規格</h3><table class="pltab"><tr><th></th>${models.map(([k, d]) => `<th>${plNo(k)}　${esc(d.short)}</th>`).join('')}</tr>
+     <h3>各座整體尺寸（分項 a、b、c 的尺寸和規格在分項報價表）</h3><table class="pltab"><tr><th></th>${models.map(([k, d]) => `<th>${plNo(k)}　${esc(d.short)}</th>`).join('')}</tr>
      ${[...new Set(models.flatMap(([, d, m]) => (m.facts || d.facts).map(x => x[0])))].map(f => `<tr><th>${esc(f)}</th>${models.map(([, d, m]) => `<td>${esc(((m.facts || d.facts).find(x => x[0] === f) || [])[1] || '—')}</td>`).join('')}</tr>`).join('')}
      ${[0, 1].map(q => `<tr><th>${count([])[q][0]}</th>${models.map(([, , m]) => `<td>${count(m.doors)[q][1]}</td>`).join('')}</tr>`).join('')}
      <tr><th>鉸鏈／反彈器</th>${models.map(([, , m]) => `<td>${hw(m)}</td>`).join('')}</tr></table></div>`,
