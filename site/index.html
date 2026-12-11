@@ -13600,12 +13600,7 @@ function buildPlans() {
     );
     models.push([k, def, m, subs]);
   });
-  const list = built
-    .map(
-      ([k, , subs], i) =>
-        `<li><b>${plNo(k)}</b> ${esc(DETAILS[k].title)}<span class="sz">約 ${plR(sz[i][0])} × ${plR(sz[i][1])}${sz[i][2] - sz[i][0] > 1 ? `（加側面木紋層板，總長 ${plR(sz[i][2])}）` : ''}</span><small>${subLine(subs)}</small></li>`,
-    )
-    .join('');
+  const list = built.map(([k, , subs], i) => `<li><b>${plNo(k)}</b> ${esc(DETAILS[k].title)}<small>${subLine(subs)}</small></li>`).join('');
   const fb = PL_SHOW.map(plFoot).filter(Boolean),
     zc = [img.x0, img.x1, Math.min(...fb.map(b => b.min.z)) - 90, Math.max(...fb.map(b => b.max.z)) + 25]; // only the rooms with cabinets
   const html = plSheet(
@@ -13663,21 +13658,12 @@ function buildPlans() {
      ${last ? `<h3>報價單要記載</h3><ol>${li(['照「分項報價表」每一項（1a、1b…）分開報價，再加總；業主可能只做其中幾項。', ...QUOTE_NOTES])}</ol>` : ''}</div>`,
     ]);
   }
-  // 規格表: what the quote and the signed drawing must name
-  const hw = m => `${parseInt(count(m.doors)[2][1])}／${parseInt(count(m.doors)[3][1])} 個`;
+  // 規格表: common spec and each cabinet's own; sizes are only on the quote table, per sub-item
   sheets.push([
     '—',
-    '規格表（板材、五金、尺寸和個別規格）',
+    '規格表（板材、五金和個別規格）',
     `<div class="pltext"><h3>共同規格（每座都一樣）</h3><table class="pltab">${COMMON_SPEC.map(row).join('')}</table>
-     <h3>各座整體尺寸（分項 a、b、c 的尺寸和規格在分項報價表）</h3><table class="pltab"><tr><th></th>${models.map(([k, d]) => `<th>${plNo(k)}　${esc(d.short)}</th>`).join('')}</tr>
-     ${[...new Set(models.flatMap(([, d, m]) => (m.facts || d.facts).map(x => x[0])))].map(f => `<tr><th>${esc(f)}</th>${models.map(([, d, m]) => `<td>${esc(((m.facts || d.facts).find(x => x[0] === f) || [])[1] || '—')}</td>`).join('')}</tr>`).join('')}
-     ${[0, 1].map(q => `<tr><th>${count([])[q][0]}</th>${models.map(([, , m]) => `<td>${count(m.doors)[q][1]}</td>`).join('')}</tr>`).join('')}
-     <tr><th>鉸鏈／反彈器</th>${models.map(([, , m]) => `<td>${hw(m)}</td>`).join('')}</tr></table></div>`,
-  ]);
-  sheets.push([
-    '—',
-    '各座個別規格',
-    `<div class="pltext"><h3>各座個別規格</h3><table class="pltab"><tr>${models.map(([k, d]) => `<th>${plNo(k)}　${esc(d.short)}</th>`).join('')}</tr>
+     <h3>各座個別規格（尺寸和五金數量在分項報價表）</h3><table class="pltab"><tr>${models.map(([k, d]) => `<th>${plNo(k)}　${esc(d.short)}</th>`).join('')}</tr>
      <tr>${models
        .map(
          ([, d]) =>
