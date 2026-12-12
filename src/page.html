@@ -319,8 +319,15 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .pltab.sub { font-size: 9.5pt; }
 .pltab.sub th, .pltab.sub td { padding: 1.2mm 2mm; }
 .pltab.sub td:nth-child(3) { font-size: 8pt; }
-.pltab.sub td:nth-child(n+8) { width: 34mm; }
-.pltab.sub td.spec { width: 105mm; font-size: 8.5pt; }
+.pltab.sub td:nth-child(n+8) { width: 23mm; }
+.pltab tr.sum th { text-align: right; background: #f1efe9; }
+.pltab.opt td, .pltab.tot td { width: auto !important; font-size: 9.5pt !important; height: 7mm; }
+.pltab.opt td:nth-child(n+5), .pltab.tot td { min-width: 34mm; }
+.pltab.tot { width: 60%; }
+.pltab.tot th:first-child { text-align: left; }
+.pltab.tot td.na { background: #eee; }
+.qfill i { display: inline-block; width: 30mm; border-bottom: 1px solid #555; margin: 0 4mm 0 1mm; }
+.pltab.sub td.spec { width: 96mm; font-size: 8.5pt; }
 .pltab.sub td.spec ul { margin: 0; padding-left: 4mm; }
 .pltab.sub td.spec small { display: block; color: #666; }
 .pltab tr.grp th { text-align: left; background: #e4e0d6; }
@@ -388,15 +395,14 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       <h2>配色</h2>
       <div class="palette">
         <label><input type="color" data-tone="paint" value="#efebe3"> 櫃子</label>
-        <label><input type="color" data-tone="wood" value="#8a5a33"> 木頭</label>
+        <label><input type="color" data-tone="wood" value="#7a6654"> 木頭</label>
         <button type="button" data-tone-reset>恢復預設</button>
       </div>
       <div class="palette" style="margin-top:8px">
-        <button type="button" data-tone-preset='{"paint":"#d9d3c5","wood":"#b89f80"}'>米白＋淺木</button>
         <button type="button" data-tone-preset='{"paint":"#efebe3","wood":"#8a5a33"}'>暖白＋柚木</button>
         <button type="button" data-tone-preset='{"paint":"#efebe3","wood":"#6b4a34"}'>暖白＋胡桃木</button>
         <button type="button" data-tone-preset='{"paint":"#efebe3","wood":"#7a6654"}'>暖白＋煙燻橡木</button>
-        <button type="button" data-tone-preset='{"paint":"#efebe3","wood":"#b08d68"}'>暖白＋原色橡木</button>
+        <button type="button" data-tone-preset='{"paint":"#efebe3","wood":"#d4b48a"}'>暖白＋原色橡木</button>
       </div>
       <h2 style="margin-top:16px">木地板和車庫的交界</h2>
       <div class="seg" role="group" aria-label="木地板和車庫的交界">

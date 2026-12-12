@@ -28,7 +28,7 @@ src = src[:i] + """const COMMON_SPEC = [
   ['板材', 'ENF 級多層實木板；千年舟、兔寶寶，或同等級品牌', '櫃體、門板、層板 18 mm，背板 8～9 mm，書架 25 mm；報價請附品牌、系列和檢測報告'],
   ['環保等級', 'ENF（GB/T 39600-2021）', ''],
   ['暖白色號', null, '請先寄色卡照片選色，用不加價的標準色報價；出貨附色卡和修補蠟筆'],
-  ['木紋色', '還沒定：柚木、胡桃木、煙燻橡木、原色橡木', '圖上寫「木紋」的板件；請先寄色卡照片選色'],
+  ['木紋色', '還沒定：煙燻橡木、胡桃木、柚木、原色橡木', '圖上寫「木紋」的板件；請先寄色卡照片選色'],
   ['封邊方式', '全櫃 PUR 同色封邊', ''],
   ['門片表面', '霧面', ''],
   ['鉸鏈', 'Blum 百隆、Hettich 海蒂詩、DTC 東泰、悍高，或同等級品牌', '反彈器的門用無彈簧（反彈專用）鉸鏈；有把手的門用阻尼鉸鏈。報價請附型號和數量'],
@@ -42,10 +42,9 @@ src = sub2('`這份是其中 ${PL_SHOW.length} 座系統櫃。`', '`共 ${PL_SHO
 sub("'照「分項報價表」每一項（1a、1b…）分開報價，再加總；業主可能只做其中幾項。', ...QUOTE_NOTES", '...QUOTE_NOTES')
 # no "if left out" column for the seller; say where the specs are instead
 sub('某一項不做時，旁邊那項要補的側板或收邊，請寫在「不做時要補」那一欄並另外報價。', '共同規格（板材、封邊、五金品牌）在規格表；每一項的規格在下表；開孔和內部尺寸在各櫃那一頁。')
-sub('<th>不做時要補（廠商填）</th>', '')
-sub('</td><td></td><td></td></tr>`', '</td><td></td></tr>`')
-sub('<tr class="grp"><th colspan="9">', '<tr class="grp"><th colspan="8">')
-sub('.pltab.sub td:nth-child(n+8) { width: 34mm; }', '.pltab.sub td:nth-child(n+8) { width: 40mm; }')
+sub('const qLeft = true,', 'const qLeft = false,')
+sub('qSum = true,', 'qSum = false,')
+sub('五金與安裝<br>（元）', '五金<br>（元）')
 # the seller prices everything: no "sure / ask first" colours
 i = src.index('const PL_ASK = {'); j = src.index('};', i) + 2
 src = src[:i] + 'const PL_ASK = {};' + src[j:]

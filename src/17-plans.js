@@ -919,27 +919,78 @@ function buildPlans() {
       return `${plR(alongX ? v.x : v.z)} × ${plR(v.y)} × ${plR(alongX ? v.z : v.x)}`;
     };
   // 分項報價表: every sub-item priced on its own line with what drives its price; two cabinets a sheet
-  const qHead = `<p>有些項目業主還沒決定要不要做：請每一項分開報價（板材、門片、五金、安裝；五金另外列價也可以，數量是圖上算的）。某一項不做時，旁邊那項要補的側板或收邊，請寫在「不做時要補」那一欄並另外報價。</p>`,
+  const qLeft = true, // the "if left out" column
+    qSum = true, // subtotals, the fill-in header and the options/total sheet, the way local vendors lay out a quote
+    qFill = '<td></td>'.repeat(qLeft ? 4 : 3),
+    qCols = qLeft ? 11 : 10,
+    qVendor = `<p class="qfill">報價廠商：<i></i>聯絡人／電話：<i></i>報價日期：<i></i>報價有效期限：<i></i>預計工期（天）：<i></i>施工保固（年）：<i></i></p>`,
+    qHead = `<p>有些項目業主還沒決定要不要做：請每一項分開報價（板材、門片、五金、安裝；五金另外列價也可以，數量是圖上算的）。某一項不做時，旁邊那項要補的側板或收邊，請寫在「不做時要補」那一欄並另外報價。</p>`,
     qRows = ([k, d, , subs]) => [
-      `<tr class="grp"><th colspan="9">${plNo(k)}　${esc(d.title)}</th></tr>`,
+      `<tr class="grp"><th colspan="${qCols}">${plNo(k)}　${esc(d.title)}</th></tr>`,
       ...subs.map(u => {
         const c = count(u.doors),
           ask = PL_ASK[u.id];
-        return `<tr><th>${u.id}</th><td>${esc(u.name)}${ask ? `<small class="ask">${ask === 1 ? '先問價，再決定做不做' : `${esc(ask)}先問價，請分開報`}</small>` : ''}</td><td>${u.parts.map(p => esc(p.name)).join('<br>')}</td><td>${size(u, subs)}</td><td>${c[0][1]}／${c[1][1]}</td><td>${parseInt(c[2][1])}／${parseInt(c[3][1])}／${parseInt(c[1][1])}</td><td class="spec"><ul>${li(PL_SUBSPEC[u.id] || [])}</ul>${u.needs ? `<small>${esc(u.needs)}</small>` : ''}</td><td></td><td></td></tr>`;
+        return `<tr><th>${u.id}</th><td>${esc(u.name)}${ask ? `<small class="ask">${ask === 1 ? '先問價，再決定做不做' : `${esc(ask)}先問價，請分開報`}</small>` : ''}</td><td>${u.parts.map(p => esc(p.name)).join('<br>')}</td><td>${size(u, subs)}</td><td>${c[0][1]}／${c[1][1]}</td><td>${parseInt(c[2][1])}／${parseInt(c[3][1])}／${parseInt(c[1][1])}</td><td class="spec"><ul>${li(PL_SUBSPEC[u.id] || [])}</ul>${u.needs ? `<small>${esc(u.needs)}</small>` : ''}</td>${qFill}</tr>`;
       }),
+      ...(qSum ? [`<tr class="sum"><th colspan="7">${plNo(k)}　${esc(d.short)}　小計</th>${qFill}</tr>`] : []),
     ];
   for (let q = 0; q < models.length; q += 2) {
     const last = q + 2 >= models.length;
     sheets.push([
       '—',
-      `分項報價表${models.length > 2 ? `（${q / 2 + 1}）` : ''}${last ? '、報價單要記載' : ''}`,
-      `<div class="pltext"><h3>分項報價表</h3>${q ? '' : qHead}
-     <table class="pltab sub"><tr><th>編號</th><th>項目</th><th>包含</th><th>約 寬 × 高 × 深</th><th>門／抽屜</th><th>鉸鏈／反彈器／滑軌（組）</th><th>規格（會影響報價的）</th><th>報價（廠商填）</th><th>不做時要補（廠商填）</th></tr>
+      `分項報價表${models.length > 2 ? `（${q / 2 + 1}）` : ''}${last && !qSum ? '、報價單要記載' : ''}`,
+      `<div class="pltext"><h3>分項報價表</h3>${q ? '' : qHead + (qSum ? qVendor : '')}
+     <table class="pltab sub"><tr><th>編號</th><th>項目</th><th>包含</th><th>約 寬 × 高 × 深</th><th>門／抽屜</th><th>鉸鏈／反彈器／滑軌（組）</th><th>規格（會影響報價的）</th><th>板材與門片<br>（元）</th><th>五金與安裝<br>（元）</th><th>小計<br>（未稅）</th>${qLeft ? '<th>不做時要補<br>側板／收邊</th>' : ''}</tr>
      ${models
        .slice(q, q + 2)
        .flatMap(qRows)
        .join('')}</table>
-     ${last ? `<h3>報價單要記載</h3><ol>${li(['照「分項報價表」每一項（1a、1b…）分開報價，再加總；業主可能只做其中幾項。', ...QUOTE_NOTES])}</ol>` : ''}</div>`,
+     ${last && !qSum ? `<h3>報價單要記載</h3><ol>${li(['照「分項報價表」每一項（1a、1b…）分開報價，再加總；業主可能只做其中幾項。', ...QUOTE_NOTES])}</ol>` : ''}</div>`,
+    ]);
+  }
+  if (qSum) {
+    // options, extras and totals: one line each, "included or extra" stated
+    const ids = models.flatMap(([, , , subs]) => subs.map(u => u.id)),
+      go = ids.filter(i => PL_ASK[i] !== 1),
+      ask = ids.filter(i => PL_ASK[i] === 1),
+      has = i => ids.includes(i),
+      opt = [
+        ...(has('1a')
+          ? ['開槽', '直條鏤空', '格柵'].map((t, i) => [
+              '選配（1a）',
+              `散熱門做法 ${'ABC'[i]}：${t}`,
+              '懸空矮櫃中間兩扇散熱門；外面兩扇做成同一種樣式',
+              '加價',
+            ])
+          : []),
+        ...(has('2a')
+          ? [['選配（2a）', '嵌入式延長線插座 13、14', '貴公司提供並裝好 2 組（自帶電線和插頭，不接牆內配線），含開孔和走線缺口', '另計']]
+          : []),
+        ['收邊', '見光板、收邊條、踢腳板', '分項報價沒含的話，請寫怎麼算和大約多少；櫃頂都留空不封板', '內含／另計'],
+        ['開孔', '插座開孔、穿線缺口、檢修口', '位置見各櫃「要開的孔」和「插座位置」；插座盒和配線由水電做', '內含／另計'],
+        ['工程', '一樓搬運、組裝安裝、地面保護', '', '內含／另計'],
+        ['工程', '拆舊櫃清運（如有）', '', '另計'],
+        ['設計', '現場丈量、施工圖', '下料前給業主確認施工圖；成交是否全額折抵', '另計（可折抵）'],
+      ],
+      tot = [
+        [`確定要做的 小計（${go.join('、')}）`],
+        ...(ask.length ? [[`先問價的 小計（${ask.join('、')}）`]] : []),
+        [`${models.length} 座全部做 合計`],
+        ['選配和雜項 小計'],
+        ['總計（未稅）'],
+        ['營業稅 5%'],
+        ['總報價（含稅）'],
+      ];
+    sheets.push([
+      '—',
+      '選配、雜項和總價',
+      `<div class="pltext"><h3>選配和雜項（請寫內含或另計）</h3>
+     <table class="pltab sub opt"><tr><th>類別</th><th>項目</th><th>說明</th><th>內含／另計</th><th>金額（未稅）</th><th>廠商備註、做法</th></tr>
+     ${opt.map(r => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td></td><td></td></tr>`).join('')}</table>
+     <h3>總價</h3>
+     <table class="pltab sub tot"><tr><th>項目</th><th>板材與門片（元）</th><th>五金與安裝（元）</th><th>金額（未稅）</th></tr>
+     ${tot.map((r, i) => `<tr><th>${esc(r[0])}</th>${i < 3 ? '<td></td><td></td>' : '<td class="na" colspan="2"></td>'}<td></td></tr>`).join('')}</table>
+     <p>報價單請一併寫明：板材和五金的品牌、系列、型號，各自的保固年限。</p></div>`,
     ]);
   }
   // 規格表: common spec and each cabinet's own; sizes are only on the quote table, per sub-item
