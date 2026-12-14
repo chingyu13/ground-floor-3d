@@ -3,7 +3,7 @@
 const COMMON_SPEC = [
   ['板材', 'EGGER、Kronospan、Kaindl、Finsa、台灣龍疆，或同等級品牌', '報價單請附品牌、系列和保固年限'],
   ['暖白色號', null, '請先用貴公司目錄裡不加價的標準色報價'],
-  ['木紋色', '還沒定：柚木、胡桃木、煙燻橡木、原色橡木', '圖上寫「木紋」的板件；請帶色卡，先用不加價的標準色報價'],
+  ['木紋色', '還沒定：煙燻橡木、胡桃木、柚木、原色橡木', '圖上寫「木紋」的板件；請帶色卡，先用不加價的標準色報價'],
   ['甲醛等級', 'E1（歐規 EN 717-1）', ''],
   ['防潮規格', 'V313', ''],
   ['封邊方式', 'EVA 熱熔', ''],
@@ -26,6 +26,13 @@ const QUOTE_NOTES = [
   '安裝、搬運（一樓）、拆舊櫃清運（如有）、插座開孔、穿線缺口、檢修口等開孔（位置見各櫃「要開的孔」和「插座位置」；插座盒和配線由水電做）、施工期間地面保護、丈量設計費（成交是否折抵）。',
   '板材和五金的品牌、系列、型號，各自的保固年限；施工保固幾年。',
 ];
+// the house piece whose frame each detail page is drawn in: its floor is borrowed from there
+const DETAIL_HOME = {
+  tool: /^系統櫃・工具高櫃/,
+  tv_wall: /^系統櫃・電視牆/,
+  coat: /^系統櫃・外套櫃＋穿鞋椅（掛畫版）/,
+  divider: /^系統櫃・隔間（4-3-2 階梯）$/,
+};
 const DETAILS = {
   tool: {
     title: '工具高櫃＋重機器下櫃（系統櫃）',
@@ -166,7 +173,7 @@ const DETAILS = {
     notes: [
       '外套櫃正面由北到南：固定面板 15、衣櫃門 45、45，接安全帽格 37 和穿鞋椅；下面矮櫃四扇門各 37（平分），第一扇跟安全帽格同寬、對齊。外套櫃下段鞋架和離地 64 那片固定層板 101.5 寬，加一片立板（對齊上面兩扇門的門縫，離櫃子北側 60）分成左右兩格（約 57 和 42）；衣櫃裡的中隔板也對齊同一條門縫。',
       '最左邊 15 cm 固定面板（避開隔屏的木條）後面加一支 10 cm 深的立料（不是整片立板，裡面空間不隔開），左邊那扇門的鉸鏈鎖在這支上，從 64 通到櫃頂。',
-      '矮櫃做成兩個箱體併在一起，中間是兩片側板，四扇門的鉸鏈都鎖得到。安全帽格北側不另做側板，直接用外套櫃的側板（內寬 35.2），抽屜那一段（離地 77.6～86.2）左邊墊一片 1.8 板給滑軌鎖，抽屜面板也跟著內縮 1.8。',
+      '矮櫃做成兩個箱體併在一起，中間是兩片側板，四扇門的鉸鏈都鎖得到。安全帽格北側不另做側板，直接用外套櫃的側板（內寬 35.2），抽屜那一段（離地 75.6～86.2）左邊墊一片 1.8 板給滑軌鎖，抽屜面板也跟著內縮 1.8。',
       '外套櫃 213 高，比板材 244 短：一個箱體從離地 3 做到櫃頂 213（不到天花板），側板和兩端 12 mm 見光封板都是一片，沒有接縫。帽架是箱體裡面一片固定木紋層板（離地 178）。最長的板是側板 210，最長的橫板是木紋椅面 134.7。',
       '靠隔屏的衣櫃左門開到約 95° 會碰到隔屏的木條和上橫桿（圖上畫開到 95°）；業主說碰到沒關係，不另外加限位。鉸鏈角度照廠商標準。',
       '玄關隔屏跟外套櫃做成一個 L：隔屏東端頂在外套櫃正面最北邊（28 寬、58 高），北側面跟外套櫃北側面切齊。下面兩層鞋板（離地 3 和 21.6）跟外套櫃的鞋架在轉角對接，用木榫或連接螺絲接起來，所以外套櫃鞋架正面不加門或擋板。先裝外套櫃，再裝隔屏。',
@@ -272,6 +279,43 @@ const DETAILS = {
     ],
   },
 };
+DETAILS.coat_testing = {
+  ...DETAILS.coat,
+  title: '外套櫃＋玄關隔屏・參考圖風格（試做）',
+  short: '外套櫃試做',
+  match: /^系統櫃・外套櫃＋玄關隔屏（方案 4/, // the piece in 方案 4
+  sub: '試做版，照參考圖的風格：奶油白平板門、圓弧收邊、木紋檯面；上段是扁木條，卡在檯面和頂板靠客廳那邊、一支一個的缺口裡。隔屏下面是斜放的鞋櫃（兩層斜板、不做抽屜），上面一片木紋平板，不做花槽；隔屏深 27（比原版少 1）。位置、外套櫃本體和隔屏長度都跟原版一樣（隔屏 112、整排 254.3）；原版還在 #coat。',
+  facts: DETAILS.coat.facts.map(q => (q[0] === '隔屏深' ? ['隔屏深', '27'] : q)),
+  build: coatTestDetail,
+  modes: [
+    [null, '坐凳的門（北→南）'],
+    ['b:a', '白、白圓角、木'],
+    ['b:b', '木、木、白圓角'],
+    ['b:c', '木、白圓角、白'],
+    ['b:d', '抽屜、白圓角、木'],
+    [null, '隔屏鞋櫃的門'],
+    ['s:round', '白圓角＋木紋'],
+    ['s:plain', '整片白門'],
+    [null, '安全帽格下的立板'],
+    ['v:white', '白'],
+    ['v:wood', '木紋'],
+  ],
+  setMode: k => setBench(k.slice(2), { s: 'scr', v: 'div' }[k[0]] || 'bench'),
+  spec: DETAILS.coat.spec.filter(([k]) => !/隔屏|花槽/.test(k)),
+  hardware: [
+    ...DETAILS.coat.hardware.filter(t => !/隔屏|花槽|木條|148 長/.test(t)),
+    '隔屏：櫃身、背板、門都是奶油白 18 mm，門片平板、反彈器；西端朝玄關那個角用圓弧彎板（R13，跟穿鞋椅末端一樣的一般圓弧收邊料），朝客廳那邊是直角。上面 3 cm 木紋檯面，同一個角導圓。',
+    '隔屏上段：9 支扁木條 6 × 1.8（18 mm 木紋板裁條），沒有橫框和立框；檯面和頂板靠客廳那邊每支木條各切一個 1.8 深的缺口，木條卡進去、從客廳那側橫鎖螺絲；最上面 3 cm 木紋頂板蓋滿 27 深、西端朝玄關的角導圓，頂板底 213.5（衣櫃左門從下面掃過），東端壓在外套櫃頂上鎖住。',
+    '隔屏鞋櫃：兩層固定木紋斜板（斜 62°、低端有擋條），鞋子斜放；門有兩種可切換：整片白門（每格一片奶油白平板門），或白圓角＋木紋（左邊奶油白門開的那邊兩個角導圓 R6，右邊木紋門退進櫃體約 2 cm，白門蓋過木紋門約 7 cm，跟穿鞋椅矮櫃那邊同一種做法）；反彈器、不裝把手。門上緣跟檯面之間留 1.5 的內凹的木紋板條。不做抽屜。',
+    '矮櫃尾端：13 寬實心圓弧收邊（R13），椅面木紋板跟著切圓角。',
+  ],
+  notes: [
+    '這是試做，給業主比較風格用，不是施工版。',
+    '隔屏鞋櫃：西端朝玄關的角導圓，左右兩格靠中間立板分（門 45 和 54），兩扇門的鉸鏈都在西邊：左門掛圓角起點的立板，右邊木紋門掛中間立板。圓角裡面空著、用立板隔開。深 27，兩層固定斜板（62°），放室內拖鞋，鞋尖朝下斜放，每層每格 2 雙；照 24.5 號、鞋身高 6 以內的室內拖鞋排，外出鞋放外套櫃的鞋架。',
+    '矮櫃整排短 13（尾端圓弧），四扇門各 33.75；鞋子每格還是 3 雙寬。穿鞋椅坐的地方少 13。',
+    '尺寸是照平面圖換算的，請現場丈量後出施工圖給業主確認。',
+  ],
+};
 const detailOf = name => Object.keys(DETAILS).find(k => DETAILS[k].match.test(name || ''));
 
 const DV = { open: null };
@@ -304,7 +348,7 @@ function dDims(list, k = 1) {
   const g = new THREE.Group(),
     lm = new THREE.LineBasicMaterial({ color: 0xb5532f, depthTest: false, transparent: true, opacity: 0.9 }),
     V = a => new THREE.Vector3(...a);
-  for (const [p0, p1, off, text] of list) {
+  for (const [p0, p1, off, text, key] of list) {
     const o = V(off),
       A = V(p0),
       Bv = V(p1),
@@ -320,9 +364,11 @@ function dDims(list, k = 1) {
     const pts = [A, a.clone().add(t), Bv, b.clone().add(t), a, b, a.clone().sub(q), a.clone().add(q), b.clone().sub(q), b.clone().add(q)];
     const ln = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), lm);
     ln.renderOrder = 19;
+    ln.userData.hideKey = key; // goes away with the piece it measures
     g.add(ln);
     const lb = dLabel(text, k);
     lb.position.copy(a.clone().add(b).multiplyScalar(0.5)).addScaledVector(n, 5 * k);
+    lb.userData.hideKey = key;
     g.add(lb);
   }
   return g;
@@ -374,12 +420,41 @@ function initDetail() {
     const b = r.domElement.getBoundingClientRect();
     v.set(((e.clientX - b.left) / b.width) * 2 - 1, (-(e.clientY - b.top) / b.height) * 2 + 1);
     rc.setFromCamera(v, DV.camera);
-    const h = rc.intersectObjects(
-      DV.doors.map(d => d.leaf),
-      false,
-    )[0];
+    const h = rc
+      .intersectObjects(
+        DV.doors.flatMap(d => [d.leaf, ...(d.grab || [])]),
+        false,
+      )
+      .find(h => shown(h.object));
     return h && h.object.userData.door;
   };
+  // right-click without dragging hides a piece the page offers (m.hide); the toolbar button brings them back
+  let rdown = null;
+  r.domElement.addEventListener('pointerdown', e => (rdown = e.button === 2 ? [e.clientX, e.clientY] : null));
+  r.domElement.addEventListener('pointerup', e => {
+    if (e.button !== 2 || !rdown || !DV.hide || Math.hypot(e.clientX - rdown[0], e.clientY - rdown[1]) > 4) return;
+    const b = r.domElement.getBoundingClientRect();
+    v.set(((e.clientX - b.left) / b.width) * 2 - 1, (-(e.clientY - b.top) / b.height) * 2 + 1);
+    rc.setFromCamera(v, DV.camera);
+    const h = rc.intersectObject(DV.root, true).find(h => h.object.isMesh && shown(h.object)),
+      under = (o, g) => {
+        for (; o; o = o.parent) if (o === g) return true;
+        return false;
+      },
+      it = h && DV.hide.find(t => t.objs.some(g => under(h.object, g)));
+    if (!it) return;
+    for (const g of it.objs) g.visible = false;
+    it.off = true;
+    dHideBtn();
+    dToast(`已隱藏「${it.label}」，上面的「恢復隱藏」可以叫回來。`);
+  });
+  document.getElementById('dUnhide').addEventListener('click', () => {
+    for (const t of DV.hide || []) {
+      for (const g of t.objs) g.visible = true;
+      t.off = false;
+    }
+    dHideBtn();
+  });
   // pieces the family already owns (userData.owned = name): hover shows the name
   const shown = o => {
     for (; o; o = o.parent) if (!o.visible) return false;
@@ -428,7 +503,11 @@ function initDetail() {
     for (const d of DV.doors) {
       d.angle += (d.target - d.angle) * 0.16;
       if (Math.abs(d.target - d.angle) < 0.002) d.angle = d.target;
-      if (d.slide) {
+      if (d.lift) {
+        const dy = (d.angle / DT.open) * d.lift; // a loose piece lifts straight up, with what stands on it
+        d.pv.position.y = d.y0 + dy;
+        for (const o of d.follow || []) o.position.y = o.userData.y0 + dy;
+      } else if (d.slide) {
         d.pv.position.z = d.z0 + (d.angle / DT.open) * d.slide;
         for (const m of d.mid || []) m.position.z = d.midZ + ((d.angle / DT.open) * d.slide) / 2;
       } else d.pv.rotation.y = -d.s * Math.min(d.angle, d.max || 9);
@@ -453,7 +532,14 @@ function initDetail() {
       if (def.setMode) def.setMode(b.dataset.dmode);
       else setFloor(b.dataset.dmode); // the floor page's versions = the house view's garage line
       renderRooms();
+      const p0 = DV.camera.position.clone(), // a version switch keeps the view (owner 2026-12-14)
+        t0 = DV.controls.target.clone(),
+        v0 = [...document.querySelectorAll('[data-dview][aria-pressed=true]')].map(q => q.dataset.dview);
       openDetail(DV.open);
+      DV.fly = null;
+      DV.camera.position.copy(p0);
+      DV.controls.target.copy(t0);
+      for (const q of document.querySelectorAll('[data-dview]')) q.setAttribute('aria-pressed', v0.includes(q.dataset.dview));
       return;
     }
     if (b.dataset.dview) {
@@ -483,6 +569,14 @@ function dStuffShow(on) {
   });
 }
 let dToastT = 0;
+function dHideBtn() {
+  const offKeys = (DV.hide || []).filter(t => t.off).map(t => t.key);
+  if (DV.dims) for (const o of DV.dims.children) if (o.userData.hideKey) o.visible = !offKeys.includes(o.userData.hideKey);
+  const n = offKeys.length,
+    b = document.getElementById('dUnhide');
+  b.hidden = !n;
+  b.textContent = `恢復隱藏（${n}）`;
+}
 function dToast(t) {
   const el = document.getElementById('dToast');
   el.textContent = t;
@@ -503,7 +597,7 @@ function dGhost(on) {
       roughness: 0.6,
     }));
   ghost.color.copy(D3.paint().color);
-  for (const d of DV.doors) d.leaf.material = on ? ghost : D3.paint();
+  for (const d of DV.doors) if (!d.lift) d.leaf.material = on ? ghost : d.mat || D3.paint();
 }
 function dView(name, instant) {
   const [cx, cy, cz] = DV.center,
@@ -558,6 +652,7 @@ function openDetail(key) {
   }
   const m = def.build(),
     root = (DV.root = new THREE.Group());
+  if (DETAIL_HOME[key]) coatTestFloor(m, DETAIL_HOME[key]); // the floor the house will really have
   root.add(m.group, m.stuff);
   m.group.traverse(o => {
     if (o.isMesh) o.castShadow = o.receiveShadow = true;
@@ -603,13 +698,18 @@ function openDetail(key) {
         : `<span class="dsep">${t}</span>`,
     )
     .join('');
-  document.getElementById('dHint').textContent = (m.doors.length ? '點門可以開關 · ' : '') + '拖曳旋轉 · 右鍵拖曳平移 · 滾輪縮放';
+  DV.hide = m.hide || null;
+  dHideBtn();
+  document.getElementById('dHint').textContent =
+    (m.doors.length ? '點門可以開關 · ' : '') +
+    '拖曳旋轉 · 右鍵拖曳平移 · 滾輪縮放' +
+    (m.hide ? ` · 右鍵點${m.hide.map(t => t.label).join('、')}可隱藏` : '');
   dGhost(document.getElementById('dGhost').checked);
   const hinges = m.doors.reduce((n, d) => n + d.hinges, 0),
     fixed = m.doors.filter(d => d.fixed);
   document.getElementById('dPanel').innerHTML =
     `<header><div class="eyebrow">細節 · #${key}</div><h1>${esc(def.title)}</h1><p class="sub">${esc(def.sub)}</p>
-    <dl class="facts">${(m.facts || def.facts).map(([k, v, u = 'cm']) => `<dt>${esc(k)}</dt><dd>${esc(v)} ${u}</dd>`).join('')}${m.doors.length ? `<dt>門片／抽屜</dt><dd>${m.doors.length}</dd><dt>鉸鏈</dt><dd>${hinges} 個</dd>` : ''}</dl></header>
+    <dl class="facts">${(m.facts || def.facts).map(([k, v, u = 'cm']) => `<dt>${esc(k)}</dt><dd>${esc(v)} ${u}</dd>`).join('')}${m.doors.length ? `<dt>門片／抽屜</dt><dd>${m.doors.filter(d => !d.lift).length}</dd><dt>鉸鏈</dt><dd>${hinges} 個</dd>` : ''}</dl></header>
     <section><h2>${esc(def.partsTitle || '組成（點一下看那一段，門會打開）')}</h2><ul class="dparts">${m.parts.map(p => `<li><button type="button" data-dpart="${p.key}" aria-pressed="false"><b>${esc(p.name)}<em>${esc(p.dim)}</em></b><span>${esc(p.text)}</span></button></li>`).join('')}</ul></section>
     <section><h2>規格（「待定」的項目會再跟業主確認）</h2><dl class="dspec">${[...(def.common === false ? [] : COMMON_SPEC), ...(def.spec || [])].map(([k, v, h]) => `<dt>${esc(k)}</dt><dd>${v ? esc(v) : '<span class="tbd">待定</span>'}${h ? `<small>${esc(h)}</small>` : ''}</dd>`).join('')}</dl></section>
     <section><h2>${esc(def.how || '五金與做法')}</h2><ul class="dlist">${def.hardware.map(t => `<li>${esc(t === 'HINGES' ? `西德鉸鏈，角度和數量照廠商標準做法，不用加價的廣角款（圖上照門高 100 以下 2 個、160 以下 3 個、更高 4 個畫，共 ${hinges} 個，只是參考）。用反彈器的門要配反彈器專用的無緩衝鉸鏈（緩衝鉸鏈會把門吸住、彈不開）；有把手的門用緩衝鉸鏈。反彈器圖上都有畫：裝在門開口那一側、鎖在櫃內的橫板上，門背面對應位置貼一片鐵片；門高超過 120 的上下各一顆。` : t)}</li>`).join('')}</ul></section>
@@ -638,7 +738,7 @@ addEventListener('keydown', e => {
 });
 
 // ---------- boot ----------
-document.getElementById('versions').innerHTML = [0, 3]
+document.getElementById('versions').innerHTML = [0, 3, 4]
   .map(i => `<button type="button" data-v="${i}" aria-pressed="false" title="${VERSIONS[i].name}">${VERSIONS[i].short}</button>`)
   .join('');
 document.getElementById('versions').addEventListener('click', e => {

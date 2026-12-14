@@ -74,7 +74,8 @@ function tilted(parent, child) {
   parent.add(p);
 } // shears a piece so it follows the shutter-box line, its ends still along the side walls
 function buildVersion(v) {
-  const opt3 = v === 3;
+  const v4 = v === 4, // option 4 = option 3 with the two trial cabinets (#tv_short_testing, #coat_testing)
+    opt3 = v === 3 || v4;
   if (opt3) v = 1; // option 3 = the same shell with its own interior
   const g = new THREE.Group();
   const straightPts = new Map(),
@@ -306,7 +307,7 @@ function buildVersion(v) {
       o.role = 'transom';
       o.h = 78;
     } // tall patterned-glass light above the kitchen door, part of the door frame
-    if (o.c === 2 && o.w === 135 && o.y === 4950 && o.z === 92 && o.h === 105) o.h = 118; // garage east window: transom bar top at 213 (owner, 2026-12-08)
+    if (o.c === 2 && o.w === 135 && o.d === 12 && o.z === 92 && o.h === 105) o.h = 118; // garage east window: transom bar top at 213 (owner, 2026-12-08)
     if (o.c === 2 && o.w === 135 && o.z === 197 && o.h === 37) Object.assign(o, { z: 210, h: 43 }); // its top light, top measured at 253 (2026-12-07)
     if (o.c === 1 && o.w === 85 && o.h === 190) o.role = 'back';
     if (o.c === 2 && o.w === 85 && o.h === 40) o.role = 'backLight';
@@ -1222,17 +1223,18 @@ function buildVersion(v) {
         f(q);
         b.add(q);
       };
-    at(
-      '玄關隔屏（木條格柵＋植栽，下面兩層鞋櫃）',
-      '112 × 28 × 213 cm・東端頂外套櫃・跟外套櫃等高、鞋櫃接成 L・長度照文公尺（富貴）',
-      80,
-      400.1,
-      0,
-      b => d3DowelScreen(b, 112, COAT.H, true),
-    );
-    at('花槽下鞋櫃門（隱藏可看裡面）', '55 × 41 cm × 2 片', 80, 400.1, 0, b => d3PlanterDoors(b, 110));
+    if (!v4)
+      at(
+        '玄關隔屏（木條格柵＋植栽，下面兩層鞋櫃）',
+        '112 × 28 × 213 cm・東端頂外套櫃・跟外套櫃等高、鞋櫃接成 L・長度照文公尺（富貴）',
+        80,
+        400.1,
+        0,
+        b => d3DowelScreen(b, 112, COAT.H, true),
+      );
+    if (!v4) at('花槽下鞋櫃門（隱藏可看裡面）', '55 × 41 cm × 2 片', 80, 400.1, 0, b => d3PlanterDoors(b, 110));
     const W90 = Math.PI / 2;
-    for (const p of [
+    [
       ['系統櫃・隔間（4-4）', `${DIV.L} × 35 cm・書架 ${TVL.top}・矮櫃 ${TVL.low} cm`, DIV.L / 2 - 196, -49, 0, b => d3Divider(b, [4, 4])],
       [
         '系統櫃・隔間（3-3）',
@@ -1290,8 +1292,32 @@ function buildVersion(v) {
         -W90,
         b => d3CoatDoors(b, COAT_NI_FLAT),
       ],
-    ])
-      at(...p);
+      [
+        '系統櫃・電視矮櫃＋高櫃（方案 4 試做）',
+        '有腳矮櫃 219 × 50 × 35・邊几 50 × 55・原本的高櫃 128 × 253・細節見 #tv_short_testing',
+        -178,
+        168,
+        W90,
+        b => {
+          const m = tvShortDetail(true);
+          m.group.position.z = m.stuff.position.z = (TVS.D - 35) / 2; // whatever its depth, its back on the same wall
+          b.add(m.group, m.stuff);
+        },
+      ],
+      [
+        '系統櫃・外套櫃＋玄關隔屏（方案 4 試做）',
+        '外套櫃 254.3 長・隔屏 112 × 27、鞋子斜放兩層、木條卡在檯面缺口・細節見 #coat_testing',
+        166,
+        540.3,
+        -W90,
+        b => {
+          const m = coatTestDetail(true);
+          b.add(m.group, m.stuff);
+        },
+      ],
+    ]
+      .filter(p => /方案 4/.test(p[0]) === v4 || !/^系統櫃・(電視|外套櫃)/.test(p[0]))
+      .forEach(p => at(...p));
     {
       // the tool wall: the tall cabinet's north face on 448, the run and the tool wall south of it
       const { W } = TALL2,
@@ -1373,7 +1399,7 @@ function buildVersion(v) {
         }
     }
     at('龜背芋', '盆 42 cm', 162, 666, 0, d3Monstera); // alone in the corner between the bench end and the front (2026-12-08)
-    at('傘桶', '22 × 46 cm', 108, 672, 0, d3UmbrellaStand); // west of the bench end, beside the fixed panels, clear of the doors
+    at('傘桶', '22 × 46 cm', 108, 672, 0, d3UmbrellaStand).userData.startHidden = true; // taken out for now (owner 2026-12-14); kept in the hidden list, west of the bench end
     at('布沙發', '220 × 92 × 93 cm', 147, 175, -Math.PI / 2, b => d3Sofa(b, 220, 92));
     at('單椅', '72 × 74 × 80 cm', 62, 312, Math.PI + 0.35, d3Chair);
     ceilLamps();

@@ -403,6 +403,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-tone-preset='{"paint":"#efebe3","wood":"#6b4a34"}'>暖白＋胡桃木</button>
         <button type="button" data-tone-preset='{"paint":"#efebe3","wood":"#7a6654"}'>暖白＋煙燻橡木</button>
         <button type="button" data-tone-preset='{"paint":"#efebe3","wood":"#d4b48a"}'>暖白＋原色橡木</button>
+        <button type="button" data-tone-preset='{"paint":"#e1d9cc","wood":"#6e4d36"}'>奶油白＋暖胡桃（試做頁）</button>
       </div>
       <h2 style="margin-top:16px">木地板和車庫的交界</h2>
       <div class="seg" role="group" aria-label="木地板和車庫的交界">
@@ -411,6 +412,26 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-floor="curve3" aria-pressed="true">曲線接安全帽格</button>
       </div>
       <p class="note"><a href="#floor">木地板施工尺寸（給師傅看）→</a></p>
+      <div id="benchSec" hidden>
+        <h2 style="margin-top:16px">穿鞋椅矮櫃的門（北→南）</h2>
+        <div class="seg" role="group" aria-label="穿鞋椅矮櫃的門">
+          <button type="button" data-bench="a" aria-pressed="false">白、白圓角、木</button>
+          <button type="button" data-bench="b" aria-pressed="false">木、木、白圓角</button>
+          <button type="button" data-bench="c" aria-pressed="false">木、白圓角、白</button>
+          <button type="button" data-bench="d" aria-pressed="false">抽屜、白圓角、木</button>
+        </div>
+        <h2 style="margin-top:16px">玄關隔屏鞋櫃的門</h2>
+        <div class="seg" role="group" aria-label="玄關隔屏鞋櫃的門">
+          <button type="button" data-scr="round" aria-pressed="false">白圓角＋木紋</button>
+          <button type="button" data-scr="plain" aria-pressed="false">整片白門</button>
+        </div>
+        <h2 style="margin-top:16px">安全帽格下面的立板</h2>
+        <div class="seg" role="group" aria-label="安全帽格下面的立板">
+          <button type="button" data-cdiv="white" aria-pressed="false">白</button>
+          <button type="button" data-cdiv="wood" aria-pressed="false">木紋</button>
+        </div>
+        <p class="note"><a href="#coat_testing">外套櫃試做細節 →</a></p>
+      </div>
       <h2 style="margin-top:16px">電視下懸空矮櫃的門（散熱）</h2>
       <div class="seg" role="group" aria-label="懸空矮櫃門的散熱款式">
         <button type="button" data-tvfront="slot" aria-pressed="true">開槽</button>
@@ -485,6 +506,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       <label class="dchk"><input type="checkbox" id="dDims" checked> 尺寸</label>
       <label class="dchk"><input type="checkbox" id="dStuff" checked> 放的東西（不在施工範圍）</label>
       <label class="dchk" id="dGhostLbl"><input type="checkbox" id="dGhost"> 門半透明</label>
+      <button type="button" id="dUnhide" hidden>恢復隱藏</button>
     </div>
     <div class="dhint" id="dHint">點門可以開關 · 拖曳旋轉 · 右鍵拖曳平移 · 滾輪縮放</div>
     <div class="dtoast" id="dToast" hidden></div>

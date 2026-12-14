@@ -77,17 +77,19 @@ function coatDetail() {
 
   // D, E: the low run, four equal doors
   const open1 = !!(world && world.floorLine !== 'straight'), // garage line at the helmet cell's south edge: no door under it, open shoe tiers
-    cl = (t + b) / 2,
     q4 = (b - t) / 4,
+    q1 = COAT.q1 || q4, // the first bay; the trial page sets it so the upright lines up with the helmet cell's side
+    q3 = (b - t - q1) / 3,
+    cl = t + q1 + q3,
     lowBays = [
-      [open1 ? t + q4 + T / 2 : t + T, cl - T],
+      [open1 ? t + q1 + T / 2 : t + T, cl - T],
       [cl + T, b - T],
     ];
-  for (const x of [t + T / 2, cl - T / 2, cl + T / 2, b - T / 2, ...(open1 ? [t + q4] : [])])
+  for (const x of [t + T / 2, cl - T / 2, cl + T / 2, b - T / 2, ...(open1 ? [t + q1] : [])])
     dBoard(g, T, 40, CD - BK, p, x, 0, zc + BK / 2);
   if (open1) {
     const x0 = t + T,
-      x1 = t + q4 - T / 2,
+      x1 = t + q1 - T / 2,
       cx = (x0 + x1) / 2;
     B(g, x1 - x0, 3, D - BK - 6, D3.dark(), cx, 0, BK / 2 - 3);
     TB(g, x1 - x0, T, D - BK, oak, cx, 3, BK / 2); // same tiers as the wardrobe's shoe rack
@@ -105,7 +107,7 @@ function coatDetail() {
   ])
     dBoard(g, x1 - x0, 40, BK, p, (x0 + x1) / 2, 0, zb + BK / 2);
   for (const [x0, x1] of lowBays) for (const z of [zf - 4, zb + BK + 4]) dBoard(g, x1 - x0, T, 8, p, (x0 + x1) / 2, 40 - T, z);
-  TB(g, b - t, 4, D, oak, cl, 40, 0);
+  TB(g, b - t, 4, D, oak, (t + b) / 2, 40, 0);
   dBoard(g, T, TH - T - 44, D, p, tb - T / 2, 44, 0); // helmet cell: its north side is the wardrobe's side panel
   dBoard(g, TW - T, TH - T - 44, BK, p, t + (TW - T) / 2, 44, zb + BK / 2);
   dBoard(g, TW, T, D, p, t + TW / 2, TH - T, 0);
@@ -126,10 +128,10 @@ function coatDetail() {
             B(stuff, 8.5, 9, 24, shoeCols[(k * 2 + r + i + (z > 0 ? 1 : 0)) % 6], x0 + 13.4 + k * 18.8 + s * 4.6, y, z, 2.5);
   });
   [
-    [t, t + q4, 'L'],
-    [t + q4, cl, 'R'],
-    [cl, cl + q4, 'L'],
-    [cl + q4, b, 'R'],
+    [t, t + q1, 'L'],
+    [t + q1, cl, 'R'],
+    [cl, cl + q3, 'L'],
+    [cl + q3, b, 'R'],
   ].forEach(([x0, x1, sd], i) => {
     if (open1 && !i) return; // open shoe tiers under the helmet cell
     const d = dDoor(g, doors, x0, x1, 0.7, 40, zf, sd, `矮櫃門 ${i + 1}`, { part: 'E' }),
@@ -149,6 +151,7 @@ function coatDetail() {
     c.position.set(a - 1.95, 116, 0);
     c.rotation.y = -Math.PI / 2;
     d3Crane(c);
+    c.userData.art = true;
     stuff.add(c);
   }
   {
@@ -156,6 +159,7 @@ function coatDetail() {
     c.position.set(t + 1.25, 126, 0);
     c.rotation.y = Math.PI / 2;
     d3ClothScroll(c, 'fuji', 48, 54);
+    c.userData.art = true;
     stuff.add(c);
   }
 
@@ -343,9 +347,9 @@ function coatDetail() {
   };
   {
     // thin drawer over the helmets: wallet and keys ride in it
-    dBoard(g, TW - T, T, D - BK, p, t + (TW - T) / 2, 75.8, BK / 2);
-    dBoard(g, T, TH - T - 77.6, f - zb - BK, p, t + T / 2, 77.6, (zb + BK + f) / 2); // spacer for the slide: the open wardrobe door clears the drawer front
-    const dr = dDrawer(g, doors, t + T, tb - T, 77.6, TH - T, zf, 40, '安全帽格上的薄抽屜（錢包、鑰匙）', {
+    dBoard(g, TW - T, T, D - BK, p, t + (TW - T) / 2, 73.8, BK / 2);
+    dBoard(g, T, TH - T - 75.6, f - zb - BK, p, t + T / 2, 75.6, (zb + BK + f) / 2); // spacer for the slide: the open wardrobe door clears the drawer front
+    const dr = dDrawer(g, doors, t + T, tb - T, 75.6, TH - T, zf, 40, '安全帽格上的薄抽屜（錢包、鑰匙）', {
       part: 'D',
       inner: [t + T, tb - T],
     });
@@ -406,7 +410,7 @@ function coatDetail() {
       name: '安全帽格（開放）＋薄抽屜',
       dim: `${TW} × ${TH - 44}（離地 44～${TH}）× ${D}`,
       box: [t, 44, zb, tb, TH, f],
-      text: `在窗台（90）以下，不擋窗戶。寬度跟下面第一扇矮櫃門對齊。開放一格，北側不另做側板，直接用外套櫃的側板，內寬 ${f1(TW - T)}、內高約 32。最上面一個薄抽屜（面板 ${f1(TW - 2 * T - DT.gap)} × 8，內高約 5、深 40）：抽屜那一段左邊墊一片 1.8 板（滑軌鎖在上面，正面看是一條 1.8 的白邊），衣櫃右門開到 90° 才不會碰到拉出來的抽屜；抽屜底下一片固定板。頂板白色，和側板一樣 18 mm。`,
+      text: `在窗台（90）以下，不擋窗戶。寬度跟下面第一扇矮櫃門對齊。開放一格，北側不另做側板，直接用外套櫃的側板，內寬 ${f1(TW - T)}、內高約 30。最上面一個薄抽屜（面板 ${f1(TW - 2 * T - DT.gap)} × 10，內高約 5.5、深 40）：抽屜那一段左邊墊一片 1.8 板（滑軌鎖在上面，正面看是一條 1.8 的白邊），衣櫃右門開到 90° 才不會碰到拉出來的抽屜；抽屜底下一片固定板。頂板白色，和側板一樣 18 mm。`,
     },
     {
       key: 'E',

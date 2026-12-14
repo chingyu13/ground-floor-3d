@@ -165,8 +165,8 @@ function d3Entry(g, NI = COAT.NI) {
     TB(g, TW, 4, D, oak, t + TW / 2, 40, 0);
     B(g, TW, 1.8, D, p, t + TW / 2, TH - 1.8, 0); // white top (owner's call), 18 mm like the sides
     // thin drawer over the helmets: wallet and keys
-    B(g, iw, 1.8, D - 2, p, xm, 75.8, -1);
-    B(g, iw - 0.5, 8.3, 1.8, p, xm, 77.75, D / 2 - 0.9, 0.2);
+    B(g, iw, 1.8, D - 2, p, xm, 73.8, -1);
+    B(g, iw - 0.5, 10.3, 1.8, p, xm, 75.75, D / 2 - 0.9, 0.2);
     B(g, 12, 0.8, 0.8, D3.dark(), xm, 80, D / 2 + 0.3);
     fullHelmet(xm, 44, 13.5, '#1f2226', 1);
     fullHelmet(xm, 44, -14.5, '#f2f2ef', 1);

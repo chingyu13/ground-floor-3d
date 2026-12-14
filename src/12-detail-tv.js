@@ -1,8 +1,7 @@
-function tvWallDetail() {
+function tvWallDetail(D = 35) {
   const g = new THREE.Group(),
     stuff = new THREE.Group(),
     doors = [],
-    D = 35,
     zb = -D / 2,
     zf = D / 2 - DT.DR,
     oak = D3.oak();

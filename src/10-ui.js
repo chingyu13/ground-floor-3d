@@ -89,7 +89,7 @@ function init() {
     const it = itemAt(e),
       k = it
         ? detailOf(it.userData.name)
-        : current === 3 &&
+        : current >= 3 &&
           ray.intersectObjects(
             world.group.children.filter(o => o.userData.woodFloor && o.visible),
             false,
@@ -110,7 +110,11 @@ function itemAt(e) {
   const hits = ray
     .intersectObjects(world.group.children, true)
     .filter(h => h.object.userData.pick && h.object.visible && h.object.userData.pick.visible);
-  const hit = hits.find(h => h.object.userData.pick.userData.state !== 'faded') || hits[0]; // see through faded walls
+  const solid = hits.filter(h => h.object.userData.pick.userData.state !== 'faded'); // see through faded walls
+  let hit = solid[0] || hits[0];
+  const win = h => /^窗戶/.test(h.object.userData.pick.userData.name || '');
+  if (hit && win(hit))
+    hit = solid.find(h => !win(h) && !/wall/.test(h.object.userData.pick.userData.kind) && !h.object.userData.pick.userData.garden) || hit; // see through windows to indoor furniture
   return hit ? hit.object.userData.pick : null;
 }
 let pickedItem = null,
@@ -482,14 +486,16 @@ const stepNow = () => {
 };
 // Option 3's three tones
 const TONE_REF = { paint: '#d9d3c5', wood: '#b89f80', floor: '#dbd3c5' },
-  TONE_DEF = { paint: '#efebe3', wood: '#8a5a33', floor: '#d7cebc' },
-  tones = { ...TONE_DEF }; // default: warm white + teak
+  TONE_DEF = { paint: '#efebe3', wood: '#7a6654', floor: '#d7cebc' },
+  TONE_V = { 4: { paint: '#e1d9cc', wood: '#6e4d36' } }, // 方案 4 starts in cream + warm walnut (owner 2026-12-14)
+  toneSets = {}, // each plan keeps its own colours
+  tones = { ...TONE_DEF }; // default: warm white + smoked oak
 function toneTargets() {
   if (world.toneMats) return world.toneMats;
   const out = { paint: new Set(), wood: new Set(), floor: new Set() },
     oak = D3.oak(),
     near = (m, hex, d) => {
-      const a = m.color.clone().convertLinearToSRGB(),
+      const a = new THREE.Color().copy(m.userData.tone0 || m.color).convertLinearToSRGB(), // tone0: a material shared with another plan is already recoloured
         b = new THREE.Color(hex);
       return Math.abs(a.r - b.r) * 255 <= d && Math.abs(a.g - b.g) * 255 <= d && Math.abs(a.b - b.b) * 255 <= d;
     };
@@ -508,7 +514,7 @@ function toneTargets() {
   return (world.toneMats = out);
 }
 function applyTones() {
-  if (current !== 3) return;
+  if (current < 3) return;
   const t = toneTargets();
   for (const k in t) {
     const ref = new THREE.Color(TONE_REF[k]).convertSRGBToLinear(),
@@ -530,7 +536,7 @@ document.querySelector('.palette').addEventListener('input', e => {
   }
 });
 document.querySelector('[data-tone-reset]').addEventListener('click', () => {
-  Object.assign(tones, TONE_DEF);
+  Object.assign(tones, TONE_DEF, TONE_V[current]);
   applyTones();
 });
 for (const b of document.querySelectorAll('[data-tone-preset]'))
@@ -557,7 +563,11 @@ function setTvFront(v) {
 function syncScreens() {
   setTvFront(world.tvFront || DEF3.tvFront);
   if (world.group.children.some(o => o.userData.floorLine)) setFloor(world.floorLine || DEF3.floor);
-  if (current === 3 && !world.toneMats) applyTones();
+  if (current >= 3 && !world.toneMats) applyTones();
+  document.getElementById('benchSec').hidden = current !== 4;
+  for (const b of document.querySelectorAll('[data-bench]')) b.setAttribute('aria-pressed', b.dataset.bench === CT.bench);
+  for (const b of document.querySelectorAll('[data-scr]')) b.setAttribute('aria-pressed', b.dataset.scr === CT.scr);
+  for (const b of document.querySelectorAll('[data-cdiv]')) b.setAttribute('aria-pressed', b.dataset.cdiv === CT.div);
   syncPiano();
   const st = stepNow();
   document.getElementById('stepSec').hidden = !world.group.children.some(o => o.userData.step);
@@ -571,7 +581,20 @@ function syncScreens() {
   if (world.group.children.some(o => o.userData.office)) syncOffice();
   document.getElementById('planSec').hidden = !world.group.children.some(o => o.userData.step);
 }
+// 方案 4: which order the bench doors come in; the plan is rebuilt with it (pieces moved there go back)
+function setBench(k, key = 'bench') {
+  if (k === CT[key]) return;
+  CT[key] = k;
+  delete worlds[4];
+  if (current === 4) showVersion(4);
+}
 document.getElementById('planSec').addEventListener('click', e => {
+  const bn = e.target.closest('[data-bench]');
+  if (bn) return setBench(bn.dataset.bench);
+  const sc = e.target.closest('[data-scr]');
+  if (sc) return setBench(sc.dataset.scr, 'scr');
+  const dv = e.target.closest('[data-cdiv]');
+  if (dv) return setBench(dv.dataset.cdiv, 'div');
   const tf = e.target.closest('[data-tvfront]');
   if (tf) {
     const was = world.tvFront || DEF3.tvFront,
@@ -817,6 +840,8 @@ document.getElementById('measureBtn').addEventListener('click', () => setMeasure
 
 const worlds = [];
 function showVersion(v) {
+  if (current >= 3) toneSets[current] = { ...tones };
+  if (v >= 3) Object.assign(tones, toneSets[v] || { ...TONE_DEF, ...TONE_V[v] });
   current = v;
   for (const b of document.querySelectorAll('.versions button')) b.setAttribute('aria-pressed', +b.dataset.v === v);
   document.getElementById('versionNote').textContent = (v ? VERSIONS[v].name.split('・')[1] + '：' : '') + VERSIONS[v].desc;
@@ -831,6 +856,7 @@ function showVersion(v) {
   scene.add(world.group);
   if (fresh) for (const c of world.group.children) if (c.userData.startHidden) setState(c, 'hidden', false);
   applyToggles();
+  if (v >= 3) applyTones(); // plans 3 and 4 share materials
   renderRooms();
   document.getElementById('picked').hidden = true;
   closeCtx();
@@ -860,6 +886,7 @@ const SEAT = [
   [-113, -125],
   [-129, -145],
   [48, -152 - NORTH3],
+  [48, -152 - NORTH3],
 ]; // seated eye position at the desk, per version (eye height 118 cm)
 // seated on the sofa that faces the TV
 function sofaSeat() {
@@ -868,7 +895,7 @@ function sofaSeat() {
     .map(o => new THREE.Box3().setFromObject(o));
   const b = sofas.sort((p, q) => q.max.z - q.min.z - (p.max.z - p.min.z))[0];
   if (!b) return { pos: [100, 108, 175], tgt: [-200, 100, 175] };
-  const tvz = current === 3 ? 203 : (b.min.z + b.max.z) / 2,
+  const tvz = current >= 3 ? 203 : (b.min.z + b.max.z) / 2,
     z = Math.min(Math.max(tvz, b.min.z + 45), b.max.z - 45);
   return { pos: [b.max.x - 38, 108, z], tgt: [b.max.x - 400, 98, tvz] };
 }
@@ -889,7 +916,7 @@ function setView(name, instant) {
     top: { pos: [0, D * 1.45, 1], tgt: [0, 0, 0] },
     ...EYE_VIEWS(D),
     alley: { pos: [760, 250, D * 0.5 + 330], tgt: [80, 110, D * 0.1] },
-    desk: { pos: [SEAT[current][0], 118, seatZ()], tgt: [SEAT[current][0] + (current === 3 ? -8 : 14), 115, seatZ() + 100] },
+    desk: { pos: [SEAT[current][0], 118, seatZ()], tgt: [SEAT[current][0] + (current >= 3 ? -8 : 14), 115, seatZ() + 100] },
     sofa: name === 'sofa' ? sofaSeat() : null,
   }[name];
   camera.fov = name === 'inside' || name === 'front' ? 64 : name === 'desk' || name === 'sofa' ? 70 : 42;
