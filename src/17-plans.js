@@ -1,9 +1,10 @@
 // ---------- 施工圖 (#plans): plan and elevations for the cabinet maker, drawn from the detail models, 1/30 on A3
-const PLANS = ['tv_wall', 'divider', 'tool', 'coat'];
+const PLANS = ['tv_wall', 'divider', 'tool', 'coat'],
+  PL_BOUGHT = ['coat']; // ordered from a ready-made seller (owner 2026-12-14): left out unless ?only= names it
 // ?only=divider,coat in the address: sheets for those cabinets only (their numbers stay the same)
 const PL_ONLY = (new URLSearchParams(location.search).get('only') || '').split(',').filter(k => PLANS.includes(k)),
-  PL_SHOW = PL_ONLY.length ? PLANS.filter(k => PL_ONLY.includes(k)) : PLANS,
-  PL_ALL = PL_SHOW.length === PLANS.length,
+  PL_SHOW = PL_ONLY.length ? PLANS.filter(k => PL_ONLY.includes(k)) : PLANS.filter(k => !PL_BOUGHT.includes(k)),
+  PL_ALL = !PL_ONLY.length,
   plNo = k => PLANS.indexOf(k) + 1;
 const PL_NAME = { tv_wall: '電視櫃', divider: '隔間櫃', tool: '工具櫃', coat: '外套櫃' }; // short name in the top left corner of each cabinet sheet
 // sub-items the maker prices one by one (some are options): [letter, name, part keys, needs]
@@ -631,6 +632,17 @@ function plPlan(img, keys, crop, scale, outs = []) {
     s += `<circle cx="${plR((b.min.x + b.max.x) / 2)}" cy="${plR((b.min.z + b.max.z) / 2)}" r="9" class="numc"/>`;
     s += plText((b.min.x + b.max.x) / 2, (b.min.z + b.max.z) / 2 + 4, n, 'num', 12);
   });
+  if (scale <= 50)
+    PL_BOUGHT.filter(k => !keys.includes(k)).forEach(k => {
+      const bs = world.group.children
+        .filter(o => o.visible && o.userData.state !== 'hidden' && DETAILS[k].match.test(o.userData.name || ''))
+        .map(o => new THREE.Box3().setFromObject(o));
+      if (!bs.length) return;
+      for (const b of bs)
+        s += `<rect x="${plR(b.min.x)}" y="${plR(b.min.z)}" width="${plR(b.max.x - b.min.x)}" height="${plR(b.max.z - b.min.z)}" class="bought"/>`;
+      const b = bs.reduce((m, c) => ((c.max.x - c.min.x) * (c.max.z - c.min.z) > (m.max.x - m.min.x) * (m.max.z - m.min.z) ? c : m));
+      s += plText((b.min.x + b.max.x) / 2, (b.min.z + b.max.z) / 2 + 3, '業主另購', 'boughtl halo', 13);
+    }); // pieces bought ready-made: space to leave clear
   outs.forEach(o => {
     const p = o.position,
       n = (o.userData.name.match(/插座 (\d+)/) || [])[1],
@@ -760,7 +772,7 @@ const PL_BUILD = {
   common: [
     '板材：圖上照櫃體、層板、門片 18 mm，背板 8 mm 畫（例外寫在各座）。',
     '鉸鏈：用規格表上的品牌，角度照貴公司標準做法；數量每扇 2 個，門板圖上另外標「鉸鏈 N 個」的門照圖。',
-    '把手：只有外套櫃中段兩扇大門、工具高櫃的抽屜（和旁邊固定板）、安全帽格的薄抽屜有把手，其他門都用反彈器。',
+    `把手：只有${PL_SHOW.includes('coat') ? '外套櫃中段兩扇大門、' : ''}工具高櫃的抽屜（和旁邊固定板）${PL_SHOW.includes('coat') ? '、安全帽格的薄抽屜' : ''}有把手，其他門都用反彈器。`,
     '活動層板用層板粒，可以調高低。',
     '櫃子裡不裝燈（沒有燈條、線燈）。插座、網路線的走線另外有，見各櫃「要開的孔」。',
     '尺寸是照平面圖換算的，以現場丈量為準；下料前請給業主看一次施工圖。',
@@ -797,7 +809,7 @@ const PL_BUILD = {
 };
 const PL_NOTES = [
   'D = 深度。固 = 固定層板（鎖死）；活 = 活動層板（層板粒，3.2 cm 一段可調）。抽 H = 抽屜側板高。淨高 = 兩片板之間的空間。',
-  '門板圖的虛線：開門方向，尖端那一邊是鉸鏈。灰底是木紋色板件（顏色還沒定，見規格表），白底是暖白櫃體／門片。',
+  '門板圖的虛線：開門方向，尖端那一邊是鉸鏈。灰底是木紋色板件（煙棕紅橡），白底是暖白櫃體／門片。',
   '尺寸單位 cm，照平面圖換算，以現場丈量為準。',
 ];
 function plSheet(no, total, title, body, scale) {
@@ -892,7 +904,7 @@ function buildPlans() {
     '…',
     '一樓平面配置（系統櫃位置）',
     `<div class="plhead"><h1 class="pltitle">1F 系統櫃詢價</h1>${plLink('home')}</div><div class="plcover"><figure class="plfig plmain">${plPlan(img, PL_SHOW, zc, 40)}<figcaption>一樓平面配置 1/40（上方為北，牆面切在 120 cm 高）</figcaption></figure>
-     <div class="plside"><div><p class="plintro">${PL_ALL ? '總共 4 座系統櫃，預計做其中 3～4 座。' : `這份是其中 ${PL_SHOW.length} 座系統櫃。`}每座下面的分項：<span class="go">紅字</span>是確定要做的；<span class="ask">橘黃字</span>是想先了解價錢，再決定請貴公司施作，或是買相似的現成品。每一項分開報價，下面有附上項目表，謝謝！</p><ul class="pllist">${list}</ul></div><div class="plovs">${plOverview()
+     <div class="plside"><div><p class="plintro">${PL_ALL ? '總共 3 座系統櫃。大門進來右邊的外套櫃、穿鞋椅和玄關隔屏業主已另外訂購，不在這份詢價內（平面圖上灰色虛線框，那塊地方請留空）。' : `這份是其中 ${PL_SHOW.length} 座系統櫃。`}每座下面的分項：<span class="go">紅字</span>是確定要做的；<span class="ask">橘黃字</span>是想先了解價錢，再決定請貴公司施作，或是買相似的現成品。每一項分開報價，下面有附上項目表，謝謝！</p><ul class="pllist">${list}</ul></div><div class="plovs">${plOverview()
        .map(
          (u, q) => `<figure class="plov"><img src="${u}" alt=""><figcaption>${q ? '從客廳東南角看' : '站在大門口看'}</figcaption></figure>`,
        )
@@ -1015,7 +1027,7 @@ function buildPlans() {
     sheets.push([
       '50（平面）',
       '插座位置',
-      `<figure class="plfig">${plPlan(img, PLANS, null, 50, outs)}<figcaption><span class="k wall">■</span>牆上既有　<span class="k hit">■</span>被櫃子擋住　<span class="k elec">■</span>水電明裝　<span class="k new">■</span>做在系統櫃上</figcaption></figure>
+      `<figure class="plfig">${plPlan(img, PL_SHOW, null, 50, outs)}<figcaption><span class="k wall">■</span>牆上既有　<span class="k hit">■</span>被櫃子擋住　<span class="k elec">■</span>水電明裝　<span class="k new">■</span>做在系統櫃上</figcaption></figure>
      <div class="pltext half"><h3>插座（插座盒、配線由水電做，不在系統櫃報價內；櫃子要配合開孔）</h3>
      <table class="pltab plouts"><tr><th>#</th><th style="width:62mm">位置</th><th>下緣離地</th><th>做法</th></tr>${Object.keys(PL_OUT_KIND)
        .map(

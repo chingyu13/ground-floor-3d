@@ -486,10 +486,10 @@ const stepNow = () => {
 };
 // Option 3's three tones
 const TONE_REF = { paint: '#d9d3c5', wood: '#b89f80', floor: '#dbd3c5' },
-  TONE_DEF = { paint: '#efebe3', wood: '#7a6654', floor: '#d7cebc' },
-  TONE_V = { 4: { paint: '#e1d9cc', wood: '#6e4d36' } }, // 方案 4 starts in cream + warm walnut (owner 2026-12-14)
+  TONE_DEF = { paint: '#efebe3', wood: '#5f4636', floor: '#d7cebc' },
+  TONE_V = { 4: { paint: '#f8eee2', wood: '#5f4636' } }, // 方案 4: the seller's 奶油白 and 煙棕紅橡 swatches (owner 2026-12-14); the wood is the same everywhere
   toneSets = {}, // each plan keeps its own colours
-  tones = { ...TONE_DEF }; // default: warm white + smoked oak
+  tones = { ...TONE_DEF }; // default: warm white + 煙棕紅橡 (decided 2026-12-14)
 function toneTargets() {
   if (world.toneMats) return world.toneMats;
   const out = { paint: new Set(), wood: new Set(), floor: new Set() },
@@ -561,13 +561,11 @@ function setTvFront(v) {
   for (const b of document.querySelectorAll('[data-tvfront]')) b.setAttribute('aria-pressed', b.dataset.tvfront === v);
 }
 function syncScreens() {
+  document.getElementById('tvFrontSec').hidden = current === 4; // 方案 4's TV wall has one front only
+  document.getElementById('tvV2Note').hidden = current !== 4;
   setTvFront(world.tvFront || DEF3.tvFront);
   if (world.group.children.some(o => o.userData.floorLine)) setFloor(world.floorLine || DEF3.floor);
   if (current >= 3 && !world.toneMats) applyTones();
-  document.getElementById('benchSec').hidden = current !== 4;
-  for (const b of document.querySelectorAll('[data-bench]')) b.setAttribute('aria-pressed', b.dataset.bench === CT.bench);
-  for (const b of document.querySelectorAll('[data-scr]')) b.setAttribute('aria-pressed', b.dataset.scr === CT.scr);
-  for (const b of document.querySelectorAll('[data-cdiv]')) b.setAttribute('aria-pressed', b.dataset.cdiv === CT.div);
   syncPiano();
   const st = stepNow();
   document.getElementById('stepSec').hidden = !world.group.children.some(o => o.userData.step);
@@ -581,20 +579,7 @@ function syncScreens() {
   if (world.group.children.some(o => o.userData.office)) syncOffice();
   document.getElementById('planSec').hidden = !world.group.children.some(o => o.userData.step);
 }
-// 方案 4: which order the bench doors come in; the plan is rebuilt with it (pieces moved there go back)
-function setBench(k, key = 'bench') {
-  if (k === CT[key]) return;
-  CT[key] = k;
-  delete worlds[4];
-  if (current === 4) showVersion(4);
-}
 document.getElementById('planSec').addEventListener('click', e => {
-  const bn = e.target.closest('[data-bench]');
-  if (bn) return setBench(bn.dataset.bench);
-  const sc = e.target.closest('[data-scr]');
-  if (sc) return setBench(sc.dataset.scr, 'scr');
-  const dv = e.target.closest('[data-cdiv]');
-  if (dv) return setBench(dv.dataset.cdiv, 'div');
   const tf = e.target.closest('[data-tvfront]');
   if (tf) {
     const was = world.tvFront || DEF3.tvFront,

@@ -1,5 +1,5 @@
 // #coat_testing: the coat cabinet in the reference style (cream body, round ends, oak top, framed slat screen); #coat is untouched
-const CT = { bench: 'c', scr: 'round', div: 'white', cap: 13, R: 13.5, SJ: 2, toe: 2, tilt: 62, shoe: [27.5, 6] }; // bench end cap width, half the screen's depth (27 deep: indoor slippers slanted at 62°, no drawers, a set-back wood door: owner 2026-12-14), slope of the shoe boards, the largest shoe (size 24.5: length, height), screen partition (local x), bench gap above the floor
+const CT = { cap: 13, R: 13.5, SJ: 2, toe: 2, tilt: 62, shoe: [27.5, 6] }; // bench end cap width, half the screen's depth (27 deep: indoor slippers slanted at 62°, no drawers, a set-back wood door: owner 2026-12-14), slope of the shoe boards, the largest shoe (size 24.5: length, height), screen partition (local x), bench gap above the floor
 function coatTestDetail(house) {
   // house: built as a piece of 方案 4, without the borrowed floor
   const b0 = COAT.b;
@@ -81,47 +81,16 @@ function coatTestDetail(house) {
     );
     for (let k = 0; k < 2; k++) B(stuff, (xb - xa) / 2 - 0.6, 36, 10, padM, xa + ((xb - xa) / 2) * (k + 0.5), 50, zb + 5.4, 3);
   }
-  for (const d of m.doors) if (d.label === '矮櫃門 4') d.max = Math.PI / 2; // stops at 90° beside the round cap
-  // bench doors, three orders to compare (CT.bench, north to south): a = cream, round cream, wood; b = wood, wood, round cream;
-  // c = wood, round cream, cream. The round door is always one whole cream door whose free edge laps over a wood door set back in the carcass.
+  for (const d of m.doors) if (/^矮櫃門 [34]$/.test(d.label)) d.max = Math.PI / 2; // door 4 stops at 90° beside the round cap, door 3 beside the drawers
+  // bench, north to south (decided 2026-12-14): two drawers, a round cream door lapping over a set-back wood door
   const TOE = CT.toe,
     RD = 6,
     zfr = D / 2 - DR,
-    bm = CT.bench,
     [bd2, bd3, bd4] = ['矮櫃門 2', '矮櫃門 3', '矮櫃門 4'].map(n => m.doors.find(d => d.label === n)),
     xm = (bd2.pv.position.x + bd3.pv.position.x) / 2; // the two side panels between the boxes
-  let xs = xm;
-  if (bm === 'c') {
-    // doors 2 and 3 open as a pair: both re-hinged, and the partition moves south to between doors 3 and 4
-    for (const d of [bd2, bd3]) {
-      d.pv.position.x += d.s * d.leaf.geometry.parameters.width;
-      for (const o of d.pv.children) o.position.x *= -1;
-      d.s *= -1;
-    }
-    xs = bd3.pv.position.x + 0.15;
-    for (const o of g.children.filter(o => o.isMesh)) {
-      const bb = new THREE.Box3().setFromObject(o);
-      if (bb.max.y > 40.01 || bb.min.y < -0.01 || bb.min.x < t - 0.01 || bb.max.x > b0 - CT.cap + 0.01) continue;
-      const fit = (x0, x1) => {
-        const k = (x1 - x0) / (bb.max.x - bb.min.x);
-        o.position.x = x0 + k * (o.position.x - bb.min.x);
-        o.scale.x *= k;
-      };
-      if (bb.min.x > xm - T - 1.5 && bb.max.x < xm + T + 1.5)
-        o.position.x += xs - xm; // the panels and their pin holes
-      else if (Math.abs(bb.max.x - (xm - T)) < 0.6 && bb.min.x < xm - T - 5)
-        fit(bb.min.x, xs - T); // the north box grows
-      else if (Math.abs(bb.min.x - (xm + T)) < 0.6 && bb.max.x > xm + T + 5) fit(xs + T, bb.max.x); // the south box shrinks
-    }
-    for (const o of [...stuff.children]) {
-      const bb = new THREE.Box3().setFromObject(o);
-      if (bb.max.y < 40 && bb.max.x > xs - T - 0.2 && bb.min.x < xs + T + 0.2 && bb.min.x > t) stuff.remove(o); // a shoe where the partition now stands
-    }
-  }
-  const round = { a: bd3, b: bd4, c: bd3, d: bd3 }[bm],
-    inset = { a: [bd4], b: [bd2, bd3], c: [bd2], d: [bd4] }[bm],
-    behind = { a: bd4, b: bd3, c: bd2, d: bd4 }[bm]; // the wood door that runs on behind the round door
-  if (bm === 'd') {
+  const round = bd3,
+    behind = bd4; // the wood door set back, running on behind the round door
+  {
     // the north bay as two drawers with a wood band between them, like the seller's sample: the band is the finger pull too
     const w2 = bd2.leaf.geometry.parameters.width,
       xa = Math.min(bd2.pv.position.x, bd2.pv.position.x + bd2.s * w2),
@@ -131,8 +100,8 @@ function coatTestDetail(house) {
         return bb && Math.abs(bb.max.x - (xm - T)) < 0.6 && Math.abs(bb.min.y - 3) < 0.01 && Math.abs(bb.max.y - 3 - T) < 0.01;
       }),
       xi = new THREE.Box3().setFromObject(floorB).min.x, // the box's inside faces
-      BY = 19.8,
-      BH = 2.2;
+      BY = 21.6, // exactly the open shoe rack's loose shelf beside it (owner 2026-12-14): the lower drawer is the bigger one
+      BH = T;
     g.remove(bd2.pv);
     m.doors.splice(m.doors.indexOf(bd2), 1);
     for (const o of g.children.filter(o => o.isMesh)) {
@@ -160,17 +129,16 @@ function coatTestDetail(house) {
       }
     }
   }
-  for (const d of bm === 'd' ? [bd3, bd4] : [bd2, bd3, bd4]) {
+  for (const d of [bd3, bd4]) {
     d.pv.children.filter(o => o.isMesh && o !== d.leaf && Math.abs(o.position.z - (DR + 0.05)) < 0.01).forEach(o => d.pv.remove(o));
     const w = d.leaf.geometry.parameters.width,
       top = d.leaf.geometry.parameters.height,
       h0 = top - (TOE - d.pv.position.y),
       r = d === round ? RD : 0,
-      in4 = inset.includes(d),
+      in4 = d === behind,
       e0 = (d.s * w) / 2,
-      nd = T / 2 + 0.15, // door 2's north edge meets a single upright, not two side panels: half a board less to step in
-      a0 = in4 ? -e0 + d.s * (d === bd2 && bm === 'c' ? nd : T + 0.2) : -e0, // hinge edge
-      e = d === behind ? e0 + d.s * (RD + 1) : in4 ? e0 - d.s * (d === bd2 ? nd : T + 0.2) : e0, // free edge, leaf-centred
+      a0 = in4 ? -e0 + d.s * (T + 0.2) : -e0, // hinge edge
+      e = in4 ? e0 + d.s * (RD + 1) : e0, // free edge, leaf-centred
       lo4 = 3 + T + 0.3,
       hi4 = 40 - T - 0.2,
       h = in4 ? hi4 - lo4 : h0,
@@ -191,8 +159,9 @@ function coatTestDetail(house) {
       for (const o of d.pv.children) o.position.z -= DR + 0.3; // hinges and latch plate go in with it
     }
   }
-  if (bm === 'b') B(g, 2 * T + 0.4, 37, 0.2, oak, xm, 3, zfr + 0.1); // between the two wood doors the panel edges are faced in wood
-  if (bm === 'a' || bm === 'd') B(g, T, 40 - TOE, DR, p, b0 - CT.cap - T / 2, TOE, zfr + DR / 2); // beside the set-back wood door the end panel's edge is packed out level with the round end
+  round.pv.position.x += round.s * DR; // pivot one door thickness into its own bay: open at 90° the leaf stands clear of the drawer fronts
+  for (const o of round.pv.children) o.position.x -= round.s * DR;
+  B(g, T, 40 - TOE, DR, p, b0 - CT.cap - T / 2, TOE, zfr + DR / 2); // beside the set-back wood door the end panel's edge is packed out level with the round end
   // the bench side panels get a toe notch at the front (3 deep, as high as the gap under the doors), so no white foot shows below the doors
   for (const o of g.children.filter(o => o.isMesh)) {
     const bb = new THREE.Box3().setFromObject(o);
@@ -209,7 +178,7 @@ function coatTestDetail(house) {
     o.geometry = new THREE.ExtrudeGeometry(q, { depth: T, bevelEnabled: false })
       .rotateY(Math.PI / 2)
       .translate(bb.min.x - o.position.x, -o.position.y, -o.position.z);
-    if (CT.div === 'wood' && Math.abs(bb.min.x - (t + COAT.TW - T)) < 0.05) o.material = oak; // the upright under the helmet cell's south side: cream or wood (CT.div)
+    if (Math.abs(bb.min.x - (t + COAT.TW - T)) < 0.05) o.material = oak; // the upright under the helmet cell's south side is wood (owner 2026-12-14)
   }
   g.children
     .filter(o => {
@@ -350,14 +319,8 @@ function coatTestDetail(house) {
   shelf(3, XC, W1); // bottom board
   for (const x of [XC + T / 2, SJ]) dBoard(sg, T, yb - 3 - T, 2 * R - T - DR, p, x, 3 + T, (-R + T + zf) / 2); // both doors hang on these; the rounded end beyond the west one stays empty
   const DG = 1.5; // shadow gap under the top, like the photo
-  // CT.scr, two fronts to compare: 'plain' = two flat cream doors; 'round' = like the bench doors, a cream door rounded on its free edge, lapping over a wood door set back in the carcass
-  if (CT.scr === 'plain')
-    for (const [x0, x1, n] of [
-      [XC, SJ, '隔屏鞋櫃左門'],
-      [SJ, W1, '隔屏鞋櫃右門'],
-    ])
-      dDoor(sg, m.doors, x0, x1, 0.7, yb - DG, zf, 'L', n, { part: 'H', max: x0 === XC ? Math.PI / 2 : undefined }); // the west door stops at 90°, clear of the round end
-  else {
+  // like the bench doors (owner 2026-12-14, decided): a cream door rounded on its free edge, lapping over a wood door set back in the carcass
+  {
     const RD = 6,
       d = dDoor(sg, m.doors, XC, SJ + T / 2 + RD + 1, 0.7, yb - DG, zf, 'L', '隔屏鞋櫃左門', { part: 'H', max: Math.PI / 2 }), // stops at 90°, clear of the round end
       { width: w, height: h } = d.leaf.geometry.parameters,
@@ -409,17 +372,10 @@ function coatTestDetail(house) {
     gap = (L - ns * sw) / ns;
   const capY = H + 0.5, // the wardrobe's left door (top 212.8) swings under the wide top
     capE = 10; // the top runs on over the wardrobe roof and is screwed down there
-  TB(sgU, LW, S, 2 * R - T, oak, (XC + W1) / 2, capY, T / 2); // wide top, round west end like the counter, rebated the same way
-  TB(sgU, capE, S, 2 * R, oak, W1 + capE / 2, capY, 0);
-  endCap(sgU, S, oak, capY, 0, -R + T);
-  TB(sgU, capE, 0.5, 2 * R - 2, p, W1 + capE / 2, H, 0); // spacer on the wardrobe roof
-  for (let k = 0; k < ns; k++)
-    for (const [q, y] of [
-      [sg, yb],
-      [sgU, capY],
-    ])
-      TB(q, gap, S, T, oak, -W1 + sw * (k + 1) + gap * (k + 0.5), y, -R + T / 2); // the board between two notches: one notch per slat (owner 2026-12-12)
-  for (let k = 0; k < ns; k++) TB(sgU, sw, capY + S - yb, T, oak, -W1 + (sw + gap) * k + sw / 2, yb, -R + T / 2); // each stands on the back panel, from the counter's underside to the top's top
+  TB(sgU, L + capE, S, T, oak, capE / 2, capY, -R + T / 2); // the top is a rail no deeper than the slats (owner 2026-12-14), sitting on their ends and running on over the wardrobe roof
+  TB(sgU, capE, 0.5, T, p, W1 + capE / 2, H, -R + T / 2); // spacer on the wardrobe roof
+  for (let k = 0; k < ns; k++) TB(sg, gap, S, T, oak, -W1 + sw * (k + 1) + gap * (k + 0.5), yb, -R + T / 2); // the counter between two notches: one notch per slat (owner 2026-12-12)
+  for (let k = 0; k < ns; k++) TB(sgU, sw, capY - yb, T, oak, -W1 + (sw + gap) * k + sw / 2, yb, -R + T / 2); // each stands on the back panel, from the counter's underside up to the rail
   {
     // a thin solid board on the counter against the slats' entry side: 15 high at the west end, 35 at the wardrobe, rising in an S (owner 2026-12-14)
     const q = new THREE.Shape(),
@@ -461,14 +417,7 @@ function coatTestDetail(house) {
             ...q,
             name: '矮櫃一整排＋尾端圓弧收邊',
             dim: `${f1(b0 - CT.cap - t)} × 40 × ${D}，開放鞋架 ${f1(COAT.TW - T / 2)}＋3 格各 ${f1((b0 - CT.cap - t - COAT.TW + T / 2) / 3)}；收邊 ${CT.cap}`,
-            text: `跟原版一樣兩個有底板的箱體、門兩兩對開，只是整排短 ${CT.cap}；安全帽格正下方的開放鞋架維持 ${f1(COAT.TW - T / 2)} 寬，它南邊那片立板正對安全帽格的南側板（上下同一條線；這片立板可切換奶油白或木紋，現在看的是${CT.div === 'wood' ? '木紋' : '奶油白'}），其餘三格平分、各 ${f1((b0 - CT.cap - t - COAT.TW + T / 2) / 3)}；尾端加一段 ${CT.cap} 寬的實心圓弧收邊（靠走道那個角 R${CT.cap}），木紋椅面跟著做圓角。總長還是 254.3。箱子裡的底板和活動層板都用木紋（鞋櫃裡的層板一律木紋）。門片照參考圖：奶油白平板、不裝把手（反彈器），不做黑色底條和透氣縫；圓角門的做法三種排法都一樣：一整片奶油白門板，開的那一邊上下兩個角倒 R${RD} 圓角，蓋在旁邊退進櫃身約 2 的木紋門前面約 7 cm，圓角缺口露出後面的木紋（先開白門才開得了那扇木紋門）；木紋門那一箱的上橫條正面也貼木紋。${
-              {
-                a: '現在看的是「白、白圓角、木」（由北到南）：中間那扇圓角朝南，最南那扇是木紋門。',
-                b: '現在看的是「木、木、白圓角」（由北到南）：最南那扇白門圓角朝北，北邊兩扇是木紋門，兩扇木紋門中間的側板前緣貼木紋。',
-                d: '現在看的是「抽屜、白圓角、木」（由北到南）：最北那一格改成上下兩個奶油白抽屜（面板各約 18 高、深 50），中間夾一條 2.2 高的木紋橫條，退在面板後面，高度對到左邊開放鞋架的層板；這條凹槽也是抽屜的手指扣手，所以抽屜不裝把手。這一格不放鞋。其餘跟「白、白圓角、木」一樣。',
-                c: '現在看的是「木、白圓角、白」（由北到南）：北邊兩扇改成對開（最北的木紋門鉸鏈在北、中間的白門鉸鏈在南、圓角朝北），所以兩個箱體中間的隔板往南移到中間門和最南門之間，北邊變成一個約 67 寬的雙門箱體、南邊一個約 32 寬的單門箱體。',
-              }[bm]
-            }`,
+            text: `跟原版一樣兩個有底板的箱體，只是整排短 ${CT.cap}；安全帽格正下方的開放鞋架維持 ${f1(COAT.TW - T / 2)} 寬，它南邊那片立板正對安全帽格的南側板（上下同一條線，這片立板用木紋），其餘三格平分、各 ${f1((b0 - CT.cap - t - COAT.TW + T / 2) / 3)}；尾端加一段 ${CT.cap} 寬的實心圓弧收邊（靠走道那個角 R${CT.cap}），木紋椅面跟著做圓角。總長還是 254.3。箱子裡的底板和活動層板都用木紋（鞋櫃裡的層板一律木紋）。門片照參考圖：奶油白平板、不裝把手（反彈器），不做黑色底條和透氣縫；由北到南是「抽屜、白圓角門、木紋門」。圓角門是一整片奶油白門板，開的那一邊上下兩個角倒 R${RD} 圓角，蓋在旁邊退進櫃身約 2 的木紋門前面約 7 cm，圓角缺口露出後面的木紋（先開白門才開得了那扇木紋門）；木紋門那一箱的上橫條正面也貼木紋。最北那一格是上下兩個奶油白抽屜（下面板約 19.5 高、上面板約 16.5 高，深 50），中間夾一條 1.8 高的木紋橫條，退在面板後面，跟左邊開放鞋架那片層板同高同厚（離地 21.6～23.4），看起來是同一片板延伸過來；這條凹槽也是抽屜的手指扣手，所以抽屜不裝把手。這一格不放鞋。`,
           }
         : q,
     ),
@@ -478,7 +427,7 @@ function coatTestDetail(house) {
       dim: `${L} × ${yb} × ${2 * R}，門 ${f1(SJ - XC)} 和 ${f1(W1 - SJ)} 白門 ${f1(SJ + T / 2 + 7 - XC)} 寬（兩個角 R6）蓋過木紋門 7，西端朝玄關的角導圓 R${RC}`,
       box: [sx - R, 0, f, sx + R, yb, f + L],
       cam: [sx + 300, 110, 156],
-      text: `不做抽屜。奶油白櫃身；${CT.scr === 'plain' ? '現在看的是「整片白門」：每格一片奶油白平板門，一路開到檯面下面，鉸鏈都在西邊（左門掛圓角起點的立板，右門掛中間立板）。' : '現在看的是「白圓角＋木紋」，門照穿鞋椅矮櫃那邊的做法：左邊一片奶油白平板門（鉸鏈在西邊），開的那一邊上下兩個角導圓 R6；右邊一片木紋門退進櫃體裡約 2 cm（鉸鏈也在西邊、鎖在中間立板上，被白門蓋住；東邊直接到外套櫃，不另外加側板），白門的圓角邊蓋在木紋門前面約 7 cm，圓角缺口露出後面的木紋。要先開白門才能開木紋門。'}都不裝把手，用反彈器。隔屏深 ${2 * R}：木紋門退進去 2 cm，所以斜板斜到 ${CT.tilt}°，放的是室內拖鞋。門上緣跟檯面之間留一條 ${DG} 高、退進去的奶油白板條。隔屏深 ${2 * R}，淨深 ${f1(2 * R - 2 * T)}。裡面兩層固定的木紋斜板（斜 ${CT.tilt}°，靠客廳那邊低、靠門那邊高，上下兩層間距 22），低的那端一條 7 高的擋條：鞋子鞋尖朝下斜著放進去，每層每格 2 雙，共 8 雙。照 24.5 號的鞋（外長約 ${SL}、鞋身高約 ${SH}）排的；高筒鞋、靴子放不進去。西端是平的側板，朝玄關那個角用圓弧彎板（R${RC}，到地，跟穿鞋椅末端同一種弧），朝客廳那邊是直角；圓角那 ${RC} cm 裡面空著，用一片立板跟左格隔開，左門的鉸鏈鎖在這片立板上。斜板怎麼固定在立板上請提供做法。`,
+      text: `不做抽屜。奶油白櫃身；門照穿鞋椅矮櫃那邊的做法：左邊一片奶油白平板門（鉸鏈在西邊），開的那一邊上下兩個角導圓 R6；右邊一片木紋門退進櫃體裡約 2 cm（鉸鏈也在西邊、鎖在中間立板上，被白門蓋住；東邊直接到外套櫃，不另外加側板），白門的圓角邊蓋在木紋門前面約 7 cm，圓角缺口露出後面的木紋。要先開白門才能開木紋門。都不裝把手，用反彈器。隔屏深 ${2 * R}：木紋門退進去 2 cm，所以斜板斜到 ${CT.tilt}°，放的是室內拖鞋。門上緣跟檯面之間留一條 ${DG} 高、退進去的奶油白板條。隔屏深 ${2 * R}，淨深 ${f1(2 * R - 2 * T)}。裡面兩層固定的木紋斜板（斜 ${CT.tilt}°，靠客廳那邊低、靠門那邊高，上下兩層間距 22），低的那端一條 7 高的擋條：鞋子鞋尖朝下斜著放進去，每層每格 2 雙，共 8 雙。照 24.5 號的鞋（外長約 ${SL}、鞋身高約 ${SH}）排的；高筒鞋、靴子放不進去。西端是平的側板，朝玄關那個角用圓弧彎板（R${RC}，到地，跟穿鞋椅末端同一種弧），朝客廳那邊是直角；圓角那 ${RC} cm 裡面空著，用一片立板跟左格隔開，左門的鉸鏈鎖在這片立板上。斜板怎麼固定在立板上請提供做法。`,
     },
     {
       key: 'I',
@@ -490,11 +439,11 @@ function coatTestDetail(house) {
     },
     {
       key: 'J',
-      name: '隔屏上段・扁木條（卡在檯面和頂板的缺口裡）',
-      dim: `頂板 ${f1(LW + capE)} × ${2 * R} × ${S}（西端朝玄關的角導圓 R${RC}，頂 ${f1(capY + S)}），扁木條 ${ns} 支（${sw} × 1.8），間隔 ${f1(gap)}`,
+      name: '隔屏上段・扁木條（下端卡在檯面的缺口、上面一支同寬的橫條）',
+      dim: `上橫條 ${f1(L + capE)} × 1.8 × ${S}（頂 ${f1(capY + S)}），扁木條 ${ns} 支（${sw} × 1.8），間隔 ${f1(gap)}`,
       box: [sx - R, TOP, f, sx - R + 6, H, f + L],
       cam: [sx + 420, 150, 216],
-      text: `木條朝玄關那一面、貼著木條立一片薄的木紋實心板（8 mm，站在檯面上，長 ${L}）：西端高 15、東端靠外套櫃高 35，上緣是一條 S 形弧線（兩端平、中間陡）。沒有下橫框和立框。檯面和頂板靠客廳那一邊，每支木條的位置各切一個缺口（ㄩ 形：寬同木條、深 1.8、整片板厚），${ns} 支扁木條（${sw} 寬、1.8 厚，平面朝玄關和客廳，間隔 ${f1(gap)}）下端卡在檯面的缺口、上端卡在頂板的缺口，跟板子的北邊齊平，從客廳那側橫著鎖螺絲進板子側邊（每端 2 支、先鑽孔，加膠）。木條下端坐在朝客廳的背板上。缺口照木條的寬度和間隔切，所以這兩個尺寸要先定下來。螺絲頭朝客廳，之後被沙發擋住。最上面一片 ${S} cm 木紋頂板蓋滿整個深度 ${2 * R}，西端朝玄關的角導圓、跟檯面一樣。頂板底離地 ${capY}：外套櫃左門的門頂在 212.8，開門時從頂板下面掃過（頂 ${f1(capY + S)}）。頂板東端多伸 ${capE} 壓在外套櫃頂上，墊 0.5 墊片從下面鎖住。`,
+      text: `木條朝玄關那一面、貼著木條立一片薄的木紋實心板（8 mm，站在檯面上，長 ${L}）：西端高 15、東端靠外套櫃高 35，上緣是一條 S 形弧線（兩端平、中間陡）。沒有下橫框和立框。檯面靠客廳那一邊，每支木條的位置各切一個缺口（ㄩ 形：寬同木條、深 1.8、整片板厚），${ns} 支扁木條（${sw} 寬、1.8 厚，平面朝玄關和客廳，間隔 ${f1(gap)}）下端卡在檯面的缺口，跟檯面的北邊齊平，從客廳那側橫著鎖螺絲進板子側邊（2 支、先鑽孔，加膠）；上端頂著上橫條，從橫條上面往下鎖。木條下端坐在朝客廳的背板上。缺口照木條的寬度和間隔切，所以這兩個尺寸要先定下來。螺絲頭朝客廳，之後被沙發擋住。最上面一片 ${S} cm 木紋最上面不做整片頂板：只有一支跟木條一樣深（1.8）的木紋橫條，${S} 高，壓在木條頂端、跟木條同一個面。橫條底離地 ${capY}（頂 ${f1(capY + S)}）；它只有 1.8 深、貼著客廳那一側，外套櫃左門開關都碰不到。橫條東端多伸 ${capE} 壓在外套櫃頂上，墊 0.5 墊片從下面鎖住。`,
     },
   ];
   const pD = m.parts.find(q => q.key === 'D');
@@ -519,16 +468,16 @@ function coatTestDetail(house) {
       Math.abs(bb.min.y - (40 - T)) < 0.01 &&
       Math.abs(bb.max.z - zfr) < 0.01 &&
       bb.min.x > t - 0.01 &&
-      { a: [0, 1], b: [1, 1], c: [1, 0], d: [0, 1] }[bm][(bb.min.x + bb.max.x) / 2 < xs ? 0 : 1]
+      (bb.min.x + bb.max.x) / 2 > xm
     )
       o.material = oak;
   }
   // this page's own colours: cream and warm walnut, like the photos (the house tones stay as they are)
-  const cream = house ? p : new THREE.MeshStandardMaterial({ color: new THREE.Color('#e1d9cc').convertSRGBToLinear(), roughness: 0.6 }), // in the house: the house's own materials, so the colour picker reaches them
+  const cream = house ? p : new THREE.MeshStandardMaterial({ color: new THREE.Color('#dad0c2').convertSRGBToLinear(), roughness: 0.6 }), // in the house: the house's own materials, so the colour picker reaches them
     walnut = house ? oak : oak.clone();
   if (!house) {
     walnut.userData = {}; // a clone carries the tone record as plain data
-    walnut.color = new THREE.Color('#9a8072').convertSRGBToLinear();
+    walnut.color = new THREE.Color('#5f4636').convertSRGBToLinear();
   }
   const shell2 = cream.clone();
   shell2.userData = {};
@@ -541,7 +490,6 @@ function coatTestDetail(house) {
   for (const d of m.dims)
     d[4] = /^木條 /.test(d[3]) ? '4d' : /^(隔屏長|隔屏深|鞋櫃 42|抽屜|門 54|門 45|圓角)/.test(d[3]) ? '4e' : undefined; // dimensions hide with their piece
   grainUV(g);
-  m.mode = ['b:' + bm, 's:' + CT.scr, 'v:' + CT.div];
   if (house) m.stuff.children.filter(o => o.userData.art).forEach(o => m.stuff.remove(o)); // in the house the two paintings are pieces of their own
   if (!house) coatTestFloor(m);
   return m;

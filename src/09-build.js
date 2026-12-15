@@ -74,7 +74,7 @@ function tilted(parent, child) {
   parent.add(p);
 } // shears a piece so it follows the shutter-box line, its ends still along the side walls
 function buildVersion(v) {
-  const v4 = v === 4, // option 4 = option 3 with the two trial cabinets (#tv_short_testing, #coat_testing)
+  const v4 = v === 4, // option 4 = option 3 with the TV wall's second version and the trial coat cabinet (#tv_ver2, #coat_testing)
     opt3 = v === 3 || v4;
   if (opt3) v = 1; // option 3 = the same shell with its own interior
   const g = new THREE.Group();
@@ -769,9 +769,9 @@ function buildVersion(v) {
       ['插座 6（西牆・影印機後面）', -196, oN + 630.8, 118.5, 'W'],
       ...(opt3
         ? [
-            ['插座 7（新增・懸空矮櫃第 2 格背板上）', -191.2, 234, 33.5, 'W'],
-            ['插座 16（新增・懸空矮櫃第 3 格背板上）', -191.2, 179.3, 33.5, 'W'],
-            ['插座 8（新增・懸空矮櫃南側板外面）', -179.5, 316.3, 34.3, 'S'],
+            ['插座 7（新增・懸空矮櫃第 2 格背板上）', -191.2, 234, v4 ? 24.3 : 33.5, 'W'],
+            ['插座 16（新增・懸空矮櫃第 3 格背板上）', -191.2, 179.3, v4 ? 24.3 : 33.5, 'W'],
+            ...(v4 ? [] : [['插座 8（新增・懸空矮櫃南側板外面）', -179.5, 316.3, 34.3, 'S']]), // 方案 4: the round end takes no outlet
             ['插座 9（新增・木紋展示格由上往下第 3 格側板的角落：黑色小模組，吊扇開關＋插座）', -188.5, 56.6, 147.4, 'S', 0, 1],
             [
               '插座 12（新增・木紋展示格最下面那格，靠高櫃那片側板上，黑色兩孔小插座，鹽燈用；盒子在高櫃裡）',
@@ -1293,16 +1293,12 @@ function buildVersion(v) {
         b => d3CoatDoors(b, COAT_NI_FLAT),
       ],
       [
-        '系統櫃・電視矮櫃＋高櫃（方案 4 試做）',
-        '有腳矮櫃 219 × 50 × 35・邊几 50 × 55・原本的高櫃 128 × 253・細節見 #tv_short_testing',
+        '系統櫃・電視櫃 ver2（方案 4：矮櫃南端圓角、中間兩扇門上緣下彎）',
+        '高 253・總長 347・高櫃 85.3 寬・展示格 42.7・懸空矮櫃 219，南端圓角 R13・細節見 #tv_ver2',
         -178,
         168,
         W90,
-        b => {
-          const m = tvShortDetail(true);
-          m.group.position.z = m.stuff.position.z = (TVS.D - 35) / 2; // whatever its depth, its back on the same wall
-          b.add(m.group, m.stuff);
-        },
+        b => d3TvWall(b, 'mid', 13),
       ],
       [
         '系統櫃・外套櫃＋玄關隔屏（方案 4 試做）',

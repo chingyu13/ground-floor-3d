@@ -112,7 +112,34 @@ const TVW = { orig: { tall: 105, disp: 38, a: -199.5, tv: -19.5 }, mid: { tall: 
 // horizontal lines shared with the divider beside it
 const TVL = { low: 87, top: 219, pitch: 33, H: 253 }; // 87 / 219 on 2026-12-08 (文公尺)
 // where the lit display column starts
-function d3TvWall(g, k = 'orig') {
+// a block x0..x1 from the wall (zb) to the front (zf) whose front corner at x0 is rounded r in plan, h high from y
+function tvCap(g, x0, x1, zb, zf, r, h, mt, y) {
+  const sh = new THREE.Shape(); // drawn in (x, -z), then laid flat
+  sh.moveTo(x1, -zb);
+  sh.lineTo(x0, -zb);
+  sh.lineTo(x0, -(zf - r));
+  sh.absarc(x0 + r, -(zf - r), r, Math.PI, 1.5 * Math.PI, false);
+  sh.lineTo(x1, -zf);
+  return P(g, new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false, curveSegments: 16 }).rotateX(-Math.PI / 2), mt, 0, y, 0);
+}
+// a door leaf w × h × d whose top edge dips `dip` toward the middle seam (s: +1 seam at +x): flat by the hinge, an S down, flat to the seam
+const TV_SCOOP = { dip: 5, flat: 8, run: 12 };
+function tvScoopLeaf(w, h, d, s) {
+  const { dip, flat, run } = TV_SCOOP,
+    sh = new THREE.Shape(),
+    X = x => s * x,
+    xa = -w / 2 + flat,
+    xb = xa + run;
+  sh.moveTo(X(-w / 2), -h / 2);
+  sh.lineTo(X(w / 2), -h / 2);
+  sh.lineTo(X(w / 2), h / 2 - dip);
+  sh.lineTo(X(xb), h / 2 - dip);
+  sh.bezierCurveTo(X((xa + xb) / 2), h / 2 - dip, X((xa + xb) / 2), h / 2, X(xa), h / 2);
+  sh.lineTo(X(-w / 2), h / 2);
+  return new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false, curveSegments: 16 }).translate(0, 0, -d / 2);
+}
+function d3TvWall(g, k = 'orig', R = 0) {
+  // R: 方案 4 (#tv_ver2), the floating cabinet's south end rounded, its two middle doors scooped at the top
   const H = TVL.H,
     D = 35,
     oak = D3.oak(),
@@ -120,7 +147,8 @@ function d3TvWall(g, k = 'orig') {
     b = 199.5,
     t0 = b - TVW[k].tall, // 255: the band over the open cells is one cell high
     c0 = t0 - TVW[k].disp,
-    a = TVW[k].a;
+    a0 = TVW[k].a,
+    a = a0 + R; // the boxes start after the round end
   d3Tall(g, t0, b, H, D, 2, [TVL.low, TVL.top]);
   const x = (c0 + t0) / 2,
     w = t0 - c0,
@@ -148,27 +176,40 @@ function d3TvWall(g, k = 'orig') {
   const L = c0 - a,
     m = (a + c0) / 2,
     nd = 4; // floating cabinet: four doors, as in the detail page
-  B(g, L, 27, D - 2, D3.gap(), m, 18, -1);
-  for (const [st] of TV_FRONTS) {
+  if (R) {
+    // seen through the scooped doors: bays 2 and 3 are hollow, outlets 7 and 16 are pieces of their own
+    for (const sx of [-1, 1]) B(g, L / 4, 27, D - 2, D3.gap(), m + (sx * 3 * L) / 8, 18, -1);
+    B(g, L / 2, 27, 0.8, D3.paint(), m, 18, -f + 0.4); // upper tier's back panel is on the wall
+    B(g, L / 2, 1.8, D - 6.8, D3.paint(), m, 18, 1.5);
+    B(g, 1.8, 25.2, D - 6.8, D3.paint(), m, 19.8, 1.5);
+    for (const sx of [-1, 1]) B(g, L / 4 - 2.2, 1.8, D - 9, D3.paint(), m + (sx * L) / 8, 30.6, 0.5); // the loose shelves
+  } else B(g, L, 27, D - 2, D3.gap(), m, 18, -1);
+  for (const [st] of R ? [['scoop']] : TV_FRONTS) {
     const q = new THREE.Group();
-    q.userData.tvFront = st;
+    if (!R) q.userData.tvFront = st;
     for (let i = 0; i < nd; i++) {
       const x0 = a + (L / nd) * i + 0.35,
         x1 = x0 + L / nd - 0.7;
-      tvFace(q, x0, x1, 18.35, 44.65, f, st, i === 1 ? m - 0.15 : i === 2 ? m + 0.15 : null, true);
+      if (R && (i === 1 || i === 2))
+        P(q, tvScoopLeaf(x1 - x0, 26.3, 1.8, i === 1 ? 1 : -1), D3.paint(), (x0 + x1) / 2, 18.35 + 13.15, f - 0.9);
+      else tvFace(q, x0, x1, 18.35, 44.65, f, st, i === 1 ? m - 0.15 : i === 2 ? m + 0.15 : null, true);
     }
     g.add(q);
   } // every door front, one shown (setTvFront)
-  TB(g, L, 3, D, oak, m, 45, 0);
-  B(g, 1.2, 27, D, D3.paint(), a - 0.2, 18, 0);
+  const ch = R ? 1.8 : 3; // 方案 4: the seller's boards are all 18 mm
+  TB(g, L, ch, D, oak, m, 45, 0);
+  if (R) {
+    tvCap(g, a0, a, -f, f, R, 27, D3.paint(), 18);
+    tvCap(g, a0, a, -f, f, R, ch, oak, 45);
+  } else B(g, 1.2, 27, D, D3.paint(), a - 0.2, 18, 0);
   for (const x of [m - L / 8, m + L / 8]) B(g, 30, 0.3, 10, '#3a3d40', x, 17.7, 0); // louvers under bays 2 and 3 (the machines)
-  for (const s of [-1, 1]) B(g, 47, 0.3, 3, '#3a3d40', m + s * 26.5, 48, -f + 2); // counter slot over the channel: a vent plate each side
-  B(g, 6, 0.3, 3, '#1f2124', m, 48, -f + 2); // gap between them for the TV's cords
+  for (const s of R ? [] : [-1, 1]) B(g, 47, 0.3, 3, '#3a3d40', TVW[k].tv + s * 26.5, 48, -f + 2); // counter slot over the channel: a vent plate each side
+  if (!R) B(g, 6, 0.3, 3, '#1f2124', TVW[k].tv, 48, -f + 2); // gap between them for the TV's cords
   const tv = TVW[k].tv;
   B(g, 123, 71, 3.5, '#101113', tv, 80, -f + 3.5, 0.6); // 1.7 off the wall: clear of outlet 3 behind it
   B(g, 121, 69, 0.2, mat('#171b20', { roughness: 0.15 }), tv, 81, -f + 5.4);
-  B(g, 92, 6, 9, D3.ink(), tv, 48, -4, 2);
-  decorTvTop(g, a, c0, tv);
+  B(g, 92, 6, 9, D3.ink(), tv, 45 + ch, -4, 2);
+  decorTvTop(g, a0, c0, tv, 45 + ch);
 }
 // Divider between office and living room
 const DIV = { L: 262, cw: 36 }; // length; shelf column pitch = the 36 corner behind the TV cupboard, so all four columns are equal

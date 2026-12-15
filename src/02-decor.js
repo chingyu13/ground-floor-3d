@@ -905,10 +905,10 @@ const DECOR_TV = [
 ]; // lit display column, bottom cell first
 const decorTvCell = (g, i, x0, x1, y) => decorRow(g, DECOR_TV[i], x0, x1, y);
 // floating TV cabinet top: flowers at the free end, the mosaic lamp (outlet 11 beside it) by the display column
-function decorTvTop(g, a, c0, tv) {
-  decor(g, 'orchid_basket', a + 20, 48, 0);
-  decor(g, 'bottle_ledao', a + 43, 48, 0);
-  decor(g, 'mosaic_lamp', c0 - 12, 48, 0);
+function decorTvTop(g, a, c0, tv, y = 48) {
+  decor(g, 'orchid_basket', a + 20, y, 0);
+  decor(g, 'bottle_ledao', a + 43, y, 0);
+  decor(g, 'mosaic_lamp', c0 - 12, y, 0);
 }
 // divider cells, bottom first: a list of DECOR keys, 'box', 'mags' (magazines or books) or null (left empty)
 const DECOR_DIV = {

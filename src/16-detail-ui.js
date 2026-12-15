@@ -3,7 +3,7 @@
 const COMMON_SPEC = [
   ['板材', 'EGGER、Kronospan、Kaindl、Finsa、台灣龍疆，或同等級品牌', '報價單請附品牌、系列和保固年限'],
   ['暖白色號', null, '請先用貴公司目錄裡不加價的標準色報價'],
-  ['木紋色', '還沒定：煙燻橡木、胡桃木、柚木、原色橡木', '圖上寫「木紋」的板件；請帶色卡，先用不加價的標準色報價'],
+  ['木紋色', '煙棕紅橡（業主指定，跟另購的玄關外套櫃同色）', '圖上寫「木紋」的板件；請帶最接近的色卡給業主比對'],
   ['甲醛等級', 'E1（歐規 EN 717-1）', ''],
   ['防潮規格', 'V313', ''],
   ['封邊方式', 'EVA 熱熔', ''],
@@ -30,6 +30,7 @@ const QUOTE_NOTES = [
 const DETAIL_HOME = {
   tool: /^系統櫃・工具高櫃/,
   tv_wall: /^系統櫃・電視牆/,
+  tv_ver2: /^系統櫃・電視(牆|櫃 ver2)/,
   coat: /^系統櫃・外套櫃＋穿鞋椅（掛畫版）/,
   divider: /^系統櫃・隔間（4-3-2 階梯）$/,
 };
@@ -284,29 +285,15 @@ DETAILS.coat_testing = {
   title: '外套櫃＋玄關隔屏・參考圖風格（試做）',
   short: '外套櫃試做',
   match: /^系統櫃・外套櫃＋玄關隔屏（方案 4/, // the piece in 方案 4
-  sub: '試做版，照參考圖的風格：奶油白平板門、圓弧收邊、木紋檯面；上段是扁木條，卡在檯面和頂板靠客廳那邊、一支一個的缺口裡。隔屏下面是斜放的鞋櫃（兩層斜板、不做抽屜），上面一片木紋平板，不做花槽；隔屏深 27（比原版少 1）。位置、外套櫃本體和隔屏長度都跟原版一樣（隔屏 112、整排 254.3）；原版還在 #coat。',
+  sub: '試做版，照參考圖的風格：奶油白平板門、圓弧收邊、木紋檯面；上段是扁木條，下端卡在檯面靠客廳那邊、一支一個的缺口裡，上面一支跟木條一樣窄的橫條。隔屏下面是斜放的鞋櫃（兩層斜板、不做抽屜），上面一片木紋平板，不做花槽；隔屏深 27（比原版少 1）。位置、外套櫃本體和隔屏長度都跟原版一樣（隔屏 112、整排 254.3）；原版還在 #coat。',
   facts: DETAILS.coat.facts.map(q => (q[0] === '隔屏深' ? ['隔屏深', '27'] : q)),
   build: coatTestDetail,
-  modes: [
-    [null, '坐凳的門（北→南）'],
-    ['b:a', '白、白圓角、木'],
-    ['b:b', '木、木、白圓角'],
-    ['b:c', '木、白圓角、白'],
-    ['b:d', '抽屜、白圓角、木'],
-    [null, '隔屏鞋櫃的門'],
-    ['s:round', '白圓角＋木紋'],
-    ['s:plain', '整片白門'],
-    [null, '安全帽格下的立板'],
-    ['v:white', '白'],
-    ['v:wood', '木紋'],
-  ],
-  setMode: k => setBench(k.slice(2), { s: 'scr', v: 'div' }[k[0]] || 'bench'),
   spec: DETAILS.coat.spec.filter(([k]) => !/隔屏|花槽/.test(k)),
   hardware: [
     ...DETAILS.coat.hardware.filter(t => !/隔屏|花槽|木條|148 長/.test(t)),
     '隔屏：櫃身、背板、門都是奶油白 18 mm，門片平板、反彈器；西端朝玄關那個角用圓弧彎板（R13，跟穿鞋椅末端一樣的一般圓弧收邊料），朝客廳那邊是直角。上面 3 cm 木紋檯面，同一個角導圓。',
-    '隔屏上段：9 支扁木條 6 × 1.8（18 mm 木紋板裁條），沒有橫框和立框；檯面和頂板靠客廳那邊每支木條各切一個 1.8 深的缺口，木條卡進去、從客廳那側橫鎖螺絲；最上面 3 cm 木紋頂板蓋滿 27 深、西端朝玄關的角導圓，頂板底 213.5（衣櫃左門從下面掃過），東端壓在外套櫃頂上鎖住。',
-    '隔屏鞋櫃：兩層固定木紋斜板（斜 62°、低端有擋條），鞋子斜放；門有兩種可切換：整片白門（每格一片奶油白平板門），或白圓角＋木紋（左邊奶油白門開的那邊兩個角導圓 R6，右邊木紋門退進櫃體約 2 cm，白門蓋過木紋門約 7 cm，跟穿鞋椅矮櫃那邊同一種做法）；反彈器、不裝把手。門上緣跟檯面之間留 1.5 的內凹的木紋板條。不做抽屜。',
+    '隔屏上段：9 支扁木條 6 × 1.8（18 mm 木紋板裁條），沒有下橫框和立框；檯面靠客廳那邊每支木條各切一個 1.8 深的缺口，木條下端卡進去、從客廳那側橫鎖螺絲；最上面一支 3 cm 高、1.8 深的木紋橫條（跟木條一樣窄，不做整片頂板）壓在木條頂端，橫條底 213.5，東端壓在外套櫃頂上鎖住。上端只靠這支橫條，穩不穩請廠商評估。',
+    '隔屏鞋櫃：兩層固定木紋斜板（斜 62°、低端有擋條），鞋子斜放；左邊奶油白平板門（開的那邊兩個角導圓 R6），右邊木紋門退進櫃體約 2 cm，白門蓋過木紋門約 7 cm，跟穿鞋椅矮櫃那邊同一種做法；反彈器、不裝把手。門上緣跟檯面之間留 1.5 的內凹的木紋板條。不做抽屜。',
     '矮櫃尾端：13 寬實心圓弧收邊（R13），椅面木紋板跟著切圓角。',
   ],
   notes: [
@@ -316,10 +303,36 @@ DETAILS.coat_testing = {
     '尺寸是照平面圖換算的，請現場丈量後出施工圖給業主確認。',
   ],
 };
+// a detail page in the chosen colours (奶油白＋煙棕紅橡, as #coat_testing): swaps the house's paint and oak on its meshes
+function detailChosenTones(m) {
+  const p = D3.paint(),
+    oak = D3.oak(),
+    cream = new THREE.MeshStandardMaterial({ color: new THREE.Color('#dad0c2').convertSRGBToLinear(), roughness: 0.6 }),
+    walnut = oak.clone();
+  walnut.userData = {};
+  walnut.color = new THREE.Color('#5f4636').convertSRGBToLinear();
+  m.group.traverse(o => {
+    if (o.material === p) o.material = cream;
+    else if (o.material === oak) o.material = walnut;
+  });
+  for (const d of m.doors) d.mat = d.leaf.material; // the see-through switch puts this back
+  return m;
+}
+DETAILS.tv_ver2 = {
+  ...DETAILS.tv_wall,
+  title: '電視牆・二版（方案 4）',
+  short: '電視牆二版',
+  match: /^系統櫃・電視櫃 ver2/, // the piece in 方案 4
+  modes: undefined,
+  setMode: undefined,
+  sub: '跟方案 3 的電視牆（#tv_wall）一樣，只差兩點：懸空矮櫃南端做圓角（R13，跟穿鞋椅尾端同一種弧），矮櫃的門不開槽，中間兩扇的上緣往中縫低 5 cm（＼＿＿ ＿＿／），透氣兼扣手；每格加一片活動層板，分上下兩層；矮櫃貼牆，只有中間兩格的下層後面留走線通道，檯面不開縫，最右格底部留線槽通到高櫃。',
+  build: () => detailChosenTones(tvWallDetail(35, { round: 13, front: 'scoop', shelf: true, wall: true })),
+};
 const detailOf = name => Object.keys(DETAILS).find(k => DETAILS[k].match.test(name || ''));
 
 const DV = { open: null };
 function dLabel(text, k = 1, col = '#b5532f') {
+  text = zh(text);
   const font = '500 30px "Noto Sans TC", "PingFang TC", sans-serif',
     m = document.createElement('canvas').getContext('2d');
   m.font = font;
@@ -369,6 +382,7 @@ function dDims(list, k = 1) {
     const lb = dLabel(text, k);
     lb.position.copy(a.clone().add(b).multiplyScalar(0.5)).addScaledVector(n, 5 * k);
     lb.userData.hideKey = key;
+    lb.userData.text = text;
     g.add(lb);
   }
   return g;
@@ -532,14 +546,7 @@ function initDetail() {
       if (def.setMode) def.setMode(b.dataset.dmode);
       else setFloor(b.dataset.dmode); // the floor page's versions = the house view's garage line
       renderRooms();
-      const p0 = DV.camera.position.clone(), // a version switch keeps the view (owner 2026-12-14)
-        t0 = DV.controls.target.clone(),
-        v0 = [...document.querySelectorAll('[data-dview][aria-pressed=true]')].map(q => q.dataset.dview);
-      openDetail(DV.open);
-      DV.fly = null;
-      DV.camera.position.copy(p0);
-      DV.controls.target.copy(t0);
-      for (const q of document.querySelectorAll('[data-dview]')) q.setAttribute('aria-pressed', v0.includes(q.dataset.dview));
+      zhRedraw();
       return;
     }
     if (b.dataset.dview) {
@@ -565,7 +572,7 @@ function dStuffShow(on) {
   if (!DV.root) return;
   DV.stuff.visible = on;
   DV.root.traverse(o => {
-    if (o.userData.stuff) o.visible = on;
+    if (o.userData.stuff || o.userData.gear) o.visible = on;
   });
 }
 let dToastT = 0;
@@ -641,6 +648,17 @@ function dFocus(key, btn) {
   const c = box.getCenter(new THREE.Vector3()),
     sz = Math.max(x1 - x0, (y1 - y0) * 1.4);
   DV.fly = { p: p.cam ? new THREE.Vector3(...p.cam) : new THREE.Vector3(c.x + sz * 0.25, c.y + sz * 0.15, z1 + 60 + sz * 1.1), t: c };
+}
+// rebuild the open detail page and keep the view (owner 2026-12-14); also redraws its canvas labels in the other script
+function zhRedraw() {
+  const p0 = DV.camera.position.clone(),
+    t0 = DV.controls.target.clone(),
+    v0 = [...document.querySelectorAll('[data-dview][aria-pressed=true]')].map(q => q.dataset.dview);
+  openDetail(DV.open);
+  DV.fly = null;
+  DV.camera.position.copy(p0);
+  DV.controls.target.copy(t0);
+  for (const q of document.querySelectorAll('[data-dview]')) q.setAttribute('aria-pressed', v0.includes(q.dataset.dview));
 }
 function openDetail(key) {
   const def = DETAILS[key];

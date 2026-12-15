@@ -1,5 +1,5 @@
 // #tv_short_testing: a low TV console, a display cabinet and a side table on legs, after the owner's reference photo; #tv_wall is untouched
-const TVS = { W: 3, R: 6, D: 35, leg: 15, lowH: 50, tallH: 120, lowL: 210, tallW: 60, sideW: 50, sideH: 55, lap: 12, right: 'tall' }; // right: what stands north of the console
+const TVS = { W: 3, R: 6, D: 35, leg: 15, lowH: 50, tallH: 120, lowL: 210, tallW: 60, sideW: 50, sideH: 53, lap: 12, right: 'tall' }; // right: what stands north of the console
 function tvShortDetail(house) {
   // house: built as a piece of 方案 4, without the borrowed floor
   const g = new THREE.Group(),
@@ -11,7 +11,7 @@ function tvShortDetail(house) {
     zf = D / 2 - DR,
     cream = house
       ? D3.paint()
-      : new THREE.MeshStandardMaterial({ color: new THREE.Color('#e1d9cc').convertSRGBToLinear(), roughness: 0.6 }), // in the house: the house's own materials, so the colour picker reaches them
+      : new THREE.MeshStandardMaterial({ color: new THREE.Color('#dad0c2').convertSRGBToLinear(), roughness: 0.6 }), // in the house: the house's own materials, so the colour picker reaches them
     walnut = house ? D3.oak() : D3.oak().clone(),
     glass = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#6b5442').convertSRGBToLinear(),
@@ -24,7 +24,7 @@ function tvShortDetail(house) {
     f1 = v => +v.toFixed(1);
   if (!house) {
     walnut.userData = {}; // a clone carries the tone record as plain data
-    walnut.color = new THREE.Color('#9a8072').convertSRGBToLinear();
+    walnut.color = new THREE.Color('#5f4636').convertSRGBToLinear();
   }
   // along the wall from the south: side table, console (lapped 12 by the table top), display cabinet
   const tv = TVW.mid.tv, // the television stays where #tv_wall has it; the console is centred under it
@@ -232,37 +232,35 @@ function tvShortDetail(house) {
     for (let k = -2; k <= 2; k++) for (const y of [leg - 0.4, Bx.y0 + 0.1]) B(g, 28, 0.3, 0.6, holeM(), x, y, 2 + k * 1.8);
   }
 
-  // C: side table: a C open towards the console (top over its end, bottom under it); the outer side is a frame around an opening
+  // C: side table, built like the seller's solid-wood one (owner's photo 2026-12-14): two C frames, front and back, square outside and
+  // rounded only in the inside corners, with a flat top on them and a bottom board between them; open towards the console.
+  // Heights answer the console (owner's second photo): the top arm is level with the console's top, only the thin top board laps over it
   {
     const x2 = s0 + sideW,
-      y1 = sideH,
+      A = 4, // post and top arm
+      FT = 3.5, // frame thickness
+      PT = 2, // top board
+      RF = 6,
+      y1 = sideH - PT,
+      rg = R + y1 - lowH, // the top arm ends in a curve round the console's corner, the same gap all the way (owner 2026-12-14)
+      lapT = R, // the top board alone runs on over the console, to where that curve ends
       h = Math.PI / 2,
-      tip = (q, y) => q.absarc(x2 - W / 2, y, W / 2, h, -h, true),
-      ext = (q, z, d) => P(g, new THREE.ExtrudeGeometry(q, { depth: d, bevelEnabled: false, curveSegments: 10 }), walnut, 0, 0, z),
-      full = new THREE.Shape(),
-      up = new THREE.Shape(),
-      dn = new THREE.Shape();
-    full.moveTo(x2 - W / 2, 0);
-    full.lineTo(s0 + R, 0);
-    full.absarc(s0 + R, R, R, 3 * h, 2 * h, true);
-    full.absarc(s0 + R, y1 - R, R, 2 * h, h, true);
-    tip(full, y1 - W / 2);
-    full.absarc(s0 + R, y1 - R, R - W, h, 2 * h, false);
-    full.absarc(s0 + R, R, R - W, 2 * h, 3 * h, false);
-    tip(full, W / 2);
-    up.moveTo(s0, y1 - 12);
-    up.lineTo(s0, y1 - R);
-    up.absarc(s0 + R, y1 - R, R, 2 * h, h, true);
-    tip(up, y1 - W / 2);
-    up.absarc(s0 + R, y1 - R, R - W, h, 2 * h, false);
-    up.lineTo(s0 + W, y1 - 12);
-    dn.moveTo(s0, 12);
-    dn.lineTo(s0 + W, 12);
-    dn.absarc(s0 + R, R, R - W, 2 * h, 3 * h, false);
-    tip(dn, W / 2);
-    dn.absarc(s0 + R, R, R, 3 * h, 2 * h, true);
-    for (const z of [zb, D / 2 - 6]) ext(full, z, 6);
-    for (const q of [up, dn]) ext(q, zb + 6, D - 12);
+      q = new THREE.Shape();
+    q.moveTo(x2, 0);
+    q.lineTo(s0, 0);
+    q.lineTo(s0, y1);
+    q.lineTo(c0 + R, y1);
+    q.absarc(c0 + R, lowH - R, rg, h, Math.PI - Math.asin((y1 - A - lowH + R) / rg), false);
+    q.lineTo(s0 + A + RF, y1 - A);
+    q.absarc(s0 + A + RF, y1 - A - RF, RF, h, 2 * h, false);
+    q.lineTo(s0 + A, W + RF);
+    q.absarc(s0 + A + RF, W + RF, RF, 2 * h, 3 * h, false);
+    q.lineTo(x2, W);
+    for (const z of [zb, D / 2 - FT])
+      P(g, new THREE.ExtrudeGeometry(q, { depth: FT, bevelEnabled: false, curveSegments: 10 }), walnut, 0, 0, z);
+    TB(g, c0 + lapT - s0 + 0.5, PT, D + 0.5, walnut, (s0 - 0.5 + c0 + lapT) / 2, y1, 0.25); // top board, a little proud at the outer end and the front
+    TB(g, A, A, D - 2 * FT, walnut, s0 + A / 2, y1 - A, 0); // rail between the two posts, under the top
+    TB(g, sideW, T, D - 2 * FT, walnut, s0 + sideW / 2, W - T, 0); // bottom board between the two bottom arms
   }
 
   // television on the wall, soundbar on the console: not the carpenter's, so they go with the 'things' switch
@@ -319,7 +317,7 @@ function tvShortDetail(house) {
       name: '邊几',
       dim: `${sideW} × ${sideH} × ${D}`,
       box: [s0, 0, zb, s0 + sideW, sideH, D / 2],
-      text: `木紋色，3 cm 厚，C 字形：開口朝矮櫃，上面那片在矮櫃檯面上方（高 ${sideH - lowH}，中間留 2 cm）、下面那片貼地伸進矮櫃底下，各蓋住矮櫃尾端 ${lap}；外側那片中間鏤空（約 28 × 31），只留一圈框，轉角導圓 R6。沒有背板。可以整個拉出來用。`,
+      text: `木紋色，照賣家實木邊几的接法：前後各一個 C 字形的框（立柱和上橫臂 4 × 3.5，下橫臂 3 高），外側的角是直角，只有裡面的轉角導圓 R6；上面一片 2 cm 桌板壓在兩個框上，下面一片底板夾在兩個框中間，外側兩支立柱之間是空的、上面一支橫料連起來。高度跟矮櫃呼應：上橫臂跟矮櫃的檯面同一個高度帶（47～51），它的尾端做成內凹的弧線，順著矮櫃的圓角繞（同心圓弧，中間一路留 1 cm 的縫）；只有那片 2 cm 桌板伸到矮櫃檯面上方（蓋住 6 cm，離檯面 1 cm），所以桌面只比矮櫃高 ${sideH - lowH}（桌面高 ${sideH}）。下面那層貼地伸進矮櫃底下 ${lap}。沒有背板。可以整個拉出來用（賣家那款底下有輪子，圖上沒畫）。`,
     },
   ];
   const zd = zf + 2,

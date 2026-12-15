@@ -233,6 +233,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 #plans .dd { text-anchor: start; }
 #plans .foot { fill: rgba(194, 65, 45, 0.12); stroke: #c2412d; stroke-width: 1.2; }
 #plans .footx { stroke: #c2412d; stroke-width: 0.5; }
+#plans .bought { fill: rgba(90, 90, 90, 0.1); stroke: #555; stroke-width: 1; stroke-dasharray: 4 3; }
+#plans .boughtl { fill: #444; font-weight: 700; }
 #plans svg.xray .part, #plans svg.xray .teak, #plans svg.xray .leaf, #plans svg.xray .cyl { fill: none; }
 #plans .outl { fill: #2f6f9f; stroke: #fff; stroke-width: 1; }
 #plans .outd { fill: rgba(47, 111, 159, 0.15); stroke: #2f6f9f; stroke-width: 0.6; stroke-dasharray: 1.5 1; }
@@ -332,6 +334,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .pltab.sub td.spec small { display: block; color: #666; }
 .pltab tr.grp th { text-align: left; background: #e4e0d6; }
 #plans .num { fill: #c2412d; font-weight: 700; }
+#zhBtn { position: fixed; right: 12px; bottom: 12px; z-index: 60; font: 600 13px var(--font-body); padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(0,0,0,.18); background: rgba(255,255,255,.92); color: #222; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+@media print { #zhBtn { display: none; } }
 @media print {
   @page { size: A3 landscape; margin: 0; }
   body.plans-on > *:not(#plans) { display: none !important; }
@@ -395,15 +399,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       <h2>配色</h2>
       <div class="palette">
         <label><input type="color" data-tone="paint" value="#efebe3"> 櫃子</label>
-        <label><input type="color" data-tone="wood" value="#7a6654"> 木頭</label>
+        <label><input type="color" data-tone="wood" value="#5f4636"> 木頭</label>
         <button type="button" data-tone-reset>恢復預設</button>
       </div>
       <div class="palette" style="margin-top:8px">
-        <button type="button" data-tone-preset='{"paint":"#efebe3","wood":"#8a5a33"}'>暖白＋柚木</button>
-        <button type="button" data-tone-preset='{"paint":"#efebe3","wood":"#6b4a34"}'>暖白＋胡桃木</button>
-        <button type="button" data-tone-preset='{"paint":"#efebe3","wood":"#7a6654"}'>暖白＋煙燻橡木</button>
-        <button type="button" data-tone-preset='{"paint":"#efebe3","wood":"#d4b48a"}'>暖白＋原色橡木</button>
-        <button type="button" data-tone-preset='{"paint":"#e1d9cc","wood":"#6e4d36"}'>奶油白＋暖胡桃（試做頁）</button>
+        <button type="button" data-tone-preset='{"paint":"#efebe3","wood":"#5f4636"}'>暖白＋煙棕紅橡</button>
+        <button type="button" data-tone-preset='{"paint":"#f8eee2","wood":"#5f4636"}'>奶油白＋煙棕紅橡</button>
       </div>
       <h2 style="margin-top:16px">木地板和車庫的交界</h2>
       <div class="seg" role="group" aria-label="木地板和車庫的交界">
@@ -412,26 +413,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-floor="curve3" aria-pressed="true">曲線接安全帽格</button>
       </div>
       <p class="note"><a href="#floor">木地板施工尺寸（給師傅看）→</a></p>
-      <div id="benchSec" hidden>
-        <h2 style="margin-top:16px">穿鞋椅矮櫃的門（北→南）</h2>
-        <div class="seg" role="group" aria-label="穿鞋椅矮櫃的門">
-          <button type="button" data-bench="a" aria-pressed="false">白、白圓角、木</button>
-          <button type="button" data-bench="b" aria-pressed="false">木、木、白圓角</button>
-          <button type="button" data-bench="c" aria-pressed="false">木、白圓角、白</button>
-          <button type="button" data-bench="d" aria-pressed="false">抽屜、白圓角、木</button>
-        </div>
-        <h2 style="margin-top:16px">玄關隔屏鞋櫃的門</h2>
-        <div class="seg" role="group" aria-label="玄關隔屏鞋櫃的門">
-          <button type="button" data-scr="round" aria-pressed="false">白圓角＋木紋</button>
-          <button type="button" data-scr="plain" aria-pressed="false">整片白門</button>
-        </div>
-        <h2 style="margin-top:16px">安全帽格下面的立板</h2>
-        <div class="seg" role="group" aria-label="安全帽格下面的立板">
-          <button type="button" data-cdiv="white" aria-pressed="false">白</button>
-          <button type="button" data-cdiv="wood" aria-pressed="false">木紋</button>
-        </div>
-        <p class="note"><a href="#coat_testing">外套櫃試做細節 →</a></p>
-      </div>
+      <p class="note" id="tvV2Note" hidden><a href="#tv_ver2">電視牆細節（方案 4：矮櫃南端圓角、中間兩扇門上緣下彎）→</a></p>
+      <div id="tvFrontSec">
       <h2 style="margin-top:16px">電視下懸空矮櫃的門（散熱）</h2>
       <div class="seg" role="group" aria-label="懸空矮櫃門的散熱款式">
         <button type="button" data-tvfront="slot" aria-pressed="true">開槽</button>
@@ -439,6 +422,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-tvfront="grille" aria-pressed="false">整面格柵</button>
       </div>
       <p class="note"><a href="#tv_wall">電視牆細節（門的做法）→</a></p>
+      </div>
       <div id="stepSec" hidden>
         <h2 style="margin-top:16px">隔間櫃（每排幾格）</h2>
         <div class="seg" role="group" aria-label="隔間櫃每排幾格">
@@ -515,6 +499,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   <aside class="dpanel" id="dPanel"></aside>
 </section>
 
+<button type="button" id="zhBtn" data-nozh aria-label="繁體 / 简体">简体</button>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
