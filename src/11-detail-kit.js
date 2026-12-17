@@ -10,6 +10,7 @@ function dBoard(g, w, h, d, m, x, y, z) {
 // carcass x0..x1, y0..y1
 function dCarcass(g, x0, x1, y0, y1, zb, zf, m = D3.paint(), cut = {}) {
   const { T, BK } = DT,
+    ib = cut.back || 0, // back panel set in from the wall: the sides still reach it, the gap behind is a cable channel
     d = zf - zb,
     w = x1 - x0,
     zc = (zb + zf) / 2,
@@ -23,14 +24,14 @@ function dCarcass(g, x0, x1, y0, y1, zb, zf, m = D3.paint(), cut = {}) {
     else {
       dBoard(g, T, h[0] - y0, d, m, x, y0, zc);
       dBoard(g, T, y1 - h[1], d, m, x, h[1], zc);
-      dBoard(g, T, h[1] - h[0], h[2] - zb, m, x, h[0], (zb + h[2]) / 2);
+      if (h[2] - zb > 0.01) dBoard(g, T, h[1] - h[0], h[2] - zb, m, x, h[0], (zb + h[2]) / 2);
       dBoard(g, T, h[1] - h[0], zf - h[3], m, x, h[0], (h[3] + zf) / 2);
     }
   } // sides
-  dBoard(g, w - 2 * T, T, d - BK, m, xm, y0, zc + BK / 2);
-  dBoard(g, w - 2 * T, T, d - BK, m, xm, y1 - T, zc + BK / 2); // bottom, top
-  dBoard(g, w - 2 * T, y1 - y0 - 2 * T, BK, m, xm, y0 + T, zb + BK / 2); // back
-  return { x0: x0 + T, x1: x1 - T, y0: y0 + T, y1: y1 - T, zb: zb + BK, zf };
+  dBoard(g, w - 2 * T, T, d - BK - ib, m, xm, y0, zc + (BK + ib) / 2);
+  dBoard(g, w - 2 * T, T, d - BK - ib, m, xm, y1 - T, zc + (BK + ib) / 2); // bottom, top
+  dBoard(g, w - 2 * T, y1 - y0 - 2 * T, BK, m, xm, y0 + T, zb + ib + BK / 2); // back
+  return { x0: x0 + T, x1: x1 - T, y0: y0 + T, y1: y1 - T, zb: zb + ib + BK, zf };
 }
 // wall outlet: w × h plate (standard 12 × 7) with s sockets side by side; back at (x, y, z), facing +z turned by ry; n as on the 插座 sheet
 function dOutlet(g, n, x, y, z, ry = 0, w = 12, h = 7, col = ['#f4f4f2', '#e4e2dc'], s = 2) {

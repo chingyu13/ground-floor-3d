@@ -1,6 +1,6 @@
 // ---------- build one version ----------
 const NORTH3 = 2; // divider, TV wall and the desks stand this far north of where they were drawn (owner 2026-12-09)
-const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black', floor: 'curve3', tvFront: 'grille' };
+const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black', floor: 'curve3', tvFront: 'grille', tvBend: 'n', tvTop: 'door' };
 const STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' },
   PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
   OFFICE_GROUP = { id: 'office', name: '辦公櫃的其他款式' };
@@ -9,12 +9,12 @@ const PIANOS = ['divider', 'study', 'back', 'north', 'sofa', 'no'],
   SOFAS = ['fabric', 'black', 'lshape'],
   planFits = (u, p, s) => (!u.pm || u.pm.includes(p)) && (!u.sm || u.sm.includes(s)); // pm: piano places, sm: sofas
 // Option 3's wood floor toward the garage
-function floorEdge3(r, mode) {
+function floorEdge3(r, mode, v4) {
   // mode: 'rounded' (default), 'straight', or 'curve3': one soft S ending at the helmet cell's south edge
   const X = -15, // the rounded line's north-south run (owner 2026-12-09: 30 west of the entry screen's west end)
     XB = 166 - COAT.D / 2, // the bench's front
     Z0 = 448,
-    ZH = 540.3 + COAT.t + COAT.TW, // the helmet cell's south edge: where the rounded line and the S curve reach the east wall
+    ZH = 540.3 + (v4 ? CT.seller.t + CT.seller.TW : COAT.t + COAT.TW), // the helmet cell's south edge: where the rounded line and the S curve reach the east wall
     R = 40, // corner radius of the rounded line (the run between the corners is 81)
     out = [],
     P2 = (x, z) => out.push(new THREE.Vector2(r[4] - 202 + x, r[5] - 377.5 + z));
@@ -94,13 +94,13 @@ function buildVersion(v) {
           [-403, 68],
         ].map(([x, y]) => new THREE.Vector2(r[4] + x, r[5] + y)),
       );
-      const edge = opt3 ? floorEdge3(r) : curve.getPoints(32);
+      const edge = opt3 ? floorEdge3(r, undefined, v4) : curve.getPoints(32);
       edges.set(r, edge);
       if (opt3)
         straightPts.set(
           r,
           Object.fromEntries(
-            ['straight', 'curve3'].map(k => [k, [...pts.slice(0, 3), ...floorEdge3(r, k).map(v => [v.x, v.y]), ...pts.slice(12)]]),
+            ['straight', 'curve3'].map(k => [k, [...pts.slice(0, 3), ...floorEdge3(r, k, v4).map(v => [v.x, v.y]), ...pts.slice(12)]]),
           ),
         );
       pts = [...pts.slice(0, 3), [r[4] - 1, r[5] + 148], ...edge.map(v => [v.x, v.y]), ...pts.slice(12)];
@@ -769,27 +769,27 @@ function buildVersion(v) {
       ['插座 6（西牆・影印機後面）', -196, oN + 630.8, 118.5, 'W'],
       ...(opt3
         ? [
-            ['插座 7（新增・懸空矮櫃第 2 格背板上）', -191.2, 234, v4 ? 24.3 : 33.5, 'W'],
-            ['插座 16（新增・懸空矮櫃第 3 格背板上）', -191.2, 179.3, v4 ? 24.3 : 33.5, 'W'],
+            ['插座 7（新增・懸空矮櫃第 2 格背板上）', v4 ? -188.7 : -191.2, 234, v4 ? 24.3 : 33.5, 'W'],
+            ['插座 16（新增・懸空矮櫃第 3 格背板上）', v4 ? -188.7 : -191.2, 179.3, v4 ? 24.3 : 33.5, 'W'],
             ...(v4 ? [] : [['插座 8（新增・懸空矮櫃南側板外面）', -179.5, 316.3, 34.3, 'S']]), // 方案 4: the round end takes no outlet
-            ['插座 9（新增・木紋展示格由上往下第 3 格側板的角落：黑色小模組，吊扇開關＋插座）', -188.5, 56.6, 147.4, 'S', 0, 1],
+            ['插座 9（新增・木紋展示格由上往下第 3 格側板的角落：黑色小模組，吊扇開關＋插座）', -188.5, v4 ? 57.8 : 56.6, 147.4, 'S', 0, 1],
             [
               '插座 12（新增・木紋展示格最下面那格，靠高櫃那片側板上，黑色兩孔小插座，鹽燈用；盒子在高櫃裡）',
               -188.5,
-              56.6,
+              v4 ? 57.8 : 56.6, // 方案 4: on the face of the wood side, 1.2 further south
               93.4,
               'S',
               0,
               1,
             ],
             ['插座 11（新增・展示格下櫃南側板，檯面上方）', -179.5, 97.3, 57.3, 'S'],
-            ['插座 10（新增・隔間櫃轉角格，電視牆高櫃北側板上，線從插座 4 原位置拉過來）', -186.5, -32.4, 94.5, 'N'],
+            ['插座 10（新增・隔間櫃轉角格，電視牆高櫃北側板上，線從插座 3 在高櫃裡往北拉過來）', -186.5, v4 ? -30.4 : -32.4, 94.5, 'N'], // 方案 4's tall cabinet ends 2 further south
             ['插座 13（新增・隔間櫃 2 階那排最下面那格的檯面上，朝上，帶線的嵌入式插座）', -68.75, -49, 87, 'U'],
             ['插座 14（新增・隔間櫃朝辦公室那面靠東端、檯面下，帶線的嵌入式插座）', 46, -67.4, 78.5, 'N'],
             [
               '插座 15（新增・木紋展示格由上往下第 2 格，靠高櫃那片側板上，黑色兩孔小插座，Wi-Fi 機用；盒子在高櫃裡）',
               -188.5,
-              56.6,
+              v4 ? 57.8 : 56.6, // 方案 4: on the face of the wood side, 1.2 further south
               159.4,
               'S',
               0,
@@ -834,10 +834,167 @@ function buildVersion(v) {
           }
         },
       ).userData.outlet = true;
-    add('弱電出線盒（光纖、電視線）', '約 12 × 7 cm・西牆，插座 3 正下方、離地約 30', -196 + cx, oN + 376.3 + cy, Math.PI / 2, grp => {
-      B(grp, 12, 7, 0.6, mat('#ece3cf', { roughness: 0.5 }), 0, 26.5, 0.3, 0.3);
-      for (const sx of [-2.5, 2.5]) B(grp, 1.6, 1.6, 0.2, mat('#3a3d42'), sx, 29.2, 0.65); // two cable ports
-    });
+    // two holes side by side (owner's photos 2026-12-17): phone under outlet 3, the network box about 14 north
+    add(
+      '弱電出線盒・電話（050 傳真、114 電話）',
+      '約 12 × 7 cm・西牆，插座 3 正下方、離地約 30・之後裝兩個電話孔',
+      -196 + cx,
+      oN + 376.3 + cy,
+      Math.PI / 2,
+      grp => {
+        B(grp, 12, 7, 0.6, mat('#ece3cf', { roughness: 0.5 }), 0, 30, 0.3, 0.3);
+        for (const sx of [-2.5, 2.5]) B(grp, 1.6, 1.6, 0.2, mat('#3a3d42'), sx, 32.7, 0.65);
+      },
+    );
+    add(
+      '弱電出線盒・網路（天線線收在盒裡）',
+      '約 12 × 7 cm・西牆，電話那個北邊約 14、離地約 30・之後裝一個網路孔',
+      -196 + cx,
+      oN + 362.3 + cy,
+      Math.PI / 2,
+      grp => {
+        B(grp, 12, 7, 0.6, mat('#ece3cf', { roughness: 0.5 }), 0, 30, 0.3, 0.3);
+        B(grp, 1.6, 1.6, 0.2, mat('#3a3d42'), 0, 32.7, 0.65);
+      },
+    );
+    // how the cords run (owner 2026-12-17); points in the house frame, cm
+    if (opt3) {
+      const cord = (name, size, col, pts) => {
+        const grp = new THREE.Group(),
+          path = new THREE.CurvePath(),
+          m = mat(col, { roughness: 0.5 }); // hidden behind cabinets like anything else (owner 2026-12-17): fade a cabinet to see in
+        for (let i = 1; i < pts.length; i++) path.add(new THREE.LineCurve3(new THREE.Vector3(...pts[i - 1]), new THREE.Vector3(...pts[i])));
+        P(grp, new THREE.TubeGeometry(path, pts.length * 16, 0.5, 8, false), m, 0, 0, 0);
+        grp.userData = { name, size, cord: true, pts };
+        grp.traverse(o => (o.userData.pick = grp));
+        g.add(grp);
+      };
+      const hy = v4 ? 27.5 : 40.5, // the cable hole at the top of bay 3's back panel
+        oy = v4 ? 24.3 : 33.5, // outlets 7 and 16
+        lo = 21.9, // along the floor of the channels, through the notches at the wall edge of the tall cabinet's sides
+        lr = 20.6, // the outlet cord to 16 and 7 runs just under the network cord, so it climbs to the outlets under it
+        lw = -194.7, // the tall cabinet's channel (3 deep behind its back panel): two lanes, by the wall and by the panel
+        lb = -193.3,
+        zN = v4 ? -29.8 : -31.8; // just inside the tall cabinet's north side
+      cord(
+        '網路線（藍）',
+        '牆上網路孔 → 高櫃背板後面的線槽 → 高櫃南側板靠牆的缺口 → 展示格下櫃後面的通道 → 第 4 格的小線槽 → 第 2、3 格後面的通道 → 第 3 格背板上緣的孔 → 交換器',
+        '#1f7ae0',
+        [
+          [-194.9, 33.5, 28.8],
+          [lw, 30, 28.8],
+          [lw, lo, 32],
+          [lw, lo, 158],
+          [lw, hy, 163],
+          [lw, hy, 195],
+          [-186, hy, 195],
+          [-180, 21, 188],
+        ],
+      );
+      cord(
+        '電話線 114（紫）',
+        '牆上電話孔 → 高櫃背板後面的線槽往北 → 高櫃北側板靠牆的缺口 → 隔間櫃轉角下櫃 → 踢腳台 → 辦公室那面踢腳板靠西牆的缺口 → 沿隔間櫃踢腳板往東 → 兩張桌子中間的電話',
+        '#8e44ad',
+        [
+          [-194.9, 33.5, 42.8],
+          [lb, 30, 42.8],
+          [lb, 22.5, 42.8],
+          [lb, 22.5, -35],
+          [-191.5, 22.5, -37.6],
+          [-191.5, 4, -37.6],
+          [-191.5, 4, -71],
+          [-191.5, 1, -72],
+          [-73, 1, -72],
+          [-73, 1, -80],
+          [-73, 73, -80],
+          [-73, 74.5, -95],
+        ],
+      );
+      cord(
+        '傳真線 050（橘）',
+        '牆上電話孔 → 高櫃背板後面的線槽往北 → 高櫃北側板靠牆的缺口 → 隔間櫃轉角下櫃 → 踢腳台 → 辦公室那面踢腳板靠西牆的缺口 → 沿西牆牆腳往北 → 影印機',
+        '#e67e22',
+        [
+          [-194.9, 33.5, 41.2],
+          [lb, 30, 41.2],
+          [lb, 24, 41.2],
+          [lb, 24, -35],
+          [-194.2, 24, -36],
+          [-194.2, 4, -36],
+          [-194.2, 4, -71],
+          [-194.2, 1, -72],
+          [-193.9, 1, -290],
+          [-178, 1, -290],
+          [-176, 10, -290],
+        ],
+      );
+      const red = '#d63031';
+      cord(
+        '電源線（紅）：插座 3 → 9 → 15',
+        '原插座 3 的出線盒 → 高櫃背板後面的線槽、靠南側板往上 → 背板開小孔進櫃 → 插座 9 → 插座 15',
+        red,
+        [
+          [-195.2, 118.5, 46],
+          [lw, 118.5, 51],
+          [lw, 147.4, 51],
+          [-189, 147.4, 52],
+          [-189, 159.4, 52],
+        ],
+      );
+      cord('電源線（紅）：插座 3 → 12', '原插座 3 的出線盒 → 高櫃背板後面的線槽往下 → 背板開小孔進櫃 → 插座 12', red, [
+        [-195.2, 117.5, 45],
+        [lb, 117.5, 50],
+        [lb, 93.4, 50],
+        [-189, 93.4, 52],
+      ]);
+      cord(
+        '電源線（紅）：插座 3 → 11',
+        '原插座 3 的出線盒 → 高櫃背板後面的線槽往下 → 高櫃南側板靠牆的缺口 → 展示格下櫃後面的通道 → 穿背板進下櫃 → 插座 11',
+        red,
+        [
+          [-195.2, 116.5, 44],
+          [lb, 116.5, 48],
+          [lb, 23, 48],
+          [lb, 23, 90],
+          [lb, 50, 93],
+          [-182, 55, 93],
+          [-179.5, 57.3, 94.6],
+        ],
+      );
+      cord(
+        '電源線（紅）：插座 3 → 16 → 7' + (v4 ? '' : ' → 8'),
+        '原插座 3 的出線盒 → 高櫃背板後面的線槽往下 → 高櫃南側板靠牆的缺口 → 展示格下櫃後面的通道 → 第 4 格的小線槽 → 第 2、3 格後面的通道 → 插座 16、7 的背面' +
+          (v4 ? '' : ' → 通道南端穿進第 1 格 → 插座 8'),
+        red,
+        [
+          [-195.2, 115.5, 43],
+          [lb, 115.5, 46],
+          [lb, lr, 46],
+          [lb, lr, 172],
+          [-192.4, oy, 177.3],
+          [-192.4, oy, 232],
+          ...(v4
+            ? []
+            : [
+                [-192.4, oy, 300],
+                [-186, oy, 312],
+                [-179.5, 34.3, 313.5],
+              ]),
+        ],
+      );
+      cord(
+        '電源線（紅）：插座 3 → 10',
+        '原插座 3 的出線盒 → 高櫃背板後面的線槽往北 → 背板開小孔進櫃 → 高櫃北側板開孔 → 插座 10（面板朝北，在轉角格裡）',
+        red,
+        [
+          [-195.2, 119.5, 40],
+          [lw, 110, 38],
+          [lw, 110, zN],
+          [lw, 94.5, zN],
+          [-188, 94.5, zN - 1],
+        ],
+      );
+    }
   }
   // the white post where the living room's plastered east wall meets the garage's
   add('牆面交界突起（白色凸條）', '約 9 寬 × 凸出 4 cm・地面到大樑下', cx, cy + SOUTH_ADD, 0, grp =>
@@ -1567,7 +1724,7 @@ function buildVersion(v) {
       '掛畫・山水布（沿用）',
       '48 × 54 cm（實測）・黑色上下桿・掛在外套櫃面向大門那側',
       166,
-      500.7,
+      540.3 + (v4 ? CT.seller.t + 1.25 : COAT.t + 0.15), // flat on the wardrobe's south side (方案 4 has a 1.2 cover panel there)
       0,
       up(126, b => d3ClothScroll(b, 'fuji', 48, 54)),
     ); // fills the 60 cm face; the first thing seen from the front door
@@ -1575,7 +1732,7 @@ function buildVersion(v) {
       '掛畫・涵碧樓花（沿用）',
       '26.5 × 36 cm（實測）・金色木框・位置未定',
       166,
-      501.9,
+      540.3 + (v4 ? CT.seller.t + 2.45 : COAT.t + 1.35),
       0,
       up(132, b => d3Framed(b, 'cosmos', 26.5, 36)),
     ).userData.startHidden = true; // replaced here by the cloth landscape; kept in the hidden list

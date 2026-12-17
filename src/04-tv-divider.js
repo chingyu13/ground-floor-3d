@@ -28,7 +28,7 @@ const D3 = {
         }),
     ),
   paint: () => mat('#d9d3c5', { roughness: 0.6 }),
-  gap: () => mat('#8f877a'),
+  gap: () => mat('#cdc5b8'), // behind door gaps: the white carcass in shadow
   dark: () => mat('#3d3730'),
   ink: () => mat('#2b2b2b', { roughness: 0.4 }),
   linen: () => mat('#b9b0a0', { roughness: 0.95 }),
@@ -97,12 +97,20 @@ function tvFace(g, x0, x1, y0, y1, zf, style, seam, leaf) {
   return !see;
 }
 // closed cupboard: recessed dark plinth
-function d3Tall(g, x0, x1, H, D, n, splits = [90, 205]) {
+// the faces of a board that look into a cable channel: the same board, drawn in its shadow so the recess reads
+const d3Cav = (o, ...k) => ((o.material = [0, 1, 2, 3, 4, 5].map(i => (k.includes(i) ? mat('#8c8479') : o.material))), o);
+function d3Tall(g, x0, x1, H, D, n, splits = [90, 205], ch = 0) {
+  // ch: back panel set in from the wall by that much, the sides reach the wall: a cable channel behind it
   const x = (x0 + x1) / 2,
     w = x1 - x0,
     ys = [8, ...splits, H];
   B(g, w, 8, D - 6, D3.dark(), x, 0, -3);
-  B(g, w, H - 8, D - 2, D3.gap(), x, 8, -1);
+  if (ch) {
+    const zb = -D / 2 + ch;
+    B(g, w, H - 8, D / 2 - 2 - zb - 0.8, D3.gap(), x, 8, (zb + 0.8 + D / 2 - 2) / 2);
+    const bk = B(g, w - 2.4, H - 9.2, 0.8, D3.paint(), x, 8, zb + 0.4);
+    d3Cav(bk, 5);
+  } else B(g, w, H - 8, D - 2, D3.gap(), x, 8, -1);
   for (let k = 0; k < ys.length - 1; k++) d3Doors(g, x0, x1, ys[k], ys[k + 1], D / 2, n);
   B(g, w, 1.2, D, D3.paint(), x, H - 0.9, 0);
   for (const sx of [x0 - 0.1, x1 + 0.1]) B(g, 1.2, H - 8, D, D3.paint(), sx, 8, 0); // top and side panels in the door colour
@@ -138,6 +146,120 @@ function tvScoopLeaf(w, h, d, s) {
   sh.lineTo(X(-w / 2), h / 2);
   return new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false, curveSegments: 16 }).translate(0, 0, -d / 2);
 }
+const TV_TAB = 13; // 方案 4: the top box's south door runs down past its bottom edge as a white quarter-round tab at its hinge (north) end (owner 2026-12-16)
+function tvTabShape(R = TV_TAB) {
+  const s = new THREE.Shape();
+  s.moveTo(0, 0);
+  s.lineTo(-R, 0);
+  s.absarc(-R, -R, R, Math.PI / 2, 0, true);
+  s.lineTo(0, 0);
+  return s;
+} // the corner at the origin, the tab reaching left and down
+function tvFilletShape(r, e = 0) {
+  const s = new THREE.Shape();
+  s.moveTo(0, 0);
+  s.lineTo(r, 0);
+  s.lineTo(r, e);
+  s.absarc(r, e + r, r, -Math.PI / 2, -Math.PI, true);
+  s.lineTo(0, 0);
+  return s;
+}
+const TV_BENDS = [
+  ['n', '彎北邊（高櫃門）'],
+  ['none', '不彎'],
+  ['sq', '全直角'],
+  ['sn', '下櫃門加高、靠高櫃彎'],
+]; // 方案 4: where the display column's wood line bends (owner 2026-12-16)
+const TV_TOPS = [
+  ['door', '跟著門'],
+  ['strip', '獨立一片'],
+]; // 方案 4: the white curve at the top's north end: cut from the top-box door, or a fixed piece of its own
+function tvStripShape(w, h, R) {
+  const s = new THREE.Shape();
+  s.moveTo(0, 0);
+  s.lineTo(-w, 0);
+  s.lineTo(-w, -h);
+  s.lineTo(-R, -h);
+  s.absarc(-R, -h - R, R, Math.PI / 2, 0, true);
+  s.lineTo(0, 0);
+  return s;
+} // ------┓ : a strip w long, h high, turning down at its right end in a concave R; origin at the top-right corner
+const TV_LED = 30; // 方案 4 獨立一片: the owner's battery line light (Shopee), stuck on behind the strip; shortest that fits the 38 cell
+function tvLed(x0, x1, y, z) {
+  const g = new THREE.Group(),
+    x = (x0 + x1) / 2;
+  B(g, TV_LED, 1, 2, mat('#e6e4de', { roughness: 0.5 }), x, y - 1, z - 1); // the bar, stuck to the top box's bottom against the strip
+  B(g, TV_LED - 1, 0.3, 1.4, mat('#fffaf0', { emissive: '#fff1d0', emissiveIntensity: 1 }), x, y - 1.3, z - 1); // its diffuser, shining down
+  const l = new THREE.PointLight(0xfff1d6, 0.7, 90, 2);
+  l.position.set(x, y - 4, z - 6);
+  g.add(l);
+  return g;
+} // a battery line light stuck in the corner at (y, z) behind a valance, centred between x0 and x1
+function tvRaiseLeaf(w, h, d, r, e) {
+  const s = new THREE.Shape();
+  s.moveTo(-w / 2, -h / 2);
+  s.lineTo(w / 2, -h / 2);
+  s.lineTo(w / 2, h / 2 + e + r);
+  s.absarc(w / 2 - r, h / 2 + e + r, r, 0, -Math.PI / 2, true);
+  s.lineTo(-w / 2, h / 2 + e);
+  s.lineTo(-w / 2, -h / 2);
+  return new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 16 }).translate(0, 0, -d / 2);
+} // a centred leaf whose whole top is raised e, rising at its right end into a concave curve
+// the corner at the origin, reaching right and up: wood in the round corner of the tall cabinet's left upper door
+function tvRoundLeaf(w, h, d, R) {
+  const s = new THREE.Shape();
+  s.moveTo(-w / 2 + R, -h / 2);
+  s.lineTo(w / 2, -h / 2);
+  s.lineTo(w / 2, h / 2);
+  s.lineTo(-w / 2, h / 2);
+  s.lineTo(-w / 2, -h / 2 + R);
+  s.absarc(-w / 2 + R, -h / 2 + R, R, Math.PI, 1.5 * Math.PI, false);
+  return new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 16 }).translate(0, 0, -d / 2);
+} // a centred leaf with its bottom-left corner rounded
+const TV_BAND = 2; // 方案 4: the display cells' bottom wood line runs on across the tall cabinet (owner 2026-12-16)
+const TV_STRIP = 3.5; // 方案 4 獨立一片: height of the fixed white strip under the top box (owner: 1-2 cm taller than 2)
+// sides standing on the plinth that reach the wall get the 3 × 5 cord notch at the wall edge, 20–25 off the floor
+function d3WallNotches(g, zw, nd = 3, y0 = 20, y1 = 25) {
+  for (const o of g.children.filter(o => o.isMesh && o.geometry.type === 'BoxGeometry')) {
+    const { width: w, height: h, depth: d } = o.geometry.parameters,
+      yb = o.position.y - h / 2,
+      zb = o.position.z - d / 2;
+    o.geometry.computeBoundingBox();
+    const c = o.geometry.boundingBox.getCenter(new THREE.Vector3()); // TB boards carry their place in the geometry: leave those
+    if (
+      c.length() > 0.01 ||
+      o.rotation.x ||
+      o.rotation.y ||
+      o.rotation.z ||
+      w > 2.1 ||
+      d < 20 ||
+      yb > 9 ||
+      yb + h < y1 + 2 ||
+      zb > zw + 0.6
+    )
+      continue;
+    const s = new THREE.Shape(), // (z, y) around the board's centre, the notch cut from its wall edge
+      z0 = -d / 2,
+      z1 = d / 2,
+      hy = h / 2,
+      n0 = y0 - yb - hy,
+      n1 = y1 - yb - hy,
+      zn = zw + nd - o.position.z;
+    s.moveTo(z0, -hy);
+    s.lineTo(z1, -hy);
+    s.lineTo(z1, hy);
+    s.lineTo(z0, hy);
+    s.lineTo(z0, n1);
+    s.lineTo(zn, n1);
+    s.lineTo(zn, n0);
+    s.lineTo(z0, n0);
+    const geo = new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: false });
+    geo.rotateY(-Math.PI / 2);
+    geo.translate(w / 2, 0, 0);
+    o.geometry.dispose();
+    o.geometry = geo;
+  }
+}
 function d3TvWall(g, k = 'orig', R = 0) {
   // R: 方案 4 (#tv_ver2), the floating cabinet's south end rounded, its two middle doors scooped at the top
   const H = TVL.H,
@@ -149,39 +271,122 @@ function d3TvWall(g, k = 'orig', R = 0) {
     c0 = t0 - TVW[k].disp,
     a0 = TVW[k].a,
     a = a0 + R; // the boxes start after the round end
-  d3Tall(g, t0, b, H, D, 2, [TVL.low, TVL.top]);
+  d3Tall(g, t0, b, H, D, 2, [TVL.low, TVL.top], 3); // its back panel 3 off the wall: the cords run behind it (owner 2026-12-17)
+  B(g, 28, 12, 0.1, '#1c1d1f', t0 + 20 - NORTH3, 27.5, -f + 2.95); // access in its back panel over the two wall plates
+  if (R) {
+    const tag = (o, v) => ((o.userData.tvBend = v), o), // 方案 4's three bends, switched by setTvBend
+      side = g.children.find(o => o.isMesh && Math.abs(o.position.x - (t0 - 0.1)) < 0.01 && o.geometry.parameters.width === 1.2);
+    side.geometry.dispose();
+    side.geometry = new THREE.BoxGeometry(0.7, H - 8, D - 2); // stops at t0 and 2 short of the front: the display's wood side alone shows there (no white line)
+    side.position.x = t0 - 0.35;
+    side.position.z = -1;
+    // 彎北邊: the upper doors start over a wood band; the left one's bottom-left corner is rounded round a wood fillet
+    const tw = (b - t0) / 2,
+      up = g.children.filter(o => o.isMesh && Math.abs(o.position.y - (TVL.low + (TVL.top - TVL.low) / 2)) < 0.01 && o.position.x > t0);
+    for (const o of up) {
+      const h = TVL.top - TVL.low - TV_BAND - 0.7,
+        n = tag(o.clone(), 'n');
+      tag(o, ['none', 'sq', 'sn']);
+      n.geometry = o.position.x < t0 + tw ? tvRoundLeaf(tw - 0.7, h, 1.8, TV_TAB) : new THREE.BoxGeometry(tw - 0.7, h, 1.8);
+      n.position.y = TVL.low + TV_BAND + 0.35 + h / 2;
+      g.add(n);
+    }
+    tag(TB(g, b - t0 - 0.5, TV_BAND, 1.8, oak, (t0 + b - 0.5) / 2, TVL.low, D / 2 - 0.9), 'n');
+    tag(
+      P(
+        g,
+        new THREE.ExtrudeGeometry(tvFilletShape(TV_TAB - 0.35), { depth: 1.8, bevelEnabled: false, curveSegments: 16 }),
+        oak,
+        t0,
+        TVL.low + TV_BAND,
+        D / 2 - 1.8,
+      ),
+      'n',
+    );
+  }
   const x = (c0 + t0) / 2,
     w = t0 - c0,
     lo = TVL.low,
     hi = TVL.top,
     rows = [0, 1, 2, 3].map(i => lo + i * TVL.pitch); // one lit display column
   B(g, w, 8, D - 6, D3.dark(), x, 0, -3);
-  B(g, w, lo - 8, D - 2, D3.gap(), x, 8, -1);
+  if (R) {
+    B(g, w, lo - 8, f - 1 - (-f + 6.8), D3.gap(), x, 8, (f - 1 - f + 6.8) / 2);
+    d3Cav(B(g, w, lo - 8, 1.8, D3.paint(), x, 8, -f + 5.9), 5); // 18 mm back panel 5 off the wall: the channel runs on behind it
+  } else B(g, w, lo - 8, D - 2, D3.gap(), x, 8, -1);
   d3Doors(g, c0, t0, 8, lo, f, 1);
+  if (R) {
+    const ld = g.children[g.children.length - 1];
+    ld.userData.tvBend = ['n', 'none', 'sq'];
+    const nd = ld.clone();
+    nd.geometry = tvRaiseLeaf(w - 0.7, lo - 8 - 0.7, 1.8, TV_TAB - 0.35, 2.35); // 'sn': the whole top raised over the bottom shelf, curving up at the tall cabinet
+    nd.userData = { tvBend: 'sn' };
+    g.add(nd);
+  }
   B(g, w, H - hi, D - 2, D3.gap(), x, hi, -1);
   d3Doors(g, c0, t0, hi, H, f, 1);
   TB(g, w, hi - lo, 1.5, oak, x, lo, -f + 0.8);
-  TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0); // the side toward the television is its own piece (d3TvSide)
+  const os = TB(g, 2, hi - lo - (R ? TV_TAB : 0), D, oak, t0 - 1, lo, 0), // the side toward the television is its own piece (d3TvSide)
+    tt = (o, bend, top) => ((o.userData.tvBend = bend), (o.userData.tvTop = top), o);
+  if (R) {
+    tt(os, ['n', 'none'], 'door');
+    TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0).userData.tvBend = 'sq'; // 全直角: the wood side runs whole to the top box
+    TB(g, 2, 2 + TV_TAB, D - 1.9, oak, t0 - 1, lo, -0.95).userData.tvBend = 'sn'; // set back behind the lower door's curve
+    for (const [k, e] of [
+      ['door', 0],
+      ['strip', TV_STRIP],
+    ]) {
+      if (e) tt(TB(g, 2, hi - lo - TV_TAB - e, D, oak, t0 - 1, lo, 0), ['n', 'none'], k);
+      tt(TB(g, 2, hi - lo - 2 - 2 * TV_TAB - e, D, oak, t0 - 1, lo + 2 + TV_TAB, 0), 'sn', k);
+      tt(TB(g, 2, TV_TAB + e, D - 1.8, oak, t0 - 1, hi - TV_TAB - e, -0.9), ['n', 'none', 'sn'], k); // set back behind the white curve
+    }
+  }
   rows.forEach((y, i) => {
-    TB(g, w - 2.4, 2, D - 1, oak, x - 0.8, y, 0);
+    if (R && !i) {
+      tvCap(g, c0 + 0.4, t0 - 2, -f + 1.6, f, R, 2, oak, y).userData.tvBend = ['n', 'none', 'sq'];
+      tvCap(g, c0 + 0.4, t0 - 2, -f + 1.6, f - 1.9, R, 2, oak, y).userData.tvBend = 'sn'; // behind the raised lower door
+    } else if (R)
+      tvCap(g, c0 + 0.4, t0 - 2, -f + 1.6, f, R, 2, oak, y); // 方案 4: front corner toward the TV rounded R; flush with the doors
+    else TB(g, w - 2.4, 2, D - 1, oak, x - 0.8, y, 0);
     decorTvCell(g, i, c0 + 4, t0 - 2, y + 2);
     if (i === 2) wifiRouter(g, (c0 + t0) / 2, y + 2, 0);
   });
   B(g, w, 1.2, D, D3.paint(), x, H - 0.9, 0);
+  if (R) {
+    const ext = sh => new THREE.ExtrudeGeometry(sh, { depth: 1.8, bevelEnabled: false, curveSegments: 16 });
+    tt(P(g, ext(tvTabShape()), D3.paint(), t0 - 0.8, hi + 0.35, f - 1.8), ['n', 'none', 'sn'], 'door');
+    tt(P(g, ext(tvStripShape(w + 0.35, TV_STRIP, TV_TAB)), D3.paint(), t0 - 0.35, hi, f - 1.8), ['n', 'none', 'sn'], 'strip'); // ------┓ fixed under the top box, its edges in line with the door above
+    tt(B(g, 1.8, TV_STRIP, D - 3.35, D3.paint(), c0 + 0.2, hi - TV_STRIP, -0.125), ['n', 'none', 'sn'], 'strip'); // and its return along the open south side
+    const led = tvLed(c0 + 1.1, t0 - 2, hi, f - 1.8);
+    g.add(led);
+    tt(led, ['n', 'none', 'sn'], 'strip'); // line light in the corner behind the strip
+  }
   for (const [y, h] of [
     [8, lo - 8],
     [hi, H - hi],
   ])
-    B(g, 1.2, h, D, D3.paint(), c0 - 0.1, y, 0);
+    y === 8 && R ? B(g, 1.2, h, D - 5, D3.paint(), c0 - 0.1, y, 2.5) : B(g, 1.2, h, D, D3.paint(), c0 - 0.1, y, 0); // 方案 4: the lower side stops at the back panel, the channel runs on behind it
   const L = c0 - a,
     m = (a + c0) / 2,
     nd = 4; // floating cabinet: four doors, as in the detail page
   if (R) {
-    // seen through the scooped doors: bays 2 and 3 are hollow, outlets 7 and 16 are pieces of their own
-    for (const sx of [-1, 1]) B(g, L / 4, 27, D - 2, D3.gap(), m + (sx * 3 * L) / 8, 18, -1);
-    B(g, L / 2, 27, 0.8, D3.paint(), m, 18, -f + 0.4); // upper tier's back panel is on the wall
+    // seen through the scooped doors: bays 2 and 3 are hollow, outlets 7 and 16 are pieces of their own; the back as on #tv_ver2
+    const CV = 5, // channel behind the lower tier of bays 2 and 3, and behind the display cupboard
+      T = 1.8,
+      zP = -f + CV,
+      xr = m + (3 * L) / 8,
+      RW = 22.8; // bay 4's boxed raceway along the wall, to the tall cabinet: 3 high inside, only cords (owner 2026-12-17)
+    B(g, L / 4, 27, D - 2, D3.gap(), m - (3 * L) / 8, 18, -1);
+    B(g, L / 4, 45 - RW - T, D - 2, D3.gap(), xr, RW + T, -1);
+    B(g, L / 4, RW + T - 18, f - 2 - zP - T, D3.gap(), xr, 18, (zP + T + f - 2) / 2);
+    d3Cav(B(g, L / 4 - T, RW - 19.8, T, D3.paint(), xr, 19.8, zP + T / 2), 5); // raceway front
+    d3Cav(B(g, L / 4 - T, T, CV + T, D3.paint(), xr, RW, -f + (CV + T) / 2), 3); // raceway lid
+    d3Cav(B(g, L / 2, 28.8 - 19.8, T, D3.paint(), m, 19.8, zP + T / 2), 5); // lower back panel, 5 off the wall
+    d3Cav(B(g, L / 2, T, CV + T, D3.paint(), m, 28.8, -f + (CV + T) / 2), 3); // the channel's lid
+    B(g, L / 2, 45 - 30.6, T, D3.paint(), m, 30.6, -f + T / 2); // upper tier: back panel on the wall
     B(g, L / 2, 1.8, D - 6.8, D3.paint(), m, 18, 1.5);
-    B(g, 1.8, 25.2, D - 6.8, D3.paint(), m, 19.8, 1.5);
+    B(g, 1.8, 25.2, f - 1.9 - zP - T, D3.paint(), m, 19.8, (zP + T + f - 1.9) / 2);
+    for (const s of [-1, 1]) B(g, 7, 4.4, 3, '#2f6b48', m + (s * L) / 8, 22.1, zP + T - 1.5); // outlets 7 and 16: their modules through the back panel, no box
     for (const sx of [-1, 1]) B(g, L / 4 - 2.2, 1.8, D - 9, D3.paint(), m + (sx * L) / 8, 30.6, 0.5); // the loose shelves
   } else B(g, L, 27, D - 2, D3.gap(), m, 18, -1);
   for (const [st] of R ? [['scoop']] : TV_FRONTS) {
@@ -210,6 +415,7 @@ function d3TvWall(g, k = 'orig', R = 0) {
   B(g, 121, 69, 0.2, mat('#171b20', { roughness: 0.15 }), tv, 81, -f + 5.4);
   B(g, 92, 6, 9, D3.ink(), tv, 45 + ch, -4, 2);
   decorTvTop(g, a0, c0, tv, 45 + ch);
+  d3WallNotches(g, -f);
 }
 // Divider between office and living room
 const DIV = { L: 262, cw: 36 }; // length; shelf column pitch = the 36 corner behind the TV cupboard, so all four columns are equal

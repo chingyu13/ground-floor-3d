@@ -22,8 +22,11 @@ function init() {
   controls.maxDistance = 5000;
   controls.addEventListener('change', render);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xdddddd, 0.9)); // neutral lights: colours on screen stay close to their swatches
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xdddddd, 0.9); // neutral lights: colours on screen stay close to their swatches
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffffff, 0.35);
+  LIGHTS.hemi = hemi;
+  LIGHTS.sun = sun;
   sun.position.set(700, 1400, 500);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -271,6 +274,8 @@ function undo(redo) {
   select(null);
   if (step.tf) applySnap(step.tf[redo ? 1 : 0]);
   if (step.tvf) setTvFront(step.tvf[redo ? 1 : 0]);
+  if (step.tvb) setTvBend(step.tvb[redo ? 1 : 0]);
+  if (step.tvt) setTvTop(step.tvt[redo ? 1 : 0]);
   if (step.floor) {
     setFloor(step.floor[redo ? 1 : 0]);
     renderRooms();
@@ -395,6 +400,7 @@ function fadedOf(m) {
   f.transparent = true;
   f.opacity = (m.transparent ? m.opacity : 1) * 0.5;
   f.depthWrite = false;
+  Object.assign(f, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }); // wins over a cabinet back flush with it: no flicker
   if (layers.wallMats.includes(m)) layers.wallMats.push(f);
   return (m.userData.faded = f);
 }
@@ -560,9 +566,32 @@ function setTvFront(v) {
   });
   for (const b of document.querySelectorAll('[data-tvfront]')) b.setAttribute('aria-pressed', b.dataset.tvfront === v);
 }
+function setTvBend(v) {
+  // 方案 4: where the display column's wood line bends
+  world.tvBend = v;
+  tvShow();
+  for (const b of document.querySelectorAll('[data-tvbend]')) b.setAttribute('aria-pressed', b.dataset.tvbend === v);
+}
+function setTvTop(v) {
+  // 方案 4: the top's white curve cut from the door, or a fixed piece of its own
+  world.tvTop = v;
+  tvShow();
+  for (const b of document.querySelectorAll('[data-tvtop]')) b.setAttribute('aria-pressed', b.dataset.tvtop === v);
+}
+function tvShow() {
+  const bend = world.tvBend || DEF3.tvBend,
+    top = world.tvTop || DEF3.tvTop;
+  world.group.traverse(o => {
+    const { tvBend: b, tvTop: t } = o.userData;
+    if (b || t) o.visible = (!b || [].concat(b).includes(bend)) && (!t || t === top);
+  });
+}
 function syncScreens() {
   document.getElementById('tvFrontSec').hidden = current === 4; // 方案 4's TV wall has one front only
   document.getElementById('tvV2Note').hidden = current !== 4;
+  document.getElementById('tvBendSec').hidden = current !== 4;
+  setTvBend(world.tvBend || DEF3.tvBend);
+  setTvTop(world.tvTop || DEF3.tvTop);
   setTvFront(world.tvFront || DEF3.tvFront);
   if (world.group.children.some(o => o.userData.floorLine)) setFloor(world.floorLine || DEF3.floor);
   if (current >= 3 && !world.toneMats) applyTones();
@@ -580,6 +609,28 @@ function syncScreens() {
   document.getElementById('planSec').hidden = !world.group.children.some(o => o.userData.step);
 }
 document.getElementById('planSec').addEventListener('click', e => {
+  const tb = e.target.closest('[data-tvbend]');
+  if (tb) {
+    const was = world.tvBend || DEF3.tvBend,
+      to = tb.dataset.tvbend;
+    if (to !== was) {
+      setTvBend(to);
+      record({ tvb: [was, to] });
+      render();
+    }
+    return;
+  }
+  const tt = e.target.closest('[data-tvtop]');
+  if (tt) {
+    const was = world.tvTop || DEF3.tvTop,
+      to = tt.dataset.tvtop;
+    if (to !== was) {
+      setTvTop(to);
+      record({ tvt: [was, to] });
+      render();
+    }
+    return;
+  }
   const tf = e.target.closest('[data-tvfront]');
   if (tf) {
     const was = world.tvFront || DEF3.tvFront,
@@ -926,9 +977,23 @@ function setView(name, instant) {
   render();
 }
 
+// full-height walls: lit like a room under 自然光 (about 4000 K) fluorescent tubes, even and from above, no sun shadows (owner 2026-12-16)
+const LIGHTS = {};
+function roomLight(on) {
+  const { hemi, sun } = LIGHTS;
+  if (!hemi) return;
+  hemi.color.set(on ? 0xfff6ec : 0xffffff);
+  hemi.groundColor.set(on ? 0xd6d0c6 : 0xdddddd);
+  hemi.intensity = on ? 0.8 : 0.9;
+  sun.color.set(on ? 0xfff3e6 : 0xffffff);
+  sun.intensity = on ? 0.3 : 0.35;
+  sun.position.set(...(on ? [60, 1400, 120] : [700, 1400, 500]));
+  sun.castShadow = !on;
+}
 function applyToggles() {
   const f = document.getElementById('tgFurniture').checked;
   const gdn = document.getElementById('tgGarden').checked;
+  const cords = document.getElementById('tgCords').checked;
   const cut = document.getElementById('tgCut').checked;
   const frontOn = document.getElementById('tgFront').checked,
     night = document.getElementById('tgNight').checked;
@@ -938,13 +1003,14 @@ function applyToggles() {
     o.visible =
       o.userData.kind === 'wall'
         ? !off && (frontOn || !o.userData.front) && !(cut && o.userData.high)
-        : (o.userData.garden ? gdn : f) &&
+        : (o.userData.cord ? cords : o.userData.garden ? gdn : f) &&
           !(cut && o.userData.high && !o.userData.garden) &&
           !off &&
           (night || o.userData.name !== '機車') &&
           (!night || o.userData.name !== '機車（白天停在門口）');
   });
   for (const c of world.caps) c.visible = cut;
+  roomLight(!cut);
   world.group.traverse(o => {
     if (!/^(窗戶|樓梯)/.test(o.userData.name || '')) return;
     o.traverse(q => {

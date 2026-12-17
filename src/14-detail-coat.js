@@ -79,8 +79,9 @@ function coatDetail() {
   const open1 = !!(world && world.floorLine !== 'straight'), // garage line at the helmet cell's south edge: no door under it, open shoe tiers
     q4 = (b - t) / 4,
     q1 = COAT.q1 || q4, // the first bay; the trial page sets it so the upright lines up with the helmet cell's side
-    q3 = (b - t - q1) / 3,
+    q3 = COAT.q2 || (b - t - q1) / 3, // the second bay; the trial page sets it to the seller's drawer width
     cl = t + q1 + q3,
+    c2 = (cl + b) / 2, // the two doors of the south box split it in half
     lowBays = [
       [open1 ? t + q1 + T / 2 : t + T, cl - T],
       [cl + T, b - T],
@@ -130,8 +131,8 @@ function coatDetail() {
   [
     [t, t + q1, 'L'],
     [t + q1, cl, 'R'],
-    [cl, cl + q3, 'L'],
-    [cl + q3, b, 'R'],
+    [cl, c2, 'L'],
+    [c2, b, 'R'],
   ].forEach(([x0, x1, sd], i) => {
     if (open1 && !i) return; // open shoe tiers under the helmet cell
     const d = dDoor(g, doors, x0, x1, 0.7, 40, zf, sd, `矮櫃門 ${i + 1}`, { part: 'E' }),
@@ -265,7 +266,7 @@ function coatDetail() {
             boot ? 17 : 8,
             27,
             shoeCols[(k * 3 + tier * 2 + (x0 > m ? 1 : 0)) % 7],
-            x0 + (n === 3 ? 11.5 : 13) + k * (n === 3 ? 19 : 20) + s * 4,
+            x0 + (n === 3 ? 11.5 : 13) + k * (n === 3 ? Math.min(19, (m - T / 2 - xn - 23) / 2) : 20) + s * 4, // three pairs close up in a narrower bay
             3 + T + tier * 18.6,
             11,
             2.8,
@@ -465,10 +466,10 @@ function coatDetail() {
   const dims = [
     [[xl, H, zd], [b, H, zd], [0, 26, 0], `總寬 ${(b - xl).toFixed(1)}`],
     [[a, H, zd], [fx, H, zd], [0, 11, 0], '15'],
-    [[fx, H, zd], [dj, H, zd], [0, 11, 0], `${dj - fx}`],
-    [[dj, H, zd], [t, H, zd], [0, 11, 0], `${t - dj}`],
-    [[t, H, zd], [tb, H, zd], [0, 11, 0], `${TW}`],
-    [[tb, H, zd], [b, H, zd], [0, 11, 0], `${b - tb}`],
+    [[fx, H, zd], [dj, H, zd], [0, 11, 0], `${f1(dj - fx)}`],
+    [[dj, H, zd], [t, H, zd], [0, 11, 0], `${f1(t - dj)}`],
+    [[t, H, zd], [tb, H, zd], [0, 11, 0], `${f1(TW)}`],
+    [[tb, H, zd], [b, H, zd], [0, 11, 0], `${f1(b - tb)}`],
     [[xl, 0, zd], [xl, H, zd], [-80, 0, 0], `總高 ${H}`],
     [[xl, 0, zd], [xl, lo, zd], [-62, 0, 0], `${lo}`],
     [[xl, lo, zd], [xl, H, zd], [-62, 0, 0], `${H - lo}`], // far enough left to stay clear of the entry screen

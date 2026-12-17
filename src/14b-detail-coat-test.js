@@ -1,6 +1,17 @@
 // #coat_testing: the coat cabinet in the reference style (cream body, round ends, oak top, framed slat screen); #coat is untouched
-const CT = { cap: 13, R: 13.5, SJ: 2, toe: 2, tilt: 62, shoe: [27.5, 6] }; // bench end cap width, half the screen's depth (27 deep: indoor slippers slanted at 62°, no drawers, a set-back wood door: owner 2026-12-14), slope of the shoe boards, the largest shoe (size 24.5: length, height), screen partition (local x), bench gap above the floor
+const CT = { cap: 13, R: 13.5, SJ: 6.5, toe: 2, tilt: 62, shoe: [27.5, 6], seller: { t: -50.4, TW: 35.1, q2: 36.6 } }; // bench end cap width, half the screen's depth (27 deep: indoor slippers slanted at 62°, no drawers, a set-back wood door: owner 2026-12-14), slope of the shoe boards, the largest shoe (size 24.5: length, height), screen partition (local x), bench gap above the floor
+// the seller's sizes (designer's drawing, owner 2026-12-16): wardrobe 105 with the screen, helmet cell 33.9, drawer bay 35.7, screen bays 46.8 each
 function coatTestDetail(house) {
+  const keep = { t: COAT.t, TW: COAT.TW };
+  Object.assign(COAT, CT.seller);
+  try {
+    return coatTestBuild(house);
+  } finally {
+    Object.assign(COAT, keep);
+    delete COAT.q2;
+  }
+}
+function coatTestBuild(house) {
   // house: built as a piece of 方案 4, without the borrowed floor
   const b0 = COAT.b;
   COAT.b = b0 - CT.cap; // the low run is drawn 13 shorter; the round cap fills the rest of the 254.3
@@ -282,7 +293,7 @@ function coatTestDetail(house) {
     SJ = CT.SJ,
     zF = R,
     zf = zF - DR,
-    TOP = 62, // as high as the wardrobe door beside it allows: it starts at 64.2 (owner 2026-12-14)
+    TOP = 64, // the seller's 640, level with the wardrobe door's lower edge (64.2)
     S = 3, // oak top
     yb = TOP - S,
     H = COAT.H,
@@ -370,10 +381,10 @@ function coatTestDetail(house) {
     ns = 9, // from the west end: the living-room edge is straight all the way now
     sw = 6, // slat width
     gap = (L - ns * sw) / ns;
-  const capY = H + 0.5, // the wardrobe's left door (top 212.8) swings under the wide top
+  const capY = H, // the seller's 213 + 1.8: the rail lies on the wardrobe roof's level
+    CS = 1.8,
     capE = 10; // the top runs on over the wardrobe roof and is screwed down there
-  TB(sgU, L + capE, S, T, oak, capE / 2, capY, -R + T / 2); // the top is a rail no deeper than the slats (owner 2026-12-14), sitting on their ends and running on over the wardrobe roof
-  TB(sgU, capE, 0.5, T, p, W1 + capE / 2, H, -R + T / 2); // spacer on the wardrobe roof
+  TB(sgU, L + capE, CS, T, oak, capE / 2, capY, -R + T / 2); // the top is a rail no deeper than the slats (owner 2026-12-14), sitting on their ends and running on over the wardrobe roof
   for (let k = 0; k < ns; k++) TB(sg, gap, S, T, oak, -W1 + sw * (k + 1) + gap * (k + 0.5), yb, -R + T / 2); // the counter between two notches: one notch per slat (owner 2026-12-12)
   for (let k = 0; k < ns; k++) TB(sgU, sw, capY - yb, T, oak, -W1 + (sw + gap) * k + sw / 2, yb, -R + T / 2); // each stands on the back panel, from the counter's underside up to the rail
   {
@@ -435,15 +446,15 @@ function coatTestDetail(house) {
       dim: `${L} × ${2 * R} × ${S}，頂離地 ${TOP}，西端朝玄關的角導圓`,
       box: [sx - R, yb, f, sx + R, TOP, f + L],
       cam: [sx + 260, 170, 156],
-      text: `一片 ${S} cm 木紋平板，不開孔，西端朝玄關的角導圓 R${RC}；靠客廳那一邊照木條的位置切缺口。檯面頂離地 ${TOP}（衣櫃左門下緣 64.2，還有約 2 cm）。盆栽直接放在板子上，放西邊那一半，東邊 45 cm 是衣櫃左門掃過的範圍。`,
+      text: `一片 ${S} cm 木紋平板，不開孔，西端朝玄關的角導圓 R${RC}；靠客廳那一邊照木條的位置切缺口。檯面頂離地 ${TOP}（照廠商圖；衣櫃左門下緣 64.2，只差約 2 mm，門開關可能擦到檯面）。盆栽直接放在板子上，放西邊那一半，東邊 45 cm 是衣櫃左門掃過的範圍。`,
     },
     {
       key: 'J',
       name: '隔屏上段・扁木條（下端卡在檯面的缺口、上面一支同寬的橫條）',
-      dim: `上橫條 ${f1(L + capE)} × 1.8 × ${S}（頂 ${f1(capY + S)}），扁木條 ${ns} 支（${sw} × 1.8），間隔 ${f1(gap)}`,
+      dim: `上橫條 ${f1(L + capE)} × 1.8 × ${CS}（頂 ${f1(capY + CS)}），扁木條 ${ns} 支（${sw} × 1.8），間隔 ${f1(gap)}`,
       box: [sx - R, TOP, f, sx - R + 6, H, f + L],
       cam: [sx + 420, 150, 216],
-      text: `木條朝玄關那一面、貼著木條立一片薄的木紋實心板（8 mm，站在檯面上，長 ${L}）：西端高 15、東端靠外套櫃高 35，上緣是一條 S 形弧線（兩端平、中間陡）。沒有下橫框和立框。檯面靠客廳那一邊，每支木條的位置各切一個缺口（ㄩ 形：寬同木條、深 1.8、整片板厚），${ns} 支扁木條（${sw} 寬、1.8 厚，平面朝玄關和客廳，間隔 ${f1(gap)}）下端卡在檯面的缺口，跟檯面的北邊齊平，從客廳那側橫著鎖螺絲進板子側邊（2 支、先鑽孔，加膠）；上端頂著上橫條，從橫條上面往下鎖。木條下端坐在朝客廳的背板上。缺口照木條的寬度和間隔切，所以這兩個尺寸要先定下來。螺絲頭朝客廳，之後被沙發擋住。最上面一片 ${S} cm 木紋最上面不做整片頂板：只有一支跟木條一樣深（1.8）的木紋橫條，${S} 高，壓在木條頂端、跟木條同一個面。橫條底離地 ${capY}（頂 ${f1(capY + S)}）；它只有 1.8 深、貼著客廳那一側，外套櫃左門開關都碰不到。橫條東端多伸 ${capE} 壓在外套櫃頂上，墊 0.5 墊片從下面鎖住。`,
+      text: `木條朝玄關那一面、貼著木條立一片薄的木紋實心板（8 mm，站在檯面上，長 ${L}）：西端高 15、東端靠外套櫃高 35，上緣是一條 S 形弧線（兩端平、中間陡）。沒有下橫框和立框。檯面靠客廳那一邊，每支木條的位置各切一個缺口（ㄩ 形：寬同木條、深 1.8、整片板厚），${ns} 支扁木條（${sw} 寬、1.8 厚，平面朝玄關和客廳，間隔 ${f1(gap)}）下端卡在檯面的缺口，跟檯面的北邊齊平，從客廳那側橫著鎖螺絲進板子側邊（2 支、先鑽孔，加膠）；上端頂著上橫條，從橫條上面往下鎖。木條下端坐在朝客廳的背板上。缺口照木條的寬度和間隔切，所以這兩個尺寸要先定下來。螺絲頭朝客廳，之後被沙發擋住。最上面不做整片頂板：只有一支跟木條一樣深（1.8）的木紋橫條，${CS} 高，壓在木條頂端、跟木條同一個面。橫條底離地 ${capY}（頂 ${f1(capY + CS)}，照廠商的 213＋1.8）；它只有 1.8 深、貼著客廳那一側，外套櫃左門開關都碰不到。橫條東端多伸 ${capE} 平放在外套櫃頂上鎖住。`,
     },
   ];
   const pD = m.parts.find(q => q.key === 'D');
@@ -451,7 +462,7 @@ function coatTestDetail(house) {
     pD.text +=
       ' 試做版照參考圖：抽屜面板不裝把手；安全帽格頂板和南側板的轉角做成 R4 圓弧（彎板），抽屜面板那個角跟著倒圓；抽屜底下那片固定板（奶油白）往內退 3，正面看是一條同色的凹槽，手指從抽屜下緣勾著拉。';
   m.dims = m.dims
-    .map(d => (/^木條＋橫桿/.test(d[3]) ? [...d.slice(0, 3), `木條 ${f1(capY + S - yb)}（頂板頂 ${f1(capY + S)}）`] : d))
+    .map(d => (/^木條＋橫桿/.test(d[3]) ? [...d.slice(0, 3), `木條 ${f1(capY - TOP)}（橫條頂 ${f1(capY + CS)}）`] : d))
     .filter(d => !/^(門 56|花槽|隔屏深)/.test(d[3]))
     .concat([
       [[sx + R, 0, f], [sx + R, 0, f + W1 - SJ], [14, 0, 0], `門 ${f1(W1 - SJ)}`],

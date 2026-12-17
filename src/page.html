@@ -391,6 +391,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <label><input type="checkbox" id="tgFurniture" checked> 家具與設備</label>
         <label><input type="checkbox" id="tgCut" checked> 牆壁降到 1.2 m</label>
         <label><input type="checkbox" id="tgGarden" checked> 庭院植栽</label>
+        <label><input type="checkbox" id="tgCords" checked> 走線（紅＝電源、藍＝網路、紫＝電話、橘＝傳真；櫃子裡的線要把櫃子設半透明才看得到）</label>
         <label><input type="checkbox" id="tgFront"> 車庫大門那一面（取消勾選就從外面看進車庫）</label>
         <label><input type="checkbox" id="tgNight"> 晚上（機車牽進來停）</label>
       </div>
@@ -413,6 +414,20 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-floor="curve3" aria-pressed="true">曲線接安全帽格</button>
       </div>
       <p class="note"><a href="#floor">木地板施工尺寸（給師傅看）→</a></p>
+      <div id="tvBendSec" hidden>
+      <h2 style="margin-top:16px">電視牆展示格的木紋線（方案 4）</h2>
+      <div class="seg" role="group" aria-label="展示格木紋線在哪邊轉彎">
+        <button type="button" data-tvbend="n" aria-pressed="true">彎北邊（高櫃門）</button>
+        <button type="button" data-tvbend="none" aria-pressed="false">不彎</button>
+        <button type="button" data-tvbend="sq" aria-pressed="false">全直角</button>
+        <button type="button" data-tvbend="sn" aria-pressed="false">下櫃門加高、靠高櫃彎</button>
+      </div>
+      <p class="note" style="margin:8px 0 4px">北邊上面那片白色圓弧（全直角沒有）</p>
+      <div class="seg" role="group" aria-label="北邊上面那片白色圓弧">
+        <button type="button" data-tvtop="door" aria-pressed="true">跟著門</button>
+        <button type="button" data-tvtop="strip" aria-pressed="false">獨立一片 ------┓</button>
+      </div>
+      </div>
       <p class="note" id="tvV2Note" hidden><a href="#tv_ver2">電視牆細節（方案 4：矮櫃南端圓角、中間兩扇門上緣下彎）→</a></p>
       <div id="tvFrontSec">
       <h2 style="margin-top:16px">電視下懸空矮櫃的門（散熱）</h2>

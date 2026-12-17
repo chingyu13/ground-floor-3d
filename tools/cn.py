@@ -37,7 +37,7 @@ src = src[:i] + """const COMMON_SPEC = [
 ];""" + src[j:]
 # all four cabinets for a seller: no outlet sheet, own intro
 sub2 = lambda a, b: src.replace(a, b) if a in src else (_ for _ in ()).throw(AssertionError(a[:40]))
-src = sub2('PL_ALL = PL_SHOW.length === PLANS.length', 'PL_ALL = false')
+src = sub2('PL_ALL = !PL_ONLY.length', 'PL_ALL = false')
 src = sub2('`這份是其中 ${PL_SHOW.length} 座系統櫃。`', '`共 ${PL_SHOW.length} 座系統櫃。`')
 sub("'照「分項報價表」每一項（1a、1b…）分開報價，再加總；業主可能只做其中幾項。', ...QUOTE_NOTES", '...QUOTE_NOTES')
 # no "if left out" column for the seller; say where the specs are instead

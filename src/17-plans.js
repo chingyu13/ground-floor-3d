@@ -6,6 +6,9 @@ const PL_ONLY = (new URLSearchParams(location.search).get('only') || '').split('
   PL_SHOW = PL_ONLY.length ? PLANS.filter(k => PL_ONLY.includes(k)) : PLANS.filter(k => !PL_BOUGHT.includes(k)),
   PL_ALL = !PL_ONLY.length,
   plNo = k => PLANS.indexOf(k) + 1;
+// on 方案 4 the TV sheet draws the second version (#tv_ver2)
+const plTv2 = () => typeof current !== 'undefined' && current === 4,
+  plDef = k => (k === 'tv_wall' && plTv2() ? Object.assign(Object.create(DETAILS.tv_ver2), { title: DETAILS.tv_wall.title }) : DETAILS[k]);
 const PL_NAME = { tv_wall: '電視櫃', divider: '隔間櫃', tool: '工具櫃', coat: '外套櫃' }; // short name in the top left corner of each cabinet sheet
 // sub-items the maker prices one by one (some are options): [letter, name, part keys, needs]
 const PL_SUBS = {
@@ -43,9 +46,9 @@ const PL_SUBSPEC = {
     '暖白櫃體 18 mm，主體＋頂箱，總高 245',
     '門 8 扇，反彈器 10 個（高過 120 的 2 扇上下各裝 1 個）；較高的門 3 個鉸鏈（照門板圖）',
     '木紋色開放展示格 4 格',
-    '背板開口 2 處（弱電檢修口 16 × 12、出線用的角落缺口 1 處）、插座孔 4 處',
+    '背板往前退 3 cm 留線槽（側板做到牆）；背板開弱電檢修口 28 × 12 一處、插座孔 4 處',
     '展示格層板穿線孔 3 處（網路線）',
-    '插座走線：從離地 114～122 的出線盒到高櫃裡的插座 9、12、15 和展示格下櫃的插座 11，固定層板和側板要開穿線缺口或留線槽',
+    '插座走線：從離地 114～122 的出線盒經背板後面的線槽到插座 9、10、12、15 和展示格下櫃的插座 11',
   ],
   '2a': [
     '暖白櫃體 18 mm',
@@ -302,6 +305,17 @@ function plElevation(m, mode, view = 'front', crop, subs = [], xray) {
           [hx, fx] = Math.abs(hu - b.x0) < Math.abs(hu - b.x1) ? [b.x0, b.x1] : [b.x1, b.x0],
           ym = (b.y0 + b.y1) / 2;
         s += `<polyline points="${plR(X(fx))},${plR(Y(b.y1))} ${plR(X(hx))},${plR(Y(ym))} ${plR(X(fx))},${plR(Y(b.y0))}" class="swing"/>`;
+        if (d.scoop) {
+          // the top edge dips toward the seam: flat by the hinge, a smooth run down, then flat at the lower height
+          const { dip, flat, run } = TV_SCOOP,
+            sg = Math.sign(fx - hx),
+            cv = [...Array(13)].map((_, i) => [hx + sg * (flat + (run * i) / 12), b.y1 - (dip * (1 - Math.cos((Math.PI * i) / 12))) / 2]),
+            pts = [[hx + sg * flat, b.y1], ...cv, [fx, b.y1 - dip]].map(([u, v]) => `${plR(X(u))},${plR(Y(v))}`).join(' ');
+          s += `<polygon points="${pts} ${plR(X(fx))},${plR(Y(b.y1) - 1)} ${plR(X(hx + sg * flat))},${plR(Y(b.y1) - 1)}" fill="#fff"/>`;
+          s += `<polyline points="${pts}" class="leaf" fill="none"/>`;
+          if (!s.includes('上緣往中縫低'))
+            s += plText(X(fx), Y(b.y0) + 16, `門 2、3 上緣往中縫低 ${dip}（平 ${flat}、弧 ${run}）`, 'reachl halo', PL.small); // once, under the seam
+        }
       }
       if (d.fixed) s += plText(X((a + c) / 2), Y(lo) - 4, '固定', 'lbl', PL.small);
       else if (d.hinges > 2) s += plText(X((a + c) / 2), Y((lo + hi) / 2) + 12, `鉸鏈 ${d.hinges} 個`, 'reachl halo', PL.small); // only where it is more than the usual two
@@ -394,7 +408,13 @@ function plElevation(m, mode, view = 'front', crop, subs = [], xray) {
     ns.sort((p, q) => p.x0 - q.x0);
     for (const r of ns) s += `<rect x="${plR(X(r.x0))}" y="${plR(Y(25))}" width="${plR(r.x1 - r.x0)}" height="5" class="notch"/>`;
     if (ns.length)
-      s += plText(X(ns[0].x0), Y(20) + PL.small + 2, `穿線缺口 5 × 5・離地 20～25（${ns.length} 處，紅色）`, 'reachl halo', PL.small);
+      s += plText(
+        X(ns[0].x0),
+        Y(20) + PL.small + 2,
+        `穿線缺口 3 × 5（側板靠牆那邊）・離地 20～25（${ns.length} 處，紅色）`,
+        'reachl halo',
+        PL.small,
+      );
   } // the same notches from the front, one mark an upright
   for (const k of m.noKick || []) {
     if (mode === 'door' && view === 'front') continue; // the living-room plinth strip runs on there as a trim
@@ -615,7 +635,7 @@ function plPlanImage() {
 function plFoot(key) {
   const b = new THREE.Box3();
   for (const o of world.group.children)
-    if (o.visible && o.userData.state !== 'hidden' && DETAILS[key].match.test(o.userData.name || '')) b.expandByObject(o);
+    if (o.visible && o.userData.state !== 'hidden' && plDef(key).match.test(o.userData.name || '')) b.expandByObject(o);
   return b.isEmpty() ? null : b;
 }
 function plPlan(img, keys, crop, scale, outs = []) {
@@ -635,7 +655,7 @@ function plPlan(img, keys, crop, scale, outs = []) {
   if (scale <= 50)
     PL_BOUGHT.filter(k => !keys.includes(k)).forEach(k => {
       const bs = world.group.children
-        .filter(o => o.visible && o.userData.state !== 'hidden' && DETAILS[k].match.test(o.userData.name || ''))
+        .filter(o => o.visible && o.userData.state !== 'hidden' && plDef(k).match.test(o.userData.name || ''))
         .map(o => new THREE.Box3().setFromObject(o));
       if (!bs.length) return;
       for (const b of bs)
@@ -666,12 +686,12 @@ const PL_OUT_SIDE = {
   10: '在北側板上',
 }; // outlets seen edge-on in the front elevations
 const PL_OUT_WALL = new Set(['3', '10']); // on the bare wall, not cabinet work: left off the elevations
-const PL_OUT_FEED = { 10: ['電線從這側靠牆進來，接牆上的插座 4'] };
+const PL_OUT_FEED = { 10: ['電線從高櫃裡來，接插座 3 的出線盒'] };
 // [number, kind, where, lower edge, note]; kind: wall = on the wall today and untouched, hit = on the wall but behind a cabinet, new = made on a cabinet
 const PL_OUTLETS = [
   ['1', 'wall', '東牆，電子鐘旁', '約 210', '不動'],
   ['2', 'wall', '東牆（有定時器）', '115', '不動'],
-  ['4', 'wall', '西牆，隔間櫃北邊 17 cm', '115', '不動。插座 10 的電從這裡拉'],
+  ['4', 'wall', '西牆，隔間櫃北邊 17 cm', '115', '不動'],
   ['5', 'wall', '西牆，辦公室', '115', '不動'],
   ['6', 'wall', '西牆，電視牆南端外面', '115', '不動'],
   [
@@ -679,26 +699,38 @@ const PL_OUTLETS = [
     'hit',
     '西牆，電視牆高櫃左下那格的後面（北緣離北牆 370）',
     '114',
-    '不移。之後不裝面板、只出線。高櫃背板在那格靠側板的上角切一個倒 L 形缺口（離地 112～120）。插座 9、11、12 從這個出線盒接線',
+    '不移。之後不裝面板、只出線，在高櫃背板後面的線槽裡。插座 9、10、11、12 從這個出線盒接線',
   ],
   [
     '弱電',
     'hit',
-    '弱電出線盒（光纖、電視線），插座 3 正下方',
+    '弱電：牆上兩個面板並排（電話兩孔、網路一孔），插座 3 正下方',
     '30',
-    '高櫃背板另開一個檢修口。線經高櫃的穿線缺口和櫃子後面的通道拉到懸空矮櫃第 3 格（業主自己拉）',
+    '面板由水電裝（台灣規格），在高櫃背板後面的線槽裡；背板開一個檢修口框住兩個面板。網路線經高櫃背板後面的線槽和櫃子後面的通道拉到懸空矮櫃第 3 格，電話線往隔間櫃（業主自己拉）',
   ],
   [
     '10',
-    'elec',
-    '隔間櫃轉角格最下面那格裡，靠西牆角',
+    'new',
+    '隔間櫃轉角格最下面那格裡，電視牆高櫃北側板上，靠西牆角',
     '91',
-    '水電明裝一個橫式插座，線從插座 4 沿牆過來。櫃子不用開孔、不用做。插座 13、14 的插頭插在這裡',
+    '橫式 12 × 7，面板朝北。高櫃北側板開孔 7.5 × 5.5，插座本體在高櫃裡；線從插座 3 的出線盒在高櫃背板後面的線槽往北拉，背板靠北側板鑽小孔進櫃。插座 13、14 的插頭插在這裡',
   ],
-  ['7', 'new', '懸空矮櫃第 2 格，背板內側，左右置中', '30', '橫式 12 × 7。插座盒做在背板上，線走背板後面的通道'],
+  [
+    '7',
+    'new',
+    '懸空矮櫃第 2 格，背板內側，左右置中',
+    '30',
+    '橫式 12 × 7（台灣一連）。背板開孔 7.5 × 5.5，線走背板後面的通道。背板是 0.8 薄板的話，插座位置在背板後面加一塊 1.8 墊板（約 12 × 8），一起開孔',
+  ],
   ['16', 'new', '懸空矮櫃第 3 格，背板內側，左右置中', '30', '同插座 7'],
-  ['8', 'new', '懸空矮櫃南側板外面，前後置中', '30', '橫式 12 × 7，面板朝南。插座盒在第 1 格裡面，側板開孔。門 1 開到 120° 不會撞到插頭'],
-  ['11', 'new', '展示格下櫃南側板，檯面上方，前後置中', '53', '橫式 12 × 7，面板朝南。插座盒在下櫃裡面，側板開孔'],
+  [
+    '8',
+    'new',
+    '懸空矮櫃南側板外面，前後置中',
+    '30',
+    '橫式 12 × 7，面板朝南。側板開孔 7.5 × 5.5，插座本體在第 1 格裡面。門 1 開到 120° 不會撞到插頭',
+  ],
+  ['11', 'new', '展示格下櫃南側板，檯面上方，前後置中', '53', '橫式 12 × 7，面板朝南。側板開孔 7.5 × 5.5，插座本體在下櫃裡面'],
   [
     '9',
     'new',
@@ -743,18 +775,18 @@ const PL_OUT_KIND = {
 };
 const PL_HOLES = {
   tv_wall: [
-    '穿線缺口 5 × 5：高櫃立板靠背板的角落，離地 20～25（展示格下櫃和高櫃之間、高櫃中立板、高櫃右側板）；展示格下櫃的背板同高開一個 5 × 5 的孔進櫃後的通道。懸空矮櫃的隔板不用開。業主自己拉線。',
-    '高櫃背板：弱電出線盒開檢修口約 16 × 12（離地 27.5～39.5）；原插座 3 的出線盒只出線，背板在那格靠側板的上角切一個倒 L 形缺口（離地約 115，業主會從這裡拉電源線出來給系統櫃）。現場對位置。',
-    '插座 9、11、12、15 的電從原插座 3 的出線盒接：120 和 87 的固定層板、高櫃側板靠背板的角落要留穿線缺口或線槽（做法請提供）。',
+    '高櫃留線槽：側板做到牆，背板往前退 3 cm，頂板、底板、層板只做到背板；中立板不用開缺口。兩片側板靠牆那一邊各開一個缺口 3 × 5（離地 20～25），線槽往南接展示格下櫃和懸空矮櫃後面的通道、往北接隔間櫃轉角下櫃。懸空矮櫃的隔板不用開。業主自己拉線。',
+    '高櫃背板：牆上兩個弱電面板開檢修口約 28 × 12（離地 27.5～39.5），現場對位置。原插座 3 的出線盒在線槽裡，只出線，背板不用切口。',
+    '插座 9、10、11、12、15 的電從原插座 3 的出線盒接，在高櫃背板後面的線槽走；到插座的位置背板鑽小孔（約 ø2）進櫃。',
     'Wi-Fi 機放展示格由上往下第 2 格：網路線從懸空矮櫃走櫃後通道上來，展示格下面三片層板靠背板各開一個穿線孔（約 ø2）。',
-    '插座開孔：7、16、8、11、9、12、15，見「插座位置」。',
+    '插座開孔：7、16、8、11、9、12、15、10，見「插座位置」。',
     '矮櫃中間兩片門要散熱，目前考慮三種：開槽／四片都貼直條、中間兩片鏤空／格柵（中間兩片鏤空）。可現場討論。',
   ],
   divider: [
     '？先問價：由貴公司提供並裝好嵌入式延長線插座 13、14（自帶電線和插頭，像延長線，不接牆內配線），連下面的開孔一起要加多少。不做的話，這一條的孔和插座都不用。',
     '？插座 13：2 階那排最下面那格的檯面開孔，面板朝上。插座 14：朝辦公室那面的背板，靠東端、檯面下開孔。',
-    '？走線：下櫃箱體側板靠背板的上角開缺口，線往西走到轉角下櫃；轉角格檯面靠牆角鑽孔，插頭上來插轉角格裡的插座 10（水電明裝，不是櫃子的工作）。',
-    '電話、傳真、網路線：轉角下櫃西端對齊電視牆高櫃右側板開 5 × 5 缺口（離地 20～25）；底板靠西牆鑽 ø3 孔到踢腳台；朝辦公室的踢腳板靠西牆開 3 × 3 缺口出線；頂板靠西牆鑽 ø2 孔（網路線往上）。',
+    '？走線：下櫃箱體側板靠背板的上角開缺口，線往西走到轉角下櫃；轉角格檯面靠牆角鑽孔，插頭上來插轉角格裡的插座 10（做在電視牆高櫃北側板上）。',
+    '電話、傳真、網路線：從電視牆高櫃背板後面的線槽過來（高櫃右側板靠牆的缺口，離地 20～25），轉角下櫃西端靠牆同高開 3 × 5 缺口；底板靠西牆鑽 ø3 孔到踢腳台；朝辦公室的踢腳板靠西牆開 3 × 3 缺口出線；頂板靠西牆鑽 ø2 孔（網路線往上）。',
   ],
   tool: [
     '重機器下櫃（左側下方）沒有底板、沒有踢腳：側板直接站在地上，機器直接放地上推進去。',
@@ -782,7 +814,7 @@ const PL_BUILD = {
     '懸空矮櫃離地 18（掃地機器人要進得去）。西牆是磚牆，可以鎖；請提供固定方式和承重。',
     '木紋展示格朝電視那側沒有側板（要開放的樣子）；層板的固定方式和承重請提供。',
     '高櫃離地 87 和 120 兩片固定層板要放文件（較重），請提供承重。',
-    '懸空矮櫃和展示格下櫃後面要能走線（圖上畫背板離牆 4 cm，做法可依貴公司習慣）；要開的孔見上面「要開的孔」。',
+    '懸空矮櫃和展示格下櫃後面要能走線（圖上畫背板離牆 4 cm），高櫃背板往前退 3 cm 留線槽，兩條接通；要開的孔見上面「要開的孔」。',
     '電視先用現有的 40 吋，連腳架放在懸空矮櫃檯面上；以後才換掛牆的（圖上畫的是掛牆後的樣子）。請提供檯面的承重。牆上不另外做電視插座，電視的電源線和 HDMI 從檯面後緣的空隙下去，接懸空矮櫃裡的插座 7。',
   ],
   divider: [
@@ -819,19 +851,44 @@ function plSheet(no, total, title, body, scale) {
     <div><b>日期</b>${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}</div><div><b>圖號</b>${no} / ${total}</div>
     <ol class="plnotes">${PL_NOTES.map(t => `<li>${esc(t)}</li>`).join('')}</ol></footer></section>`;
 }
+// the TV sheet's texts for the second version: swapped in when 方案 4 is shown
+const PL_TV1 = { '1a': PL_SUBSPEC['1a'], '1b': PL_SUBSPEC['1b'], holes: PL_HOLES.tv_wall, build: PL_BUILD.tv_wall };
+const PL_TV2 = {
+  '1a': [
+    '18 mm 板，懸空離地 18，鎖牆',
+    '南端圓角 R13（檯面一起）',
+    '門 4 扇：中間 2 扇上緣做低（看門板圖），不裝反彈器',
+    '每格 1 片活動層板',
+  ],
+  '1b': [...PL_TV1['1b'].slice(0, 3), '高櫃背板退 3 cm（側板做到牆）、展示格下櫃背板退 5 cm'],
+  holes: [
+    '高櫃：背板離牆 3 cm，側板做到牆',
+    '展示格下櫃：背板離牆 5 cm，側板只做到背板',
+    '懸空矮櫃：第 2、3 格下層背板離牆 5 cm（到離地 28.8），其他背板貼牆；第 4 格底部靠牆小線槽 3 × 5',
+    '高櫃側板靠牆缺口 3 × 5（離地 20～25）2 處（圖上紅色）',
+    '高櫃背板檢修口 28 × 12（離地 27.5～39.5）',
+    '插座孔 7.5 × 5.5：7、16、9、10、11、12、15（看「插座位置」）',
+    '穿線孔：第 3 格背板 8 × 4；展示格層板 ø2 × 3；插座旁背板 ø2',
+  ],
+  build: PL_TV1.build.map(s => (s.startsWith('懸空矮櫃和展示格下櫃後面要能走線') ? '櫃子後面的線槽、通道要接通（見「要開的孔」）。' : s)),
+};
 function buildPlans() {
+  const T2 = plTv2() ? PL_TV2 : PL_TV1;
+  Object.assign(PL_SUBSPEC, { '1a': T2['1a'], '1b': T2['1b'] });
+  PL_HOLES.tv_wall = T2.holes;
+  PL_BUILD.tv_wall = T2.build;
   const img = plPlanImage(),
     sheets = [],
     models = [];
   const built = PL_SHOW.map(k => {
-      const m = DETAILS[k].build();
+      const m = plDef(k).build();
       m.plSubs = plSubs(k, m);
       return [k, m, m.plSubs];
     }),
     subLine = subs => subs.map(plSubHtml).join('');
   const sz = []; // overall width × depth of each cabinet, as the elevations measure it
   built.forEach(([k, m, subs], i) => {
-    const def = DETAILS[k],
+    const def = plDef(k),
       b = plFoot(k),
       key = b ? plPlan(img, [k], [b.min.x - 120, b.max.x + 120, b.min.z - 120, b.max.z + 120], 100) : '',
       views = m.group.updateMatrixWorld(true) || ['front', ...['left', 'right', 'back'].filter(v => m.doors.some(d => plFacing(d) === v))];
@@ -896,7 +953,7 @@ function buildPlans() {
     );
     models.push([k, def, m, subs]);
   });
-  const list = built.map(([k, , subs], i) => `<li><b>${plNo(k)}</b> ${esc(DETAILS[k].title)}<small>${subLine(subs)}</small></li>`).join('');
+  const list = built.map(([k, , subs], i) => `<li><b>${plNo(k)}</b> ${esc(plDef(k).title)}<small>${subLine(subs)}</small></li>`).join('');
   const fb = PL_SHOW.map(plFoot).filter(Boolean),
     zc = [img.x0, img.x1, Math.min(...fb.map(b => b.min.z)) - 90, Math.max(...fb.map(b => b.max.z)) + 25]; // only the rooms with cabinets
   const html = plSheet(
@@ -979,7 +1036,7 @@ function buildPlans() {
           ? [['選配（2a）', '嵌入式延長線插座 13、14', '貴公司提供並裝好 2 組（自帶電線和插頭，不接牆內配線），含開孔和走線缺口', '另計']]
           : []),
         ['收邊', '見光板、收邊條、踢腳板', '分項報價沒含的話，請寫怎麼算和大約多少；櫃頂都留空不封板', '內含／另計'],
-        ['開孔', '插座開孔、穿線缺口、檢修口', '位置見各櫃「要開的孔」和「插座位置」；插座盒和配線由水電做', '內含／另計'],
+        ['開孔', '插座開孔、穿線缺口、檢修口', '位置見各櫃「要開的孔」和「插座位置」；插座和配線由水電做', '內含／另計'],
         ['工程', '一樓搬運、組裝安裝、地面保護', '', '內含／另計'],
         ['工程', '拆舊櫃清運（如有）', '', '另計'],
         ['設計', '現場丈量、施工圖', '下料前給業主確認施工圖；成交是否全額折抵', '另計（可折抵）'],
@@ -1028,7 +1085,7 @@ function buildPlans() {
       '50（平面）',
       '插座位置',
       `<figure class="plfig">${plPlan(img, PL_SHOW, null, 50, outs)}<figcaption><span class="k wall">■</span>牆上既有　<span class="k hit">■</span>被櫃子擋住　<span class="k elec">■</span>水電明裝　<span class="k new">■</span>做在系統櫃上</figcaption></figure>
-     <div class="pltext half"><h3>插座（插座盒、配線由水電做，不在系統櫃報價內；櫃子要配合開孔）</h3>
+     <div class="pltext half"><h3>插座（插座、配線由水電做，不在系統櫃報價內；櫃子要配合開孔）</h3><p style="font-size:7.5pt;margin:0 0 1mm">做在櫃子上的橫式 12 × 7 插座不放鐵盒：開孔 7.5 × 5.5（寬 × 高），面板背面安裝框左右兩個橢圓孔（間距 8.35）用螺絲直接鎖在 1.8 板上，所以孔不能開更寬。</p>
      <table class="pltab plouts"><tr><th>#</th><th style="width:62mm">位置</th><th>下緣離地</th><th>做法</th></tr>${Object.keys(PL_OUT_KIND)
        .map(
          k =>

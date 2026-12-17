@@ -17,11 +17,19 @@ function tvWallDetail(D = 35, opt = {}) {
     hi = TVL.top,
     H = TVL.H,
     mA = (t0 + b) / 2,
-    mE = (aE + c0) / 2,
-    NT = [20, 25, zb + 4 + DT.BK, zb + 9 + DT.BK]; // cable notch at the back corner of the tall cabinet's uprights; the floating cabinet's wires run in the channel behind it (owner 2026-12-11)
-  let CAV = 4; // back panels of B and E stand 4 off the wall: one channel for cables and warm air
+    mE = (aE + c0) / 2;
+  let CAV = opt.wall ? 5 : 4; // back panels of B and E stand 4 off the wall (#tv_ver2: 5, the seller's): one channel for cables and warm air
+  const TC = 3, // the tall cabinet's back panel is set in 3 from the wall, its sides reach the wall: a cable channel behind it (owner 2026-12-17)
+    NA = [20, 25, zb, zb + TC]; // the tall cabinet's sides: a notch at the wall edge, the channel goes on into B's and into the divider's corner cupboard
   const piano = !!(world && world.pianoAt === 'divider'),
     fst = opt.front || (world && world.tvFront) || DEF3.tvFront,
+    bend = RC ? (world && world.tvBend) || DEF3.tvBend : '', // 方案 4: where the display column's wood line bends
+    BN = bend === 'n',
+    BQ = bend === 'sq', // 全直角: no door curves in the display column (the shelves stay rounded)
+    RD = RC && !BQ,
+    TS = RD && ((world && world.tvTop) || DEF3.tvTop) === 'strip', // the top's white curve as a fixed piece of its own (------┓)
+    TE = TS ? TV_STRIP + DT.gap / 2 : 0, // how much lower that piece reaches
+    BSN = bend === 'sn', // the lower door raised over the bottom shelf, curving up at the tall cabinet
     p = D3.paint(),
     vent = (x, y, z, w, d) => {
       B(g, w, 0.25, d, metalM(), x, y, z);
@@ -34,39 +42,86 @@ function tvWallDetail(D = 35, opt = {}) {
   B(g, b - c0, 8, D - 6, D3.dark(), (b + c0) / 2, 0, -3); // recessed plinth under the tall part
 
   // A: tall cupboard body
-  const A = dCarcass(g, t0, b, 8, hi, zb, zf, undefined, { L: NT, R: NT });
+  const A = dCarcass(g, t0, b, 8, hi, zb, zf, undefined, { L: NA, R: NA, back: TC });
   const T = DT.T,
     pL = mA - T / 2,
     pR = mA + T / 2;
   dShelf(g, A, lo - T, true);
-  dPartition(g, A, mA, A.y0, lo - T, piano ? [A.y0 + 4, lo - T - 4, A.zb + 6.5, A.zf - 8] : NT); // centre panel under the files
+  dPartition(g, A, mA, A.y0, lo - T, piano ? [A.y0 + 4, lo - T - 4, A.zb + 6.5, A.zf - 8] : undefined); // centre panel under the files: stops at the back panel, the channel runs on behind it
   dPartition(g, A, mA, lo, lo + 33);
+  if (BN) dPartition(g, A, mA, lo + 33 + T, A.y1); // 方案 4: the left upper door hinges here, so the centre panel runs to the top
   for (const [x0, x1] of [
     [A.x0, pL],
     [pR, A.x1],
   ])
     dShelf(g, A, 49, false, x0, x1);
   dShelf(g, A, lo + 33, true);
-  for (const y of [lo + 66, lo + 99]) dShelf(g, A, y, false);
+  for (const y of [lo + 66, lo + 99])
+    if (BN)
+      for (const [x0, x1] of [
+        [A.x0, pL],
+        [pR, A.x1],
+      ])
+        dShelf(g, A, y, false, x0, x1);
+    else dShelf(g, A, y, false);
+  const uy = BN ? lo + TV_BAND : lo; // 方案 4: a wood band under the upper doors carries on the display cells' bottom line
   dDoor(g, doors, t0, mA, 8, lo, zf, 'L', '高櫃左下', { part: 'A' });
   dDoor(g, doors, mA, b, 8, lo, zf, 'R', '高櫃右下', { part: 'A', fixed: piano });
-  dDoor(g, doors, t0, mA, lo, hi, zf, 'L', '高櫃左上', { part: 'A' });
-  dDoor(g, doors, mA, b, lo, hi, zf, 'R', '高櫃右上', { part: 'A' });
+  dDoor(
+    g,
+    doors,
+    t0,
+    mA,
+    uy,
+    hi,
+    zf,
+    BN ? 'R' : 'L',
+    '高櫃左上',
+    BN ? { part: 'A', latchY: [hi - T - 1.6, uy + TV_TAB + 4] } : { part: 'A' },
+  );
+  if (RC) P(g, new THREE.BoxGeometry(DT.T, hi - lo, 0.05), oak, t0 + DT.T / 2, (lo + hi) / 2, zf - 0.025); // the tall cabinet's left side: wood edge band where it meets the display cells, no white line in the door gap
+  if (BN) {
+    const d = doors[doors.length - 1],
+      { width: w, height: h } = d.leaf.geometry.parameters;
+    d.leaf.geometry.dispose();
+    d.leaf.geometry = tvRoundLeaf(w, h, DT.DR, TV_TAB); // its free bottom corner rounded round the wood
+    TB(g, b - t0, TV_BAND, DT.DR, oak, (t0 + b) / 2, lo, zf + DT.DR / 2);
+    P(
+      g,
+      new THREE.ExtrudeGeometry(tvFilletShape(TV_TAB + DT.gap / 2), { depth: DT.DR, bevelEnabled: false, curveSegments: 16 }),
+      oak,
+      t0,
+      uy,
+      zf,
+    );
+  }
+  dDoor(g, doors, mA, b, uy, hi, zf, 'R', '高櫃右上', { part: 'A' });
   // B: low cupboard under the display cells
-  const Bx = dCarcass(g, c0, t0, 8, lo, zb + CAV, zf, undefined, { R: NT });
-  B(g, 5, 5, 0.3, holeM(), t0 - DT.T - 4, NT[0], zb + CAV + 0.2); // cable hole through B's back panel into the channel: from here on the wires run behind the back panels (owner 2026-12-11)
+  const Bx = dCarcass(g, c0, t0, 8, lo, zb + CAV, zf);
   cavity(c0, t0, 8, lo);
   dShelf(g, Bx, 49, false);
   B(g, 2 * DT.T + 0.4, 10, 3, holeM(), c0, 22, zb + 2); // B and E share the channel: an opening through both sides
-  B(g, 16, 12, 0.3, holeM(), t0 + 11 - NORTH3, 27.5, zb + 1); // access in the tall cabinet's back panel, centred on the weak-current box on the wall (30 to 37)
-  B(g, 17 - NORTH3 - T, 8, 0.3, holeM(), (t0 + T + t0 + 17 - NORTH3) / 2, lo + 25, zb + 1); // corner notch (two cuts) in the back panel, from the side panel to past the box, right under the fixed shelf: old outlet 3's box (114 to 122) only feeds wires, no plate (owner 2026-12-11)
+  B(g, 28, 12, 0.3, holeM(), t0 + 18 - NORTH3, 27.5, A.zb + 0.2); // access in the tall cabinet's back panel over both wall holes (phone, network; owner's photos 2026-12-17)
   dDoor(g, doors, c0, t0, 8, lo, zf, 'L', '展示格下門', { part: 'B' });
+  if (BSN) {
+    const d = doors[doors.length - 1],
+      { width: w, height: h } = d.leaf.geometry.parameters;
+    d.leaf.geometry.dispose();
+    d.leaf.geometry = tvRaiseLeaf(w, h, DT.DR, TV_TAB - DT.gap / 2, DT.gap / 2 + 2);
+  }
   // C: open teak display cells lo..hi
-  TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0);
+  if (BSN) {
+    TB(g, 2, 2 + TV_TAB, D - DT.DR, oak, t0 - 1, lo, -DT.DR / 2); // set back behind the lower door's curve
+    TB(g, 2, hi - lo - 2 - 2 * TV_TAB - TE, D, oak, t0 - 1, lo + 2 + TV_TAB, 0);
+  } else TB(g, 2, hi - lo - (RD ? TV_TAB + TE : 0), D, oak, t0 - 1, lo, 0);
+  if (RD) TB(g, 2, TV_TAB + TE, D - DT.DR, oak, t0 - 1, hi - TV_TAB - TE, -DT.DR / 2); // set back behind the top door's tab
   TB(g, t0 - 2 - c0, hi - lo, 1.5, oak, (c0 + t0 - 2) / 2, lo, zb + 0.75);
   for (let i = 0; i < 4; i++) {
     const y = lo + i * TVL.pitch;
-    if (i) TB(g, t0 - 2 - c0, 2, D - 1.5, oak, (c0 + t0 - 2) / 2, y, 0.75);
+    if (BSN && !i)
+      tvCap(g, c0, t0 - 2, zb + 1.5, D / 2 - DT.DR, RC, 2, oak, y); // behind the raised lower door
+    else if (RC)
+      tvCap(g, c0, t0 - 2, zb + 1.5, D / 2, RC, 2, oak, y); // 方案 4: the shelves' front corner toward the TV rounded like the floating cabinet's end
     else TB(g, t0 - 2 - c0, 2, D - 1.5, oak, (c0 + t0 - 2) / 2, y, 0.75);
     decorTvCell(stuff, i, c0 + 3, t0 - 3, y + 2);
     if (i === 2) wifiRouter(stuff, (c0 + t0) / 2, y + 2, 0);
@@ -74,21 +129,50 @@ function tvWallDetail(D = 35, opt = {}) {
   // D: top box hi..253 over A and C
   const Dx = dCarcass(g, c0, b, hi, H, zb, zf);
   dPartition(g, Dx, t0);
-  dDoor(g, doors, c0, t0, hi, H, zf, 'L', '頂箱左', { part: 'D' });
+  dDoor(g, doors, c0, t0, hi, H, zf, RD && !TS ? 'R' : 'L', '頂箱左', { part: 'D' });
+  if (TS) {
+    P(
+      g,
+      new THREE.ExtrudeGeometry(tvStripShape(t0 - c0 - DT.gap / 2, TV_STRIP, TV_TAB), {
+        depth: DT.DR,
+        bevelEnabled: false,
+        curveSegments: 16,
+      }),
+      D3.paint(),
+      t0 - DT.gap / 2,
+      hi - DT.gap / 2,
+      zf,
+    ); // ------┓ fixed under the top box, flush with its south side
+    dBoard(g, DT.T, TV_STRIP + DT.gap / 2, zf - zb - 1.5, D3.paint(), c0 + DT.T / 2, hi - DT.gap / 2 - TV_STRIP, (zb + 1.5 + zf) / 2); // its return along the open south side
+    g.add(tvLed(c0 + DT.T, t0 - 2, hi, zf)); // the owner's battery line light, stuck in the corner behind the strip
+  }
+  if (RD && !TS) {
+    const d = doors[doors.length - 1],
+      { width: w, height: h } = d.leaf.geometry.parameters,
+      leafSh = new THREE.Shape();
+    leafSh.moveTo(-w / 2, -h / 2);
+    leafSh.lineTo(w / 2 - TV_TAB, -h / 2);
+    leafSh.absarc(w / 2 - TV_TAB, -h / 2 - TV_TAB, TV_TAB, Math.PI / 2, 0, true);
+    leafSh.lineTo(w / 2, h / 2);
+    leafSh.lineTo(-w / 2, h / 2);
+    const geo = new THREE.ExtrudeGeometry(leafSh, { depth: DT.DR, bevelEnabled: false, curveSegments: 16 });
+    geo.translate(0, 0, -DT.DR / 2);
+    d.leaf.geometry.dispose();
+    d.leaf.geometry = geo; // the door runs down past the box as a quarter-round tab at its hinge end
+  }
   dDoor(g, doors, t0, mA, hi, H, zf, 'L', '頂箱中', { part: 'D' });
   dDoor(g, doors, mA, b, hi, H, zf, 'R', '頂箱右', { part: 'D' });
   // E: floating cabinet
   const BKE = opt.wall ? DT.T : DT.BK, // #tv_ver2: the seller's boards are all 18 mm, back panels and the top too
     CH = opt.wall ? DT.T : 3,
     TOP = 45 + CH;
-  if (opt.wall) CAV = 5; // #tv_ver2: the seller sets the off-wall panel in 5 (owner 2026-12-14)
   const E = dCarcass(g, aE, c0, 18, 45, zb + CAV, zf),
     q = (c0 - aE) / 4;
   if (opt.wall) E.zb = zb + CAV + BKE;
   cavity(aE, c0, 18, 45);
   const WL = !!opt.wall, // #tv_ver2: only bays 2 and 3 keep the channel; bays 1 and 4 run back to the wall (owner 2026-12-14)
     CT = 28.8, // the channel's lid: the off-wall panel is 9 high (owner 2026-12-14)
-    RW = 25; // top of the cable raceway along the wall at the bottom of bay 4 (to the tall cabinet, network on to the printer)
+    RW = 22.8; // top of the cable raceway along the wall at the bottom of bay 4: 3 inside, only cords (owner 2026-12-17)
   if (WL) {
     const T = DT.T,
       BK = BKE,
@@ -143,7 +227,7 @@ function tvWallDetail(D = 35, opt = {}) {
       dw = d.s * (x1 - x0 - DT.gap); // the chosen front (setTvFront), drawn on the leaf; all four alike (owner 2026-12-11), slots by each free edge
     if (fst === 'scoop') {
       const gp = d.leaf.geometry.parameters; // doors 2 and 3: the top edge dips toward the middle seam (air, and a finger pull)
-      if (/[23]$/.test(n)) d.leaf.geometry = tvScoopLeaf(gp.width, gp.height, gp.depth, n.endsWith('2') ? 1 : -1);
+      if (/[23]$/.test(n)) ((d.leaf.geometry = tvScoopLeaf(gp.width, gp.height, gp.depth, n.endsWith('2') ? 1 : -1)), (d.scoop = true));
     } else if (!tvFace(d.pv, Math.min(0, dw), Math.max(0, dw), 0, 45 - 18 - DT.gap, DT.DR, fst, dw, false)) d.leaf.visible = false;
   }
   TB(g, c0 - aE, CH, D, oak, mE, 45, 0);
@@ -167,7 +251,13 @@ function tvWallDetail(D = 35, opt = {}) {
   const outlet = (...a) => dOutlet(g, ...a);
   outlet('16', mE + q / 2, opt.shelf ? 20.8 : 30, E.zb); // bay 3 gets one too: modem, switch, recorder (owner 2026-12-09)
   outlet('7', mE - q / 2, opt.shelf ? 20.8 : 30, E.zb); // centred in the bay, above the machines // on bay 2's back panel, inside the cabinet (owner 2026-12-09); wall box behind it in the channel
-  for (const s of [-1, 1]) B(g, 10, 6, 3.2, '#8d9296', mE + (s * q) / 2, (opt.shelf ? 20.8 : 30) + 0.5, E.zb - BKE - 1.6); // their boxes on the back of the panel, in the channel
+  // no iron box (owner 2026-12-17): the plate's frame is screwed through its two slots (8.35 apart) into 1.8 board; a thin back gets a 1.8 pad behind it
+  for (const s of [-1, 1]) {
+    const x = mE + (s * q) / 2,
+      y = opt.shelf ? 20.8 : 30;
+    if (BKE < DT.T) B(g, 12, 8, DT.T, p, x, y - 0.5, E.zb - BKE - DT.T / 2); // screw pad behind the 0.8 back, cut with it
+    B(g, 7, 4.4, 3, '#2f6b48', x, y + 1.3, E.zb - 1.5); // the outlet modules through the 7.5 × 5.5 hole
+  }
   B(g, 3, DT.T + 0.2, 2.5, holeM(), a + 80, 17.9, E.zb + 1.25); // cord hole in bay 2's bottom beside it: the dock's cord drops to the floor
   B(stuff, 16, 10, 6, '#2b2d31', a + 70, 0, zb + 3); // robot vacuum dock against the wall
   if (!RC) outlet('8', a, 30, zb + 16.5, -Math.PI / 2); // floating cabinet's south side panel (owner 2026-12-09)
@@ -195,18 +285,14 @@ function tvWallDetail(D = 35, opt = {}) {
     o.userData.wallBox = [n, up];
     o.visible = false;
   }; // boxes already in the wall, drawn on the 施工圖 only
-  for (const [x, w] of [
-    [t0 - DT.T - 4, 5],
-    [t0, 3],
-    [mA, 3],
-    [b - DT.T / 2, 3],
-  ]) {
-    const o = B(g, w, NT[1] - NT[0], NT[3] - NT[2], '#c2412d', x, NT[0], (NT[2] + NT[3]) / 2);
+  for (const x of [t0 + DT.T / 2, b - DT.T / 2]) {
+    const o = B(g, 3, NA[1] - NA[0], NA[3] - NA[2], '#c2412d', x, NA[0], (NA[2] + NA[3]) / 2);
     o.userData.cableNotch = true;
     o.visible = false;
   } // the cable notches, marked on the 內配 drawing only
   wallBox('牆上原插座 3 出線盒', t0 + 11 - NORTH3, 114, 0, 8); // taped 2026-12-09; the wall boxes stay when the cabinet moves north
-  wallBox('牆上弱電出線盒（光纖、電視線）', t0 + 11 - NORTH3, 30, 1);
+  wallBox('牆上電話出線孔（之後裝兩個電話孔的面板）', t0 + 11 - NORTH3, 30, 1);
+  wallBox('牆上弱電出線盒（之後裝網路孔的面板；天線線收在盒裡）', t0 + 25 - NORTH3, 30, 1);
   outlet('10', b, 91, zb + 9.5, Math.PI / 2); // north side, in the divider's lowest corner cell; wired from outlet 4's old box
   B(stuff, 38, 6, 26, '#2b2d30', mE + q / 2, 18 + DT.T, 1.6, 0.8); // monitor recorder
   B(stuff, 2, 1.2, 2.5, '#1c1d20', k.tv + 52, TOP, D / 2 - 2); // infrared extender eye on the counter, beside the soundbar
@@ -254,26 +340,46 @@ function tvWallDetail(D = 35, opt = {}) {
       name: '高櫃主體',
       dim: `${f1(b - t0)} × ${hi - 8} × 35`,
       box: [t0, 8, zb, b, hi, D / 2],
-      text: `穿線：背板對著牆上的兩個出線盒各開一個口（離左側板內面約 8）：下面那個是弱電出線盒的檢修口（約 16 × 12，盒子離地 30～37，開口約 27.5～39.5）；上面那個對原插座 3 的出線盒（盒子離地 114～122，之後不裝面板、只出線），背板在這格的上角切一個倒 L 形缺口就好（從側板切到盒子過去一點，高約 8，在離地 ${lo + 33} 那片固定層板的正下方，約 ${lo + 25}～${lo + 33}），現場對位置；左側板、中立板、右側板靠背板的角落各開穿線缺口（約 5 × 5，離地 20～25）：往左到展示格下櫃和懸空矮櫃（數據機），往右到隔間櫃轉角格（電話、傳真、Wi-Fi 機）。中立板（在門縫後面）從櫃底到 ${lo + TVL.pitch}，撐住 ${lo} 和 ${lo + TVL.pitch} 兩片固定層板，這兩層放文件（較重）。下段每邊一片活動層板；上面兩片活動層板全寬、不加中立板，只承輕物。每格淨高由下往上 ${net
-        .slice(0, 6)
-        .map(([y0, y1]) => f1(y1 - y0))
-        .join(
-          '／',
-        )}；活動層板 3.2 cm 一段可調。${piano ? '鋼琴塞進隔間櫃時，右下那扇門固定不開：下段中立板挖開口（前留 8、後留 6.5 放層板粒），從左下那扇門伸手進去。' : ''}`,
+      text:
+        (RC ? '高櫃左側板靠展示格那段（87～219）的前緣封木紋邊，門縫裡看不到白邊。' : '') +
+        (BN
+          ? `方案 4（彎北邊）：展示格最下面那條木紋層板線往右延伸，在高櫃上下門之間加一條 ${TV_BAND} cm 高的木紋飾條（貼在側板和中立板前緣），上排門從 ${lo + TV_BAND} 開始；左上門鉸鏈改到右邊（中立板因此做到頂，上面兩層活動層板改成左右各一片），左下角做 R${TV_TAB} 圓角，圓角後面補一塊木紋，看起來像展示格的木紋邊轉一個圓弧接到這條飾條；反彈器放在門的左邊、圓角上面。`
+          : '') +
+        `線槽：側板做到牆，背板往前退 ${TC} cm，背板和牆之間整片是線槽（頂板、底板、層板都只做到背板），所有電線都在背板後面走：原插座 3 的出線盒（離地 114～122，不裝面板、只出線）和牆上兩個弱電面板都在線槽裡。背板對著兩個弱電面板開一個檢修口（約 28 × 12，開口離地約 27.5～39.5，框住並排的兩個面板），從格子裡伸手插線；插座 9、10、12、15 的位置背板各鑽一個小孔讓電線進櫃。左右側板靠牆那一邊各開一個缺口（${TC} × 5，離地 20～25）：往左進展示格下櫃和懸空矮櫃後面的通道，往右進隔間櫃轉角下櫃（電話、傳真）。中立板只做到背板，不用開缺口。中立板（在門縫後面）從櫃底到 ${lo + TVL.pitch}，撐住 ${lo} 和 ${lo + TVL.pitch} 兩片固定層板，這兩層放文件（較重）。下段每邊一片活動層板；上面兩片活動層板全寬、不加中立板，只承輕物。每格淨高由下往上 ${net
+          .slice(0, 6)
+          .map(([y0, y1]) => f1(y1 - y0))
+          .join(
+            '／',
+          )}；活動層板 3.2 cm 一段可調。${piano ? '鋼琴塞進隔間櫃時，右下那扇門固定不開：下段中立板挖開口（前留 8、後留 6.5 放層板粒），從左下那扇門伸手進去。' : ''}`,
     },
     {
       key: 'B',
       name: '展示格下櫃',
       dim: `${f1(t0 - c0)} × ${lo - 8} × 35`,
       box: [c0, 8, zb, t0, lo, D / 2],
-      text: '放延長線和雜物。數據機不放這裡，改放電視下面的懸空矮櫃第 3 格（屋主 2026-12-09）。背板離牆 4 cm（跟懸空矮櫃同一條後方走線散熱通道），左側板靠牆那段開孔（約 3 × 10）跟矮櫃的通道接通；右側板靠背板的角落開穿線缺口（約 5 × 5，離地 20～25），背板在同高開一個 5 × 5 的孔，光纖和網路線從隔壁高櫃進這一格、再進背板後面的通道到矮櫃。數據機搬走後這一格沒有發熱的東西：背板原本的 5 條散熱縫取消，展示格層板後緣也不用留縫。',
+      text:
+        (BSN
+          ? `方案 4（下櫃門加高、靠高櫃彎）：這扇門的上緣整排往上加高 2 cm，蓋住展示格最下面那片木紋層板的前緣（層板整片往內退 ${DT.DR}）；靠高櫃那端再往上做 R${TV_TAB} 的內凹圓弧，接到展示格靠高櫃那片木紋側板（側板最下面 ${2 + TV_TAB} cm 往內退 ${DT.DR}，讓門板蓋在前面）。看起來像白色從下面包上來、在高櫃那邊彎上去。`
+          : '') +
+        `放延長線和雜物。數據機不放這裡，改放電視下面的懸空矮櫃第 3 格（屋主 2026-12-09）。背板離牆 ${CAV} cm（跟懸空矮櫃同一條後方走線散熱通道），左側板靠牆那段開孔（約 3 × 10）跟矮櫃的通道接通；右邊接高櫃背板後面的線槽（高櫃側板靠牆的缺口），網路線和電源線都在背板後面走，不進這一格。數據機搬走後這一格沒有發熱的東西：背板原本的 5 條散熱縫取消，展示格層板後緣也不用留縫。`,
     },
     {
       key: 'C',
       name: '木紋展示格',
       dim: `${f1(t0 - c0)} × ${hi - lo}，四格各 ${TVL.pitch}`,
       box: [c0, lo, zb, t0, hi, D / 2],
-      text: '開放格，每格淨高 31（層板 2 cm）。朝電視那側不加側板。由上往下第 3 格靠高櫃那片側板上裝插座 9：一個吊扇開關＋一個插座（屋主 2026-12-09），用兩個黑色小模組並排（含框約 7 × 4.8），裝在側板靠牆、靠上面層板的角落（下緣離地約 145、中心離牆約 7.5），從正面幾乎看不到。牆上原插座 3 的面板上有吊扇開關，被高櫃擋住後用不到，所以移到這裡；線從高櫃後面牆上的原出線盒穿過高櫃側板過來，約 10 幾公分。最下面那格裝插座 12：黑色兩孔小插座一個（鹽燈用），跟插座 9 同一片側板（靠高櫃那片）、靠牆，下緣離地約 91，盒子在高櫃裡。',
+      text:
+        (BQ ? '方案 4（全直角）：展示格的門板不做圓弧：頂箱最左那扇門是一般直角門（鉸鏈在左），靠高櫃那片木紋側板整片做到頂箱下面。' : '') +
+        (TS
+          ? `頂箱下面另外做一片固定的白色封板（不開）：橫的一條高 ${TV_STRIP} cm、貼在頂箱底下、跟展示格同寬，靠高櫃那端往下做 R${TV_TAB} 的內凹圓弧（像「------┓」），蓋住最上面那格的右上角，看起來像白色彎下來接到展示格；朝電視那側（展示格沒有側板）也一樣在頂箱底下補一條同高的白板，從背板接到正面封板後面，三面收齊。封板跟上面的門、跟旁邊高櫃的門都只留一般門縫 ${DT.gap * 10} mm。封板從頂箱裡面往下鎖進封板上緣，靠高櫃那端再鎖在高櫃側板上。封板後面、跟頂箱底板交接的直角裡，業主自己黏一條電池式線燈（約 ${TV_LED} cm，充電式），往下照展示格，從前面看不到；櫃子不用留電線、開孔和開關，廠商不用裝。頂箱最左那扇門是一般長方形門（鉸鏈在左）。展示格靠高櫃那片木紋側板最上面 ${f1(TV_TAB + TE)} cm 往內退 ${DT.DR}，讓封板蓋在前面。`
+          : '') +
+        (RD && !TS
+          ? `門片照參考圖：上面頂箱最左那扇門（頂箱左）鉸鏈改到右邊（靠高櫃那片隔板），門片下緣靠鉸鏈那端多延伸一塊 R${TV_TAB} 的四分之一圓（同一片門板裁出來），蓋住最上面那格的右上角，看起來像白色彎下來接到展示格；展示格靠高櫃那片木紋側板最上面 ${TV_TAB} cm 往內退 ${DT.DR}，讓延伸的那塊門板蓋在前面。朝電視那側照舊不加側板。`
+          : '') +
+        '開放格，每格淨高 31（層板 2 cm）。' +
+        '朝電視那側不加側板。' +
+        (RC ? `四片木紋層板朝客廳、朝電視那個角做 R${RC} 圓角（跟懸空矮櫃南端同一種弧）。` : '') +
+        '由上往下第 3 格靠高櫃那片側板上裝插座 9：一個吊扇開關＋一個插座（屋主 2026-12-09），用兩個黑色小模組並排（含框約 7 × 4.8），裝在側板靠牆、靠上面層板的角落（下緣離地約 145、中心離牆約 7.5），從正面幾乎看不到。牆上原插座 3 的面板上有吊扇開關，被高櫃擋住後用不到，所以移到這裡；線從高櫃後面牆上的原出線盒穿過高櫃側板過來，約 10 幾公分。最下面那格裝插座 12：黑色兩孔小插座一個（鹽燈用），跟插座 9 同一片側板（靠高櫃那片）、靠牆，下緣離地約 91，盒子在高櫃裡。',
     },
     {
       key: 'D',
@@ -320,8 +426,8 @@ function tvWallDetail(D = 35, opt = {}) {
     dims,
     center: [(a + b) / 2, 125, 0],
     span: b - a,
-    mode: opt.front ? [] : ['f:' + fst],
-    notch: { y0: NT[0], y1: NT[1], z0: NT[2], z1: NT[3], x0: a, x1: b },
+    mode: RC ? ['b:' + bend, 't:' + ((world && world.tvTop) || DEF3.tvTop)] : opt.front ? [] : ['f:' + fst],
+    notch: { y0: NA[0], y1: NA[1], z0: NA[2], z1: NA[3], x0: a, x1: b },
   };
 }
 

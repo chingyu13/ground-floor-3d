@@ -211,11 +211,11 @@ function tvShortDetail(house) {
   // the whole back panel stands 4 off the wall: one wiring and air channel behind the console, end to end (owner 2026-12-14)
   const zk = zb + 4;
   {
-    // one long slot through the back of the glass bay's lower tier: wires now, an outlet module's body (about 4.6 high, owner's photo 2026-12-14) later
+    // one long slot through the back of the glass bay's lower tier: wires now, a Panasonic 1-gang outlet later (official opening at least 5.1 high; module about 4.4, owner's photo 2026-12-17)
     const xm = (p1 + p2) / 2,
       sw = 46,
       s0y = mid - 8,
-      s1y = s0y + 4.6,
+      s1y = s0y + 5.5,
       z = zk + DT.BK / 2,
       h = Bx.y1 - Bx.y0;
     g.remove(
@@ -310,7 +310,7 @@ function tvShortDetail(house) {
       name: '電視矮櫃',
       dim: `${f1(lowL)} × ${lowH} × ${D}`,
       box: [c0, 0, zb, c1, lowH, D / 2],
-      text: `腳高 ${leg}（8 支，中間兩片隔板下面也有），掃地機器人進得去。由左到右：兩個抽屜、無框玻璃門兩扇（中間沒有隔板，放機上盒、監視器主機、數據機，隔著玻璃遙控器收得到）、一扇門，四格門面等寬，各 ${f1(q)}。外面包一圈 3 cm 木紋框（${tall ? '左邊兩個角導圓 R6；右邊靠高櫃那端是直角、跟高櫃緊貼，那片側板是奶油白，夾在木紋檯面和底板之間（檯面蓋過側板）' : '四個角導圓 R6'}），檯面就是框的上面那片，${f1(lowL)} 長；箱體和門片嵌在框裡。整片背板離牆 4 cm，櫃子後面從頭到尾留一條走線、散熱的通道（抽屜深 ${D - 10}，各格淨深約 ${f1(D - 4 - DT.BK - DT.DR)}）；背板在玻璃格下面那一層開一條橫的長孔（約 46 × 4.6，下緣離地約 ${f1(mid - 8)}），現在走線，高度照插座模組本體（Panasonic 埋入式那種）的大小，之後水電要在這裡裝插座時模組剛好卡得進去、面板蓋住孔緣（實際高度以量到的模組為準）；底板在兩台機器正下方各開一個鋁通風百葉（約 30 × 10，連下面那片木紋框一起穿透）。檯面後緣的散熱槽、插座位置還沒定。`,
+      text: `腳高 ${leg}（8 支，中間兩片隔板下面也有），掃地機器人進得去。由左到右：兩個抽屜、無框玻璃門兩扇（中間沒有隔板，放機上盒、監視器主機、數據機，隔著玻璃遙控器收得到）、一扇門，四格門面等寬，各 ${f1(q)}。外面包一圈 3 cm 木紋框（${tall ? '左邊兩個角導圓 R6；右邊靠高櫃那端是直角、跟高櫃緊貼，那片側板是奶油白，夾在木紋檯面和底板之間（檯面蓋過側板）' : '四個角導圓 R6'}），檯面就是框的上面那片，${f1(lowL)} 長；箱體和門片嵌在框裡。整片背板離牆 4 cm，櫃子後面從頭到尾留一條走線、散熱的通道（抽屜深 ${D - 10}，各格淨深約 ${f1(D - 4 - DT.BK - DT.DR)}）；背板在玻璃格下面那一層開一條橫的長孔（約 46 × 5.5，下緣離地約 ${f1(mid - 8)}），只走線（插座不能裝在這條孔上：面板左右兩支螺絲間距 8.35，會落在孔裡鎖不住；要裝插座另外開 7.5 × 5.5 的孔）；底板在兩台機器正下方各開一個鋁通風百葉（約 30 × 10，連下面那片木紋框一起穿透）。檯面後緣的散熱槽、插座位置還沒定。`,
     },
     {
       key: 'C',

@@ -23,7 +23,7 @@ const COMMON_SPEC = [
 const QUOTE_NOTES = [
   '每座的總價（含稅或未稅），包含上面的門片、抽屜數量。',
   '見光板、收邊條、踢腳板、櫃頂封板：含在總價內或另計（另計的話每處的價錢）。電視牆矮櫃中間兩片散熱門：開槽、直條鏤空、格柵三種做法請分別報價。隔間櫃的嵌入式延長線插座 13、14（含插座、開孔、走線缺口）請另外報價，業主看價錢再決定。',
-  '安裝、搬運（一樓）、拆舊櫃清運（如有）、插座開孔、穿線缺口、檢修口等開孔（位置見各櫃「要開的孔」和「插座位置」；插座盒和配線由水電做）、施工期間地面保護、丈量設計費（成交是否折抵）。',
+  '安裝、搬運（一樓）、拆舊櫃清運（如有）、插座開孔、穿線缺口、檢修口等開孔（位置見各櫃「要開的孔」和「插座位置」；插座和配線由水電做；插座開孔 7.5 × 5.5，不放鐵盒）、施工期間地面保護、丈量設計費（成交是否折抵）。',
   '板材和五金的品牌、系列、型號，各自的保固年限；施工保固幾年。',
 ];
 // the house piece whose frame each detail page is drawn in: its floor is borrowed from there
@@ -111,7 +111,7 @@ const DETAILS = {
     notes: [
       '高櫃 253 比板材 244 長，分成「高櫃主體 8～219」和「頂箱 219～253」兩段，接縫藏在 219 那條門縫。',
       '展示格朝電視那側沒有側板，層板要用隱藏式鐵件鎖進牆，不能只靠背板。',
-      '走線散熱通道：懸空矮櫃和展示格下櫃的背板離牆 4 cm，側板和底板做到牆，櫃子後面形成一條封起來的通道，所有電線都在通道裡走，從前面和下面都看不到。懸空矮櫃四扇門各開 4 條直向透氣槽（中間兩扇是散熱用，外面兩扇做成同樣式）。冷空氣從懸空矮櫃底板的百葉和門上的透氣槽進、熱空氣從中間兩扇門出去，一部分經背板上面的小穿線孔進通道、從檯面後緣的鋁散熱片出去。開孔位置見圖。',
+      '走線散熱通道：懸空矮櫃和展示格下櫃的背板離牆 4 cm，側板和底板做到牆，櫃子後面形成一條封起來的通道；高櫃背板往前退 3 cm，背板後面是線槽，跟這條通道接通，所有電線都在通道裡走，從前面和下面都看不到。懸空矮櫃四扇門各開 4 條直向透氣槽（中間兩扇是散熱用，外面兩扇做成同樣式）。冷空氣從懸空矮櫃底板的百葉和門上的透氣槽進、熱空氣從中間兩扇門出去，一部分經背板上面的小穿線孔進通道、從檯面後緣的鋁散熱片出去。開孔位置見圖。',
       '電視先用現有的 Sony 40 吋，連腳架放在懸空矮櫃檯面上；以後才換掛牆的（圖上畫的是掛牆後的樣子）。牆上不另外做電視插座：電視的電源線和 HDMI 從電視後面往下，經檯面後緣兩片散熱片中間的空隙進通道，接懸空矮櫃裡的插座 7 和機上盒（電視下緣到檯面約 32 cm 這段線露在牆上，前面有聲霸擋住一部分；想完全藏起來可以請水電在牆裡埋一段穿線管）。',
       '機上盒的遙控器是紅外線，門關著會收不到：業主自己買一條紅外線延長線（接收頭貼在檯面上、聲霸旁邊，線從檯面後面兩片散熱片中間的空隙穿下去），櫃子不用另外開孔。遊戲機手把是藍牙，關門也能用。',
       '西牆離地 115 的插座 3 不移（屋主 2026-12-09），留在高櫃左下那格的後面，背板對著它開檢修口。電視的電用懸空矮櫃裡的插座 7。',
@@ -323,8 +323,19 @@ DETAILS.tv_ver2 = {
   title: '電視牆・二版（方案 4）',
   short: '電視牆二版',
   match: /^系統櫃・電視櫃 ver2/, // the piece in 方案 4
-  modes: undefined,
-  setMode: undefined,
+  modes: [...TV_BENDS.map(([k, t]) => ['b:' + k, t]), ['', '北邊上面那片'], ...TV_TOPS.map(([k, t]) => ['t:' + k, t])], // where the wood line bends; the top curve on the door or its own piece
+  setMode: k => (k[0] === 'b' ? setTvBend : setTvTop)(k.slice(2)),
+  get spec() {
+    const s = DETAILS.tv_wall.spec,
+      led = (world.tvTop || DEF3.tvTop) === 'strip' && (world.tvBend || DEF3.tvBend) !== 'sq'; // 獨立一片 carries a line light
+    return led
+      ? s.map(r =>
+          r[0] === '燈'
+            ? ['燈', '沒有要接電的燈', '展示格最上面那條是業主自己黏的電池式線燈（藏在白色封板後面），櫃子不用留線路和開關']
+            : r,
+        )
+      : s;
+  },
   sub: '跟方案 3 的電視牆（#tv_wall）一樣，只差兩點：懸空矮櫃南端做圓角（R13，跟穿鞋椅尾端同一種弧），矮櫃的門不開槽，中間兩扇的上緣往中縫低 5 cm（＼＿＿ ＿＿／），透氣兼扣手；每格加一片活動層板，分上下兩層；矮櫃貼牆，只有中間兩格的下層後面留走線通道，檯面不開縫，最右格底部留線槽通到高櫃。',
   build: () => detailChosenTones(tvWallDetail(35, { round: 13, front: 'scoop', shelf: true, wall: true })),
 };
@@ -407,16 +418,17 @@ function initDetail() {
   DV.controls.addEventListener('start', () => {
     DV.fly = null;
   });
-  sc.add(new THREE.HemisphereLight(0xffffff, 0xb3b3b3, 0.7));
-  const sun = (DV.sun = new THREE.DirectionalLight(0xffffff, 0.75));
-  sun.position.set(-150, 420, 520);
+  // 自然光 (about 4000 K) fluorescent tubes overhead, a little in front (owner 2026-12-16); 0.7 sky washed the cream out to white
+  sc.add(new THREE.HemisphereLight(0xfff6ec, 0xc4beb4, 0.62)); // overhead-only read too dark (owner 2026-12-16)
+  const sun = (DV.sun = new THREE.DirectionalLight(0xfff3e6, 0.78));
+  sun.position.set(-60, 420, 400);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -320, right: 320, top: 320, bottom: -80, near: 50, far: 1500 });
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 1;
   sc.add(sun);
-  const fill = new THREE.DirectionalLight(0xffffff, 0.25);
+  const fill = new THREE.DirectionalLight(0xfff6ec, 0.2);
   fill.position.set(300, 150, 300);
   sc.add(fill);
   new ResizeObserver(() => {
@@ -769,7 +781,7 @@ document.querySelector('.views').addEventListener('click', e => {
 });
 document.getElementById('undoBtn').addEventListener('click', () => undo(false));
 document.getElementById('redoBtn').addEventListener('click', () => undo(true));
-for (const id of ['tgFurniture', 'tgCut', 'tgGarden', 'tgFront', 'tgNight'])
+for (const id of ['tgFurniture', 'tgCut', 'tgGarden', 'tgCords', 'tgFront', 'tgNight'])
   document.getElementById(id).addEventListener('change', () => {
     if (boxesBefore && id === 'tgCut') boxesBefore[0] = document.getElementById(id).checked;
     if (boxesBefore && id === 'tgFront') boxesBefore[1] = document.getElementById(id).checked;
