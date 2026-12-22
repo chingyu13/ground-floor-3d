@@ -1,0 +1,13 @@
+import { chromium } from 'playwright-core';
+const exe = process.env.HOME + '/Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing';
+const b = await chromium.launch({ executablePath: exe, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+const pg = await b.newPage({ viewport: { width: 2000, height: 1000 } }); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
+await pg.goto('file://' + process.argv[2] + '#tv_ver2'); await pg.waitForTimeout(7000);
+await pg.evaluate(() => { document.getElementById('dStuff').click(); document.getElementById('dDims').click(); document.getElementById('dPanel').style.display = 'none'; window.dispatchEvent(new Event('resize')); });
+const shot = async (n, p, t) => { await pg.evaluate(([p, t]) => { DV.fly = null; DV.camera.position.set(...p); DV.controls.target.set(...t); DV.controls.update(); }, [p, t]); await pg.waitForTimeout(1200); await pg.screenshot({ path: `tvp/${n}.png`, clip: { x: 0, y: 110, width: 1640, height: 780 } }); };
+await shot('p1', [-120, 85, 250], [-38, 30, 0]);
+await pg.click('text=全部打開'); await pg.waitForTimeout(2500);
+await shot('p2', [-38, 62, 265], [-38, 30, 0]);
+await shot('p3', [30, 105, -250], [-38, 20, 0]);
+await shot('p4', [-95, 36, -120], [25, 28, 0]);
+console.log(errs); await b.close();

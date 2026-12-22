@@ -7,6 +7,31 @@ function dBoard(g, w, h, d, m, x, y, z) {
   b.add(new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry), edgeMat));
   return b;
 }
+// a board like dBoard with rectangular holes [centre x, bottom y, w, h] cut through it
+function dHoledBoard(g, w, h, d, m, x, y, z, holes, edges = true) {
+  const s = new THREE.Shape();
+  s.moveTo(-w / 2, -h / 2);
+  s.lineTo(w / 2, -h / 2);
+  s.lineTo(w / 2, h / 2);
+  s.lineTo(-w / 2, h / 2);
+  s.lineTo(-w / 2, -h / 2);
+  for (const [hx, hy, hw, hh] of holes) {
+    const p = new THREE.Path(),
+      u = hx - x - hw / 2,
+      v = hy - y - h / 2;
+    p.moveTo(u, v);
+    p.lineTo(u, v + hh);
+    p.lineTo(u + hw, v + hh);
+    p.lineTo(u + hw, v);
+    p.lineTo(u, v);
+    s.holes.push(p);
+  }
+  const geo = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false });
+  geo.translate(0, 0, -d / 2);
+  const o = P(g, geo, m, x, y + h / 2, z);
+  if (edges) o.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), edgeMat));
+  return o;
+}
 // carcass x0..x1, y0..y1
 function dCarcass(g, x0, x1, y0, y1, zb, zf, m = D3.paint(), cut = {}) {
   const { T, BK } = DT,
@@ -34,19 +59,21 @@ function dCarcass(g, x0, x1, y0, y1, zb, zf, m = D3.paint(), cut = {}) {
   return { x0: x0 + T, x1: x1 - T, y0: y0 + T, y1: y1 - T, zb: zb + ib + BK, zf };
 }
 // wall outlet: w × h plate (standard 12 × 7) with s sockets side by side; back at (x, y, z), facing +z turned by ry; n as on the 插座 sheet
-function dOutlet(g, n, x, y, z, ry = 0, w = 12, h = 7, col = ['#f4f4f2', '#e4e2dc'], s = 2) {
+function dOutlet(g, n, x, y, z, ry = 0, w = 12, h = 7, col = ['#f4f4f2', '#e4e2dc'], s = 2, rows = 1) {
   const o = new THREE.Group(),
-    m = Math.min(3.6, h - 0.8, w / s - 0.6),
+    m = Math.min(3.6, h / rows - 0.8, w / s - 0.6),
     k = m / 3.6;
   o.position.set(x, y, z);
   o.rotation.y = ry;
   g.add(o);
   B(o, w, h, 0.6, col[0], 0, 0, 0.3).userData.outlet = n;
-  for (const mx of s === 1 ? [0] : [-w / 4, w / 4]) {
-    B(o, m, m, 0.2, col[1], mx, h / 2 - m / 2, 0.7); // socket face
-    for (const d of [-0.7, 0.7]) B(o, 0.3, 1.3 * k, 0.3, '#26272a', mx + d * k, h / 2 - 0.35 * k, 0.85); // two flat pins
-    B(o, 0.9 * k, 0.5, 0.3, '#26272a', mx, h / 2 - 1.5 * k, 0.85); // earth hole
-  }
+  for (let r = 0; r < rows; r++)
+    for (const mx of s === 1 ? [0] : [-w / 4, w / 4]) {
+      const cy = (h * (r + 0.5)) / rows;
+      B(o, m, m, 0.2, col[1], mx, cy - m / 2, 0.7); // socket face
+      for (const d of [-0.7, 0.7]) B(o, 0.3, 1.3 * k, 0.3, '#26272a', mx + d * k, cy - 0.35 * k, 0.85); // two flat pins
+      B(o, 0.9 * k, 0.5, 0.3, '#26272a', mx, cy - 1.5 * k, 0.85); // earth hole
+    }
 }
 // shelf: fixed ones are full depth and screwed in
 function dShelf(g, inn, y, fixed, x0 = inn.x0, x1 = inn.x1) {

@@ -404,14 +404,18 @@ function plElevation(m, mode, view = 'front', crop, subs = [], xray) {
   } // cable notch at the back corner of every upright, seen through the side
   if (mode === 'in' && view === 'front') {
     const ns = [];
-    m.group.traverse(o => o.userData.cableNotch && ns.push(pj(new THREE.Box3().setFromObject(o))));
+    m.group.traverse(o => {
+      if (!o.userData.cableNotch) return;
+      const b = new THREE.Box3().setFromObject(o);
+      ns.push({ ...pj(b), y0: b.min.y, y1: b.max.y });
+    });
     ns.sort((p, q) => p.x0 - q.x0);
-    for (const r of ns) s += `<rect x="${plR(X(r.x0))}" y="${plR(Y(25))}" width="${plR(r.x1 - r.x0)}" height="5" class="notch"/>`;
+    for (const r of ns) s += `<rect x="${plR(X(r.x0))}" y="${plR(Y(r.y1))}" width="${plR(r.x1 - r.x0)}" height="5" class="notch"/>`;
     if (ns.length)
       s += plText(
         X(ns[0].x0),
-        Y(20) + PL.small + 2,
-        `穿線缺口 3 × 5（側板靠牆那邊）・離地 20～25（${ns.length} 處，紅色）`,
+        Y(Math.min(...ns.map(r => r.y0))) + PL.small + 2,
+        `穿線缺口 3 × 5（側板靠牆那邊）・離地 ${[...new Set(ns.map(r => plR(r.y0) + '～' + plR(r.y1)))].sort().join('、')}（${ns.length} 處，紅色）`,
         'reachl halo',
         PL.small,
       );
@@ -685,7 +689,7 @@ const PL_OUT_SIDE = {
   11: '在側板上，朝南',
   10: '在北側板上',
 }; // outlets seen edge-on in the front elevations
-const PL_OUT_WALL = new Set(['3', '10']); // on the bare wall, not cabinet work: left off the elevations
+const PL_OUT_WALL = new Set(['3', '10', '17']); // on the bare wall, not cabinet work: left off the elevations
 const PL_OUT_FEED = { 10: ['電線從高櫃裡來，接插座 3 的出線盒'] };
 // [number, kind, where, lower edge, note]; kind: wall = on the wall today and untouched, hit = on the wall but behind a cabinet, new = made on a cabinet
 const PL_OUTLETS = [
@@ -767,11 +771,13 @@ const PL_OUTLETS = [
     '黑色兩孔小插座一個（含框約 3 × 4.8），面板朝南，Wi-Fi 機用，跟插座 9、12 同一片側板。插座盒在高櫃裡面',
   ],
 ];
+const PL_OUT_V3 = Object.fromEntries(['7', '11', '16', '17'].map(n => [n, PL_OUTLETS.find(r => r[0] === n)]));
 const PL_OUT_KIND = {
   wall: '牆上既有（不動）',
   hit: '牆上既有，被櫃子擋住（櫃子要配合）',
   elec: '水電新增，明裝（櫃子不用做）',
   new: '做在系統櫃上（新增；水電配線，櫃子開孔）',
+  inwall: '水電新增，埋在牆裡（櫃子背板開孔對著它）',
 };
 const PL_HOLES = {
   tv_wall: [
@@ -855,7 +861,7 @@ function plSheet(no, total, title, body, scale) {
 const PL_TV1 = { '1a': PL_SUBSPEC['1a'], '1b': PL_SUBSPEC['1b'], holes: PL_HOLES.tv_wall, build: PL_BUILD.tv_wall };
 const PL_TV2 = {
   '1a': [
-    '18 mm 板，懸空離地 18，鎖牆',
+    '18 mm 板，懸空離地 23，兩端上方吊碼掛牆',
     '南端圓角 R13（檯面一起）',
     '門 4 扇：中間 2 扇上緣做低（看門板圖），不裝反彈器',
     '每格 1 片活動層板',
@@ -864,19 +870,49 @@ const PL_TV2 = {
   holes: [
     '高櫃：背板離牆 3 cm，側板做到牆',
     '展示格下櫃：背板離牆 5 cm，側板只做到背板',
-    '懸空矮櫃：第 2、3 格下層背板離牆 5 cm（到離地 28.8），其他背板貼牆；第 4 格底部靠牆小線槽 3 × 5',
-    '高櫃側板靠牆缺口 3 × 5（離地 20～25）2 處（圖上紅色）',
+    '懸空矮櫃：背板都貼牆；下層只在中間隔板兩邊各 30.9（共 61.8 寬、高 12.5）不做背板；以南做到底，以北到北端離底板 5 走線',
+    '靠牆缺口 3 × 5（圖上紅色）：高櫃 2 片側板離地 20～25、懸空矮櫃北側板離地 25～30',
+    '懸空矮櫃第 2 格底板：靠牆、緊鄰中間隔板ㄩ形缺口 6 × 3（充電座的線）；底板其餘做到牆',
     '高櫃背板檢修口 28 × 12（離地 27.5～39.5）',
-    '插座孔 7.5 × 5.5：7、16、9、10、11、12、15（看「插座位置」）',
-    '穿線孔：第 3 格背板 8 × 4；展示格層板 ø2 × 3；插座旁背板 ø2',
+    '插座孔 7.5 × 5.5：9、10、11、12、15（看「插座位置」）',
+    '穿線孔：展示格層板 ø2 × 3；插座旁背板 ø2',
   ],
-  build: PL_TV1.build.map(s => (s.startsWith('懸空矮櫃和展示格下櫃後面要能走線') ? '櫃子後面的線槽、通道要接通（見「要開的孔」）。' : s)),
+  // outlet rows that differ on 方案 4: 7 and 16 in the wall, 17 behind the TV (owner 2026-12-17)
+  outlets: {
+    11: ['11', 'new', '展示格下櫃南側板，檯面上方，前後置中', '58', '橫式 12 × 7，面板朝南。側板開孔 7.5 × 5.5，插座本體在下櫃裡面'],
+    7: [
+      '7',
+      'inwall',
+      '懸空矮櫃第 2 格下層的牆上（沒有背板那段），中心在中間隔板往南 22',
+      '25.3',
+      '四插座（上下兩排），面板 12 寬 × 11.5 高，中心離地 31，埋在牆裡，直接露在櫃子裡',
+    ],
+    16: ['16', 'inwall', '懸空矮櫃第 3 格下層的牆上（沒有背板那段），中心在中間隔板往北 14', '25.3', '同插座 7'],
+    17: [
+      '17',
+      'inwall',
+      '電視後面的牆上，懸空矮櫃中間隔板往南 22（插座 7 正上方）',
+      '85.5',
+      '橫式 12 × 7，埋在牆裡。旁邊（中間隔板往南 8）一個出線蓋板，牆裡一條管直直往下接到第 2 格下層牆上的出線蓋板（中心離地 31，緊靠中間隔板）：機上盒、監視器主機的線走這條管到電視。電視放在檯面上或掛牆都遮得住',
+    ],
+  },
+  build: PL_TV1.build.map(s =>
+    s.startsWith('懸空矮櫃和展示格下櫃後面要能走線')
+      ? '櫃子後面的線槽、通道要接通（見「要開的孔」）。'
+      : s.replace('懸空矮櫃離地 18', '懸空矮櫃離地 23'),
+  ),
 };
 function buildPlans() {
   const T2 = plTv2() ? PL_TV2 : PL_TV1;
   Object.assign(PL_SUBSPEC, { '1a': T2['1a'], '1b': T2['1b'] });
   PL_HOLES.tv_wall = T2.holes;
   PL_BUILD.tv_wall = T2.build;
+  for (const n of ['7', '11', '16', '17']) {
+    const i = PL_OUTLETS.findIndex(r => r[0] === n),
+      r = plTv2() ? PL_TV2.outlets[n] : PL_OUT_V3[n];
+    if (i >= 0) r ? (PL_OUTLETS[i] = r) : PL_OUTLETS.splice(i, 1);
+    else if (r) PL_OUTLETS.push(r);
+  } // 方案 4's outlet rows in, or 方案 3's back
   const img = plPlanImage(),
     sheets = [],
     models = [];

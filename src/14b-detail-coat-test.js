@@ -1,5 +1,13 @@
 // #coat_testing: the coat cabinet in the reference style (cream body, round ends, oak top, framed slat screen); #coat is untouched
-const CT = { cap: 13, R: 13.5, SJ: 6.5, toe: 2, tilt: 62, shoe: [27.5, 6], seller: { t: -50.4, TW: 35.1, q2: 36.6 } }; // bench end cap width, half the screen's depth (27 deep: indoor slippers slanted at 62°, no drawers, a set-back wood door: owner 2026-12-14), slope of the shoe boards, the largest shoe (size 24.5: length, height), screen partition (local x), bench gap above the floor
+const CT = {
+  screen: 'seller',
+  cap: 13,
+  R: 13.5,
+  SJ: 6.5,
+  toe: 2,
+  shoe: [27.5, 6],
+  seller: { t: -50.4, TW: 35.1, q2: 36.6 },
+}; // bench end cap width, half the screen's depth (27 deep: flat shelves, no drawers, a set-back wood door: owner 2026-12-14), slope of the shoe boards, the largest shoe (size 24.5: length, height), screen partition (local x), bench gap above the floor
 // the seller's sizes (designer's drawing, owner 2026-12-16): wardrobe 105 with the screen, helmet cell 33.9, drawer bay 35.7, screen bays 46.8 each
 function coatTestDetail(house) {
   const keep = { t: COAT.t, TW: COAT.TW };
@@ -218,7 +226,7 @@ function coatTestBuild(house) {
     )
       o.material = oak;
   }
-  // the helmet cell like the photo: round top corner, no handle on the drawer, the cream board under it set back 3 as a finger groove
+  // the helmet cell: no handle on the drawer, the cream board under it set back 3 as a finger groove
   {
     const dw = m.doors.find(d => /^安全帽格上的薄抽屜/.test(d.label));
     if (dw)
@@ -241,47 +249,42 @@ function coatTestBuild(house) {
         o.scale.z = (bb.max.z - 3 - bb.min.z) / (bb.max.z - bb.min.z); // front edge 3 back, back edge stays on the back panel
         o.position.z = (bb.min.z + bb.max.z - 3) / 2;
       });
+    // the cell's top (owner 2026-12-18, decided): a flat wood board, its front south corner rounded; under that corner a cream round post; the drawer front set in
     const tb = t + COAT.TW,
       TH = COAT.TH,
-      RC = 4, // as big as the drawer slide below the corner allows
-      cx = tb - RC,
-      cy = TH - RC,
+      RW = 3.5,
       boxOf = o => new THREE.Box3().setFromObject(o),
-      near = (a, b) => Math.abs(a - b) < 0.01;
+      near = (a, b) => Math.abs(a - b) < 0.01,
+      lb = dw && boxOf(dw.leaf),
+      slab = (x0, x1, z0, z1, r, h, mt, y) => {
+        const q = new THREE.Shape(); // a board seen from above, its front south corner rounded r; extruded down from y
+        q.moveTo(x0, z0);
+        q.lineTo(x1, z0);
+        q.lineTo(x1, z1 - r);
+        if (r) q.absarc(x1 - r, z1 - r, r, 0, Math.PI / 2, false);
+        else q.lineTo(x1, z1);
+        q.lineTo(x0, z1);
+        P(g, new THREE.ExtrudeGeometry(q, { depth: h, bevelEnabled: false, curveSegments: 10 }).rotateX(Math.PI / 2), mt, 0, y, 0);
+      };
     for (const o of g.children.filter(o => o.isMesh)) {
-      const bb = boxOf(o);
+      const bb = boxOf(o),
+        zF = lb ? lb.max.z : bb.max.z;
       if (near(bb.min.y, TH - T) && near(bb.max.y, TH) && near(bb.min.x, t) && near(bb.max.x, tb)) {
-        o.scale.x = (cx - t) / (tb - t);
-        o.position.x = (t + cx) / 2;
+        g.remove(o);
+        slab(t, tb, bb.min.z, zF, RW, T, oak, TH);
       } else if (near(bb.min.x, tb - T) && near(bb.max.x, tb) && near(bb.min.y, 44) && near(bb.max.y, TH - T)) {
-        o.scale.y = (cy - 44) / (TH - T - 44);
-        o.position.y = (44 + cy) / 2;
+        g.remove(o);
+        slab(tb - T, tb, bb.min.z, zF - RW, 0, TH - T - 44, o.material, TH - T);
+        slab(tb - RW, tb, zF - RW, zF, RW, TH - T - 44, o.material, TH - T); // round corner post, cream
       }
     }
-    const ring = new THREE.Shape();
-    ring.moveTo(RC, 0);
-    ring.absarc(0, 0, RC, 0, Math.PI / 2, false);
-    ring.lineTo(0, RC - T);
-    ring.absarc(0, 0, RC - T, Math.PI / 2, 0, true);
-    const rg = new THREE.ExtrudeGeometry(ring, { depth: D, bevelEnabled: false, curveSegments: 12 });
-    rg.translate(0, 0, -D / 2);
-    P(g, rg, p, cx, cy, 0); // the bent corner between the top and the south side
     if (dw) {
-      const w = dw.leaf.geometry.parameters.width,
-        h = dw.leaf.geometry.parameters.height,
-        ccx = cx - dw.pv.position.x,
-        ccy = cy - dw.pv.position.y - h / 2,
-        rr = w / 2 - ccx,
-        sh = new THREE.Shape();
-      sh.moveTo(-w / 2, -h / 2);
-      sh.lineTo(w / 2, -h / 2);
-      sh.lineTo(w / 2, ccy);
-      sh.absarc(ccx, ccy, rr, 0, Math.PI / 2, false);
-      sh.lineTo(-w / 2, h / 2);
-      const geo = new THREE.ExtrudeGeometry(sh, { depth: DR, bevelEnabled: false, curveSegments: 10 });
-      geo.translate(0, 0, -DR / 2);
+      const x1 = Math.min(lb.max.x, tb - RW - 0.3),
+        y1 = Math.min(lb.max.y, TH - T - 0.3),
+        geo = new THREE.BoxGeometry(x1 - lb.min.x, y1 - lb.min.y, DR);
+      geo.translate((x1 - lb.max.x) / 2, (y1 - lb.max.y) / 2, 0);
       dw.leaf.geometry.dispose();
-      dw.leaf.geometry = geo; // drawer front follows the round corner
+      dw.leaf.geometry = geo; // the drawer front sits under the top, beside the post
     }
   }
   // the screen, in its own frame: x along it (west end -56, wardrobe +56), +z the entry side
@@ -294,7 +297,7 @@ function coatTestBuild(house) {
     zF = R,
     zf = zF - DR,
     TOP = 64, // the seller's 640, level with the wardrobe door's lower edge (64.2)
-    S = 3, // oak top
+    S = 1.8, // oak top: the seller's boards are all 18 mm
     yb = TOP - S,
     H = COAT.H,
     sg = new THREE.Group(),
@@ -316,19 +319,20 @@ function coatTestBuild(house) {
     { key: '4d', label: '4d 屏風', objs: [sgU] },
     { key: '4e', label: '4e 抽屜＋鞋櫃', objs: [sg, ss] },
   ];
+  const PL = 5; // the seller's plinth
   const shell = p.clone();
   shell.userData.creamShell = true; // recoloured with the rest at the end
   shell.side = THREE.DoubleSide;
   halfCyl(sg, RC, yb, shell, XC, 0, R - RC, 1.5 * Math.PI, Math.PI / 2, true); // bent corner panel, open to the left bay
   dBoard(sg, T, yb, 2 * R - RC - T, p, -W1 + T / 2, 0, (-R + T + R - RC) / 2); // flat west end panel
   dBoard(sg, L, yb, T, p, 0, 0, -R + T / 2); // plain back toward the living room
-  B(sg, W1 - XC - 2, 3, 2 * R - 6, D3.dark(), (XC + W1) / 2 + 1, 0, -1); // recessed plinth
+  B(sg, W1 - XC - 2, PL, 2 * R - 6, D3.dark(), (XC + W1) / 2 + 1, 0, -1); // recessed plinth
   const shelf = (y, x0, x1) => {
     TB(sg, x1 - x0, T, 2 * R - T - DR, oak, (x0 + x1) / 2, y, (-R + T + zf) / 2);
     if (x0 === XC) endCap(sg, T, oak, y, T, -R + T);
   };
-  shelf(3, XC, W1); // bottom board
-  for (const x of [XC + T / 2, SJ]) dBoard(sg, T, yb - 3 - T, 2 * R - T - DR, p, x, 3 + T, (-R + T + zf) / 2); // both doors hang on these; the rounded end beyond the west one stays empty
+  shelf(PL, XC, W1); // bottom board
+  for (const x of [XC + T / 2, SJ]) dBoard(sg, T, yb - PL - T, 2 * R - T - DR, p, x, PL + T, (-R + T + zf) / 2); // both doors hang on these; the rounded end beyond the west one stays empty
   const DG = 1.5; // shadow gap under the top, like the photo
   // like the bench doors (owner 2026-12-14, decided): a cream door rounded on its free edge, lapping over a wood door set back in the carcass
   {
@@ -345,75 +349,52 @@ function coatTestBuild(house) {
     q.lineTo(-e, h / 2);
     d.leaf.geometry = new THREE.ExtrudeGeometry(q, { depth: DR, bevelEnabled: false, curveSegments: 10 }).translate(0, 0, -DR / 2);
     // hinged on the middle partition, behind the cream door's lap: no side panel shows at the wardrobe end (owner)
-    const o = dDoor(sg, m.doors, SJ + T / 2, W1 - 0.3, 3 + T + 0.2, yb - DG - 0.1, zf - DR - 0.3, 'L', '隔屏鞋櫃右門（木紋）', {
+    const o = dDoor(sg, m.doors, SJ + T / 2, W1 - 0.3, PL + T + 0.2, yb - DG - 0.1, zf - DR - 0.3, 'L', '隔屏鞋櫃右門（木紋）', {
       part: 'H',
       max: Math.PI / 2,
     });
     o.leaf.material = o.mat = oak;
   }
   dBoard(sg, W1 - XC, DG, T, oak, (XC + W1) / 2, yb - DG, zf - T / 2); // the gap under the top: a recessed wood strip (owner 2026-12-14)
-  // two fixed boards sloping down to the back, a lip at the low end: shoes go in toe first (owner 2026-12-14: no drawers, a thinner screen)
-  const th = (CT.tilt * Math.PI) / 180,
-    [SL, SH] = CT.shoe,
-    cs = Math.cos(th),
-    sn = Math.sin(th),
-    zLow = -R + T + SH * sn + 0.3, // low end of a board: the shoe's upper leans back to the back panel
-    tierY = k => 3 + T + 1.5 + k * 22,
-    slant = (q, w, h, d, mt, x, k, along, up, r = 0) => {
-      // a box lying on tier k's slope: its centre `along` up the slope and `up` off the board's top face
-      const o = B(q, w, h, d, mt, x, 0, 0, r);
-      o.position.set(x, tierY(k) + along * sn + up * cs, zLow + along * cs - up * sn);
-      o.rotation.x = -th;
-      return o;
-    };
-  for (let k = 0; k < 2; k++)
-    for (const [x0, x1] of [
+  // flat loose shelves, two a bay: three tiers (seller's final drawing, owner 2026-12-18; the slanted boards are gone)
+  const [SL] = CT.shoe,
+    BAYS = [
       [XC + T, SJ - T / 2],
       [SJ + T / 2, W1 - T],
-    ]) {
-      slant(sg, x1 - x0, T, SL, oak, (x0 + x1) / 2, k, SL / 2, -T / 2);
-      slant(sg, x1 - x0, 7, T, oak, (x0 + x1) / 2, k, -T / 2, 3.5 - T);
-    }
+    ],
+    TIER = (yb - PL - 3 * T) / 3,
+    tierY = k => PL + T + k * (TIER + T), // floor of tier k
+    zS0 = -R + T,
+    zS1 = zf - DR - 0.6; // clear of the set-back wood door
+  for (const k of [1, 2])
+    for (const [x0, x1] of BAYS) TB(sg, x1 - x0 - 0.2, T, zS1 - zS0, oak, (x0 + x1) / 2, tierY(k) - T, (zS0 + zS1) / 2);
   TB(sg, W1 - XC, S, 2 * R - T, oak, (XC + W1) / 2, yb, T / 2); // plain oak top, round west end; its living-room edge is rebated 1.8 for the slats
   endCap(sg, S, oak, yb, 0, -R + T);
   // each slat in its own notch (1.8 deep) on the living-room edge of the counter and of the top: no frame, screwed sideways into both board edges
   const LW = W1 - XC,
-    ns = 9, // from the west end: the living-room edge is straight all the way now
-    sw = 6, // slat width
-    gap = (L - ns * sw) / ns;
+    PW = 10, // seller 2026-12-18: slats of 5, a board 10 deep (north–south) across the west end, no shaped board behind
+    ns = CT.screen === 'wide' ? 8 : 10, // spaced evenly over the length: 7.8 or 5.5 apart (owner: 5／5 or 5／7.5)
+    sw = 5,
+    gap = (L - T - ns * sw) / (ns + 1),
+    slats = Array.from({ length: ns }, (_, k) => -W1 + T + gap + (sw + gap) * k); // west edges
   const capY = H, // the seller's 213 + 1.8: the rail lies on the wardrobe roof's level
     CS = 1.8,
     capE = 10; // the top runs on over the wardrobe roof and is screwed down there
   TB(sgU, L + capE, CS, T, oak, capE / 2, capY, -R + T / 2); // the top is a rail no deeper than the slats (owner 2026-12-14), sitting on their ends and running on over the wardrobe roof
-  for (let k = 0; k < ns; k++) TB(sg, gap, S, T, oak, -W1 + sw * (k + 1) + gap * (k + 0.5), yb, -R + T / 2); // the counter between two notches: one notch per slat (owner 2026-12-12)
-  for (let k = 0; k < ns; k++) TB(sgU, sw, capY - yb, T, oak, -W1 + (sw + gap) * k + sw / 2, yb, -R + T / 2); // each stands on the back panel, from the counter's underside up to the rail
-  {
-    // a thin solid board on the counter against the slats' entry side: 15 high at the west end, 35 at the wardrobe, rising in an S (owner 2026-12-14)
-    const q = new THREE.Shape(),
-      n = 32;
-    q.moveTo(-W1, TOP);
-    q.lineTo(W1, TOP);
-    for (let i = n; i >= 0; i--) {
-      const u = i / n;
-      q.lineTo(-W1 + L * u, TOP + 15 + 20 * u * u * u * (u * (6 * u - 15) + 10)); // flat at both ends, steep in the middle
-    }
-    P(sgU, new THREE.ExtrudeGeometry(q, { depth: DT.BK, bevelEnabled: false }), oak, 0, 0, -R + T);
-  }
-  // shoes on the sloping boards, toe down at the back, two pairs a bay and tier; real plants in pots at the west end, clear of the wardrobe door
+  [...slats, W1].forEach((x, k) => {
+    const x0 = k ? slats[k - 1] + sw : -W1;
+    if (x - x0 > 0.01) TB(sg, x - x0, S, T, oak, (x0 + x) / 2, yb, -R + T / 2); // the counter between two notches: one notch per slat (owner 2026-12-12)
+  });
+  for (const x of slats) TB(sgU, sw, capY - yb, T, oak, x + sw / 2, yb, -R + T / 2); // each stands on the back panel, from the counter's underside up to the rail
+  TB(sgU, T, capY - TOP, PW, oak, -W1 + T / 2, TOP, -R + PW / 2); // the end board stands on the counter, across the slats
+  // shoes on the shelves; real plants in pots at the west end, clear of the wardrobe door
   const cols = ['#efece4', '#2d2b2a', '#7a4a2e', '#5f6f7a', '#b5674a', '#8a9680', '#c9b38c'];
-  for (let tier = 0; tier < 2; tier++)
-    for (const [x0, x1, bi] of [
-      [XC + T, SJ - T / 2, 0],
-      [SJ + T / 2, W1 - T, 1],
-    ])
-      for (let k = 0; k < 2; k++) {
-        const col = cols[(k + bi * 2 + tier * 3) % 7],
-          cx = x0 + 11 + k * (x1 - x0 - 22);
-        for (const sd of [-1, 1]) {
-          slant(ss, 9, 4.5, SL - 1.5, col, cx + sd * 5.2, tier, (SL - 1.5) / 2 + 0.3, 2.25, 2);
-          slant(ss, 8.6, SH, 13, col, cx + sd * 5.2, tier, SL - 7.5, SH / 2, 2.5);
-        }
-      }
+  BAYS.forEach(([x0, x1], bi) => {
+    for (let tier = 0; tier < 3; tier++) {
+      const col = cols[(bi * 2 + tier * 3) % 7]; // a 27.5 slipper is longer than the shelf is deep: a pair lies sideways, one pair a shelf
+      for (const sd of [-1, 1]) B(ss, SL - 1.5, 4.5, 9, col, (x0 + x1) / 2, tierY(tier), (zS0 + zS1) / 2 + sd * 5, 2);
+    }
+  });
   decor(ss, 'pothos', XC + 4, TOP, 5);
   decor(ss, 'poinsettia', XC + 34, TOP, 6);
 
@@ -434,11 +415,11 @@ function coatTestBuild(house) {
     ),
     {
       key: 'H',
-      name: '隔屏下段・斜放鞋櫃＋圓角端',
+      name: '隔屏下段・鞋櫃（平層板）＋圓角端',
       dim: `${L} × ${yb} × ${2 * R}，門 ${f1(SJ - XC)} 和 ${f1(W1 - SJ)} 白門 ${f1(SJ + T / 2 + 7 - XC)} 寬（兩個角 R6）蓋過木紋門 7，西端朝玄關的角導圓 R${RC}`,
       box: [sx - R, 0, f, sx + R, yb, f + L],
       cam: [sx + 300, 110, 156],
-      text: `不做抽屜。奶油白櫃身；門照穿鞋椅矮櫃那邊的做法：左邊一片奶油白平板門（鉸鏈在西邊），開的那一邊上下兩個角導圓 R6；右邊一片木紋門退進櫃體裡約 2 cm（鉸鏈也在西邊、鎖在中間立板上，被白門蓋住；東邊直接到外套櫃，不另外加側板），白門的圓角邊蓋在木紋門前面約 7 cm，圓角缺口露出後面的木紋。要先開白門才能開木紋門。都不裝把手，用反彈器。隔屏深 ${2 * R}：木紋門退進去 2 cm，所以斜板斜到 ${CT.tilt}°，放的是室內拖鞋。門上緣跟檯面之間留一條 ${DG} 高、退進去的奶油白板條。隔屏深 ${2 * R}，淨深 ${f1(2 * R - 2 * T)}。裡面兩層固定的木紋斜板（斜 ${CT.tilt}°，靠客廳那邊低、靠門那邊高，上下兩層間距 22），低的那端一條 7 高的擋條：鞋子鞋尖朝下斜著放進去，每層每格 2 雙，共 8 雙。照 24.5 號的鞋（外長約 ${SL}、鞋身高約 ${SH}）排的；高筒鞋、靴子放不進去。西端是平的側板，朝玄關那個角用圓弧彎板（R${RC}，到地，跟穿鞋椅末端同一種弧），朝客廳那邊是直角；圓角那 ${RC} cm 裡面空著，用一片立板跟左格隔開，左門的鉸鏈鎖在這片立板上。斜板怎麼固定在立板上請提供做法。`,
+      text: `不做抽屜。奶油白櫃身；門照穿鞋椅矮櫃那邊的做法：左邊一片奶油白平板門（鉸鏈在西邊），開的那一邊上下兩個角導圓 R6；右邊一片木紋門退進櫃體裡約 2 cm（鉸鏈也在西邊、鎖在中間立板上，被白門蓋住；東邊直接到外套櫃，不另外加側板），白門的圓角邊蓋在木紋門前面約 7 cm，圓角缺口露出後面的木紋。要先開白門才能開木紋門。都不裝把手，用反彈器。門上緣跟檯面之間留一條 ${DG} 高、退進去的木紋板條。隔屏深 ${2 * R}，淨深 ${f1(2 * R - 2 * T)}（右格木紋門退進去 2 cm，少 2）。裡面每格兩片木紋活動層板，分三層、每層淨高約 ${f1(TIER)}，底下踢腳 ${PL}（照賣家定稿圖，屋主 2026-12-18：斜板改成平的）。層板比 24.5 號拖鞋（外長約 ${SL}）淺，這個尺寸的鞋要橫著放、每層每格 1 雙，共 6 雙；外長 23 以內的鞋可以直放、每層每格 2 雙。西端是平的側板，朝玄關那個角用圓弧彎板（R${RC}，到地，跟穿鞋椅末端同一種弧），朝客廳那邊是直角；圓角那 ${RC} cm 裡面空著，用一片立板跟左格隔開，左門的鉸鏈鎖在這片立板上。`,
     },
     {
       key: 'I',
@@ -451,16 +432,18 @@ function coatTestBuild(house) {
     {
       key: 'J',
       name: '隔屏上段・扁木條（下端卡在檯面的缺口、上面一支同寬的橫條）',
-      dim: `上橫條 ${f1(L + capE)} × 1.8 × ${CS}（頂 ${f1(capY + CS)}），扁木條 ${ns} 支（${sw} × 1.8），間隔 ${f1(gap)}`,
+      dim: `上橫條 ${f1(L + capE)} × 1.8 × ${CS}（頂 ${f1(capY + CS)}），西端一片南北向立板 1.8 × ${PW} 深，扁木條 ${ns} 支（${sw} × 1.8），間隔 ${f1(gap)}`,
       box: [sx - R, TOP, f, sx - R + 6, H, f + L],
       cam: [sx + 420, 150, 216],
-      text: `木條朝玄關那一面、貼著木條立一片薄的木紋實心板（8 mm，站在檯面上，長 ${L}）：西端高 15、東端靠外套櫃高 35，上緣是一條 S 形弧線（兩端平、中間陡）。沒有下橫框和立框。檯面靠客廳那一邊，每支木條的位置各切一個缺口（ㄩ 形：寬同木條、深 1.8、整片板厚），${ns} 支扁木條（${sw} 寬、1.8 厚，平面朝玄關和客廳，間隔 ${f1(gap)}）下端卡在檯面的缺口，跟檯面的北邊齊平，從客廳那側橫著鎖螺絲進板子側邊（2 支、先鑽孔，加膠）；上端頂著上橫條，從橫條上面往下鎖。木條下端坐在朝客廳的背板上。缺口照木條的寬度和間隔切，所以這兩個尺寸要先定下來。螺絲頭朝客廳，之後被沙發擋住。最上面不做整片頂板：只有一支跟木條一樣深（1.8）的木紋橫條，${CS} 高，壓在木條頂端、跟木條同一個面。橫條底離地 ${capY}（頂 ${f1(capY + CS)}，照廠商的 213＋1.8）；它只有 1.8 深、貼著客廳那一側，外套櫃左門開關都碰不到。橫條東端多伸 ${capE} 平放在外套櫃頂上鎖住。`,
+      text: `照賣家 2026-12-18 的回覆：不做木條後面那片 S 形薄板（賣家做不了造型背板）；木條都一樣寬（${sw}），最西邊另外一片南北向的木紋立板（${PW} 深、站在檯面上、到上橫條；支數和間隔待賣家給正式尺寸）。沒有下橫框。檯面靠客廳那一邊，每支木條的位置各切一個缺口（ㄩ 形：寬同木條、深 1.8、整片板厚），${ns} 支扁木條（${sw} 寬、1.8 厚，平面朝玄關和客廳，間隔 ${f1(gap)}）下端卡在檯面的缺口，跟檯面的北邊齊平，從客廳那側橫著鎖螺絲進板子側邊（2 支、先鑽孔，加膠）；上端頂著上橫條，從橫條上面往下鎖。木條下端坐在朝客廳的背板上。缺口照木條的寬度和間隔切，所以這兩個尺寸要先定下來。螺絲頭朝客廳，之後被沙發擋住。最上面不做整片頂板：只有一支跟木條一樣深（1.8）的木紋橫條，${CS} 高，壓在木條頂端、跟木條同一個面。橫條底離地 ${capY}（頂 ${f1(capY + CS)}，照廠商的 213＋1.8）；它只有 1.8 深、貼著客廳那一側，外套櫃左門開關都碰不到。橫條東端多伸 ${capE} 平放在外套櫃頂上鎖住。`,
     },
   ];
   const pD = m.parts.find(q => q.key === 'D');
   if (pD)
     pD.text +=
-      ' 試做版照參考圖：抽屜面板不裝把手；安全帽格頂板和南側板的轉角做成 R4 圓弧（彎板），抽屜面板那個角跟著倒圓；抽屜底下那片固定板（奶油白）往內退 3，正面看是一條同色的凹槽，手指從抽屜下緣勾著拉。';
+      ' 試做版照參考圖：抽屜面板不裝把手；' +
+      '安全帽格頂板用木紋平板（屋主 2026-12-18 定案；賣家回覆頂板彎不了），朝外那個角導圓（R3.5），正下方的轉角是一支奶油白的圓角立柱，抽屜面板嵌在頂板下面、立柱旁邊；' +
+      '抽屜底下那片固定板（奶油白）往內退 3，正面看是一條同色的凹槽，手指從抽屜下緣勾著拉。';
   m.dims = m.dims
     .map(d => (/^木條＋橫桿/.test(d[3]) ? [...d.slice(0, 3), `木條 ${f1(capY - TOP)}（橫條頂 ${f1(capY + CS)}）`] : d))
     .filter(d => !/^(門 56|花槽|隔屏深)/.test(d[3]))
@@ -503,6 +486,7 @@ function coatTestBuild(house) {
   grainUV(g);
   if (house) m.stuff.children.filter(o => o.userData.art).forEach(o => m.stuff.remove(o)); // in the house the two paintings are pieces of their own
   if (!house) coatTestFloor(m);
+  m.mode = ['s:' + CT.screen];
   return m;
 }
 // wood pieces made as plain boxes carry 0..1 texture coordinates: give them coordinates in cm, like TB, so the grain shows

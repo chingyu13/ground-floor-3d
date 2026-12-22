@@ -260,6 +260,14 @@ function d3WallNotches(g, zw, nd = 3, y0 = 20, y1 = 25) {
     o.geometry = geo;
   }
 }
+// the family's present TV (Sony 40 in., 91 wide, panel 51.6–105.9 off the floor) standing on the counter, no soundbar (owner 2026-12-17)
+function tvOwn(g, tv, y) {
+  return [
+    B(g, 91, 54.3, 6, '#101113', tv, y + 4.8, 0, 0.6),
+    B(g, 89, 52.3, 0.2, mat('#171b20', { roughness: 0.15 }), tv, y + 5.8, 3.1),
+    ...[-32, 32].map(s => B(g, 3, 4.8, 22, '#1c1d20', tv + s, y, 0, 0.5)),
+  ];
+}
 function d3TvWall(g, k = 'orig', R = 0) {
   // R: 方案 4 (#tv_ver2), the floating cabinet's south end rounded, its two middle doors scooped at the top
   const H = TVL.H,
@@ -270,9 +278,11 @@ function d3TvWall(g, k = 'orig', R = 0) {
     t0 = b - TVW[k].tall, // 255: the band over the open cells is one cell high
     c0 = t0 - TVW[k].disp,
     a0 = TVW[k].a,
-    a = a0 + R; // the boxes start after the round end
+    a = a0 + R, // the boxes start after the round end
+    E0 = R ? 23 : 18, // the floating cabinet's bottom; 方案 4 hangs 5 higher (owner 2026-12-21)
+    E1 = E0 + 27;
   d3Tall(g, t0, b, H, D, 2, [TVL.low, TVL.top], 3); // its back panel 3 off the wall: the cords run behind it (owner 2026-12-17)
-  B(g, 28, 12, 0.1, '#1c1d1f', t0 + 20 - NORTH3, 27.5, -f + 2.95); // access in its back panel over the two wall plates
+  B(g, 28, 12, 0.1, '#1c1d1f', t0 + 18 - NORTH3, 27.5, -f + 2.95); // access in its back panel over the two wall plates
   if (R) {
     const tag = (o, v) => ((o.userData.tvBend = v), o), // 方案 4's three bends, switched by setTvBend
       side = g.children.find(o => o.isMesh && Math.abs(o.position.x - (t0 - 0.1)) < 0.01 && o.geometry.parameters.width === 1.2);
@@ -368,53 +378,55 @@ function d3TvWall(g, k = 'orig', R = 0) {
     y === 8 && R ? B(g, 1.2, h, D - 5, D3.paint(), c0 - 0.1, y, 2.5) : B(g, 1.2, h, D, D3.paint(), c0 - 0.1, y, 0); // 方案 4: the lower side stops at the back panel, the channel runs on behind it
   const L = c0 - a,
     m = (a + c0) / 2,
-    nd = 4; // floating cabinet: four doors, as in the detail page
+    nd = 4, // floating cabinet: four doors, as in the detail page
+    px = R ? [a, a0 + 62.3, a0 + 111.5, a0 + 160.7, a0 + 209.9] : [0, 1, 2, 3, 4].map(i => a + (L / 4) * i), // partition centres (方案 4: the seller's final widths, a fixed 9 strip at the north end)
+    bx = i => (px[i] + px[i + 1]) / 2,
+    bw = i => px[i + 1] - px[i];
   if (R) {
-    // seen through the scooped doors: bays 2 and 3 are hollow, outlets 7 and 16 are pieces of their own; the back as on #tv_ver2
-    const CV = 5, // channel behind the lower tier of bays 2 and 3, and behind the display cupboard
-      T = 1.8,
-      zP = -f + CV,
-      xr = m + (3 * L) / 8,
-      RW = 22.8; // bay 4's boxed raceway along the wall, to the tall cabinet: 3 high inside, only cords (owner 2026-12-17)
-    B(g, L / 4, 27, D - 2, D3.gap(), m - (3 * L) / 8, 18, -1);
-    B(g, L / 4, 45 - RW - T, D - 2, D3.gap(), xr, RW + T, -1);
-    B(g, L / 4, RW + T - 18, f - 2 - zP - T, D3.gap(), xr, 18, (zP + T + f - 2) / 2);
-    d3Cav(B(g, L / 4 - T, RW - 19.8, T, D3.paint(), xr, 19.8, zP + T / 2), 5); // raceway front
-    d3Cav(B(g, L / 4 - T, T, CV + T, D3.paint(), xr, RW, -f + (CV + T) / 2), 3); // raceway lid
-    d3Cav(B(g, L / 2, 28.8 - 19.8, T, D3.paint(), m, 19.8, zP + T / 2), 5); // lower back panel, 5 off the wall
-    d3Cav(B(g, L / 2, T, CV + T, D3.paint(), m, 28.8, -f + (CV + T) / 2), 3); // the channel's lid
-    B(g, L / 2, 45 - 30.6, T, D3.paint(), m, 30.6, -f + T / 2); // upper tier: back panel on the wall
-    B(g, L / 2, 1.8, D - 6.8, D3.paint(), m, 18, 1.5);
-    B(g, 1.8, 25.2, f - 1.9 - zP - T, D3.paint(), m, 19.8, (zP + T + f - 1.9) / 2);
-    for (const s of [-1, 1]) B(g, 7, 4.4, 3, '#2f6b48', m + (s * L) / 8, 22.1, zP + T - 1.5); // outlets 7 and 16: their modules through the back panel, no box
-    for (const sx of [-1, 1]) B(g, L / 4 - 2.2, 1.8, D - 9, D3.paint(), m + (sx * L) / 8, 30.6, 0.5); // the loose shelves
-  } else B(g, L, 27, D - 2, D3.gap(), m, 18, -1);
+    // seen through the scooped doors: bays 2 and 3 are hollow; the back as on #tv_ver2: all on the wall; bays 2–4 only the upper tier's (owner 2026-12-17)
+    const T = 1.8,
+      zP = -f,
+      OY = E0 + 4; // the lower cable box; its centre and outlets 7 and 16 all 31 off the floor, mid-gap, bare below the back strip (owner 2026-12-17)
+    B(g, bw(0), 27, D - 2, D3.gap(), bx(0), E0, -1);
+    d3Cav(B(g, bw(3), 27, f - 2 - zP - T, D3.gap(), bx(3), E0, (zP + T + f - 2) / 2), 5);
+    B(g, 61.8, 12.7, T, D3.paint(), px[2], E0 + 14.3, zP + T / 2); // no back below this for 61.8 at the middle partition
+    B(g, px[2] - 30.9 - px[1], 25.2, T, D3.paint(), (px[1] + px[2] - 30.9) / 2, E0 + 1.8, zP + T / 2);
+    B(g, px[3] - px[2] - 30.9, 20.2, T, D3.paint(), (px[2] + 30.9 + px[3]) / 2, E0 + 6.8, zP + T / 2);
+    B(g, c0 - px[4] - 0.35, 26.3, 1.8, D3.paint(), (px[4] + c0) / 2, E0 + 0.35, f - 0.9); // fixed strip beside door 4
+    B(g, px[3] - px[1], 1.8, D - 1.9, D3.paint(), (px[1] + px[3]) / 2, E0, -0.95);
+    B(g, 1.8, 25.2, f - 1.9 - zP - T, D3.paint(), px[2], E0 + 1.8, (zP + T + f - 1.9) / 2);
+    for (const y of [OY, 85]) B(g, 8, 8, 0.6, '#f4f4f2', px[2] - 8, y, -f + 0.3); // the conduit from behind the TV down to bays 2 and 3: its two wall plates (owner 2026-12-17)
+    for (const i of [1, 2]) B(g, bw(i) - 2.2, 1.8, D - 9, D3.paint(), bx(i), E0 + 14.3, 0.5); // the loose shelves
+  } else B(g, L, 27, D - 2, D3.gap(), m, E0, -1);
   for (const [st] of R ? [['scoop']] : TV_FRONTS) {
     const q = new THREE.Group();
     if (!R) q.userData.tvFront = st;
     for (let i = 0; i < nd; i++) {
-      const x0 = a + (L / nd) * i + 0.35,
-        x1 = x0 + L / nd - 0.7;
-      if (R && (i === 1 || i === 2))
-        P(q, tvScoopLeaf(x1 - x0, 26.3, 1.8, i === 1 ? 1 : -1), D3.paint(), (x0 + x1) / 2, 18.35 + 13.15, f - 0.9);
-      else tvFace(q, x0, x1, 18.35, 44.65, f, st, i === 1 ? m - 0.15 : i === 2 ? m + 0.15 : null, true);
+      const x0 = px[i] + 0.35,
+        x1 = px[i + 1] - 0.35;
+      if (R && (i === 1 || i === 2)) P(q, tvScoopLeaf(x1 - x0, 26.3, 1.8, i === 1 ? 1 : -1), D3.paint(), (x0 + x1) / 2, E0 + 13.5, f - 0.9);
+      else tvFace(q, x0, x1, E0 + 0.35, E1 - 0.35, f, st, i === 1 ? m - 0.15 : i === 2 ? m + 0.15 : null, true);
     }
     g.add(q);
   } // every door front, one shown (setTvFront)
   const ch = R ? 1.8 : 3; // 方案 4: the seller's boards are all 18 mm
-  TB(g, L, ch, D, oak, m, 45, 0);
+  TB(g, L, ch, D, oak, m, E1, 0);
   if (R) {
-    tvCap(g, a0, a, -f, f, R, 27, D3.paint(), 18);
-    tvCap(g, a0, a, -f, f, R, ch, oak, 45);
-  } else B(g, 1.2, 27, D, D3.paint(), a - 0.2, 18, 0);
-  for (const x of [m - L / 8, m + L / 8]) B(g, 30, 0.3, 10, '#3a3d40', x, 17.7, 0); // louvers under bays 2 and 3 (the machines)
+    tvCap(g, a0, a, -f, f, R, 27, D3.paint(), E0);
+    tvCap(g, a0, a, -f, f, R, ch, oak, E1);
+  } else B(g, 1.2, 27, D, D3.paint(), a - 0.2, E0, 0);
+  for (const x of [bx(1), bx(2)]) B(g, 30, 0.3, 10, '#3a3d40', x, E0 - 0.3, 0); // louvers under bays 2 and 3 (the machines)
   for (const s of R ? [] : [-1, 1]) B(g, 47, 0.3, 3, '#3a3d40', TVW[k].tv + s * 26.5, 48, -f + 2); // counter slot over the channel: a vent plate each side
   if (!R) B(g, 6, 0.3, 3, '#1f2124', TVW[k].tv, 48, -f + 2); // gap between them for the TV's cords
   const tv = TVW[k].tv;
-  B(g, 123, 71, 3.5, '#101113', tv, 80, -f + 3.5, 0.6); // 1.7 off the wall: clear of outlet 3 behind it
-  B(g, 121, 69, 0.2, mat('#171b20', { roughness: 0.15 }), tv, 81, -f + 5.4);
-  B(g, 92, 6, 9, D3.ink(), tv, 45 + ch, -4, 2);
-  decorTvTop(g, a0, c0, tv, 45 + ch);
+  if (R) {
+    tvOwn(g, tv, E1 + ch);
+  } else {
+    B(g, 123, 71, 3.5, '#101113', tv, 80, -f + 3.5, 0.6); // 1.7 off the wall: clear of outlet 3 behind it
+    B(g, 121, 69, 0.2, mat('#171b20', { roughness: 0.15 }), tv, 81, -f + 5.4);
+    B(g, 92, 6, 9, D3.ink(), tv, E1 + ch, -4, 2);
+  }
+  decorTvTop(g, a0, c0, tv, E1 + ch);
   d3WallNotches(g, -f);
 }
 // Divider between office and living room
