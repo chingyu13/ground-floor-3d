@@ -216,6 +216,17 @@ function buildVersion(v) {
     }
     for (const it of items) it.y = fy(it.y);
   }
+  // owner's tape 2026-12-22 from the white post's north face: south living-room window's opening edge 158.5, outlet 2 plate 100–113
+  let eWin = 0;
+  {
+    const win = items.find(i => i.c === 2 && i.w === 135 && i.x > cx && Math.abs(i.y - cy - 147) < 40);
+    if (win) {
+      const y0 = win.y;
+      eWin = cy + 151.5 + SOUTH_ADD - y0;
+      for (const i of items)
+        if (i.x > cx + 150 && i.y > y0 - 90 && i.y < y0 + 140 && (i.c === 2 || /Curtains|Paintings/.test(i.cat[1]))) i.y += eWin;
+    }
+  }
 
   // Floors
   mine.forEach((r, k) => {
@@ -761,8 +772,8 @@ function buildVersion(v) {
     const oN = opt3 ? -333.5 : -328.5; // north wall face of the office
     const OUT = [
       // west wall: taped from the north wall along the outlets' north edges (owner 2026-12-09): 40 | 234.5 | +135.8 | +254.5, plates 12 wide
-      ['插座 1（東牆・電子鐘旁，高）', 196, 263, 213, 'E'],
-      ['插座 2（東牆・插座 6 正對面，有定時器）', 196, oN + 630.8, 118.5, 'E', 1],
+      ['插座 1（東牆・電子鐘旁，高）', 196, 263 + eWin, 213, 'E'], // kept beside the window; not taped yet
+      ['插座 2（東牆・有定時器）', 196, 271 + SOUTH_ADD, 118.5, 'E', 1], // 100–113 from the white post (owner 2026-12-22)
       [opt3 ? '插座 3（西牆・原位置，在電視牆高櫃後面）' : '插座 3（西牆・三人座沙發上方）', -196, oN + 376.3, 118.5, 'W'],
       ['插座 4（西牆・沙發北端和書桌之間）', -196, oN + 240.5, 118.5, 'W'],
       ['插座 5（西牆・插座 4 往北 163.5）', -196, oN + 77, 118.5, 'W'], // 234.5 - 163.5 (owner's second tape, 2026-12-09)
@@ -1229,7 +1240,7 @@ function buildVersion(v) {
     });
     street.userData.garden = true;
     for (const [z, hose] of [
-      [268, 0],
+      [270 + eWin, 0], // beside the south window
       [14, 60],
     ])
       add(
@@ -1583,7 +1594,7 @@ function buildVersion(v) {
     at('布沙發', '220 × 92 × 93 cm', 147, 175, -Math.PI / 2, b => d3Sofa(b, 220, 92));
     at('單椅', '72 × 74 × 80 cm', 62, 312, Math.PI + 0.35, d3Chair);
     ceilLamps();
-    at('立燈', '40 × 152 cm', 172, 318, 0, d3Lamp);
+    at('立燈', '40 × 152 cm', 171, 318, 0, d3Lamp); // clear of outlet 2's timer
     at('植物（大盆栽）', '55 × 55 × 150 cm', 170, 28, 0, b => plant(b, 55, 55, 148, '#efece6', 9));
     at('升降桌（白色・媽媽的位置，斜對大門）', '150 × 70 cm・高度可調', 3, -104, 0, b => standDesk(b, 150, 70, 74));
     at('升降桌（白色・媽媽的位置，140 cm）', '140 × 70 cm・高度可調・鋼琴在東牆時', -2, -104, 0, b => standDesk(b, 140, 70, 74));
@@ -1619,9 +1630,9 @@ function buildVersion(v) {
       '大橋黑白掛畫',
       '87 × 3 × 100 cm',
       193.5,
-      296,
+      271 + SOUTH_ADD, // over outlet 2 and its timer, clear of the window
       -Math.PI / 2,
-      up(128, q => canvasArt(q, 87, 3, 100)),
+      up(140, q => canvasArt(q, 87, 3, 100)),
     ).userData.high = true;
     for (const c of g.children) {
       const m = /^系統櫃・隔間（([\d-]+)/.exec(c.userData.name || '');
