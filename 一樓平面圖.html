@@ -5634,31 +5634,13 @@ function d3RunHeavyDoors(g) {
 } // two pairs of doors, one pair per bay, meeting with no post between them
 // In front of the window that is never opened
 const PEG = { W: RUN2.W - RUN2.fill, D: 33, y0: RUN.H, y1: 253 }; // 170.8 × 167
-// powder-coated steel pegboard, graphite
-const pegBoardM = () =>
-  new THREE.MeshStandardMaterial({
-    map: canvasTex(
-      64,
-      (c, s) => {
-        c.fillStyle = '#dcd6c8';
-        c.fillRect(0, 0, s, s);
-        c.fillStyle = '#8d8577';
-        c.beginPath();
-        c.arc(s / 2, s / 2, 7, 0, 6.283);
-        c.fill();
-      },
-      5,
-    ),
-    roughness: 0.7,
-  }); // the tool wall's own back: cream HDF pegboard from the cabinet maker
-
 function d3PegWall(g, bare) {
   const { W, D, y0, y1 } = PEG,
     oak = D3.oak(),
     h = y1 - y0,
     back = -D / 2,
     p = D3.paint();
-  TB(g, W - 3, h - 2, 1.5, pegBoardM(), 0, y0, back + 5); // the board stands clear of the window grille
+  B(g, W - 3.6, h - 2, 0.8, p, 0, y0, back + 1.4); // plain back panel over the barred window, 1 cm off the wall (owner 2026-12-24)
   if (!bare) {
     for (const s2 of [-1, 1]) B(g, 1.8, h, D, p, s2 * (W / 2 - 0.9), y0, 0);
     B(g, W, 2, D, p, 0, y1 - 2, 0);
@@ -5669,7 +5651,7 @@ function d3PegWall(g, bare) {
 // Instead of the tool board and its doors
 
 const PEG_RIB = 1.2;
-const PEG_SHELF = { ys: [112, 150, 182, 210], fixed: [112, 150], d: 24, zb: 5.8 }; // shelf tops inside the tool wall
+const PEG_SHELF = { ys: [112, 150, 182, 210], fixed: [112, 150], d: 28, zb: 1.8 }; // shelf tops inside the tool wall
 function pegFit(g, board = B) {
   // inside the tool wall
   const { W, D, y0, y1 } = PEG,
@@ -5701,7 +5683,7 @@ function pegFit(g, board = B) {
 function pegTools(g) {
   // what really goes in a tool wall
   const { W, D } = PEG,
-    zp = -D / 2 + 5.9,
+    zp = -D / 2 + PEG_SHELF.zb + 0.1,
     zs = -D / 2 + PEG_SHELF.zb + PEG_SHELF.d / 2,
     st = mat('#9aa0a4', { roughness: 0.35, metalness: 0.2 }),
     X = v => -W / 2 + v,
@@ -5715,67 +5697,16 @@ function pegTools(g) {
     teal = '#2a9d8f',
     gry = '#8d9296',
     cs = [red, yel, blu, grn, blk, org];
-  const hook = (x, y) => {
-    B(g, 0.5, 2.4, 0.2, st, X(x), y - 1.4, zp + 0.1);
-    B(g, 0.5, 0.5, 2.6, st, X(x), y, zp + 1.3);
-    B(g, 0.5, 1.2, 0.5, st, X(x), y, zp + 2.35);
-  }; // pegboard hook: plate, prong, upturned tip
-  const driver = (x, y, c, L) => {
-    for (const s of [-1, 1]) hook(x + s * 0.9, y - 0.5);
-    Cyl(g, 1.2, 1, 7.5, c, X(x), y, zp + 1.4, 10);
-    Cyl(g, 0.3, 0.3, L, st, X(x), y - L, zp + 1.4, 6);
-  }; // y: where handle and shaft meet
-  const plier = (x, y, c, L = 11) => {
-    hook(x, y + L - 1.2);
-    for (const sx of [-1, 1]) B(g, 1.1, L, 1, c, X(x) + sx * 1.3, y, zp + 0.9, 0.4).rotation.z = -sx * 0.1;
-    B(g, 2.4, 6, 1, st, X(x), y + L - 0.5, zp + 0.9, 0.3);
-  }; // y: bottom of the handles
-  const blade = (x, y, c, w) => {
-    for (const s of [-1, 1]) hook(x + s * 1, y - 0.5);
-    Cyl(g, 1.3, 1.1, 9, c, X(x), y, zp + 1.4, 10);
-    B(g, w, 10, 0.4, st, X(x), y - 10, zp + 1.2);
-  }; // scraper / trowel, hung by the handle
+  const caddy = (x, y, c) => {
+    B(g, 22, 9, 13, c, X(x), y, zs, 1);
+    for (let i = 0; i < 6; i++) Cyl(g, 1.2, 1, 7, cs[i], X(x - 8 + i * 3.2), y + 8, zs + ((i % 2) - 0.5) * 5, 10);
+  }; // open box of screwdrivers and pliers, handles up
   for (let i = 0; i < 12; i++) {
     const x = X([2.7, 45.4, 88.9, 132.4][(i / 3) | 0] + 7.4 + (i % 3) * 13.4);
     B(g, 12.4, 8, 9, [blu, red, yel][i % 3], x, 88, zp + 4.7, 0.6);
     B(g, 10.8, 0.3, 7.4, '#d8d2c4', x, 95, zp + 4.7);
   } // on the counter: parts bins (fittings, wire nuts, screws, anchors)
-  // above shelf 1, hung
-  for (const [x, y] of [
-    [11, 138],
-    [17, 138],
-    [27, 139],
-    [33, 139],
-    [53, 138.5],
-    [62, 138.5],
-    [143, s1 + 27.5],
-    [162, s1 + 27.5],
-    [37, 173.5],
-    [66, 173.5],
-  ])
-    hook(x, y);
-  B(g, 9, 12, 3.4, gry, X(14), 127, zp + 1.9, 0.8);
-  for (const [x, r] of [
-    [27, 0.08],
-    [33, -0.06],
-  ])
-    B(g, 7, 15, 1.4, yel, X(x), 125, zp + 0.9, 1.5).rotation.z = r;
-  for (const [x, c] of [
-    [53, blu],
-    [62, teal],
-  ]) {
-    for (const sx of [-1, 1]) B(g, 1.6, 10, 1.2, c, X(x) + sx * 2.2, 124, zp + 0.9, 0.5).rotation.z = sx * 0.28;
-    B(g, 3.4, 6, 1.2, org, X(x), 133, zp + 0.9, 0.6);
-  }
-  plier(71, 124, blk, 14);
-  plier(79, 124, red, 14);
-  [
-    [100, 7],
-    [109, 9],
-    [118, 5],
-    [126, 3],
-  ].forEach(([x, w], i) => blade(x, 133, i % 2 ? '#b98a55' : red, w));
-  for (const [i, c] of [red, blk].entries()) P(g, new THREE.TorusGeometry(7.5, 1.6, 8, 24), c, X(143 + i * 19), s1 + 21, zp + 1.8);
+  caddy(159, s1, gry);
   B(g, 6, 6, 5, blk, X(11), s1, zs, 1);
   B(g, 16, 7, 6, '#1f6f8b', X(22), s1, zs, 1.5);
   B(g, 5, 10, 5, '#1f6f8b', X(27), s1 + 6, zs, 1.2).rotation.z = -0.2;
@@ -5790,18 +5721,7 @@ function pegTools(g) {
   B(g, 4.5, 8, 4, teal, X(138), s1, zs, 0.8).rotation.z = 0.15;
   B(g, 3, 1.6, 1.6, org, X(126), s1 + 8.7, zs, 0.4);
   B(g, 9, 1.2, 5, blk, X(134), s1, zs);
-  // above shelf 2, hung
-  B(g, 24, 1, 1.4, blk, X(19), 168.5, zp + 0.9);
-  for (let i = 0; i < 7; i++) driver(9 + i * 3.3, 166, red, 8 + (i % 3) * 2);
-  B(g, 3, 22, 1.6, blu, X(37), 152, zp + 1.1, 0.4);
-  B(g, 1.6, 3, 0.3, '#bfe3a0', X(37), 162, zp + 2);
-  driver(44, 166, blu, 12);
-  driver(49, 166, red, 12);
-  blade(57, 166, yel, 5);
-  B(g, 2, 16, 0.8, st, X(66), 154, zp + 0.7, 0.3);
-  B(g, 4.6, 5, 0.8, st, X(66), 169, zp + 0.7, 1);
-  [blu, yel, blu, yel, blu].forEach((c, i) => plier(100 + i * 7.5, 157, c));
-  plier(140, 157, red, 13);
+  caddy(75, s2, blu);
   Cyl(g, 6.5, 6.5, 2, gry, X(22), s2, zs, 20);
   B(g, 9, 11, 8, grn, X(22), s2 + 2, zs, 1.5);
   for (const sx of [-1, 1]) B(g, 5, 5, 4.5, grn, X(22 + sx * 7.5), s2 + 6, zs, 2);
@@ -9032,7 +8952,7 @@ function buildVersion(v) {
                   ['插座 16（新增・懸空矮櫃第 3 格背板上）', -191.2, 179.3, 33.5, 'W'],
                 ]),
             ...(v4 ? [] : [['插座 8（新增・懸空矮櫃南側板外面）', -179.5, 316.3, 34.3, 'S']]), // 方案 4: the round end takes no outlet
-            ['吊扇開關 9（新增・木紋展示格由上往下第 3 格側板靠牆，黑色窄面板，只有開關）', -188.5, v4 ? 55.6 : 56.6, 145, 'S', 0, 1],
+            ['吊扇開關 9（新增・木紋展示格由上往下第 3 格側板靠牆，黑色窄面板，只有開關）', -188.5, v4 ? 55.6 : 56.6, 128, 'S', 0, 1],
             [
               '插座 12（新增・木紋展示格最下面那格，靠高櫃那片側板上，黑色單孔插座，鹽燈用；盒子在高櫃裡）',
               -188.5,
@@ -9243,9 +9163,9 @@ function buildVersion(v) {
         [
           [-195.2, 118.5, 46],
           [lw, 118.5, 51],
-          [lw, 145, 51],
-          [-189, 145, 52],
-          [lw, 145, 51],
+          [lw, 128, 51],
+          [-189, 128, 52],
+          [lw, 128, 51],
           [lw, 161, 51],
           [-189, 161, 52],
         ],
@@ -9837,7 +9757,7 @@ function buildVersion(v) {
           d3RunHeavy,
         ],
         ['系統櫃・重機器下櫃門片（隱藏可看裡面）', '176 × 86 cm・4 片，每格一組對開', -171, r, W90, d3RunHeavyDoors],
-        ['系統櫃・洞洞板工具牆', '170.8 × 33 × 167 cm（內深約 25）', -179.5, r + 2.1, W90, b => d3PegWall(b)],
+        ['系統櫃・工具牆', '170.8 × 33 × 167 cm（層板深 28）', -179.5, r + 2.1, W90, b => d3PegWall(b)],
         [
           '系統櫃・工具牆格柵對開門（2 片，隱藏可看工具牆）',
           '170.8 × 167 cm・2 片各 85.4 寬，一組對開・木紋直條格柵（貼在門板上）、反彈器',
@@ -11714,7 +11634,7 @@ function tvWallDetail(D = 35, opt = {}) {
   {
     // narrow upright black plates 3.5 × 8.5 at the back of the side panel: 9 = the fan switch alone, 12 = bottom cell, 15 = the Wi-Fi unit (owner 2026-12-24)
     for (const [n, y] of [
-      ['9', 145],
+      ['9', 128],
       ['12', 95],
       ['15', 161],
     ]) {
@@ -11817,7 +11737,7 @@ function tvWallDetail(D = 35, opt = {}) {
         (RC
           ? `四片木紋層板朝客廳、朝電視那個角做 R${RC} 圓角（跟懸空矮櫃南端同一種弧）。貴公司照樣做展示格：背板、4 片層板，靠高櫃那側另外加一片木紋側板（1.8 × 132 × 33.2，貼在高櫃白色側板旁邊，跟下櫃的側板對齊，前緣和門面齊）。側板和層板要拆得下來：業主另訂的胡桃木展示櫃（背板、側板、4 片層板）會放進來。插座孔和網路線孔穿過兩片側板（共 3.6 厚）。`
           : '') +
-        '由上往下第 3 格靠高櫃那片側板上裝吊扇開關 9（只有開關、沒有插座），黑色窄面板直的裝（3.5 × 8.5），中心離地 145、離牆 7.5，從正面幾乎看不到。牆上原插座 3 的面板上有吊扇開關，被高櫃擋住後用不到，所以移到這裡；線從高櫃後面牆上的原出線盒穿過高櫃側板過來，約 10 幾公分。最下面那格裝插座 12：黑色單孔插座一個（鹽燈用），同樣的窄面板、同一片側板，中心離地 95，盒子在高櫃裡。第 2 格的插座 15（Wi-Fi 機用）也一樣，中心離地 161。',
+        '由上往下第 3 格靠高櫃那片側板上裝吊扇開關 9（只有開關、沒有插座），黑色窄面板直的裝（3.5 × 8.5），中心離地 128、離牆 7.5，從正面幾乎看不到。牆上原插座 3 的面板上有吊扇開關，被高櫃擋住後用不到，所以移到這裡；線從高櫃後面牆上的原出線盒穿過高櫃側板過來，約 10 幾公分。最下面那格裝插座 12：黑色單孔插座一個（鹽燈用），同樣的窄面板、同一片側板，中心離地 95，盒子在高櫃裡。第 2 格的插座 15（Wi-Fi 機用）也一樣，中心離地 161。',
     },
     {
       key: 'D',
@@ -12035,21 +11955,12 @@ function toolWallDetail() {
     }
   }
   {
-    // movable upright in the left bay: slides into one of three U channels under the counter, two screw feet jack it tight
-    const xl = r0 + T,
-      bw = rm - T / 2 - xl,
-      z0 = zb + BK + 1,
-      z1 = rzf - 7,
-      zm = (z0 + z1) / 2,
-      alu = metalM(),
-      at = 1; // which channel the board is drawn in: 0 parked at the side, 1 middle, 2 two thirds
-    [xl + 1.3, xl + bw / 2, xl + (bw * 2) / 3].forEach((x, i) => {
-      B(g, 2.4, 0.2, z1 - z0, alu, x, hb - 0.2, zm);
-      for (const s of [-1, 1]) B(g, 0.2, 1.5, z1 - z0, alu, x + s * 1.1, hb - 1.7, zm);
-      if (i !== at) return;
-      dBoard(g, T, hb - 1.7, z1 - z0 - 1, p, x, 1.2, zm);
-      for (const z of [z0 + 5, z1 - 6]) Cyl(g, 1.2, 1.5, 1.2, mat('#3a3d40'), x, 0, z, 12);
-    });
+    // fixed upright in the middle of the left bay, 30 deep from the back panel, up to the counter; the front stays open (owner 2026-12-24)
+    const x = (r0 + rm + T / 2) / 2,
+      z1 = zb + BK + 30;
+    dBoard(g, T, hb, 30, p, x, 0, zb + BK + 15);
+    B(g, 4, 0.3, 3, steel, x + T / 2 + 2, 0, z1 - 2.5); // L bracket to the floor at its front foot
+    B(g, 0.3, 4, 3, steel, x + T / 2 + 0.15, 0, z1 - 2.5);
   }
   {
     const xl = r0 + T,
@@ -12108,11 +12019,11 @@ function toolWallDetail() {
     B(d.pv, w, 2.5, 0.3, D3.dark(), cx, 0, DR + 0.05);
     for (let r = 0; r < 4; r++) B(d.pv, 14, 0.7, 0.3, D3.dark(), cx, 74 - 0.5 - r * 2.4, DR + 0.05);
   });
-  // F: pegboard wall above the counter
+  // F: tool wall above the counter, plain back panel
   const px1 = r1 - (RUN2.fill - 0.5),
     px0 = px1 - PEG.W,
     pzc = zb + PEG.D / 2;
-  dBoard(g, PEG.W - 2 * T, PEG.y1 - PEG.y0 - T, 1.2, pegBoardM(), (px0 + px1) / 2, PEG.y0, zb + 5.2);
+  dBoard(g, PEG.W - 2 * T, PEG.y1 - PEG.y0 - T, BK, p, (px0 + px1) / 2, PEG.y0, zb + 1.4);
   for (const x of [px0 + 0.9, px1 - 0.9]) dBoard(g, T, PEG.y1 - PEG.y0, PEG.D, p, x, PEG.y0, pzc);
   dBoard(g, PEG.W - 2 * T, T, PEG.D, p, (px0 + px1) / 2, PEG.y1 - T, pzc);
   {
@@ -12189,14 +12100,14 @@ function toolWallDetail() {
       name: '重機器下櫃',
       dim: `${RW} × ${R.H} × ${R.D}`,
       box: [r0, 0, zb, r1, R.H, rzf + DR],
-      text: `放重機器：落地、沒有踢腳板和底板，機器直接推進去放在地磚上。兩格，每格可放一片 25 mm 厚活動層板（層板粒 3.2 cm 一段可調），放高的機器時拿掉。左格一片可移動的直立隔板（18 mm，高約 ${R.H - 6}、深約 39）：檯面底下三條鋁 U 槽（靠左側板、正中間、三分之二處），隔板推進槽裡，下面兩支調整腳頂緊地板固定。四扇門兩兩對開，下緣黑色橫帶到 3 cm。上面 4.5 cm 木紋檯面。`,
+      text: `放重機器：落地、沒有踢腳板和底板，機器直接推進去放在地磚上。兩格，每格可放一片 25 mm 厚活動層板（層板粒 3.2 cm 一段可調），放高的機器時拿掉。左格正中間一片固定立板（18 mm，高 ${f1(hb)}、深 30）：靠背板，頂到檯面底、直接站在地上，前面約 17 cm 空著；鎖檯面和背板，前端下面加一個 L 型鐵件鎖地。四扇門兩兩對開，下緣黑色橫帶到 3 cm。上面 4.5 cm 木紋檯面。`,
     },
     {
       key: 'F',
-      name: '工具牆（洞洞板＋層板）＋直條對開門 2 片',
+      name: '工具牆（層板 4 層）＋直條對開門 2 片',
       dim: `${f1(PEG.W)} × ${PEG.y1 - PEG.y0} × ${PEG.D}`,
       box: [px0, PEG.y0, zb, px1, PEG.y1, zb + PEG.D],
-      text: `在不開的窗戶前面。背面洞洞板，中間一片立板從檯面到頂，分成兩格（各約 ${Math.round(PEG.W / 2 - 3)}）。每格四層層板，深 24：下面兩層（離地 112、150）固定鎖死，底下加短立板撐在中間（檯面到 112 兩格都有；112 到 150 左格有），放較重的工具，每小格 20 公斤以內；上面兩層（182、210）活動，層板粒 3.2 cm 一段可調，每片 15 公斤以內。前面對開門 2 片（各 ${f1(PEG.W / 2)} × ${PEG.y1 - PEG.y0}），正面貼木紋直條（立體木條），反彈器，每片連直條約 20 公斤。高櫃旁約 5 cm 收邊。`,
+      text: `在不開的鐵窗前面，用一般背板蓋住。中間一片立板從檯面到頂，分成兩格（各約 ${Math.round(PEG.W / 2 - 3)}）。每格四層層板，深 28：下面兩層（離地 112、150）固定鎖死，底下加短立板撐在中間（檯面到 112 兩格都有；112 到 150 左格有），放較重的工具，每小格 20 公斤以內；上面兩層（182、210）活動，層板粒 3.2 cm 一段可調，每片 15 公斤以內。前面對開門 2 片（各 ${f1(PEG.W / 2)} × ${PEG.y1 - PEG.y0}），正面貼木紋直條（立體木條），反彈器，每片連直條約 20 公斤。高櫃旁約 5 cm 收邊。`,
     },
     {
       key: 'G',
@@ -14189,9 +14100,8 @@ const DETAILS = {
   tool: {
     title: '工具高櫃＋重機器下櫃（系統櫃）',
     short: '工具櫃',
-    match:
-      /^系統櫃・(工具高櫃|重機器下櫃|洞洞板工具牆|工具牆格柵對開門|木直條滑門)|^高櫃側面(內嵌展示格|木紋層架)|^舊實木鞋櫃|^舊灰色系統櫃/,
-    sub: '大門進來左手邊整面：工具高櫃（下段左格新做、右格嵌業主既有的實木鞋櫃）、重機器下櫃、上方洞洞板工具牆。暖白門片、木紋檯面。',
+    match: /^系統櫃・(工具高櫃|重機器下櫃|工具牆|工具牆格柵對開門|木直條滑門)|^高櫃側面(內嵌展示格|木紋層架)|^舊實木鞋櫃|^舊灰色系統櫃/,
+    sub: '大門進來左手邊整面：工具高櫃（下段左格新做、右格嵌業主既有的實木鞋櫃）、重機器下櫃、上方工具牆。暖白門片、木紋檯面。',
     facts: [
       ['寬', '266'],
       ['高', '253'],
@@ -14227,8 +14137,8 @@ const DETAILS = {
       '高櫃 85 深：實木鞋櫃平台 82（實量），加正面固定板 1.8 和推入空隙約 1 cm。',
       '下段沒有底板，北側（客廳那側）開口給實木鞋櫃推進去；上段箱體北端下方用壁掛鐵件鎖牆撐住。高櫃底下整片是磁磚（木地板交界線沿高櫃正面轉進去）。',
       '重機器下櫃不做底板、門片離地 0.5，地面要平。',
-      '重機器下櫃左格的活動直立隔板（18 mm，高約 82、深約 39）只是分隔：檯面和工具牆不能靠它撐，沒有它也要撐得住。檯面底下鎖三條鋁 U 槽（內寬 2、深 1.5、長約 39；靠左邊側板、正中間、三分之二處），前端離門約 7 cm，避開反彈器。隔板下面兩支調整腳加橡膠墊。',
-      '工具牆的洞洞板在不開的窗戶前面，鎖在外框側板和中間立板上，不鎖鐵窗。北端（靠高櫃那側）的側板鎖進窗戶旁邊的實牆；南端那片側板站在窗戶前面（窗戶南端約 8 cm 露在工具牆外面），那一側沒有實牆可鎖：側板下端鎖在重機器下櫃上，上端怎麼固定請廠商現場確認。',
+      '重機器下櫃左格正中間的立板是固定的（18 mm，高 81.5、深 30）：靠背板，頂到檯面底、站在地上，鎖檯面和背板，前端下面加 L 型鐵件鎖地，免得被機器撞歪。前面約 17 cm 空著，方便推機器和拉線。',
+      '工具牆在不開的鐵窗前面，用一般背板蓋住，鎖在外框側板和中間立板上，不鎖鐵窗；南端露出約 8 cm 沒關係。北端（靠高櫃那側）的側板鎖進窗戶旁邊的實牆；南端那片側板站在窗戶前面，那一側沒有實牆可鎖：側板下端鎖在重機器下櫃上，上端怎麼固定請廠商現場確認。',
       '工具牆受力：兩邊側板和中間立板都站在木紋檯面上，重量往下傳到重機器下櫃的側板和中立板，一路到地。下面兩層固定層板（112、150）用三合一鎖在側板和中間立板上，中間再加短立板撐，跨距約 42，每一小格放 20 公斤以內（也可以改 25 mm 厚板）。上面兩層活動層板跨 85、只靠層板粒，每片 15 公斤以內。固定層板也把 165 高、33 深的箱體拉住，不會外張。活動層板不要調到門鉸鏈的高度（離地約 195／244）。',
       '尺寸是照平面圖換算的（兩個舊櫃是實測），請現場丈量後出施工圖給業主確認。',
     ],
@@ -15714,7 +15624,7 @@ const PL_SUBSPEC = {
     '暖白櫃體 18 mm；下櫃深 50，上面工具牆深 33',
     '下櫃 4 扇門，落地、沒有底板；每格一片可拿掉的厚層板',
     '木紋檯面',
-    '工具牆：洞洞板＋層板 4 層（下面兩層固定）',
+    '工具牆：一般背板（蓋住後面的鐵窗）＋層板 4 層，深 28（下面兩層固定）',
     '工具牆的木紋直條對開門 2 片，各 85.4 × 167，每片 4 個鉸鏈、反彈器上下各 1 個（所以反彈器共 8 個）',
   ],
   '3b': ['暖白櫃體 18 mm，深 85（比一般深），分三段', '門 5 扇，反彈器', '抽屜 1 個，木紋小把手', '下段右格留空，放業主的舊鞋櫃（不做）'],
@@ -16401,7 +16311,7 @@ const PL_OUTLETS = [
     'new',
     '木紋展示格由上往下第 3 格，靠高櫃的側板，靠牆',
     '140.8',
-    '吊扇開關（只有開關、沒有插座）。黑色窄面板 3.5 × 8.5 直的裝，開孔 2.4 × 5，面板朝南，中心離地 145、離牆 7.5。盒子在高櫃裡面，型號由水電確認',
+    '吊扇開關（只有開關、沒有插座）。黑色窄面板 3.5 × 8.5 直的裝，開孔 2.4 × 5，面板朝南，中心離地 128、離牆 7.5。盒子在高櫃裡面，型號由水電確認',
   ],
   [
     '12',
@@ -16475,7 +16385,7 @@ const PL_BUILD = {
     '書架兩面開放、沒有背板：請提供固定方式和每格的承重數字。西牆是磚牆，可以鎖。',
   ],
   tool: [
-    '重機器下櫃沒有底板（機器直接放地上推進去），側板站在磁磚上。活動層板要放重物（圖上畫 25 mm 厚），請提供承重。左格的活動隔板只是分隔，要能拿掉。',
+    '重機器下櫃沒有底板（機器直接放地上推進去），側板站在磁磚上。活動層板要放重物（圖上畫 25 mm 厚），請提供承重。左格正中間一片固定立板，深 30（靠背板，前面空著），站在地上，前端下面加 L 型鐵件。',
     '高櫃下段沒有底板，北面開口給舊實木鞋櫃推進去（預留區見圖）。上段的重量怎麼撐，圖上畫的是中間立板、正面落地固定板和牆上兩支 L 型鐵件，只是示意；請提供貴公司的做法。',
     '高櫃 253 比板材 244 長：圖上分下段（0～108.5）和上段（108.5～253）；有其他分法請提出。',
     '工具牆的門：木紋色直條紋面，貴公司有現成的格柵板／直條板材就直接用。兩片各估約 20 公斤（依板材），每片 4 個鉸鏈。',

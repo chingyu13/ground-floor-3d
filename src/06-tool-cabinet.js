@@ -326,31 +326,13 @@ function d3RunHeavyDoors(g) {
 } // two pairs of doors, one pair per bay, meeting with no post between them
 // In front of the window that is never opened
 const PEG = { W: RUN2.W - RUN2.fill, D: 33, y0: RUN.H, y1: 253 }; // 170.8 × 167
-// powder-coated steel pegboard, graphite
-const pegBoardM = () =>
-  new THREE.MeshStandardMaterial({
-    map: canvasTex(
-      64,
-      (c, s) => {
-        c.fillStyle = '#dcd6c8';
-        c.fillRect(0, 0, s, s);
-        c.fillStyle = '#8d8577';
-        c.beginPath();
-        c.arc(s / 2, s / 2, 7, 0, 6.283);
-        c.fill();
-      },
-      5,
-    ),
-    roughness: 0.7,
-  }); // the tool wall's own back: cream HDF pegboard from the cabinet maker
-
 function d3PegWall(g, bare) {
   const { W, D, y0, y1 } = PEG,
     oak = D3.oak(),
     h = y1 - y0,
     back = -D / 2,
     p = D3.paint();
-  TB(g, W - 3, h - 2, 1.5, pegBoardM(), 0, y0, back + 5); // the board stands clear of the window grille
+  B(g, W - 3.6, h - 2, 0.8, p, 0, y0, back + 1.4); // plain back panel over the barred window, 1 cm off the wall (owner 2026-12-24)
   if (!bare) {
     for (const s2 of [-1, 1]) B(g, 1.8, h, D, p, s2 * (W / 2 - 0.9), y0, 0);
     B(g, W, 2, D, p, 0, y1 - 2, 0);
@@ -361,7 +343,7 @@ function d3PegWall(g, bare) {
 // Instead of the tool board and its doors
 
 const PEG_RIB = 1.2;
-const PEG_SHELF = { ys: [112, 150, 182, 210], fixed: [112, 150], d: 24, zb: 5.8 }; // shelf tops inside the tool wall
+const PEG_SHELF = { ys: [112, 150, 182, 210], fixed: [112, 150], d: 28, zb: 1.8 }; // shelf tops inside the tool wall
 function pegFit(g, board = B) {
   // inside the tool wall
   const { W, D, y0, y1 } = PEG,
@@ -393,7 +375,7 @@ function pegFit(g, board = B) {
 function pegTools(g) {
   // what really goes in a tool wall
   const { W, D } = PEG,
-    zp = -D / 2 + 5.9,
+    zp = -D / 2 + PEG_SHELF.zb + 0.1,
     zs = -D / 2 + PEG_SHELF.zb + PEG_SHELF.d / 2,
     st = mat('#9aa0a4', { roughness: 0.35, metalness: 0.2 }),
     X = v => -W / 2 + v,
@@ -407,67 +389,16 @@ function pegTools(g) {
     teal = '#2a9d8f',
     gry = '#8d9296',
     cs = [red, yel, blu, grn, blk, org];
-  const hook = (x, y) => {
-    B(g, 0.5, 2.4, 0.2, st, X(x), y - 1.4, zp + 0.1);
-    B(g, 0.5, 0.5, 2.6, st, X(x), y, zp + 1.3);
-    B(g, 0.5, 1.2, 0.5, st, X(x), y, zp + 2.35);
-  }; // pegboard hook: plate, prong, upturned tip
-  const driver = (x, y, c, L) => {
-    for (const s of [-1, 1]) hook(x + s * 0.9, y - 0.5);
-    Cyl(g, 1.2, 1, 7.5, c, X(x), y, zp + 1.4, 10);
-    Cyl(g, 0.3, 0.3, L, st, X(x), y - L, zp + 1.4, 6);
-  }; // y: where handle and shaft meet
-  const plier = (x, y, c, L = 11) => {
-    hook(x, y + L - 1.2);
-    for (const sx of [-1, 1]) B(g, 1.1, L, 1, c, X(x) + sx * 1.3, y, zp + 0.9, 0.4).rotation.z = -sx * 0.1;
-    B(g, 2.4, 6, 1, st, X(x), y + L - 0.5, zp + 0.9, 0.3);
-  }; // y: bottom of the handles
-  const blade = (x, y, c, w) => {
-    for (const s of [-1, 1]) hook(x + s * 1, y - 0.5);
-    Cyl(g, 1.3, 1.1, 9, c, X(x), y, zp + 1.4, 10);
-    B(g, w, 10, 0.4, st, X(x), y - 10, zp + 1.2);
-  }; // scraper / trowel, hung by the handle
+  const caddy = (x, y, c) => {
+    B(g, 22, 9, 13, c, X(x), y, zs, 1);
+    for (let i = 0; i < 6; i++) Cyl(g, 1.2, 1, 7, cs[i], X(x - 8 + i * 3.2), y + 8, zs + ((i % 2) - 0.5) * 5, 10);
+  }; // open box of screwdrivers and pliers, handles up
   for (let i = 0; i < 12; i++) {
     const x = X([2.7, 45.4, 88.9, 132.4][(i / 3) | 0] + 7.4 + (i % 3) * 13.4);
     B(g, 12.4, 8, 9, [blu, red, yel][i % 3], x, 88, zp + 4.7, 0.6);
     B(g, 10.8, 0.3, 7.4, '#d8d2c4', x, 95, zp + 4.7);
   } // on the counter: parts bins (fittings, wire nuts, screws, anchors)
-  // above shelf 1, hung
-  for (const [x, y] of [
-    [11, 138],
-    [17, 138],
-    [27, 139],
-    [33, 139],
-    [53, 138.5],
-    [62, 138.5],
-    [143, s1 + 27.5],
-    [162, s1 + 27.5],
-    [37, 173.5],
-    [66, 173.5],
-  ])
-    hook(x, y);
-  B(g, 9, 12, 3.4, gry, X(14), 127, zp + 1.9, 0.8);
-  for (const [x, r] of [
-    [27, 0.08],
-    [33, -0.06],
-  ])
-    B(g, 7, 15, 1.4, yel, X(x), 125, zp + 0.9, 1.5).rotation.z = r;
-  for (const [x, c] of [
-    [53, blu],
-    [62, teal],
-  ]) {
-    for (const sx of [-1, 1]) B(g, 1.6, 10, 1.2, c, X(x) + sx * 2.2, 124, zp + 0.9, 0.5).rotation.z = sx * 0.28;
-    B(g, 3.4, 6, 1.2, org, X(x), 133, zp + 0.9, 0.6);
-  }
-  plier(71, 124, blk, 14);
-  plier(79, 124, red, 14);
-  [
-    [100, 7],
-    [109, 9],
-    [118, 5],
-    [126, 3],
-  ].forEach(([x, w], i) => blade(x, 133, i % 2 ? '#b98a55' : red, w));
-  for (const [i, c] of [red, blk].entries()) P(g, new THREE.TorusGeometry(7.5, 1.6, 8, 24), c, X(143 + i * 19), s1 + 21, zp + 1.8);
+  caddy(159, s1, gry);
   B(g, 6, 6, 5, blk, X(11), s1, zs, 1);
   B(g, 16, 7, 6, '#1f6f8b', X(22), s1, zs, 1.5);
   B(g, 5, 10, 5, '#1f6f8b', X(27), s1 + 6, zs, 1.2).rotation.z = -0.2;
@@ -482,18 +413,7 @@ function pegTools(g) {
   B(g, 4.5, 8, 4, teal, X(138), s1, zs, 0.8).rotation.z = 0.15;
   B(g, 3, 1.6, 1.6, org, X(126), s1 + 8.7, zs, 0.4);
   B(g, 9, 1.2, 5, blk, X(134), s1, zs);
-  // above shelf 2, hung
-  B(g, 24, 1, 1.4, blk, X(19), 168.5, zp + 0.9);
-  for (let i = 0; i < 7; i++) driver(9 + i * 3.3, 166, red, 8 + (i % 3) * 2);
-  B(g, 3, 22, 1.6, blu, X(37), 152, zp + 1.1, 0.4);
-  B(g, 1.6, 3, 0.3, '#bfe3a0', X(37), 162, zp + 2);
-  driver(44, 166, blu, 12);
-  driver(49, 166, red, 12);
-  blade(57, 166, yel, 5);
-  B(g, 2, 16, 0.8, st, X(66), 154, zp + 0.7, 0.3);
-  B(g, 4.6, 5, 0.8, st, X(66), 169, zp + 0.7, 1);
-  [blu, yel, blu, yel, blu].forEach((c, i) => plier(100 + i * 7.5, 157, c));
-  plier(140, 157, red, 13);
+  caddy(75, s2, blu);
   Cyl(g, 6.5, 6.5, 2, gry, X(22), s2, zs, 20);
   B(g, 9, 11, 8, grn, X(22), s2 + 2, zs, 1.5);
   for (const sx of [-1, 1]) B(g, 5, 5, 4.5, grn, X(22 + sx * 7.5), s2 + 6, zs, 2);

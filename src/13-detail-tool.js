@@ -163,21 +163,12 @@ function toolWallDetail() {
     }
   }
   {
-    // movable upright in the left bay: slides into one of three U channels under the counter, two screw feet jack it tight
-    const xl = r0 + T,
-      bw = rm - T / 2 - xl,
-      z0 = zb + BK + 1,
-      z1 = rzf - 7,
-      zm = (z0 + z1) / 2,
-      alu = metalM(),
-      at = 1; // which channel the board is drawn in: 0 parked at the side, 1 middle, 2 two thirds
-    [xl + 1.3, xl + bw / 2, xl + (bw * 2) / 3].forEach((x, i) => {
-      B(g, 2.4, 0.2, z1 - z0, alu, x, hb - 0.2, zm);
-      for (const s of [-1, 1]) B(g, 0.2, 1.5, z1 - z0, alu, x + s * 1.1, hb - 1.7, zm);
-      if (i !== at) return;
-      dBoard(g, T, hb - 1.7, z1 - z0 - 1, p, x, 1.2, zm);
-      for (const z of [z0 + 5, z1 - 6]) Cyl(g, 1.2, 1.5, 1.2, mat('#3a3d40'), x, 0, z, 12);
-    });
+    // fixed upright in the middle of the left bay, 30 deep from the back panel, up to the counter; the front stays open (owner 2026-12-24)
+    const x = (r0 + rm + T / 2) / 2,
+      z1 = zb + BK + 30;
+    dBoard(g, T, hb, 30, p, x, 0, zb + BK + 15);
+    B(g, 4, 0.3, 3, steel, x + T / 2 + 2, 0, z1 - 2.5); // L bracket to the floor at its front foot
+    B(g, 0.3, 4, 3, steel, x + T / 2 + 0.15, 0, z1 - 2.5);
   }
   {
     const xl = r0 + T,
@@ -236,11 +227,11 @@ function toolWallDetail() {
     B(d.pv, w, 2.5, 0.3, D3.dark(), cx, 0, DR + 0.05);
     for (let r = 0; r < 4; r++) B(d.pv, 14, 0.7, 0.3, D3.dark(), cx, 74 - 0.5 - r * 2.4, DR + 0.05);
   });
-  // F: pegboard wall above the counter
+  // F: tool wall above the counter, plain back panel
   const px1 = r1 - (RUN2.fill - 0.5),
     px0 = px1 - PEG.W,
     pzc = zb + PEG.D / 2;
-  dBoard(g, PEG.W - 2 * T, PEG.y1 - PEG.y0 - T, 1.2, pegBoardM(), (px0 + px1) / 2, PEG.y0, zb + 5.2);
+  dBoard(g, PEG.W - 2 * T, PEG.y1 - PEG.y0 - T, BK, p, (px0 + px1) / 2, PEG.y0, zb + 1.4);
   for (const x of [px0 + 0.9, px1 - 0.9]) dBoard(g, T, PEG.y1 - PEG.y0, PEG.D, p, x, PEG.y0, pzc);
   dBoard(g, PEG.W - 2 * T, T, PEG.D, p, (px0 + px1) / 2, PEG.y1 - T, pzc);
   {
@@ -317,14 +308,14 @@ function toolWallDetail() {
       name: '重機器下櫃',
       dim: `${RW} × ${R.H} × ${R.D}`,
       box: [r0, 0, zb, r1, R.H, rzf + DR],
-      text: `放重機器：落地、沒有踢腳板和底板，機器直接推進去放在地磚上。兩格，每格可放一片 25 mm 厚活動層板（層板粒 3.2 cm 一段可調），放高的機器時拿掉。左格一片可移動的直立隔板（18 mm，高約 ${R.H - 6}、深約 39）：檯面底下三條鋁 U 槽（靠左側板、正中間、三分之二處），隔板推進槽裡，下面兩支調整腳頂緊地板固定。四扇門兩兩對開，下緣黑色橫帶到 3 cm。上面 4.5 cm 木紋檯面。`,
+      text: `放重機器：落地、沒有踢腳板和底板，機器直接推進去放在地磚上。兩格，每格可放一片 25 mm 厚活動層板（層板粒 3.2 cm 一段可調），放高的機器時拿掉。左格正中間一片固定立板（18 mm，高 ${f1(hb)}、深 30）：靠背板，頂到檯面底、直接站在地上，前面約 17 cm 空著；鎖檯面和背板，前端下面加一個 L 型鐵件鎖地。四扇門兩兩對開，下緣黑色橫帶到 3 cm。上面 4.5 cm 木紋檯面。`,
     },
     {
       key: 'F',
-      name: '工具牆（洞洞板＋層板）＋直條對開門 2 片',
+      name: '工具牆（層板 4 層）＋直條對開門 2 片',
       dim: `${f1(PEG.W)} × ${PEG.y1 - PEG.y0} × ${PEG.D}`,
       box: [px0, PEG.y0, zb, px1, PEG.y1, zb + PEG.D],
-      text: `在不開的窗戶前面。背面洞洞板，中間一片立板從檯面到頂，分成兩格（各約 ${Math.round(PEG.W / 2 - 3)}）。每格四層層板，深 24：下面兩層（離地 112、150）固定鎖死，底下加短立板撐在中間（檯面到 112 兩格都有；112 到 150 左格有），放較重的工具，每小格 20 公斤以內；上面兩層（182、210）活動，層板粒 3.2 cm 一段可調，每片 15 公斤以內。前面對開門 2 片（各 ${f1(PEG.W / 2)} × ${PEG.y1 - PEG.y0}），正面貼木紋直條（立體木條），反彈器，每片連直條約 20 公斤。高櫃旁約 5 cm 收邊。`,
+      text: `在不開的鐵窗前面，用一般背板蓋住。中間一片立板從檯面到頂，分成兩格（各約 ${Math.round(PEG.W / 2 - 3)}）。每格四層層板，深 28：下面兩層（離地 112、150）固定鎖死，底下加短立板撐在中間（檯面到 112 兩格都有；112 到 150 左格有），放較重的工具，每小格 20 公斤以內；上面兩層（182、210）活動，層板粒 3.2 cm 一段可調，每片 15 公斤以內。前面對開門 2 片（各 ${f1(PEG.W / 2)} × ${PEG.y1 - PEG.y0}），正面貼木紋直條（立體木條），反彈器，每片連直條約 20 公斤。高櫃旁約 5 cm 收邊。`,
     },
     {
       key: 'G',
