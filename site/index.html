@@ -5624,9 +5624,7 @@ function d3RunHeavyDoors(g) {
     w = W / n;
   for (let k = 0; k < n; k++) {
     const x = -W / 2 + w * (k + 0.5);
-    B(g, w - 0.7, H - top - 1, 1.8, D3.paint(), x, 0.5, f - 0.9, 0.3);
-    B(g, w - 0.7, 2.5, 0.3, D3.dark(), x, 0.5, f + 0.05);
-    for (let r = 0; r < 4; r++) B(g, 14, 0.7, 0.3, D3.dark(), x, 74 - r * 2.4, f + 0.05);
+    B(g, w - 0.7, H - top - 2.5, 1.8, D3.paint(), x, 2, f - 0.9, 0.3); // plain doors, 2 cm off the floor for air (owner 2026-12-24)
   }
 } // two pairs of doors, one pair per bay, meeting with no post between them
 // In front of the window that is never opened
@@ -12010,11 +12008,7 @@ function toolWallDetail() {
     [rm, rm + q4, 'L'],
     [rm + q4, r1, 'R'],
   ].forEach(([x0, x1, sd], i) => {
-    const d = dDoor(g, doors, x0, x1, 0.5, hb - 0.5, rzf, sd, `重機器下櫃 ${i + 1}`, { part: 'E' }),
-      w = x1 - x0 - DT.gap,
-      cx = (d.s * w) / 2;
-    B(d.pv, w, 2.5, 0.3, D3.dark(), cx, 0, DR + 0.05);
-    for (let r = 0; r < 4; r++) B(d.pv, 14, 0.7, 0.3, D3.dark(), cx, 74 - 0.5 - r * 2.4, DR + 0.05);
+    dDoor(g, doors, x0, x1, 2, hb - 0.5, rzf, sd, `重機器下櫃 ${i + 1}`, { part: 'E' }); // plain, 2 cm off the floor for air
   });
   // F: tool wall above the counter, plain back panel
   const px1 = r1 - (RUN2.fill - 0.5),
@@ -12097,7 +12091,7 @@ function toolWallDetail() {
       name: '重機器下櫃',
       dim: `${RW} × ${R.H} × ${R.D}`,
       box: [r0, 0, zb, r1, R.H, rzf + DR],
-      text: `放重機器：落地、沒有踢腳板和底板，機器直接推進去放在地磚上。兩格，每格可放一片 25 mm 厚活動層板（層板粒 3.2 cm 一段可調），放高的機器時拿掉。左格正中間一片固定立板（18 mm，高 ${f1(hb)}、深 30）：靠背板，頂到檯面底、直接站在地上，前面約 17 cm 空著；鎖檯面和背板，前端下面加一個 L 型鐵件鎖地。四扇門兩兩對開，下緣黑色橫帶到 3 cm。上面 4.5 cm 木紋檯面。`,
+      text: `放重機器：落地、沒有踢腳板和底板，機器直接推進去放在地磚上。兩格，每格可放一片 25 mm 厚活動層板（層板粒 3.2 cm 一段可調），放高的機器時拿掉。左格正中間一片固定立板（18 mm，高 ${f1(hb)}、深 30）：靠背板，頂到檯面底、直接站在地上，前面約 17 cm 空著；鎖檯面和背板，前端下面加一個 L 型鐵件鎖地。四扇門兩兩對開，一般平板門，下緣離地 2 cm 透氣。上面 4.5 cm 木紋檯面。`,
     },
     {
       key: 'F',
@@ -16345,11 +16339,7 @@ const PL_HOLES = {
   divider: [
     '隔間櫃不開孔：電話、傳真線從電視牆高櫃北側板最下面的缺口出來，貼西牆沿地板從隔間櫃底下穿到辦公室。踢腳台兩面和靠牆那端都內縮 3 cm，靠牆那端不要封。',
   ],
-  tool: [
-    '重機器下櫃（左側下方）沒有底板、沒有踢腳：側板直接站在地上，機器直接放地上推進去。',
-    '重機器下櫃四扇門要透氣（圖上畫每扇上段一組百葉，款式可提供貴公司現有的與業主討論）。',
-    '重機器下櫃的門下緣可以離地留空隙（約 1～3 cm），可討論。',
-  ],
+  tool: ['重機器下櫃（左側下方）沒有底板、沒有踢腳：側板直接站在地上，機器直接放地上推進去。', '重機器下櫃四扇一般平板門，下緣離地 2 cm。'],
   coat: ['矮櫃門要透氣（圖上畫門上面兩條透氣縫，款式可提供貴公司現有的與業主討論）。'],
 };
 // sub-items that hang outside the cabinet body: dimensioned apart from the cabinet's own total

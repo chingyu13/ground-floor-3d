@@ -221,11 +221,7 @@ function toolWallDetail() {
     [rm, rm + q4, 'L'],
     [rm + q4, r1, 'R'],
   ].forEach(([x0, x1, sd], i) => {
-    const d = dDoor(g, doors, x0, x1, 0.5, hb - 0.5, rzf, sd, `重機器下櫃 ${i + 1}`, { part: 'E' }),
-      w = x1 - x0 - DT.gap,
-      cx = (d.s * w) / 2;
-    B(d.pv, w, 2.5, 0.3, D3.dark(), cx, 0, DR + 0.05);
-    for (let r = 0; r < 4; r++) B(d.pv, 14, 0.7, 0.3, D3.dark(), cx, 74 - 0.5 - r * 2.4, DR + 0.05);
+    dDoor(g, doors, x0, x1, 2, hb - 0.5, rzf, sd, `重機器下櫃 ${i + 1}`, { part: 'E' }); // plain, 2 cm off the floor for air
   });
   // F: tool wall above the counter, plain back panel
   const px1 = r1 - (RUN2.fill - 0.5),
@@ -308,7 +304,7 @@ function toolWallDetail() {
       name: '重機器下櫃',
       dim: `${RW} × ${R.H} × ${R.D}`,
       box: [r0, 0, zb, r1, R.H, rzf + DR],
-      text: `放重機器：落地、沒有踢腳板和底板，機器直接推進去放在地磚上。兩格，每格可放一片 25 mm 厚活動層板（層板粒 3.2 cm 一段可調），放高的機器時拿掉。左格正中間一片固定立板（18 mm，高 ${f1(hb)}、深 30）：靠背板，頂到檯面底、直接站在地上，前面約 17 cm 空著；鎖檯面和背板，前端下面加一個 L 型鐵件鎖地。四扇門兩兩對開，下緣黑色橫帶到 3 cm。上面 4.5 cm 木紋檯面。`,
+      text: `放重機器：落地、沒有踢腳板和底板，機器直接推進去放在地磚上。兩格，每格可放一片 25 mm 厚活動層板（層板粒 3.2 cm 一段可調），放高的機器時拿掉。左格正中間一片固定立板（18 mm，高 ${f1(hb)}、深 30）：靠背板，頂到檯面底、直接站在地上，前面約 17 cm 空著；鎖檯面和背板，前端下面加一個 L 型鐵件鎖地。四扇門兩兩對開，一般平板門，下緣離地 2 cm 透氣。上面 4.5 cm 木紋檯面。`,
     },
     {
       key: 'F',

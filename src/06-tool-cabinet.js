@@ -319,9 +319,7 @@ function d3RunHeavyDoors(g) {
     w = W / n;
   for (let k = 0; k < n; k++) {
     const x = -W / 2 + w * (k + 0.5);
-    B(g, w - 0.7, H - top - 1, 1.8, D3.paint(), x, 0.5, f - 0.9, 0.3);
-    B(g, w - 0.7, 2.5, 0.3, D3.dark(), x, 0.5, f + 0.05);
-    for (let r = 0; r < 4; r++) B(g, 14, 0.7, 0.3, D3.dark(), x, 74 - r * 2.4, f + 0.05);
+    B(g, w - 0.7, H - top - 2.5, 1.8, D3.paint(), x, 2, f - 0.9, 0.3); // plain doors, 2 cm off the floor for air (owner 2026-12-24)
   }
 } // two pairs of doors, one pair per bay, meeting with no post between them
 // In front of the window that is never opened
