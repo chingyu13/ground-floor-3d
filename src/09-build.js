@@ -1,6 +1,16 @@
 // ---------- build one version ----------
 const NORTH3 = 2; // divider, TV wall and the desks stand this far north of where they were drawn (owner 2026-12-09)
-const DEF3 = { step: '4-3-2', office: '10b', piano: 'no', sofa: 'black', floor: 'curve3', tvFront: 'grille', tvBend: 'n', tvTop: 'door' };
+const DEF3 = {
+  step: '錯落階梯', // owner 2026-12-23
+  office: '10b',
+  piano: 'no',
+  sofa: 'black',
+  floor: 'curve3',
+  tvFront: 'grille',
+  divFront: 'walnutTop', // the line light right above the doors (owner 2026-12-23)
+  divStart: '2',
+  divChair: 'closed',
+};
 const STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' },
   PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
   OFFICE_GROUP = { id: 'office', name: '辦公櫃的其他款式' };
@@ -8,11 +18,33 @@ const choiceGroup = o => (o.userData.step ? STEP_GROUP : o.userData.pm || o.user
 const PIANOS = ['divider', 'study', 'back', 'north', 'sofa', 'no'],
   SOFAS = ['fabric', 'black', 'lshape'],
   planFits = (u, p, s) => (!u.pm || u.pm.includes(p)) && (!u.sm || u.sm.includes(s)); // pm: piano places, sm: sofas
+// 方案 4: the garage line as the floor installer cut it on site, [from the west wall, south of the straight line] (owner 2026-12-23, from photos, ±3)
+const EDGE_BUILT = [
+  [327, 77],
+  [295, 77],
+  [275, 76.3],
+  [256, 74.3],
+  [240, 71],
+  [221, 66],
+  [210, 63],
+  [199, 58.3],
+  [191, 54.2],
+  [175, 43.8],
+  [160, 32.4],
+  [150, 26],
+  [142, 20.8],
+  [133, 14.7],
+  [125, 10.3],
+  [114, 6.3],
+  [104, 3.4],
+  [96, 1.2],
+  [88, 0],
+];
 // Option 3's wood floor toward the garage
 function floorEdge3(r, mode, v4) {
   // mode: 'rounded' (default), 'straight', or 'curve3': one soft S ending at the helmet cell's south edge
   const X = -15, // the rounded line's north-south run (owner 2026-12-09: 30 west of the entry screen's west end)
-    XB = 166 - COAT.D / 2, // the bench's front
+    XB = 161 - COAT.D / 2, // 5 past the bench's front: the straight end is 65 (owner 2026-12-23)
     Z0 = 448,
     ZH = 540.3 + (v4 ? CT.seller.t + CT.seller.TW : COAT.t + COAT.TW), // the helmet cell's south edge: where the rounded line and the S curve reach the east wall
     R = 40, // corner radius of the rounded line (the run between the corners is 81)
@@ -45,8 +77,9 @@ function floorEdge3(r, mode, v4) {
         new THREE.Vector2(XC, Z0),
       );
     line(201, Z1, XB, Z1);
-    for (const v of c.getPoints(96)) P2(v.x, v.y);
-    line(XC, Z0, -201, Z0);
+    const built = v4 && new THREE.CatmullRomCurve3(EDGE_BUILT.map(([d, v]) => new THREE.Vector3(d - 196, Z0 + (v * (Z1 - Z0)) / 77, 0)));
+    for (const v of (built || c).getPoints(96)) P2(v.x, v.y);
+    line(built ? EDGE_BUILT[EDGE_BUILT.length - 1][0] - 196 : XC, Z0, -201, Z0);
     P2(-201, Z0);
     return out;
   }
@@ -478,6 +511,10 @@ function buildVersion(v) {
     }
   };
   for (const w of living.walls) if (!w.hidden) trimWall(w, living.pts, Math.min(w.a[1], w.b[1]) > yHall);
+  if (garage) {
+    const gW = Math.min(...garage.pts.map(p => p[0]));
+    for (const w of garage.walls) if (Math.max(w.a[0], w.b[0]) < gW + 8) trimWall(w, garage.pts, false); // the red goes on along the garage's west wall
+  }
   {
     const w = bathRoom.walls[3],
       x = w.a[0];
@@ -780,6 +817,7 @@ function buildVersion(v) {
       ['插座 6（西牆・影印機後面）', -196, oN + 630.8, 118.5, 'W'],
       ...(opt3
         ? [
+            ['插座 18（新增・四插座，埋在牆裡，插座 4 正下方，辦公桌後面）', -196, oN + 240.5, 30, 'W'], // owner 2026-12-22, centre 30
             ...(v4
               ? [
                   // 方案 4: in the wall, the back panel cut round them (owner 2026-12-17)
@@ -792,25 +830,23 @@ function buildVersion(v) {
                   ['插座 16（新增・懸空矮櫃第 3 格背板上）', -191.2, 179.3, 33.5, 'W'],
                 ]),
             ...(v4 ? [] : [['插座 8（新增・懸空矮櫃南側板外面）', -179.5, 316.3, 34.3, 'S']]), // 方案 4: the round end takes no outlet
-            ['插座 9（新增・木紋展示格由上往下第 3 格側板的角落：黑色小模組，吊扇開關＋插座）', -188.5, v4 ? 55.8 : 56.6, 147.4, 'S', 0, 1],
+            ['吊扇開關 9（新增・木紋展示格由上往下第 3 格側板靠牆，黑色窄面板，只有開關）', -188.5, v4 ? 55.6 : 56.6, 145, 'S', 0, 1],
             [
-              '插座 12（新增・木紋展示格最下面那格，靠高櫃那片側板上，黑色兩孔小插座，鹽燈用；盒子在高櫃裡）',
+              '插座 12（新增・木紋展示格最下面那格，靠高櫃那片側板上，黑色單孔插座，鹽燈用；盒子在高櫃裡）',
               -188.5,
-              v4 ? 55.8 : 56.6, // 方案 4: on the face of the wood side, 1.2 further south
-              93.4,
+              v4 ? 55.6 : 56.6, // 方案 4: on the face of the walnut lining
+              95,
               'S',
               0,
               1,
             ],
             ['插座 11（新增・展示格下櫃南側板，檯面上方）', -179.5, 97.3, v4 ? 62.3 : 57.3, 'S'],
             ['插座 10（新增・隔間櫃轉角格，電視牆高櫃北側板上，線從插座 3 在高櫃裡往北拉過來）', -186.5, -32.4, 94.5, 'N'],
-            ['插座 13（新增・隔間櫃 2 階那排最下面那格的檯面上，朝上，帶線的嵌入式插座）', -68.75, -49, 87, 'U'],
-            ['插座 14（新增・隔間櫃朝辦公室那面靠東端、檯面下，帶線的嵌入式插座）', 46, -67.4, 78.5, 'N'],
             [
-              '插座 15（新增・木紋展示格由上往下第 2 格，靠高櫃那片側板上，黑色兩孔小插座，Wi-Fi 機用；盒子在高櫃裡）',
+              '插座 15（新增・木紋展示格由上往下第 2 格，靠高櫃那片側板上，黑色單孔插座，Wi-Fi 機用；盒子在高櫃裡）',
               -188.5,
-              v4 ? 55.8 : 56.6, // 方案 4: on the face of the wood side, 1.2 further south
-              159.4,
+              v4 ? 55.6 : 56.6, // 方案 4: on the face of the walnut lining
+              161,
               'S',
               0,
               1,
@@ -822,7 +858,7 @@ function buildVersion(v) {
       add(
         n,
         mini
-          ? '單孔小插座約 3 × 4.8（照片型號 WNF1101H 灰）・顏色依序：咖啡色＞灰＞黑＞牙色'
+          ? '窄面板 3.5 × 8.5 cm，直的裝・型號由水電確認'
           : /四插座/.test(n)
             ? '12 × 11.5 cm・上下兩排各兩個'
             : side === 'W'
@@ -841,13 +877,9 @@ function buildVersion(v) {
             grp.position.set(0, y, y);
             g0.add(grp);
           }
-          const [w, h, c0, c1] = mini
-            ? /黑色/.test(n)
-              ? [/開關/.test(n) ? 6.8 : 3, 4.8, '#1f2022', '#303236']
-              : [3, 4.8, '#5b5e62', '#4c4f53']
-            : [12, /四插座/.test(n) ? 11.5 : 7, '#ece3cf', '#d9cfb9']; // mini: one small grey module
+          const [w, h, c0, c1] = mini ? [3.5, 8.5, '#1f2022', '#303236'] : [12, /四插座/.test(n) ? 11.5 : 7, '#ece3cf', '#d9cfb9']; // mini: one narrow black plate
           B(grp, w, h, 0.6, mat(c0, { roughness: 0.5 }), 0, y - h / 2, 0.3, 0.3);
-          const q = mini ? w - 0.6 : 3.4; // socket face
+          const q = mini ? 2.4 : 3.4; // socket face
           for (const sy of h > 10 ? [-h / 4, h / 4] : [0])
             for (const sx of mini ? [0] : [-w / 4, w / 4]) B(grp, q, q, 0.2, mat(c1), sx, y + sy - q / 2, 0.65);
           if (timer) {
@@ -894,8 +926,9 @@ function buildVersion(v) {
       };
       const hy = v4 ? 27.5 : 40.5, // the cable hole at the top of bay 3's back panel
         oy = v4 ? 31 : 33.5, // outlets 7 and 16
-        lo = 21.9, // along the floor of the channels, through the notches at the wall edge of the tall cabinet's sides
+        lo = v4 ? 20.9 : 21.9, // along the floor of the channels, through the notches at the wall edge of the tall cabinet's sides
         lr = 20.6, // the outlet cord to 16 and 7 runs just under the network cord, so it climbs to the outlets under it
+        lo2 = v4 ? 24.1 : 23.4, // the Wi-Fi unit's cord above the wall-to-modem one: two separate cords (owner 2026-12-24)
         lw = -194.7, // the tall cabinet's channel (3 deep behind its back panel): two lanes, by the wall and by the panel
         lb = -193.3,
         zN = -31.8; // just inside the tall cabinet's north side
@@ -927,19 +960,55 @@ function buildVersion(v) {
               [-180, 21, 188],
             ],
       );
+      // the modem's switch up to the Wi-Fi unit in the display column (owner 2026-12-23): the same way back, then up the tall cabinet's channel
+      cord(
+        '網路線（淺藍）：交換器 → Wi-Fi 機',
+        (v4
+          ? '懸空矮櫃第 3 格的交換器 → 沿第 3、4 格下層的牆 → 矮櫃北側板靠牆的缺口'
+          : '懸空矮櫃第 3 格的交換器 → 背板上緣的孔 → 矮櫃後面的通道') +
+          ' → 展示格下櫃後面的通道 → 高櫃南側板靠牆的缺口 → 高櫃背板後面的線槽往上 → 背板 ø2 孔 → 側板 ø2 孔（插座 15 旁邊）→ Wi-Fi 機',
+        '#4fc3f7',
+        [
+          ...(v4
+            ? [
+                [-182, 28.6, 190.5],
+                [-192, 30.4, 197.4],
+                [-195.45, 27.4, 197.4],
+                [-195.45, 27.4, 93],
+              ]
+            : [
+                [-180, 22.6, 186],
+                [-186, hy + 1.4, 193.4],
+                [lw, hy + 1.4, 193.4],
+                [lw, hy + 1.4, 161.8],
+                [lw, lo2, 156.8],
+              ]),
+          [lw, lo2, 80],
+          [lw, lo2, 36.4],
+          [lb, 26, 35.8], // up between the two low-voltage plates, behind the inspection opening
+          [lb, 162.5, 35.8],
+          [lb, 162.5, 49.4],
+          [-185, 162.5, 49.4],
+          [-185, 168, 51],
+          [-185, 168, 57],
+          [-185, 156, 59],
+          [-184, 156, 66],
+          [-181.5, 157.5, 70],
+        ],
+      );
       cord(
         '電話線 114（紫）',
-        '牆上電話孔 → 高櫃背板後面的線槽往北 → 高櫃北側板靠牆的缺口 → 隔間櫃轉角下櫃 → 踢腳台 → 辦公室那面踢腳板靠西牆的缺口 → 沿隔間櫃踢腳板往東 → 兩張桌子中間的電話',
+        '牆上電話孔 → 高櫃背板後面的線槽往北 → 高櫃北側板最下面靠牆的缺口 → 貼西牆沿地板從隔間櫃底下（踢腳台離牆 3 cm）穿到辦公室 → 沿隔間櫃踢腳板往東 → 兩張桌子中間的電話',
         '#8e44ad',
         [
           [-194.9, 33.5, 42.8],
           [lb, 30, 42.8],
-          [lb, 22.5, 42.8],
-          [lb, 22.5, -35],
-          [-191.5, 22.5, -37.6],
-          [-191.5, 4, -37.6],
-          [-191.5, 4, -71],
-          [-191.5, 1, -72],
+          [lb, 9.8, 42.8],
+          [lb, 9.8, -34.6],
+          [-194, 9.8, -34.6],
+          [-194, 1.2, -34.6],
+          [-194, 1.2, -71],
+          [-193.5, 1, -72],
           [-73, 1, -72],
           [-73, 1, -80],
           [-73, 73, -80],
@@ -948,40 +1017,42 @@ function buildVersion(v) {
       );
       cord(
         '傳真線 050（橘）',
-        '牆上電話孔 → 高櫃背板後面的線槽往北 → 高櫃北側板靠牆的缺口 → 隔間櫃轉角下櫃 → 踢腳台 → 辦公室那面踢腳板靠西牆的缺口 → 沿西牆牆腳往北 → 影印機',
+        '牆上電話孔 → 高櫃背板後面的線槽往北 → 高櫃北側板最下面靠牆的缺口 → 貼西牆沿地板從隔間櫃底下穿到辦公室 → 沿西牆牆腳往北 → 影印機',
         '#e67e22',
         [
           [-194.9, 33.5, 41.2],
           [lb, 30, 41.2],
-          [lb, 24, 41.2],
-          [lb, 24, -35],
-          [-194.2, 24, -36],
-          [-194.2, 4, -36],
-          [-194.2, 4, -71],
-          [-194.2, 1, -72],
-          [-193.9, 1, -290],
+          [lb, 11.6, 41.2],
+          [lb, 11.6, -34.6],
+          [-195.2, 11.6, -34.6],
+          [-195.2, 1.2, -34.6],
+          [-195.2, 1.2, -71],
+          [-195.2, 1, -72],
+          [-195.2, 1, -290],
           [-178, 1, -290],
           [-176, 10, -290],
         ],
       );
       const red = '#d63031';
       cord(
-        '電源線（紅）：插座 3 → 9 → 15',
-        '原插座 3 的出線盒 → 高櫃背板後面的線槽、靠南側板往上 → 背板開小孔進櫃 → 插座 9 → 插座 15',
+        '電源線（紅）：插座 3 → 吊扇開關 9、插座 15',
+        '原插座 3 的出線盒 → 高櫃背板後面的線槽、靠南側板往上 → 背板各開一個小孔進櫃 → 吊扇開關 9、插座 15',
         red,
         [
           [-195.2, 118.5, 46],
           [lw, 118.5, 51],
-          [lw, 147.4, 51],
-          [-189, 147.4, 52],
-          [-189, 159.4, 52],
+          [lw, 145, 51],
+          [-189, 145, 52],
+          [lw, 145, 51],
+          [lw, 161, 51],
+          [-189, 161, 52],
         ],
       );
       cord('電源線（紅）：插座 3 → 12', '原插座 3 的出線盒 → 高櫃背板後面的線槽往下 → 背板開小孔進櫃 → 插座 12', red, [
         [-195.2, 117.5, 45],
         [lb, 117.5, 50],
-        [lb, 93.4, 50],
-        [-189, 93.4, 52],
+        [lb, 95, 50],
+        [-189, 95, 52],
       ]);
       cord(
         '電源線（紅）：插座 3 → 11',
@@ -990,10 +1061,18 @@ function buildVersion(v) {
         [
           [-195.2, 116.5, 44],
           [lb, 116.5, 48],
-          [lb, 23, 48],
-          [lb, 23, 90],
-          [lb, 50, 93],
-          [-182, v4 ? 60 : 55, 93],
+          ...(v4
+            ? [
+                [lb, 61.5, 48], // straight across through its own notch in the tall cabinet's south side (owner 2026-12-24)
+                [lb, 61.5, 91],
+                [-182, 61.5, 93],
+              ]
+            : [
+                [lb, 23, 48],
+                [lb, 23, 90],
+                [lb, 50, 93],
+                [-182, 55, 93],
+              ]),
           [-179.5, v4 ? 62.3 : 57.3, 94.6],
         ],
       );
@@ -1030,6 +1109,18 @@ function buildVersion(v) {
           [lw, 110, zN],
           [lw, 94.5, zN],
           [-188, 94.5, zN - 1],
+        ],
+      );
+      cord(
+        '燈線（黃）：隔間櫃線條燈 → 插座 10',
+        '檯面底下的凹槽 → 凹槽西端的檯面缺口往上 → 在檯面上貼著高櫃側板往西 → 插座 10',
+        '#e0a800',
+        [
+          [-154, 84.3, -35.9],
+          [-162, 84.3, -35.9],
+          [-162, 87.6, -35.9],
+          [-186.5, 87.6, -35.9],
+          [-187.5, 94.5, -35.6],
         ],
       );
     }
@@ -1432,14 +1523,6 @@ function buildVersion(v) {
     [
       ['系統櫃・隔間（4-4）', `${DIV.L} × 35 cm・書架 ${TVL.top}・矮櫃 ${TVL.low} cm`, DIV.L / 2 - 196, -49, 0, b => d3Divider(b, [4, 4])],
       [
-        '系統櫃・隔間（3-3）',
-        `${DIV.L} × 35 cm・書架 ${TVL.top - TVL.pitch}・矮櫃 ${TVL.low} cm`,
-        DIV.L / 2 - 196,
-        -49,
-        0,
-        b => d3Divider(b, [3, 3]),
-      ],
-      [
         '系統櫃・隔間（4-3-2 階梯）',
         `${DIV.L} × 35 cm・書架 ${TVL.top}／${TVL.top - TVL.pitch}／${TVL.top - 2 * TVL.pitch}・矮櫃 ${TVL.low} cm`,
         DIV.L / 2 - 196,
@@ -1448,12 +1531,12 @@ function buildVersion(v) {
         b => d3Divider(b, [4, 3, 2]),
       ],
       [
-        '系統櫃・隔間（3-2-1 階梯）',
-        `${DIV.L} × 35 cm・書架 ${TVL.top - TVL.pitch}／${TVL.top - 2 * TVL.pitch}／${TVL.top - 3 * TVL.pitch}・矮櫃 ${TVL.low} cm`,
+        '系統櫃・隔間（錯落階梯）',
+        `${DIV.L} × 35 cm・書架 219／186／153／120・檯面 ${TVL.low} cm`,
         DIV.L / 2 - 196,
         -49,
         0,
-        b => d3Divider(b, [3, 2, 1]),
+        b => d3Divider(b, [4, 3, 2, 1], { staggered: true }),
       ],
       [
         '系統櫃・隔間（4-3-2，下方ㄇ字塞鋼琴）',
@@ -1635,13 +1718,14 @@ function buildVersion(v) {
       up(140, q => canvasArt(q, 87, 3, 100)),
     ).userData.high = true;
     for (const c of g.children) {
-      const m = /^系統櫃・隔間（([\d-]+)/.exec(c.userData.name || '');
+      const m = /^系統櫃・隔間（([\d-]+|錯落階梯)/.exec(c.userData.name || '');
       if (m && !/塞鋼琴/.test(c.userData.name)) {
         c.userData.step = m[1];
         c.userData.hideGroup = STEP_GROUP;
       }
     }
     for (const c of g.children) if (/^系統櫃・電視牆（/.test(c.userData.name)) c.userData.groupId = 'tvwall3';
+    for (const c of g.children) if (/^系統櫃・(隔間|電視)/.test(c.userData.name || '')) walnutWood(c);
     // behind the desks: one of the ready-made cabinets, the same choice in both plans
     for (const id in TB_CABS) {
       const { W, pal } = TB_CABS[id],
@@ -1864,7 +1948,7 @@ function buildVersion(v) {
     }
     for (const c of g.children)
       if (
-        /^(系統櫃・(隔間|電視[牆櫃])|插座 ([789]|1[0-6])（|升降桌|電話$|辦公椅$|電腦螢幕|活動抽屜櫃|鋼琴（(辦公室西牆|背靠隔間櫃|推進隔間櫃))/.test(
+        /^(系統櫃・(隔間|電視[牆櫃])|插座 ([789]|1[0-6])（|吊扇開關 9（|升降桌|電話$|辦公椅$|電腦螢幕|活動抽屜櫃|鋼琴（(辦公室西牆|背靠隔間櫃|推進隔間櫃))/.test(
           c.userData.name || '',
         ) &&
         !((c.userData.pm || []).join() === 'back' && /^(升降桌（白色・靠西牆）|辦公椅|電腦螢幕)$/.test(c.userData.name)) // E's west-wall desk stays against the office cabinet
@@ -1895,16 +1979,14 @@ function buildVersion(v) {
     B(st, 50, 0.3, 31, '#d8cbb4', 171, 0.1, 463.5);
     st.position.z = SOUTH_ADD;
     g.add(st); // the pad under the coat cabinet continues the wood so the cabinet stands level
-    // the shell follows: off-white walls and skirting, arch casing in the same oak
+    // the shell follows: off-white walls, arch casing in the same oak; the dark red painted skirting stays (owner 2026-12-23)
     const paint3 = smat(
-        'paint3',
-        () => new THREE.MeshStandardMaterial({ color: 0xcbc6ba, roughness: 0.9, emissive: 0x201e1a, side: THREE.DoubleSide }),
-        true,
-      ),
-      skirt3 = smat('skirt3', () => new THREE.MeshStandardMaterial({ color: 0xd8d4ca, roughness: 0.6 }), true);
+      'paint3',
+      () => new THREE.MeshStandardMaterial({ color: 0xcbc6ba, roughness: 0.9, emissive: 0x201e1a, side: THREE.DoubleSide }),
+      true,
+    );
     const swap = new Map([
       [WALL_M.paint(), paint3],
-      [WALL_M.skirt(), skirt3],
       [STAIR_M.wellWall(), paint3],
       // stair: keep the green terrazzo
       [STAIR_M.pink(), mat('#c3baa9', { roughness: 0.6, side: THREE.DoubleSide })],

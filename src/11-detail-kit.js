@@ -44,13 +44,14 @@ function dCarcass(g, x0, x1, y0, y1, zb, zf, m = D3.paint(), cut = {}) {
     [x0 + T / 2, 'L'],
     [x1 - T / 2, 'R'],
   ]) {
-    const h = cut[k]; // h = [y0, y1, z0, z1]: a reach-through opening, the side becomes a frame
-    if (!h) dBoard(g, T, y1 - y0, d, m, x, y0, zc);
-    else {
-      dBoard(g, T, h[0] - y0, d, m, x, y0, zc);
-      dBoard(g, T, y1 - h[1], d, m, x, h[1], zc);
+    const hs = cut[k] ? (Array.isArray(cut[k][0]) ? cut[k] : [cut[k]]) : []; // each [y0, y1, z0, z1], bottom to top: reach-through openings, the side becomes a frame
+    let y = y0;
+    for (const h of [...hs, [y1]]) {
+      if (h[0] - y > 0.01) dBoard(g, T, h[0] - y, d, m, x, y, zc);
+      if (h.length < 4) break;
+      y = h[1];
       if (h[2] - zb > 0.01) dBoard(g, T, h[1] - h[0], h[2] - zb, m, x, h[0], (zb + h[2]) / 2);
-      dBoard(g, T, h[1] - h[0], zf - h[3], m, x, h[0], (h[3] + zf) / 2);
+      if (zf - h[3] > 0.01) dBoard(g, T, h[1] - h[0], zf - h[3], m, x, h[0], (h[3] + zf) / 2);
     }
   } // sides
   dBoard(g, w - 2 * T, T, d - BK - ib, m, xm, y0, zc + (BK + ib) / 2);
@@ -135,8 +136,8 @@ function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
   pv.position.set(hx, y0 + gap / 2, zf);
   g.add(pv);
   const leaf = B(pv, w, h, DR, D3.paint(), (s * w) / 2, 0, DR / 2, 0.2);
-  const n = opt.hinges || (h > 160 ? 4 : h > 100 ? 3 : 2),
-    ys = Array.from({ length: n }, (_, i) => 9 + (i * (h - 18)) / (n - 1));
+  const n = opt.hinges || opt.hingeY?.length || (h > 160 ? 4 : h > 100 ? 3 : 2),
+    ys = opt.hingeY || Array.from({ length: n }, (_, i) => 9 + (i * (h - 18)) / (n - 1));
   for (const y of ys) {
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 0.5, 18), metalM());
     cup.rotation.x = Math.PI / 2;
@@ -217,22 +218,24 @@ function dDrawer(g, list, x0, x1, y0, y1, zf, depth, label, opt = {}) {
   const leaf = B(pv, w, h, DR, D3.paint(), 0, 0, DR / 2, 0.2),
     [ix0, ix1] = opt.inner || [x0, x1],
     bw = ix1 - ix0 - 2.8,
-    bx = (ix0 + ix1) / 2 - (x0 + x1) / 2;
-  B(pv, bw - 2 * T, h - 3, T, D3.paint(), bx, 1, -depth + T / 2);
-  for (const s of [-1, 1]) B(pv, T, h - 3, depth - T, D3.paint(), bx + s * (bw / 2 - T / 2), 1, -depth / 2);
-  B(pv, bw - 2 * T, 1.2, depth - T - 0.1, D3.paint(), bx, 1, -(depth - T) / 2 + 0.05);
-  B(pv, 12, 0.8, 0.8, opt.pull || D3.dark(), 0, h - 6, DR + 0.4);
+    bx = (ix0 + ix1) / 2 - (x0 + x1) / 2,
+    by = opt.base || 1, // the box's bottom above the face's: more when a bottom board is behind the face
+    bh = h - 2 - by;
+  B(pv, bw - 2 * T, bh, T, D3.paint(), bx, by, -depth + T / 2);
+  for (const s of [-1, 1]) B(pv, T, bh, depth - T, D3.paint(), bx + s * (bw / 2 - T / 2), by, -depth / 2);
+  B(pv, bw - 2 * T, 1.2, depth - T - 0.1, D3.paint(), bx, by, -(depth - T) / 2 + 0.05);
+  if (opt.pull !== null) B(pv, 12, 0.8, 0.8, opt.pull || D3.dark(), 0, h - 6, DR + 0.4); // null: push-open, no pull
   // three-section ball-bearing slides, 45 mm high: cabinet member, middle member (travels half way), drawer member
   const mid = [],
     rh = Math.min(4.5, h - 3.6),
-    ry = y0 + gap / 2 + 1.4,
+    ry = y0 + gap / 2 + by + 0.4,
     zc = zf - depth / 2 - 0.3,
     dark = mat('#7d8286', { metalness: 0.5, roughness: 0.4 });
   for (const s of [-1, 1]) {
     const face = s < 0 ? ix0 : ix1;
     B(g, 0.45, rh, depth - 1, metalM(), face - s * 0.23, ry, zc);
     mid.push(B(g, 0.45, rh - 1, depth - 1, dark, face - s * 0.7, ry + 0.5, zc));
-    B(pv, 0.45, rh - 2, depth - 1, metalM(), bx + s * (bw / 2 + 0.23), 2.4, -depth / 2 - 0.3);
+    B(pv, 0.45, rh - 2, depth - 1, metalM(), bx + s * (bw / 2 + 0.23), by + 1.4, -depth / 2 - 0.3);
   }
   const rec = {
     pv,

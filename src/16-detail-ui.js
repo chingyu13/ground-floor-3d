@@ -3,7 +3,7 @@
 const COMMON_SPEC = [
   ['板材', 'EGGER、Kronospan、Kaindl、Finsa、台灣龍疆，或同等級品牌', '報價單請附品牌、系列和保固年限'],
   ['暖白色號', null, '請先用貴公司目錄裡不加價的標準色報價'],
-  ['木紋色', '煙棕紅橡（業主指定，跟另購的玄關外套櫃同色）', '圖上寫「木紋」的板件；請帶最接近的色卡給業主比對'],
+  ['木紋色', '電視牆、隔間櫃：胡桃木；工具櫃：煙棕紅橡（跟另購的玄關外套櫃同色）', '圖上寫「木紋」的板件；請帶最接近的色卡給業主比對'],
   ['甲醛等級', 'E1（歐規 EN 717-1）', ''],
   ['防潮規格', 'V313', ''],
   ['封邊方式', 'EVA 熱熔', ''],
@@ -22,7 +22,7 @@ const COMMON_SPEC = [
 ];
 const QUOTE_NOTES = [
   '每座的總價（含稅或未稅），包含上面的門片、抽屜數量。',
-  '見光板、收邊條、踢腳板、櫃頂封板：含在總價內或另計（另計的話每處的價錢）。電視牆矮櫃中間兩片散熱門：開槽、直條鏤空、格柵三種做法請分別報價。隔間櫃的嵌入式延長線插座 13、14（含插座、開孔、走線缺口）請另外報價，業主看價錢再決定。',
+  '見光板、收邊條、踢腳板、櫃頂封板：含在總價內或另計（另計的話每處的價錢）。電視牆矮櫃中間兩片散熱門：開槽、直條鏤空、格柵三種做法請分別報價。',
   '安裝、搬運（一樓）、拆舊櫃清運（如有）、插座開孔、穿線缺口、檢修口等開孔（位置見各櫃「要開的孔」和「插座位置」；插座和配線由水電做；插座開孔 7.5 × 5.5，不放鐵盒）、施工期間地面保護、丈量設計費（成交是否折抵）。',
   '板材和五金的品牌、系列、型號，各自的保固年限；施工保固幾年。',
 ];
@@ -32,7 +32,7 @@ const DETAIL_HOME = {
   tv_wall: /^系統櫃・電視牆/,
   tv_ver2: /^系統櫃・電視(牆|櫃 ver2)/,
   coat: /^系統櫃・外套櫃＋穿鞋椅（掛畫版）/,
-  divider: /^系統櫃・隔間（4-3-2 階梯）$/,
+  divider: /^系統櫃・隔間（錯落階梯）$/,
 };
 const DETAILS = {
   tool: {
@@ -100,7 +100,7 @@ const DETAILS = {
       ['西牆結構', '磚牆', '可以鎖'],
       ['櫃頂到天花板', '留空，不封板', '天花板有裝潢'],
     ],
-    build: tvWallDetail,
+    build: () => walnutDetail(tvWallDetail()),
     hardware: [
       '板材：櫃體 18 mm，背板 8 mm，門片 18 mm（顏色跟櫃體一樣）。',
       '門沒有把手，用反彈器：按一下門就彈開。',
@@ -187,9 +187,9 @@ const DETAILS = {
     ],
   },
   divider: {
-    title: '隔間櫃・階梯書架 4-3-2（系統櫃）',
+    title: '隔間櫃・錯落階梯書架（系統櫃）',
     short: '隔間櫃',
-    match: /^系統櫃・隔間（4-3-2 階梯）$/,
+    match: /^系統櫃・隔間（錯落階梯）$/,
     sub: '辦公室和客廳中間的隔間櫃。靠西牆那端是 219 高的木紋開放書架，往東一階一階降到 87 高的檯面。下櫃朝客廳開門（木紋直條門 5 扇，加一片固定直條板），東端一扇側門，朝辦公室是整面暖白背板。拆成 4 個下櫃箱體、檯面兩片和書架板件，到現場組裝。',
     facts: [
       ['長', '262'],
@@ -204,10 +204,10 @@ const DETAILS = {
         '貴公司有現成的格柵板／直條板材（木紋色）就直接用；沒有再用系統板裁條貼，不用實木',
       ],
       ['東端', '不鎖地板', ''],
-      ['轉角下櫃', '不開門', '跟門 1 那格之間的兩片側板挖開口，從門 1 伸手拿'],
+      ['轉角下櫃', '不開門', '跟門 1 那格之間的兩片側板只做後半，前半空著，從門 1 伸手拿'],
       ['落地板件', '一般板＋防潮', '東端那格底板直接在地上'],
     ],
-    build: dividerDetail,
+    build: () => walnutDetail(dividerDetail()),
     hardware: [
       '板材：下櫃箱體 18 mm（暖白），箱體自己的背板 8 mm；朝辦公室那面外面再貼一片 18 mm 暖白見光背板。門片 18 mm，正面貼木紋直條（約 1.9 寬 × 1.2 厚、間隔 1.1），連直條共 3 cm 厚。',
       '書架用木紋色 25 mm 厚板，深 35。立板和層板用三合一＋木榫鎖死；立板底部從下櫃頂板下面往上鎖長螺絲，穿過檯面鎖進立板。',
@@ -219,15 +219,15 @@ const DETAILS = {
       '固定：書架最西邊的立板鎖進西牆（4 支，西牆是磚牆）；轉角格每片層板下面一支隱藏 L 鐵件，鎖在電視牆高櫃的側板上（共 3 支，中間的縫先墊實）。4 個下櫃箱體互相用連接螺絲鎖在一起，再鎖在底座上。',
     ],
     notes: [
-      '下櫃拆成 4 個箱體（寬 36／73.3／97.9／53），第二、三個裡面各一片立板，都在書架立板的正下方。最後一個是東端開門的格子。6 扇門的門縫藏在直條的縫裡；最後一段 53 寬是固定的直條板，不是門。',
-      '整座 262 比板材 244 長，長的東西都分段：下櫃 4 個箱體；見光背板 109.3＋151；檯面 145.3＋117.3；踢腳兩段。最長的一片板是 151，書架立板最長 129.5。背板接縫在離西牆 109 cm（對齊 186 那一階盡頭的立板）；檯面接縫壓在最後一支立板下面。',
-      '書架的重量往下傳：5 支立板都站在檯面上，每一支的正下方都有下櫃的側板或中立板，一路到踢腳框和地板。所以門的寬度不完全一樣（門 1～5：38.2／35.1／35.1／31.4／31.4，最後一段固定板 53）。',
-      '防傾倒：書架 219 高、只有 35 深，兩面開放沒有背板（轉角格也是開放格，不封背板）。前後方向靠西端鎖牆和鎖電視牆高櫃；左右方向只靠鎖死的層板和立板，沒有背板撐：請確認立板和層板的接合夠不夠，或在轉角格加隱藏鐵件。所以電視牆高櫃要先裝好、鎖牆，再裝隔間櫃。離牆最遠的那一階（153 高）只靠層板和檯面連回去：請確認立板和檯面之間要不要加隱藏鐵件。',
+      '下櫃拆成 4 個箱體（寬 37.3／72／97.9／53），第二、三個裡面各一片立板。最後一個是東端開門的格子。6 扇門的門縫藏在直條的縫裡；最後一段 53 寬是固定的直條板，不是門。',
+      '整座 262 比板材 244 長，長的東西都分段：下櫃 4 個箱體；見光背板 109.3＋151；檯面 145.3＋117.3；踢腳兩段。最長的一片板是 151，書架立板最長 129.5。背板接縫在離西牆 109 cm（下櫃箱體的接縫）；檯面接縫壓在書架最東邊那支立板下面。',
+      '書架的重量往下傳：靠牆那兩支立板（整支到頂）和最東邊那支，正下方都有下櫃的側板或中立板，一路到踢腳框和地板；最下層中間那支（離西牆約 91.5）落在門 2 那格上面，跨距約 35，由檯面加櫃頂板承受。往上每層的立板站在下一層的層板上（淨跨最多約 52），所以上面三層只放輕的東西，請提供每層的承重數字。門縫對著下櫃的立板，所以門的寬度不完全一樣（門 1～5：36.9／35.1／35.1／31.4／31.4，最後一段固定板 53）。',
+      '防傾倒：書架 219 高、只有 35 深，兩面開放沒有背板（轉角格也是開放格，不封背板）。前後方向靠西端鎖牆和鎖電視牆高櫃；左右方向只靠鎖死的層板和立板，沒有背板撐：請確認立板和層板的接合夠不夠，或在轉角格加隱藏鐵件。所以電視牆高櫃要先裝好、鎖牆，再裝隔間櫃。離牆最遠的那一階（120 高）只靠層板和檯面連回去：請確認立板和檯面之間要不要加隱藏鐵件。',
       '東端那格（內長 53）不做踢腳，底板直接在地上（底下墊片調水平），側門到地，內高約 80.4。朝客廳的黑色踢腳整排連續（那一段是飾板）；朝辦公室的背板在這 53 cm 直接到地。這一格東端沒有側板，靠朝客廳的固定板、朝辦公室的背板、上下兩片板和隔壁箱體鎖在一起；側門的鉸鏈鎖在辦公室那面的 18 mm 背板上。東端到東牆約 130 cm。',
       '櫃尾（東端）沒有靠牆，只有 87 高，靠西端的固定和整座的重量站著。',
       '門打開會伸出正面約 38 cm。門 1 緊靠電視牆高櫃（高櫃比櫃面凸出 85.3），所以鉸鏈一定要在右邊。',
       '門連直條 3 cm 厚：門 1 和門 2、門 3 和門 4 各自背對背鎖在同一片立板的兩邊，兩扇都開大會互相碰到；業主說碰到沒關係，不另外加限位（圖上畫開到 90°）。同一片立板兩邊的鉸鏈上下錯開約 5 cm，螺絲才不會對頂。其他門鉸鏈那一邊最靠邊的一條直條內縮一點，或把門縫加大到約 0.5 cm；裝好鉸鏈實際試開，確定開門不會磨到隔壁那扇。',
-      '下櫃的活動層板不要調到鉸鏈的高度（離地約 17 和 65），會卡到鉸鏈座。',
+      '下櫃的活動層板不要調到鉸鏈的高度（離地約 17 和 75），會卡到鉸鏈座。',
       '尺寸是照平面圖換算的，請現場丈量後出施工圖給業主確認；西牆如果不垂直，靠牆那片立板要現場修邊。',
     ],
   },
@@ -235,9 +235,13 @@ const DETAILS = {
     title: '木地板（SPC 石塑地板）',
     short: '木地板',
     match: /^$/,
-    sub: '客廳＋辦公區一整片，穿過拱門到樓梯前、廚房門口。跟車庫的交界有三個版本（上面可以切換，目前預設曲線接安全帽格）。藍色是不鋪的地方；櫃子和鋼琴不是地板師傅的範圍，只畫出來看位置。',
+    get sub() {
+      return `客廳＋辦公區一整片，穿過拱門到樓梯前、廚房門口。${current === 4 ? '跟車庫的交界是一條曲線，接到安全帽格南緣。' : '跟車庫的交界有三個版本（上面可以切換，目前預設曲線接安全帽格）。'}藍色是不鋪的地方；櫃子和鋼琴不是地板師傅的範圍，只畫出來看位置。`;
+    },
     facts: [], // per garage line, from the build
-    modes: FLOOR_MODES,
+    get modes() {
+      return current === 4 ? null : FLOOR_MODES; // 方案 4: decided, no versions
+    },
     common: false,
     views: [
       ['top', '俯視'],
@@ -253,7 +257,7 @@ const DETAILS = {
       ['鋪設方向', null, '網頁上畫成東西向只是示意；常見是順著長邊（南北 834）或順著從大門看進來的方向，請師傅建議'],
       ['現有地面', null, '現場確認是什麼地面、平整度夠不夠（一般要求 2 m 內高低差 3 mm 以內），要不要先整平或拆除'],
       ['防潮墊', null, '底板自帶 IXPE 墊或另鋪，照品牌規範'],
-      ['踢腳板', null, '牆邊現有白色踢腳（高約 13）保留或換新；伸縮縫要被蓋住'],
+      ['踢腳板', null, '牆邊現有暗紅色油漆踢腳保留；伸縮縫要被蓋住'],
       ['跟車庫的交界', '古銅色收邊條（寬約 1.8）', 'T 型或高低差收邊條看兩邊的高度；圓角和曲線版要用可以彎的款式'],
       ['廚房門口收邊', null, '跟廚房磁磚的收邊條款式'],
       ['系統櫃底下', null, '先鋪地板再裝櫃，或櫃子先裝、地板繞著櫃子鋪（見下面「施工要注意」）'],
@@ -309,18 +313,18 @@ DETAILS.coat_testing = {
     '尺寸是照平面圖換算的，請現場丈量後出施工圖給業主確認。',
   ],
 };
-// a detail page in the chosen colours (奶油白＋煙棕紅橡, as #coat_testing): swaps the house's paint and oak on its meshes
+// a detail page in the chosen colours (奶油白＋胡桃木)
 function detailChosenTones(m) {
   const p = D3.paint(),
-    oak = D3.oak(),
-    cream = new THREE.MeshStandardMaterial({ color: new THREE.Color('#dad0c2').convertSRGBToLinear(), roughness: 0.6 }),
-    walnut = oak.clone();
-  walnut.userData = {};
-  walnut.color = new THREE.Color('#5f4636').convertSRGBToLinear();
+    cream = new THREE.MeshStandardMaterial({ color: new THREE.Color('#dad0c2').convertSRGBToLinear(), roughness: 0.6 });
   m.group.traverse(o => {
     if (o.material === p) o.material = cream;
-    else if (o.material === oak) o.material = walnut;
   });
+  return walnutDetail(m);
+}
+// a detail page whose wood is 胡桃木 (TV wall, divider)
+function walnutDetail(m) {
+  walnutWood(m.group);
   for (const d of m.doors) d.mat = d.leaf.material; // the see-through switch puts this back
   return m;
 }
@@ -329,23 +333,15 @@ DETAILS.tv_ver2 = {
   title: '電視牆・二版（方案 4）',
   short: '電視牆二版',
   match: /^系統櫃・電視櫃 ver2/, // the piece in 方案 4
-  modes: [...TV_BENDS.map(([k, t]) => ['b:' + k, t]), ['', '北邊上面那片'], ...TV_TOPS.map(([k, t]) => ['t:' + k, t])], // where the wood line bends; the top curve on the door or its own piece
-  setMode: k => (k[0] === 'b' ? setTvBend : setTvTop)(k.slice(2)),
-  get spec() {
-    const s = DETAILS.tv_wall.spec,
-      led = (world.tvTop || DEF3.tvTop) === 'strip' && (world.tvBend || DEF3.tvBend) !== 'sq'; // 獨立一片 carries a line light
-    return led
-      ? s.map(r =>
-          r[0] === '燈'
-            ? ['燈', '沒有要接電的燈', '展示格最上面那條是業主自己黏的電池式線燈（藏在白色封板後面），櫃子不用留線路和開關']
-            : r,
-        )
-      : s;
-  },
+  modes: null,
+  setMode: null,
   sub: '跟方案 3 的電視牆（#tv_wall）一樣，只差兩點：懸空矮櫃南端做圓角（R13，跟穿鞋椅尾端同一種弧），矮櫃的門不開槽，中間兩扇的上緣往中縫低 5 cm（＼＿＿ ＿＿／），透氣兼扣手；每格加一片活動層板，分上下兩層；尺寸照賣家定稿：四扇門一樣寬、最北 9 cm 固定板；背板貼牆、吊碼掛牆，下層中間 61.8 寬不做背板、直接看到牆上的插座。',
   build: () => detailChosenTones(tvWallDetail(35, { round: 13.1, front: 'scoop', shelf: true, wall: true })),
 };
-const detailOf = name => Object.keys(DETAILS).find(k => DETAILS[k].match.test(name || ''));
+const detailOf = name => {
+  const k = Object.keys(DETAILS).find(k => DETAILS[k].match.test(name || ''));
+  return k === 'divider' ? divPage() : k; // the divider opens at the door front the house shows
+};
 
 const DV = { open: null };
 function dLabel(text, k = 1, col = '#b5532f') {
@@ -691,7 +687,7 @@ function openDetail(key) {
   if (DETAIL_HOME[key]) coatTestFloor(m, DETAIL_HOME[key]); // the floor the house will really have
   root.add(m.group, m.stuff);
   m.group.traverse(o => {
-    if (o.isMesh) o.castShadow = o.receiveShadow = true;
+    if (o.isMesh && !o.userData.glow) o.castShadow = o.receiveShadow = true;
   });
   m.stuff.traverse(o => {
     if (o.isMesh) o.castShadow = true;
@@ -810,7 +806,7 @@ if (!window.THREE || !THREE.OrbitControls) {
       data = d;
       init();
       msg.remove();
-      showVersion(3);
+      showVersion(4); // 方案 4 is the design (owner 2026-12-23)
       routeDetail(); // opened straight at #tv_wall
       routePlans(); // or at #plans
     })

@@ -101,6 +101,7 @@ h1 { margin: 6px 0 4px; font-size: 26px; font-weight: 700; letter-spacing: .02em
 h2 { margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .06em; }
 
 .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg[hidden] { display: none; }
 .dsep { align-self: center; margin-left: 8px; font-size: 12px; color: var(--muted); }
 .versions { display: flex; gap: 6px; }
 .versions button { flex: 1 1 0; min-height: 40px; border: 1px solid var(--line); background: none; color: var(--ink); border-radius: 8px; padding: 6px 10px; cursor: pointer; font: 600 14px var(--font-body); white-space: nowrap; }
@@ -409,26 +410,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-tone-preset='{"paint":"#f8eee2","wood":"#5f4636"}'>奶油白＋煙棕紅橡</button>
       </div>
       <h2 style="margin-top:16px">木地板和車庫的交界</h2>
-      <div class="seg" role="group" aria-label="木地板和車庫的交界">
+      <div class="seg" id="floorSeg" role="group" aria-label="木地板和車庫的交界">
         <button type="button" data-floor="straight" aria-pressed="false">直線</button>
         <button type="button" data-floor="rounded" aria-pressed="false">直角圓角</button>
         <button type="button" data-floor="curve3" aria-pressed="true">曲線接安全帽格</button>
       </div>
       <p class="note"><a href="#floor">木地板施工尺寸（給師傅看）→</a></p>
-      <div id="tvBendSec" hidden>
-      <h2 style="margin-top:16px">電視牆展示格的木紋線（方案 4）</h2>
-      <div class="seg" role="group" aria-label="展示格木紋線在哪邊轉彎">
-        <button type="button" data-tvbend="n" aria-pressed="true">彎北邊（高櫃門）</button>
-        <button type="button" data-tvbend="none" aria-pressed="false">不彎</button>
-        <button type="button" data-tvbend="sq" aria-pressed="false">全直角</button>
-        <button type="button" data-tvbend="sn" aria-pressed="false">下櫃門加高、靠高櫃彎</button>
-      </div>
-      <p class="note" style="margin:8px 0 4px">北邊上面那片白色圓弧（全直角沒有）</p>
-      <div class="seg" role="group" aria-label="北邊上面那片白色圓弧">
-        <button type="button" data-tvtop="door" aria-pressed="true">跟著門</button>
-        <button type="button" data-tvtop="strip" aria-pressed="false">獨立一片 ------┓</button>
-      </div>
-      </div>
       <p class="note" id="tvV2Note" hidden><a href="#tv_ver2">電視牆細節（方案 4：矮櫃南端圓角、中間兩扇門上緣下彎）→</a></p>
       <div id="tvFrontSec">
       <h2 style="margin-top:16px">電視下懸空矮櫃的門（散熱）</h2>
@@ -439,13 +426,50 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       </div>
       <p class="note"><a href="#tv_wall">電視牆細節（門的做法）→</a></p>
       </div>
+      <div id="divFrontSec" hidden>
+        <h2 style="margin-top:16px">隔間櫃（客廳那面）</h2>
+        <p class="note" style="margin:10px 0 5px">下櫃門板</p>
+        <div class="seg" role="group" aria-label="隔間櫃下櫃的門">
+          <button type="button" data-divfront="walnut" aria-pressed="false">格柵板（胡桃木）無燈</button>
+          <button type="button" data-divfront="walnutTop" aria-pressed="true">格柵板（胡桃木）上線燈</button>
+          <button type="button" data-divfront="walnutToe" aria-pressed="false">格柵板（胡桃木）下線燈</button>
+          <button type="button" data-divfront="B" aria-pressed="false">B 左白右木紋</button>
+          <button type="button" data-divfront="C" aria-pressed="false">C 中間一對木紋</button>
+          <button type="button" data-divfront="D" aria-pressed="false">D 全白平門</button>
+          <button type="button" data-divfront="E" aria-pressed="false">E 木色橫條＋東側木門</button>
+          <button type="button" data-divfront="F" aria-pressed="false">F 白色圓弧＋南面開門</button>
+          <button type="button" data-divfront="G" aria-pressed="false">G 白圓角門＋中間三抽</button>
+        </div>
+        <p class="note" style="margin:10px 0 5px">新提案：格柵配素面</p>
+        <div class="seg" role="group" aria-label="隔間櫃下櫃的門（格柵配素面）">
+          <button type="button" data-divfront="H" aria-pressed="false">H 白框包格柵</button>
+          <button type="button" data-divfront="J" aria-pressed="false">J 平板夾格柵</button>
+          <button type="button" data-divfront="K" aria-pressed="false">K 左白右格柵</button>
+          <button type="button" data-divfront="L" aria-pressed="false">L 奶油白格柵圓角</button>
+        </div>
+        <p class="note"><a id="divDetail" href="#divider_walnut">這一款的細節（尺寸、裡面、開門）→</a></p>
+        <div id="divStartSec" hidden>
+          <p class="note" style="margin:10px 0 5px">木色橫條起點（從客廳左邊數）</p>
+          <div class="seg" role="group" aria-label="木色橫條起點">
+            <button type="button" data-divstart="2">第 2 扇</button>
+            <button type="button" data-divstart="3">第 3 扇</button>
+          </div>
+        </div>
+        <div id="divChairSec" hidden>
+          <div class="seg" role="group" aria-label="東端摺疊椅格" style="margin-top:10px">
+            <button type="button" id="divSideView">從東側看</button>
+            <button type="button" data-divchair="closed">關門</button>
+            <button type="button" data-divchair="open" id="divChairOpen">開東側門</button>
+          </div>
+          <p class="note" style="margin:5px 0">摺疊椅暫按摺好後 41 × 72 × 5 公分示意。</p>
+        </div>
+      </div>
       <div id="stepSec" hidden>
-        <h2 style="margin-top:16px">隔間櫃（每排幾格）</h2>
-        <div class="seg" role="group" aria-label="隔間櫃每排幾格">
+        <h2 style="margin-top:16px">隔間櫃上方書架</h2>
+        <div class="seg" role="group" aria-label="隔間櫃上方書架">
+          <button type="button" data-step="錯落階梯" aria-pressed="true">錯落階梯</button>
           <button type="button" data-step="4-4" aria-pressed="false">4-4</button>
           <button type="button" data-step="4-3-2" aria-pressed="false">4-3-2</button>
-          <button type="button" data-step="3-3" aria-pressed="false">3-3</button>
-          <button type="button" data-step="3-2-1" aria-pressed="true">3-2-1</button>
         </div>
       </div>
       <h2 style="margin-top:16px">辦公桌後面的櫃子</h2>

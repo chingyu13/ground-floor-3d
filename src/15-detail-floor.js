@@ -33,7 +33,7 @@ const FLOOR_MODES = [
 // the garage line, west to east, clipped to the walls (same curve as the house view)
 function floorLine(mode) {
   const out = [];
-  for (const v of floorEdge3([0, 0, 0, 0, 202, 422.5], mode).reverse()) {
+  for (const v of floorEdge3([0, 0, 0, 0, 202, 422.5], mode, current === 4).reverse()) {
     const x = Math.round(Math.min(196, Math.max(-196, v.x)) * 10) / 10,
       z = Math.round(v.y * 10) / 10,
       l = out[out.length - 1];
@@ -44,6 +44,7 @@ function floorLine(mode) {
 const polyArea = p => Math.abs(p.reduce((a, [x0, z0], i) => a + x0 * p[(i + 1) % p.length][1] - p[(i + 1) % p.length][0] * z0, 0)) / 2;
 function floorDetail() {
   const mode = (world && world.floorLine) || DEF3.floor,
+    built = current === 4 && mode === 'curve3', // the line as cut on site
     edge = floorLine(mode),
     pts = [...edge, ...FLOOR_N],
     straight = mode === 'straight',
@@ -166,7 +167,7 @@ function floorDetail() {
       ],
       curve3: [
         'S 形曲線，接安全帽格南緣',
-        `西邊離西牆 91 以內是直線（沿工具高櫃正面），東邊沿安全帽格南緣（離北牆 ${Math.round((zMax + 341) * 10) / 10}）60 是直線，中間一條 S 形曲線。收邊條約 ${tl} 長，要用可以彎的款式。曲線照下面「施工要注意」的放樣表在現場畫線。外套高櫃和安全帽格站在木地板上，穿鞋椅在車庫石材上。`,
+        `西邊離西牆 ${built ? 96 : 91} 以內是直線（沿工具高櫃正面），東邊沿安全帽格南緣（離北牆 ${Math.round((zMax + 341) * 10) / 10}）65 是直線，中間一條 S 形曲線。收邊條約 ${tl} 長，要用可以彎的款式。${built ? '曲線照師傅在現場裁好的邊。' : '曲線照下面「施工要注意」的放樣表在現場畫線。'}外套高櫃和安全帽格站在木地板上，穿鞋椅在車庫石材上。`,
       ],
     }[mode];
   const parts = [
@@ -226,12 +227,18 @@ function floorDetail() {
     tag('R40', -35, 12, 512);
     tag('R40', 5, 12, 562);
   } else {
-    dims.push(D([-196, 493], [-105, 493], [0, -30], '91（直線）'), D([136, zMax], [196, zMax], [0, 30], '60（直線）'));
-    for (const x of [-30, 30, 90]) dims.push(D([x, 493], [x, zOn(x)], [0, 0], f1(zOn(x) - 493)));
+    dims.push(
+      D([-196, 493], [built ? -100 : -105, 493], [0, -30], `${built ? 96 : 91}（直線）`),
+      D([131, zMax], [196, zMax], [0, 30], '65（直線）'),
+    );
+    for (const x of [-30, 30, 90]) dims.push(D([x, 493], [x, zOn(x)], [0, 0], built ? `約 ${Math.round(zOn(x) - 493)}` : f1(zOn(x) - 493)));
     const rows = [];
-    for (let x = -100; x <= 120; x += 20) rows.push(`離西牆 ${x + 196} → ${f1(zOn(x) - 493)}`);
+    for (let x = built ? -76 : -96; x <= 124; x += 20)
+      rows.push(`${x + 196} → ${built ? Math.round(zOn(x) - 493) : f1(Math.round((zOn(x) - 493) * 2) / 2)}`);
     notes.push(
-      `曲線放樣：先在地上彈出「離北牆 834」那條直線（直線版的交界），從西牆往東每 20 cm 量一點，往南量下面的距離，連成順的曲線：${rows.join('、')}；離西牆 332 以後是 ${f1(zMax - 493)}（沿安全帽格南緣）。`,
+      built
+        ? `交界線照地板師傅在現場裁好的邊。從照片換算的位置（離西牆 → 直線往南，誤差約 3）：${rows.join('、')}。裁木地板前確認兩個地方：離西牆 96 直線接弧線處修順，不要有折角；東牆上離白色凸條南面 ${f1(zMax - 431)}，對齊安全帽格南緣。`
+        : `曲線放樣：東牆從白色凸條南面往南 62 點一點，西牆從舊地板接縫（碎石和灰石材交界）往南 117 點一點，兩點拉一條直線，要跟東牆垂直。沿這條線從西牆往東每 20 cm 量一點，再往南量（離西牆 → 往南）：${rows.join('、')}；離西牆 327 到東牆都是 ${f1(zMax - 493)}（東牆上離白色凸條 ${f1(zMax - 431)}，安全帽格南緣）。用軟壓條連成順的曲線。`,
     );
     if (mode !== 'straight')
       notes.push(

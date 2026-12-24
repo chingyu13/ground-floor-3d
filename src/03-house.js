@@ -454,7 +454,7 @@ function archway(g, L, o0, o1, spring, H, T) {
   g.add(new THREE.Mesh(fg, woodM));
   for (const sz of [-1, 1])
     for (const [a, b] of [
-      [4, o0 - k],
+      [0, o0 - k],
       [o1 + k, L - 5],
     ])
       if (b - a > 1) B(g, b - a, 13, 1.2, WALL_M.skirt(), (a + b) / 2, 0, sz * (T / 2 + 0.6));

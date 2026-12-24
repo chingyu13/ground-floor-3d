@@ -898,7 +898,7 @@ const decorCell = (g, v, x0, x1, y) =>
   Array.isArray(v[0]) ? v.forEach((r, i) => decorRow(g, r, x0, x1, y, i ? 11 : -6)) : decorRow(g, v, x0, x1, y);
 // where the family's things stand in 方案 3 (house model and detail pages share these)
 const DECOR_TV = [
-  ['salt_lamp', 'stone_ball'], // its cord goes up to outlet 9 or down to outlet 11
+  ['salt_lamp', 'stone_ball'], // its cord goes to outlet 12 or down to outlet 11
   ['vase_crystal', 'vase_gourd', 'stone_ball_brown'],
   [], // the Wi-Fi unit stands here, outlet 15 beside it (owner 2026-12-11); the plaques moved to the divider's step
   ['horse', 'vase_white'],
