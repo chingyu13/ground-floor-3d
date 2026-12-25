@@ -164,7 +164,7 @@ function plShapes(m, mode, view = 'front') {
     if (Math.max(v.x, v.y) < 5) return; // hinges, latches, pins
     for (let q = o; q; q = q.parent) if (q.userData.stuff) return; // no display items
     const c = o.material.color || new THREE.Color(1, 1, 1),
-      teak = c.r > c.g * 1.15 && c.g > c.b * 1.1;
+      teak = o.material.userData?.wood || (c.r > c.g * 1.15 && c.g > c.b * 1.1);
     out.push({ ...pj(b), y0: b.min.y, y1: b.max.y, o, teak, cyl: /Cylinder/.test(o.geometry.type), door: doorOf.get(o) });
   });
   out.sort((a, c) => a.z1 - c.z1 || (c.x1 - c.x0) * (c.y1 - c.y0) - (a.x1 - a.x0) * (a.y1 - a.y0));
@@ -836,7 +836,7 @@ const PL_BUILD = {
 };
 const PL_NOTES = [
   'D = 深度。固 = 固定層板（鎖死）；活 = 活動層板（層板粒，3.2 cm 一段可調）。抽 H = 抽屜側板高。淨高 = 兩片板之間的空間。',
-  '門板圖的虛線：開門方向，尖端那一邊是鉸鏈。灰底是木紋色板件（電視牆、隔間櫃胡桃木，工具櫃煙棕紅橡），白底是暖白櫃體／門片。',
+  '門板圖的虛線：開門方向，尖端那一邊是鉸鏈。灰底是木紋色板件（電視牆、隔間櫃胡桃木，工具櫃 EGGER H1369），白底是暖白櫃體／門片。',
   '尺寸單位 cm，照平面圖換算，以現場丈量為準。',
 ];
 function plSheet(no, total, title, body, scale) {

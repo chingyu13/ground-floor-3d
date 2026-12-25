@@ -412,6 +412,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       </div>
     </section>
     <section id="planSec" hidden>
+      <div id="toneSec" style="margin-bottom:16px">
       <h2>配色</h2>
       <div class="palette">
         <label><input type="color" data-tone="paint" value="#efebe3"> 櫃子</label>
@@ -422,7 +423,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-tone-preset='{"paint":"#efebe3","wood":"#5f4636"}'>暖白＋煙棕紅橡</button>
         <button type="button" data-tone-preset='{"paint":"#f8eee2","wood":"#5f4636"}'>奶油白＋煙棕紅橡</button>
       </div>
-      <h2 style="margin-top:16px">木地板和車庫的交界</h2>
+      </div>
+      <h2>木地板和車庫的交界</h2>
       <div class="seg" id="floorSeg" role="group" aria-label="木地板和車庫的交界">
         <button type="button" data-floor="straight" aria-pressed="false">直線</button>
         <button type="button" data-floor="rounded" aria-pressed="false">直角圓角</button>
@@ -4806,6 +4808,133 @@ function d3Divider(g, steps = [4, 3, 2], O) {
     ); // first step down
     decorRow(g, DECOR_DIV.step2, c + t + kr * cw, c + kr * cw + cw, top(steps[kr]));
     decorRow(g, DECOR_DIV.counter, xe + 2, xe + 108, C);
+  }
+}
+// The real boards, from the owner's photo of the samples side by side (2026-12-25), white balanced on the labels; hex = as seen on screen
+const SAMPLE = {
+  cream: { hex: '#f7f1e4', name: '奶油白（暖逸）' },
+  redoak: { hex: '#70534f', name: '煙棕紅橡（暖逸）', line: '#4d3536', hi: '#8a6a64', n: 300 },
+  walnut: { hex: '#654c4b', name: '胡桃木（暖逸）', line: '#463236', hi: '#7d5a54', n: 220, band: 0.16 },
+  beige: { hex: '#eee4d8', name: '米色（EGGER，台灣廠商）' },
+  dark: { hex: '#514544', name: 'H1369 ST40 卡塞拉棕黑橡木（EGGER，台灣廠商）', line: '#3a3032', hi: '#66585a', n: 260 },
+};
+// how much of the colour goes on the material so that the lit front reads as the sample: [light boards, wood, own glow of the light boards]
+const SAMPLE_LIT = { house: [0.9, 0.95, 0.12], page: [0.75, 0.75, 0.06] };
+function sampleMat(key, scene = 'house', side = THREE.FrontSide) {
+  return smat(`board ${key} ${scene} ${side}`, () => {
+    const b = SAMPLE[key],
+      [light, wood, glow] = SAMPLE_LIT[scene],
+      m = new THREE.MeshStandardMaterial({ roughness: b.line ? 0.6 : 0.65, side });
+    if (b.line) {
+      m.map = boardGrain(key);
+      m.color.setScalar(wood);
+    } else {
+      m.color.set(b.hex).convertSRGBToLinear();
+      m.emissive.copy(m.color).multiplyScalar(glow);
+      m.color.multiplyScalar(light);
+    }
+    m.userData = { fixedTone: true, board: key, wood: !!b.line };
+    return m;
+  });
+}
+// under the room lights (full-height walls) every upright face gets about a fifth less light than from above with the walls cut: make it up on the boards
+function boardLight(indoors) {
+  const [light, wood, glow] = SAMPLE_LIT.house;
+  for (const k in SM) {
+    const m = SM[k],
+      b = SAMPLE[m.userData.board];
+    if (!b || !/ house /.test(k)) continue;
+    if (b.line) m.color.setScalar(wood * (indoors ? 1.22 : 1));
+    else {
+      m.color.set(b.hex).convertSRGBToLinear();
+      m.emissive.copy(m.color).multiplyScalar(glow + (indoors ? 0.19 : 0));
+      m.color.multiplyScalar(light);
+    }
+  }
+}
+const boardMaps = {};
+function boardGrain(key) {
+  const { hex, line, hi, n, band = 0.07 } = SAMPLE[key];
+  return (boardMaps[key] ||= canvasTex(
+    1024,
+    (g, s) => {
+      const r = rng(23);
+      g.fillStyle = hex;
+      g.fillRect(0, 0, s, s);
+      const stroke = (x, w, c, a) => {
+        g.strokeStyle = c;
+        g.globalAlpha = a;
+        g.lineWidth = w;
+        for (const X of [x - s, x, x + s]) {
+          g.beginPath();
+          g.moveTo(X, 0);
+          g.bezierCurveTo(X + 8, s * 0.33, X - 8, s * 0.66, X, s);
+          g.stroke();
+        }
+      };
+      for (let i = 0; i < 9; i++) stroke(r() * s, 40 + r() * 70, i % 2 ? hi : line, band); // wide soft bands
+      for (let i = 0; i < n; i++) stroke(r() * s, 0.8 + r() * 2.2, r() > 0.5 ? line : hi, 0.12 + r() * 0.3);
+      g.globalAlpha = 1;
+    },
+    70,
+  ));
+}
+// put real boards on a cabinet drawn in the stand-in cream and wood; light and wood name the boards, pick(mesh) may answer another light board
+function paintBoards(root, light, wood, scene = 'house', pick) {
+  const oak = D3.oak(),
+    paint = new THREE.Color(TONE_REF.paint),
+    teak = new THREE.Color(TONE_REF.wood),
+    groove = new THREE.Color('#8b7256'),
+    near = (m, c, d) => {
+      const a = (m.userData.tone0 || m.color).clone().convertLinearToSRGB();
+      return Math.max(Math.abs(a.r - c.r), Math.abs(a.g - c.g), Math.abs(a.b - c.b)) * 255 <= d;
+    },
+    swap = (m, o) => {
+      if (!m || !m.color || m.userData.board) return m;
+      const key =
+        m === dividerWalnut()
+          ? 'walnut'
+          : m === taiwanWood()
+            ? 'dark'
+            : m === oak || (m.map && m.map === oak.map) || (!m.map && near(m, teak, 6))
+              ? wood
+              : !m.map && near(m, paint, 10)
+                ? (pick && pick(o)) || light
+                : null;
+      if (wood === 'dark' && !m.map && near(m, groove, 2)) return mat('#2b2425', { roughness: 0.8 }); // between the slats and behind them: the same wood in shadow
+      return key ? sampleMat(key, scene, m.side) : m;
+    };
+  root.updateMatrixWorld(true);
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    o.material = Array.isArray(o.material) ? o.material.map(m => swap(m, o)) : swap(o.material, o);
+  });
+  return root;
+}
+// the TV wall: north of the floating cabinet the Taiwan maker builds the boxes, the doors on them are the Taobao seller's
+function tvBoards(root, scene) {
+  const c0 = 199.5 - TVW.mid.tall - TVW.mid.disp,
+    inv = new THREE.Matrix4(),
+    box = new THREE.Box3(),
+    v = new THREE.Vector3();
+  root.updateMatrixWorld(true);
+  inv.copy(root.matrixWorld).invert();
+  return paintBoards(root, 'cream', 'walnut', scene, o => {
+    o.geometry.computeBoundingBox();
+    box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld).applyMatrix4(inv);
+    box.getSize(v);
+    const door = v.z < 2.5 && box.max.z > 17;
+    return (box.min.x + box.max.x) / 2 > c0 - 0.5 && !door ? 'beige' : 'cream';
+  });
+}
+// 方案 4: who makes what (設計決定.md, 配色和材料)
+function houseBoards(g) {
+  for (const c of g.children) {
+    const n = c.userData.name || '';
+    if (/^系統櫃・隔間/.test(n)) paintBoards(c, 'cream', 'walnut');
+    else if (/^系統櫃・電視/.test(n)) tvBoards(c, 'house');
+    else if (/^系統櫃・外套櫃/.test(n)) paintBoards(c, 'cream', 'redoak');
+    else if (/^系統櫃・(工具|重機器)|^高櫃側面木紋層架/.test(n)) paintBoards(c, 'beige', 'dark');
   }
 }
 // Entry along the garage's east wall
@@ -9862,6 +9991,7 @@ function buildVersion(v) {
     }
     for (const c of g.children) if (/^系統櫃・電視牆（/.test(c.userData.name)) c.userData.groupId = 'tvwall3';
     for (const c of g.children) if (/^系統櫃・(隔間|電視)/.test(c.userData.name || '')) walnutWood(c);
+    if (v4) houseBoards(g);
     // behind the desks: one of the ready-made cabinets, the same choice in both plans
     for (const id in TB_CABS) {
       const { W, pal } = TB_CABS[id],
@@ -10663,7 +10793,7 @@ const stepNow = () => {
 // Option 3's three tones
 const TONE_REF = { paint: '#d9d3c5', wood: '#b89f80', floor: '#dbd3c5' },
   TONE_DEF = { paint: '#efebe3', wood: '#5f4636', floor: '#d7cebc' },
-  TONE_V = { 4: { paint: '#f8eee2', wood: '#5f4636' } }, // 方案 4: the seller's 奶油白 and 煙棕紅橡 swatches (owner 2026-12-14); the wood is the same everywhere
+  TONE_V = { 4: { paint: SAMPLE.cream.hex, wood: SAMPLE.redoak.hex } }, // 方案 4: the real boards; its cabinets are painted by houseBoards, this reaches the rest
   toneSets = {}, // each plan keeps its own colours
   tones = { ...TONE_DEF }; // default: warm white + 煙棕紅橡 (decided 2026-12-14)
 function toneTargets() {
@@ -10760,6 +10890,7 @@ function syncDivider() {
   }
 }
 function syncScreens() {
+  document.getElementById('toneSec').hidden = current === 4; // 方案 4's colours are decided (owner 2026-12-25)
   document.getElementById('tvFrontSec').hidden = current === 4; // 方案 4's TV wall has one front only
   document.getElementById('tvV2Note').hidden = current !== 4;
   document.getElementById('floorSeg').hidden = current === 4; // 方案 4: the curve to the helmet cell is decided (owner 2026-12-23)
@@ -11158,6 +11289,7 @@ function roomLight(on) {
   sun.intensity = on ? 0.3 : 0.35;
   sun.position.set(...(on ? [60, 1400, 120] : [700, 1400, 500]));
   sun.castShadow = !on;
+  boardLight(on);
 }
 function applyToggles() {
   const show = document.getElementById('tgShow').checked;
@@ -14090,7 +14222,7 @@ function floorDetail() {
 const COMMON_SPEC = [
   ['板材', 'EGGER、Kronospan、Kaindl、Finsa、台灣龍疆，或同等級品牌', '報價單請附品牌、系列和保固年限'],
   ['暖白色號', null, '請先用貴公司目錄裡不加價的標準色報價'],
-  ['木紋色', '電視牆、隔間櫃：胡桃木；工具櫃：煙棕紅橡（跟另購的玄關外套櫃同色）', '圖上寫「木紋」的板件；請帶最接近的色卡給業主比對'],
+  ['木紋色', '電視牆、隔間櫃：胡桃木；工具櫃：EGGER H1369 ST40 卡塞拉棕黑橡木', '圖上寫「木紋」的板件；請帶最接近的色卡給業主比對'],
   ['甲醛等級', 'E1（歐規 EN 717-1）', ''],
   ['防潮規格', 'V313', ''],
   ['封邊方式', 'EVA 熱熔', ''],
@@ -15598,6 +15730,27 @@ for (const key in DIV_PAGES) {
   };
   DETAIL_HOME['divider_' + key] = DETAIL_HOME.divider;
 }
+// the detail pages and the 施工圖 show the real boards too
+for (const key in DETAILS) {
+  const paint =
+    key === 'tv_ver2'
+      ? m => tvBoards(m.group, 'page')
+      : key === 'tool'
+        ? m => paintBoards(m.group, 'beige', 'dark', 'page')
+        : key === 'coat_testing'
+          ? m => paintBoards(m.group, 'cream', 'redoak', 'page')
+          : /^divider/.test(key)
+            ? m => paintBoards(m.group, 'cream', 'walnut', 'page')
+            : null;
+  if (!paint) continue;
+  const build = DETAILS[key].build;
+  DETAILS[key].build = (...a) => {
+    const m = build(...a);
+    paint(m);
+    for (const d of m.doors) d.mat = d.leaf.material; // the see-through switch puts this back
+    return m;
+  };
+}
 // ---------- 施工圖 (#plans): plan and elevations for the cabinet maker, drawn from the detail models, 1/30 on A3
 const PLANS = ['tv_wall', 'divider', 'tool', 'coat'],
   PL_BOUGHT = ['coat']; // ordered from a ready-made seller (owner 2026-12-14): left out unless ?only= names it
@@ -15764,7 +15917,7 @@ function plShapes(m, mode, view = 'front') {
     if (Math.max(v.x, v.y) < 5) return; // hinges, latches, pins
     for (let q = o; q; q = q.parent) if (q.userData.stuff) return; // no display items
     const c = o.material.color || new THREE.Color(1, 1, 1),
-      teak = c.r > c.g * 1.15 && c.g > c.b * 1.1;
+      teak = o.material.userData?.wood || (c.r > c.g * 1.15 && c.g > c.b * 1.1);
     out.push({ ...pj(b), y0: b.min.y, y1: b.max.y, o, teak, cyl: /Cylinder/.test(o.geometry.type), door: doorOf.get(o) });
   });
   out.sort((a, c) => a.z1 - c.z1 || (c.x1 - c.x0) * (c.y1 - c.y0) - (a.x1 - a.x0) * (a.y1 - a.y0));
@@ -16436,7 +16589,7 @@ const PL_BUILD = {
 };
 const PL_NOTES = [
   'D = 深度。固 = 固定層板（鎖死）；活 = 活動層板（層板粒，3.2 cm 一段可調）。抽 H = 抽屜側板高。淨高 = 兩片板之間的空間。',
-  '門板圖的虛線：開門方向，尖端那一邊是鉸鏈。灰底是木紋色板件（電視牆、隔間櫃胡桃木，工具櫃煙棕紅橡），白底是暖白櫃體／門片。',
+  '門板圖的虛線：開門方向，尖端那一邊是鉸鏈。灰底是木紋色板件（電視牆、隔間櫃胡桃木，工具櫃 EGGER H1369），白底是暖白櫃體／門片。',
   '尺寸單位 cm，照平面圖換算，以現場丈量為準。',
 ];
 function plSheet(no, total, title, body, scale) {

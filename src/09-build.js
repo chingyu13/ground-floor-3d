@@ -1727,6 +1727,7 @@ function buildVersion(v) {
     }
     for (const c of g.children) if (/^系統櫃・電視牆（/.test(c.userData.name)) c.userData.groupId = 'tvwall3';
     for (const c of g.children) if (/^系統櫃・(隔間|電視)/.test(c.userData.name || '')) walnutWood(c);
+    if (v4) houseBoards(g);
     // behind the desks: one of the ready-made cabinets, the same choice in both plans
     for (const id in TB_CABS) {
       const { W, pal } = TB_CABS[id],

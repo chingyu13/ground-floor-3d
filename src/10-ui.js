@@ -491,7 +491,7 @@ const stepNow = () => {
 // Option 3's three tones
 const TONE_REF = { paint: '#d9d3c5', wood: '#b89f80', floor: '#dbd3c5' },
   TONE_DEF = { paint: '#efebe3', wood: '#5f4636', floor: '#d7cebc' },
-  TONE_V = { 4: { paint: '#f8eee2', wood: '#5f4636' } }, // 方案 4: the seller's 奶油白 and 煙棕紅橡 swatches (owner 2026-12-14); the wood is the same everywhere
+  TONE_V = { 4: { paint: SAMPLE.cream.hex, wood: SAMPLE.redoak.hex } }, // 方案 4: the real boards; its cabinets are painted by houseBoards, this reaches the rest
   toneSets = {}, // each plan keeps its own colours
   tones = { ...TONE_DEF }; // default: warm white + 煙棕紅橡 (decided 2026-12-14)
 function toneTargets() {
@@ -588,6 +588,7 @@ function syncDivider() {
   }
 }
 function syncScreens() {
+  document.getElementById('toneSec').hidden = current === 4; // 方案 4's colours are decided (owner 2026-12-25)
   document.getElementById('tvFrontSec').hidden = current === 4; // 方案 4's TV wall has one front only
   document.getElementById('tvV2Note').hidden = current !== 4;
   document.getElementById('floorSeg').hidden = current === 4; // 方案 4: the curve to the helmet cell is decided (owner 2026-12-23)
@@ -986,6 +987,7 @@ function roomLight(on) {
   sun.intensity = on ? 0.3 : 0.35;
   sun.position.set(...(on ? [60, 1400, 120] : [700, 1400, 500]));
   sun.castShadow = !on;
+  boardLight(on);
 }
 function applyToggles() {
   const show = document.getElementById('tgShow').checked;
