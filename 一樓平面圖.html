@@ -14539,7 +14539,6 @@ function initDetail() {
   DV.camera = new THREE.PerspectiveCamera(38, 1, 5, 5000);
   DV.controls = new THREE.OrbitControls(DV.camera, r.domElement);
   DV.controls.enableDamping = true;
-  DV.controls.maxPolarAngle = Math.PI * 0.52;
   DV.controls.minDistance = 40;
   DV.controls.maxDistance = 2500;
   DV.controls.addEventListener('start', () => {
@@ -14670,6 +14669,9 @@ function initDetail() {
       DV.controls.target.lerp(DV.fly.t, 0.12);
       if (DV.camera.position.distanceTo(DV.fly.p) < 0.5) DV.fly = null;
     }
+    // down to 4 cm off the floor, looking up from there (owner 2026-12-25); never under the floor
+    const t = DV.controls.target;
+    DV.controls.maxPolarAngle = Math.acos(THREE.MathUtils.clamp((4 - t.y) / Math.max(DV.camera.position.distanceTo(t), 1), -0.98, 0.98));
     DV.controls.update();
     r.render(DV.scene, DV.camera);
   })();
