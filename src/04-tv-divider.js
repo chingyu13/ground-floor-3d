@@ -56,14 +56,11 @@ const TV_FRONTS = [
   ['grille', '整面格柵'],
 ];
 const TV_FRONT_TEXT = {
-    slot: '中間兩扇門（門 2、3）靠中縫各開 4 條直向透氣槽：寬 1.2 × 高 9，間距 4.2，第一條離中縫 5.5，上下置中。',
-    slat: '四扇門做成一樣的直條門：外框左右 4.5、上下 3.5（鉸鏈鎖在外框上），中間直條寬約 2.4、空隙 1.6。只有中間兩扇（門 2、3）鏤空：空隙前後通透，門後不貼網布，看得到裡面的機器；最左、最右兩扇（門 1、4）門後封一片同色實心背板，不透氣。機上盒、遊戲機和監視器主機就放在這兩扇後面。遙控器的紅外線多半可以直接穿過空隙。',
-    grille:
-      '四扇門正面都貼一樣的直條（寬 2.2、厚 1.2、空隙 1.4），門縫剛好落在空隙裡，看起來是一整排格柵。只有中間兩扇（門 2、3）鏤空：直條貼在 1.8 厚的同色外框上（左右 5、上下 3，鉸鏈鎖在框上），框後不貼網布，空隙前後通透，看得到裡面的機器；最左、最右兩扇（門 1、4）直條貼在同色的 1.8 實心門板上，不透氣。機上盒、遊戲機和監視器主機就放在這兩扇後面。遙控器的紅外線多半可以直接穿過空隙。',
+    slot: '門 2、3 靠中縫各開 4 條直向透氣槽（1.2 × 9，間距 4.2）。',
+    slat: '四扇都是直條門（直條寬 2.4、空隙 1.6）；門 2、3 鏤空，門 1、4 後面封實心板。',
+    grille: '四扇都貼直條（寬 2.2、厚 1.2、空隙 1.4）；門 2、3 鏤空，門 1、4 是實心門板。',
   },
-  tvFrontText = () => {
-    return TV_FRONT_TEXT[(world && world.tvFront) || DEF3.tvFront] + '門片暖白（跟櫃體同色）。';
-  };
+  tvFrontText = () => TV_FRONT_TEXT[(world && world.tvFront) || DEF3.tvFront];
 function tvFace(g, x0, x1, y0, y1, zf, style, seam, leaf) {
   // one door x0..x1, y0..y1, front at zf; seam: x of this door's edge at the middle seam, or null; leaf: draw the plain leaf too
   const bd = (w, h, d, x, y, z) => B(g, w, h, d, D3.paint(), x, y, z),

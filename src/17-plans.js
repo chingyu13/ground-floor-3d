@@ -794,7 +794,7 @@ const PL_HOLES = {
 const PL_EXTRA = ['3c'];
 // spec rows left off 規格表 2: structure already in 施工重點, or too fine for a quote
 const PL_SPEC_SKIP = ['高櫃主體中立板', '東端', '轉角下櫃', '隔屏西端', '固定方式'];
-// 施工重點: only what the drawings can't show (the detail pages on the site keep the long notes)
+// 施工重點: only what the drawings can't show (the detail pages are short too)
 const PL_BUILD = {
   common: [
     '板材：圖上照櫃體、層板、門片 18 mm，背板 8 mm 畫（例外寫在各座）。',
