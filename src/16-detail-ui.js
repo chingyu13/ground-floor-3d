@@ -491,6 +491,7 @@ function initDetail() {
         d.pv.position.z = d.z0 + (d.angle / DT.open) * d.slide;
         for (const m of d.mid || []) m.position.z = d.midZ + ((d.angle / DT.open) * d.slide) / 2;
       } else d.pv.rotation.y = -d.s * Math.min(d.angle, d.max || 9);
+      doorLight(d, d.angle);
     }
     if (DV.fly) {
       DV.camera.position.lerp(DV.fly.p, 0.12);

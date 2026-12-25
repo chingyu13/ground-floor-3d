@@ -179,6 +179,12 @@ function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
   list.push(rec);
   return rec;
 }
+// light that falls on a door from a strip fixed to the cabinet: gone once the door has swung about 12 degrees
+const doorLight = (d, angle) => {
+  if (!d.lit) return;
+  d.lit.material.opacity = Math.max(0, 1 - angle / 0.2);
+  d.lit.visible = d.lit.material.opacity > 0;
+};
 const dGrommet = (g, x, y, z, axis) => {
   const c = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 2.2, 20), holeM());
   if (axis === 'x') c.rotation.z = Math.PI / 2;

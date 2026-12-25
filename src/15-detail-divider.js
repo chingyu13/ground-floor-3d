@@ -233,9 +233,10 @@ function dividerDetail(V = {}) {
     B(d.pv, w, h, 0.15, D3.groove(), (d.s * w) / 2, 0, DR + 0.075);
     for (let k = 0; k < n; k++) TB(d.pv, bw - 1.1, h, RT, slat, d.s * bw * (k + 0.5), 0, DR + RT / 2);
     if (V.lit === 'top') {
-      const m = ledPlane(w, 30, 1); // the light runs down between the slats, which hide the rest; moves with the door
+      const m = ledPlane(w, 30, 1); // the light runs down between the slats, which hide the rest
       m.position.set((d.s * w) / 2, h - 15, DR + 0.3);
       d.pv.add(m);
+      d.lit = m; // the strip stays under the counter: doorLight fades this as the door opens
     }
   });
   if (V.lit === 'top') {
@@ -274,7 +275,7 @@ function dividerDetail(V = {}) {
   // corner cells: open both ways like the stairs; the TV-wall tall cupboard's side closes them on the living-room side
   for (let r = 1; r < 4; r++) TB(g, c - a - t, t, D, oak, (a + t + c) / 2, top(r) - t, 0);
   for (const y of [95, 128, 161, 194]) B(g, 0.3, 1.6, 1.6, metalM(), a + t + 0.15, y, -4);
-  dOutlet(g, '10', a + t + 7, C + 4, f); // owner's outlet in the lowest corner cell, on the TV cupboard's north side, wired from outlet 4's old box
+  dOutlet(g, '10', a + t + 7, C + 4, f + 0.8, Math.PI); // owner's outlet in the lowest corner cell, on the TV cupboard's north side and facing the office, wired from outlet 4's old box
   // around it: the west wall
   {
     const q = B(g, 35, TVL.H, 14, mat('#b9b4a8', { transparent: true, opacity: 0.35, depthWrite: false }), a + 18, 0, f + 0.8 + 7);

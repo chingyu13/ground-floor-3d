@@ -11508,6 +11508,12 @@ function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
   list.push(rec);
   return rec;
 }
+// light that falls on a door from a strip fixed to the cabinet: gone once the door has swung about 12 degrees
+const doorLight = (d, angle) => {
+  if (!d.lit) return;
+  d.lit.material.opacity = Math.max(0, 1 - angle / 0.2);
+  d.lit.visible = d.lit.material.opacity > 0;
+};
 const dGrommet = (g, x, y, z, axis) => {
   const c = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 2.2, 20), holeM());
   if (axis === 'x') c.rotation.z = Math.PI / 2;
@@ -13565,9 +13571,10 @@ function dividerDetail(V = {}) {
     B(d.pv, w, h, 0.15, D3.groove(), (d.s * w) / 2, 0, DR + 0.075);
     for (let k = 0; k < n; k++) TB(d.pv, bw - 1.1, h, RT, slat, d.s * bw * (k + 0.5), 0, DR + RT / 2);
     if (V.lit === 'top') {
-      const m = ledPlane(w, 30, 1); // the light runs down between the slats, which hide the rest; moves with the door
+      const m = ledPlane(w, 30, 1); // the light runs down between the slats, which hide the rest
       m.position.set((d.s * w) / 2, h - 15, DR + 0.3);
       d.pv.add(m);
+      d.lit = m; // the strip stays under the counter: doorLight fades this as the door opens
     }
   });
   if (V.lit === 'top') {
@@ -13606,7 +13613,7 @@ function dividerDetail(V = {}) {
   // corner cells: open both ways like the stairs; the TV-wall tall cupboard's side closes them on the living-room side
   for (let r = 1; r < 4; r++) TB(g, c - a - t, t, D, oak, (a + t + c) / 2, top(r) - t, 0);
   for (const y of [95, 128, 161, 194]) B(g, 0.3, 1.6, 1.6, metalM(), a + t + 0.15, y, -4);
-  dOutlet(g, '10', a + t + 7, C + 4, f); // owner's outlet in the lowest corner cell, on the TV cupboard's north side, wired from outlet 4's old box
+  dOutlet(g, '10', a + t + 7, C + 4, f + 0.8, Math.PI); // owner's outlet in the lowest corner cell, on the TV cupboard's north side and facing the office, wired from outlet 4's old box
   // around it: the west wall
   {
     const q = B(g, 35, TVL.H, 14, mat('#b9b4a8', { transparent: true, opacity: 0.35, depthWrite: false }), a + 18, 0, f + 0.8 + 7);
@@ -14663,6 +14670,7 @@ function initDetail() {
         d.pv.position.z = d.z0 + (d.angle / DT.open) * d.slide;
         for (const m of d.mid || []) m.position.z = d.midZ + ((d.angle / DT.open) * d.slide) / 2;
       } else d.pv.rotation.y = -d.s * Math.min(d.angle, d.max || 9);
+      doorLight(d, d.angle);
     }
     if (DV.fly) {
       DV.camera.position.lerp(DV.fly.p, 0.12);
@@ -16073,6 +16081,7 @@ function plShot(def, mode, subs = []) {
         d.pv.position.z = d.z0 + d.slide;
         for (const q of d.mid || []) q.position.z = d.midZ + d.slide / 2;
       } else d.pv.rotation.y = -d.s * Math.min(DT.open, d.max || 9);
+      doorLight(d, DT.open);
     }
   const drop = [];
   m.group.traverse(o => {

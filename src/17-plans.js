@@ -483,6 +483,7 @@ function plShot(def, mode, subs = []) {
         d.pv.position.z = d.z0 + d.slide;
         for (const q of d.mid || []) q.position.z = d.midZ + d.slide / 2;
       } else d.pv.rotation.y = -d.s * Math.min(DT.open, d.max || 9);
+      doorLight(d, DT.open);
     }
   const drop = [];
   m.group.traverse(o => {
