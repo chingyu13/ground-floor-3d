@@ -106,13 +106,12 @@ function init() {
 let downAt = null;
 const ray = new THREE.Raycaster(),
   ndc = new THREE.Vector2();
+const shown = o => !o || (o.visible && shown(o.parent)); // the raycaster also hits things inside a hidden group
 function itemAt(e) {
   const r = renderer.domElement.getBoundingClientRect();
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, (-(e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  const hits = ray
-    .intersectObjects(world.group.children, true)
-    .filter(h => h.object.userData.pick && h.object.visible && h.object.userData.pick.visible);
+  const hits = ray.intersectObjects(world.group.children, true).filter(h => h.object.userData.pick && shown(h.object));
   const solid = hits.filter(h => h.object.userData.pick.userData.state !== 'faded'); // see through faded walls
   let hit = solid[0] || hits[0];
   const win = h => /^窗戶/.test(h.object.userData.pick.userData.name || '');
@@ -989,19 +988,20 @@ function roomLight(on) {
   sun.castShadow = !on;
 }
 function applyToggles() {
-  const f = document.getElementById('tgFurniture').checked;
+  const show = document.getElementById('tgShow').checked;
   const gdn = document.getElementById('tgGarden').checked;
   const cords = document.getElementById('tgCords').checked;
   const cut = document.getElementById('tgCut').checked;
   const frontOn = document.getElementById('tgFront').checked,
     night = document.getElementById('tgNight').checked;
   world.group.traverse(o => {
+    if (o.userData.show) o.visible = show;
     if (!o.userData.name) return;
     const off = o.userData.state === 'hidden';
     o.visible =
       o.userData.kind === 'wall'
         ? !off && (frontOn || !o.userData.front) && !(cut && o.userData.high)
-        : (o.userData.cord ? cords : o.userData.garden ? gdn : f) &&
+        : (o.userData.cord ? cords : o.userData.garden ? gdn : true) &&
           !(cut && o.userData.high && !o.userData.garden) &&
           !off &&
           (night || o.userData.name !== '機車') &&

@@ -390,7 +390,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     <section>
       <h2>顯示</h2>
       <div class="toggles">
-        <label><input type="checkbox" id="tgFurniture" checked> 家具與設備</label>
+        <label><input type="checkbox" id="tgShow" checked> 展示物品</label>
         <label><input type="checkbox" id="tgCut" checked> 牆壁降到 1.2 m</label>
         <label><input type="checkbox" id="tgGarden" checked> 庭院植栽</label>
         <label><input type="checkbox" id="tgCords" checked> 走線（紅＝電源、藍＝網路、紫＝電話、橘＝傳真；櫃子裡的線要把櫃子設半透明才看得到）</label>
@@ -1814,6 +1814,7 @@ function decor(parent, key, x = 0, y = 0, z = 0, ry = 0) {
   g.userData.owned = d.name;
   g.userData.decor = true; // left off the 施工圖 elevations
   g.userData.decor = key;
+  g.userData.show = true; // turned on and off by 展示物品, like the books and boxes on open shelves
   parent.add(g);
   return g;
 }
@@ -4750,11 +4751,11 @@ function d3Divider(g, steps = [4, 3, 2], O) {
     for (let i = 0; i < m; i++) {
       const w = 2.2 + rr() * 1.6,
         h = 20 + rr() * 6;
-      B(g, w, h, 18, cols[(rr() * 6) | 0], x + w / 2, y, 0);
+      B(g, w, h, 18, cols[(rr() * 6) | 0], x + w / 2, y, 0).userData.show = true;
       x += w + 0.2;
     }
   };
-  const box = (x, y) => B(g, 28, 18, 24, D3.linen(), x + 17, y, 0, 1),
+  const box = (x, y) => (B(g, 28, 18, 24, D3.linen(), x + 17, y, 0, 1).userData.show = true),
     cell = (v, w = cw - t) =>
       v === 'box' ? box : v === 'mags' ? books(10) : v ? (x, y) => decorCell(g, v, x - 1, x - 1 + w, y) : () => {};
   const fill = DECOR_DIV.cols.map(col => col.map(v => cell(v)));
@@ -5519,12 +5520,12 @@ function d3SideBoards(g) {
     { d, t, rows } = SIDE_BOARDS;
   const books = (x, y, list) =>
     list.reduce((px, [w, h, c]) => {
-      B(g, w, h, 11, c, px + w / 2, y, 7.5, 0.2);
+      B(g, w, h, 11, c, px + w / 2, y, 7.5, 0.2).userData.show = true;
       return px + w + 0.15;
     }, x); // standing books, spines out
   const flat = (x, y, list) =>
     list.reduce((py, [w, h, c]) => {
-      B(g, w, h, 11, c, x, py, 7.5, 0.2);
+      B(g, w, h, 11, c, x, py, 7.5, 0.2).userData.show = true;
       return py + h;
     }, y); // a pile lying flat
   rows.forEach(([y, L, cx], i) => {
@@ -10262,13 +10263,12 @@ function init() {
 let downAt = null;
 const ray = new THREE.Raycaster(),
   ndc = new THREE.Vector2();
+const shown = o => !o || (o.visible && shown(o.parent)); // the raycaster also hits things inside a hidden group
 function itemAt(e) {
   const r = renderer.domElement.getBoundingClientRect();
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, (-(e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  const hits = ray
-    .intersectObjects(world.group.children, true)
-    .filter(h => h.object.userData.pick && h.object.visible && h.object.userData.pick.visible);
+  const hits = ray.intersectObjects(world.group.children, true).filter(h => h.object.userData.pick && shown(h.object));
   const solid = hits.filter(h => h.object.userData.pick.userData.state !== 'faded'); // see through faded walls
   let hit = solid[0] || hits[0];
   const win = h => /^窗戶/.test(h.object.userData.pick.userData.name || '');
@@ -11145,19 +11145,20 @@ function roomLight(on) {
   sun.castShadow = !on;
 }
 function applyToggles() {
-  const f = document.getElementById('tgFurniture').checked;
+  const show = document.getElementById('tgShow').checked;
   const gdn = document.getElementById('tgGarden').checked;
   const cords = document.getElementById('tgCords').checked;
   const cut = document.getElementById('tgCut').checked;
   const frontOn = document.getElementById('tgFront').checked,
     night = document.getElementById('tgNight').checked;
   world.group.traverse(o => {
+    if (o.userData.show) o.visible = show;
     if (!o.userData.name) return;
     const off = o.userData.state === 'hidden';
     o.visible =
       o.userData.kind === 'wall'
         ? !off && (frontOn || !o.userData.front) && !(cut && o.userData.high)
-        : (o.userData.cord ? cords : o.userData.garden ? gdn : f) &&
+        : (o.userData.cord ? cords : o.userData.garden ? gdn : true) &&
           !(cut && o.userData.high && !o.userData.garden) &&
           !off &&
           (night || o.userData.name !== '機車') &&
@@ -14838,7 +14839,7 @@ document.querySelector('.views').addEventListener('click', e => {
 });
 document.getElementById('undoBtn').addEventListener('click', () => undo(false));
 document.getElementById('redoBtn').addEventListener('click', () => undo(true));
-for (const id of ['tgFurniture', 'tgCut', 'tgGarden', 'tgCords', 'tgFront', 'tgNight'])
+for (const id of ['tgShow', 'tgCut', 'tgGarden', 'tgCords', 'tgFront', 'tgNight'])
   document.getElementById(id).addEventListener('change', () => {
     if (boxesBefore && id === 'tgCut') boxesBefore[0] = document.getElementById(id).checked;
     if (boxesBefore && id === 'tgFront') boxesBefore[1] = document.getElementById(id).checked;

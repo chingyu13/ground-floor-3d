@@ -879,6 +879,7 @@ function decor(parent, key, x = 0, y = 0, z = 0, ry = 0) {
   g.userData.owned = d.name;
   g.userData.decor = true; // left off the 施工圖 elevations
   g.userData.decor = key;
+  g.userData.show = true; // turned on and off by 展示物品, like the books and boxes on open shelves
   parent.add(g);
   return g;
 }

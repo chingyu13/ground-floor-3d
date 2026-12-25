@@ -211,12 +211,12 @@ function d3SideBoards(g) {
     { d, t, rows } = SIDE_BOARDS;
   const books = (x, y, list) =>
     list.reduce((px, [w, h, c]) => {
-      B(g, w, h, 11, c, px + w / 2, y, 7.5, 0.2);
+      B(g, w, h, 11, c, px + w / 2, y, 7.5, 0.2).userData.show = true;
       return px + w + 0.15;
     }, x); // standing books, spines out
   const flat = (x, y, list) =>
     list.reduce((py, [w, h, c]) => {
-      B(g, w, h, 11, c, x, py, 7.5, 0.2);
+      B(g, w, h, 11, c, x, py, 7.5, 0.2).userData.show = true;
       return py + h;
     }, y); // a pile lying flat
   rows.forEach(([y, L, cx], i) => {

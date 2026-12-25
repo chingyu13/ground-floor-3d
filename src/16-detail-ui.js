@@ -782,7 +782,7 @@ document.querySelector('.views').addEventListener('click', e => {
 });
 document.getElementById('undoBtn').addEventListener('click', () => undo(false));
 document.getElementById('redoBtn').addEventListener('click', () => undo(true));
-for (const id of ['tgFurniture', 'tgCut', 'tgGarden', 'tgCords', 'tgFront', 'tgNight'])
+for (const id of ['tgShow', 'tgCut', 'tgGarden', 'tgCords', 'tgFront', 'tgNight'])
   document.getElementById(id).addEventListener('change', () => {
     if (boxesBefore && id === 'tgCut') boxesBefore[0] = document.getElementById(id).checked;
     if (boxesBefore && id === 'tgFront') boxesBefore[1] = document.getElementById(id).checked;

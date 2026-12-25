@@ -813,11 +813,11 @@ function d3Divider(g, steps = [4, 3, 2], O) {
     for (let i = 0; i < m; i++) {
       const w = 2.2 + rr() * 1.6,
         h = 20 + rr() * 6;
-      B(g, w, h, 18, cols[(rr() * 6) | 0], x + w / 2, y, 0);
+      B(g, w, h, 18, cols[(rr() * 6) | 0], x + w / 2, y, 0).userData.show = true;
       x += w + 0.2;
     }
   };
-  const box = (x, y) => B(g, 28, 18, 24, D3.linen(), x + 17, y, 0, 1),
+  const box = (x, y) => (B(g, 28, 18, 24, D3.linen(), x + 17, y, 0, 1).userData.show = true),
     cell = (v, w = cw - t) =>
       v === 'box' ? box : v === 'mags' ? books(10) : v ? (x, y) => decorCell(g, v, x - 1, x - 1 + w, y) : () => {};
   const fill = DECOR_DIV.cols.map(col => col.map(v => cell(v)));
