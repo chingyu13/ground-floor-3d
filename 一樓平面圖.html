@@ -95,6 +95,18 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-body
   padding-block: 22px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
   display: flex; flex-direction: column; gap: 22px; }
 .panel > * { flex-shrink: 0; }
+/* the tab on the edge between the model and the right column: folds the column away and brings it back */
+.sidetab { position: absolute; z-index: 4; right: 0; top: 50%; transform: translateY(-50%); width: 24px; height: 64px; padding: 0; display: grid; place-items: center;
+  border: 1px solid var(--line); border-right: 0; border-radius: 10px 0 0 10px; background: var(--sheet); color: var(--ink); cursor: pointer; box-shadow: -2px 0 8px rgba(0,0,0,.1); }
+.sidetab::before { content: ""; border: 7px solid transparent; border-left: 9px solid currentColor; border-right: 0; }
+.sidetab:hover { color: var(--accent); border-color: var(--accent); }
+@media (min-width: 761px) {
+  .side-off .app, .side-off .detail { grid-template-columns: minmax(0, 1fr); }
+  .side-off .panel, .side-off .dpanel { display: none; }
+  .side-off .sidetab { width: 32px; height: 84px; right: env(safe-area-inset-right, 0px); }
+  .side-off .sidetab::before { border-left: 0; border-right: 9px solid currentColor; }
+  .side-off .history { right: calc(84px + env(safe-area-inset-right, 0px)); } /* clear of the 简体 button */
+}
 .eyebrow { font: 500 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 h1 { margin: 6px 0 4px; font-size: 26px; font-weight: 700; letter-spacing: .02em; }
 .sub { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
@@ -133,7 +145,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 @media (max-width: 760px) {
   .app { grid-template-columns: 1fr; grid-template-rows: 64vh auto; height: auto; }
   .panel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
-  .hint { display: none; }
+  .hint, .sidetab { display: none; }
   .views { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; pointer-events: auto; scrollbar-width: none; touch-action: pan-x; }
   .views button { flex: none; }
   .hiddenlist { top: calc(58px + env(safe-area-inset-top, 0px)); max-height: 34%; }
@@ -372,6 +384,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     <div class="mtip" id="mTip" hidden></div>
     <aside class="hiddenlist" id="hiddenList" aria-label="已隱藏的物件" hidden></aside>
     <div class="picked" id="picked" hidden></div>
+    <button type="button" class="sidetab" aria-expanded="true" aria-label="收起右側選項" title="收起右側選項"></button>
   </main>
 
   <aside class="panel">
@@ -535,6 +548,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     <div class="dhint" id="dHint">點門可以開關 · 拖曳旋轉 · 右鍵拖曳平移 · 滾輪縮放</div>
     <div class="dtoast" id="dToast" hidden></div>
     <div class="dtip" id="dTip" hidden></div>
+    <button type="button" class="sidetab" aria-expanded="true" aria-label="收起右側選項" title="收起右側選項"></button>
   </main>
   <aside class="dpanel" id="dPanel"></aside>
 </section>
@@ -14844,6 +14858,20 @@ for (const id of ['tgShow', 'tgCut', 'tgGarden', 'tgCords', 'tgFront', 'tgNight'
     if (boxesBefore && id === 'tgCut') boxesBefore[0] = document.getElementById(id).checked;
     if (boxesBefore && id === 'tgFront') boxesBefore[1] = document.getElementById(id).checked;
     applyToggles();
+  });
+
+// fold the right column away or bring it back; the house and the detail pages share the state
+for (const tab of document.querySelectorAll('.sidetab'))
+  tab.addEventListener('click', () => {
+    const cols = [...document.querySelectorAll('.panel, .dpanel')];
+    if (!document.body.classList.contains('side-off')) for (const c of cols) c.dataset.top = c.scrollTop;
+    const off = document.body.classList.toggle('side-off');
+    if (!off) for (const c of cols) c.scrollTop = c.dataset.top || 0;
+    for (const t of document.querySelectorAll('.sidetab')) {
+      t.setAttribute('aria-expanded', String(!off));
+      t.title = zh(off ? '打開右側選項' : '收起右側選項');
+      t.setAttribute('aria-label', t.title);
+    }
   });
 
 if (!window.THREE || !THREE.OrbitControls) {

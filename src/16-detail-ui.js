@@ -789,6 +789,20 @@ for (const id of ['tgShow', 'tgCut', 'tgGarden', 'tgCords', 'tgFront', 'tgNight'
     applyToggles();
   });
 
+// fold the right column away or bring it back; the house and the detail pages share the state
+for (const tab of document.querySelectorAll('.sidetab'))
+  tab.addEventListener('click', () => {
+    const cols = [...document.querySelectorAll('.panel, .dpanel')];
+    if (!document.body.classList.contains('side-off')) for (const c of cols) c.dataset.top = c.scrollTop;
+    const off = document.body.classList.toggle('side-off');
+    if (!off) for (const c of cols) c.scrollTop = c.dataset.top || 0;
+    for (const t of document.querySelectorAll('.sidetab')) {
+      t.setAttribute('aria-expanded', String(!off));
+      t.title = zh(off ? '打開右側選項' : '收起右側選項');
+      t.setAttribute('aria-label', t.title);
+    }
+  });
+
 if (!window.THREE || !THREE.OrbitControls) {
   msg.textContent = '3D 元件載入失敗，請確認網路連線後重新整理。';
 } else {
