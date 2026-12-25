@@ -32,7 +32,7 @@ function tvWallDetail(D = 35, opt = {}) {
       for (let i = 0; i < Math.floor(w / 2.5); i++) B(g, 1, 0.4, d - 1.5, holeM(), x - w / 2 + 1.5 + i * 2.5, y, z); // a hair above the plate so they always show
     }, // aluminium louver, slats across
     cavity = (x0, x1, y0, y1, open) => {
-      for (const x of open ? [x1 - DT.T / 2] : [x0 + DT.T / 2, x1 - DT.T / 2]) dBoard(g, DT.T, y1 - y0, CAV, p, x, y0, zb + CAV / 2);
+      for (const x of open ? [] : [x0 + DT.T / 2, x1 - DT.T / 2]) dBoard(g, DT.T, y1 - y0, CAV, p, x, y0, zb + CAV / 2);
       dBoard(g, x1 - x0 - 2 * DT.T, DT.T, CAV + DT.BK, p, (x0 + x1) / 2, y0, zb + (CAV + DT.BK) / 2);
     }; // sides and bottom run on to the wall
   B(g, b - c0, 8, D - 6, D3.dark(), (b + c0) / 2, 0, -3); // recessed plinth under the tall part
@@ -60,10 +60,10 @@ function tvWallDetail(D = 35, opt = {}) {
   dDoor(g, doors, mA, b, lo, hi, zf, 'R', '高櫃右上', { part: 'A', hingeY });
   // B: low cupboard under the display cells
   const Bx = dCarcass(g, c0, t0, 8, lo, zb + CAV, zf);
-  cavity(c0, t0, 8, lo, opt.wall); // #tv_ver2: the south side stops at the back panel, the channel is open to the floating cabinet's notch
+  cavity(c0, t0, 8, lo, opt.wall); // #tv_ver2: both sides stop at the back panel, the channel is open to the notches beside it
   dShelf(g, Bx, 49, false);
   if (!opt.wall) B(g, 2 * DT.T + 0.4, 10, 3, holeM(), c0, 22, zb + 2); // B and E share the channel: an opening through both sides
-  B(g, 28, 12, 0.3, holeM(), t0 + 18 - NORTH3, 27.5, A.zb + 0.2); // access in the tall cabinet's back panel over both wall holes (phone, network; owner's photos 2026-12-17)
+  B(g, 28, 12, T + 0.3, holeM(), t0 + 18 - NORTH3, 27.5, A.zb - T / 2); // access in the tall cabinet's back panel over both wall holes (phone, network; owner's photos 2026-12-17)
   dDoor(g, doors, c0, t0, 8, lo, zf, 'L', '展示格下門', { part: 'B' });
   // C: open teak display cells lo..hi
   const xC = t0 - (RC ? DSP : 2), // the display cells' north face
@@ -232,10 +232,13 @@ function tvWallDetail(D = 35, opt = {}) {
       ])
     o.userData.gear = true; // not the cabinet maker's: hidden with the things placed, kept on the 施工圖
 
+  // the cords behind it, as in the house (owner 2026-12-25): seen from the back, or through half-clear doors
+  if (WL) for (const n of V4_CORDS.keys()) if (!/^燈線/.test(n)) detailCord(stuff, n, ([x, y, z]) => [165.3 - z, y, x + 178], b + 12);
+
   // what goes inside
-  stuffBox(stuff, 36, 28, 24, D3.linen(), t0 + 20, A.y0, -3);
-  stuffBox(stuff, 36, 28, 24, '#cfc7b6', b - 20, A.y0, -3);
-  for (const x of [t0 + 12, t0 + 30, b - 30, b - 12]) stuffBox(stuff, 17, 11, 24, '#f2efe8', x, 49 + T, -2);
+  stuffBox(stuff, 36, 28, 24, D3.linen(), t0 + 20, A.y0, A.zb + 12.3);
+  stuffBox(stuff, 36, 28, 24, '#cfc7b6', b - 20, A.y0, A.zb + 12.3);
+  for (const x of [t0 + 12, t0 + 30, b - 30, b - 12]) stuffBox(stuff, 17, 11, 24, '#f2efe8', x, 49 + T, A.zb + 12.3);
   for (const [x0, x1, y, h, n] of [
     [A.x0 + 1, pL, lo, 30, 7],
     [pR + 1, A.x1, lo, 30, 8],
@@ -243,10 +246,10 @@ function tvWallDetail(D = 35, opt = {}) {
     [pR + 1, A.x1, lo + 33 + T, 28, 12],
   ])
     stuffFiles(stuff, x0, x1, y, -1, h, n); // files only on the two rows the centre panel carries
-  stuffBox(stuff, 30, 18, 24, '#e8e2d4', t0 + 18, lo + 66 + T, -2);
-  stuffBox(stuff, 26, 14, 20, '#b5674a', b - 16, lo + 66 + T, -2);
-  stuffBox(stuff, 37, 22, 24, D3.sage(), t0 + 21, lo + 99 + T, -3);
-  stuffBox(stuff, 37, 22, 24, D3.linen(), b - 21, lo + 99 + T, -3);
+  stuffBox(stuff, 30, 18, 24, '#e8e2d4', t0 + 18, lo + 66 + T, A.zb + 12.3);
+  stuffBox(stuff, 26, 14, 20, '#b5674a', b - 16, lo + 66 + T, A.zb + 10.3);
+  stuffBox(stuff, 37, 22, 24, D3.sage(), t0 + 21, lo + 99 + T, A.zb + 12.3);
+  stuffBox(stuff, 37, 22, 24, D3.linen(), b - 21, lo + 99 + T, A.zb + 12.3);
   for (const x of [c0 + 20, t0 + 22, b - 22]) stuffBox(stuff, 34, 26, 28, '#d8d2c4', x, Dx.y0, -2);
   stuffBox(stuff, 26, 5, 6, '#e8e8e6', BX(2), E.y0, 12); // power strip
   stuffBox(stuff, 23, 4.5, 17, '#1c1d20', BX(2), E0 + DT.T, 0).userData.owned = '數據機（中華電信光世代）';

@@ -922,6 +922,7 @@ function buildVersion(v) {
         for (let i = 1; i < pts.length; i++) path.add(new THREE.LineCurve3(new THREE.Vector3(...pts[i - 1]), new THREE.Vector3(...pts[i])));
         P(grp, new THREE.TubeGeometry(path, pts.length * 16, 0.5, 8, false), m, 0, 0, 0);
         grp.userData = { name, size, cord: true, pts };
+        if (v4) V4_CORDS.set(name, { size, col, pts }); // the detail pages draw the same cords
         grp.traverse(o => (o.userData.pick = grp));
         g.add(grp);
       };
@@ -946,8 +947,9 @@ function buildVersion(v) {
               [lw, lo, 32],
               [lw, lo, 80],
               [-195.45, 26, 93], // along the bare wall of the lower tier, behind the partitions
-              [-195.45, 26, 198.7],
-              [-192, 29, 198.7], // out into bay 3 by the middle partition
+              [-195.45, 26, 176],
+              [-193.5, 25.6, 179], // off the wall in front of outlet 16, under its plugs
+              [-193.5, 25.6, 192.5],
               [-182, 27, 192.5],
             ]
           : [
@@ -973,8 +975,9 @@ function buildVersion(v) {
           ...(v4
             ? [
                 [-182, 28.6, 190.5],
-                [-192, 30.4, 197.4],
-                [-195.45, 27.4, 197.4],
+                [-192, 25.6, 190.5],
+                [-192, 25.6, 179],
+                [-195.45, 27.4, 176],
                 [-195.45, 27.4, 93],
               ]
             : [
@@ -988,9 +991,9 @@ function buildVersion(v) {
           [lw, lo2, 36.4],
           [lb, 26, 35.8], // up between the two low-voltage plates, behind the inspection opening
           [lb, 162.5, 35.8],
-          [lb, 162.5, 49.4],
-          [-185, 162.5, 49.4],
-          [-185, 168, 51],
+          [lb, 162.5, 48.7],
+          [-185, 162.5, 48.7],
+          [-185, 168, 48.7],
           [-185, 168, 57],
           [-185, 156, 59],
           [-184, 156, 66],
@@ -1041,19 +1044,23 @@ function buildVersion(v) {
         red,
         [
           [-195.2, 118.5, 46],
-          [lw, 118.5, 51],
-          [lw, 128, 51],
-          [-189, 128, 52],
-          [lw, 128, 51],
-          [lw, 161, 51],
-          [-189, 161, 52],
+          [lw, 118.5, 48.7], // the south side board is 49.3..51.1: up beside it, then through it at the outlet
+          [lw, 128, 48.7],
+          [-188.5, 128, 48.7],
+          [-188.5, 128, 53.4],
+          [-188.5, 128, 48.7],
+          [lw, 128, 48.7],
+          [lw, 161, 48.7],
+          [-188.5, 161, 48.7],
+          [-188.5, 161, 53.4],
         ],
       );
       cord('電源線（紅）：插座 3 → 12', '原插座 3 的出線盒 → 高櫃背板後面的線槽往下 → 背板開小孔進櫃 → 插座 12', red, [
         [-195.2, 117.5, 45],
-        [lb, 117.5, 50],
-        [lb, 95, 50],
-        [-189, 95, 52],
+        [lb, 117.5, 48.7],
+        [lb, 95, 48.7],
+        [-188.5, 95, 48.7],
+        [-188.5, 95, 53.4],
       ]);
       cord(
         '電源線（紅）：插座 3 → 11',
@@ -1109,7 +1116,8 @@ function buildVersion(v) {
           [lw, 110, 38],
           [lw, 110, zN],
           [lw, 94.5, zN],
-          [-188, 94.5, zN - 1],
+          [-186.5, 94.5, zN],
+          [-186.5, 94.5, -34.2],
         ],
       );
       cord(
@@ -1120,8 +1128,8 @@ function buildVersion(v) {
           [-154, 84.3, -35.9],
           [-162, 84.3, -35.9],
           [-162, 87.6, -35.9],
-          [-186.5, 87.6, -35.9],
-          [-187.5, 94.5, -35.6],
+          [-183.5, 87.6, -35.9],
+          [-183.5, 94.5, -35.9], // the plug, in the east socket
         ],
       );
     }

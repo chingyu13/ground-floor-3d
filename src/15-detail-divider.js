@@ -240,6 +240,8 @@ function dividerDetail(V = {}) {
     }
   });
   if (V.lit === 'top') {
+    const q = detailCord(stuff, '燈線（黃）：隔間櫃線條燈 → 插座 10', ([x, y, z]) => [x + 65, y, z + 52]); // up through the notch, then into outlet 10 (owner 2026-12-25)
+    if (q) B(stuff, 2.4, 2.8, 2.2, '#2b2d31', q[q.length - 1].x, 93, f - 1.4, 0.3); // its plug
     ledStrip(g, gr.x1 - gr.x0 - 2, (gr.x0 + gr.x1) / 2 + 1, yc + 0.1, (gr.z0 + gr.z1) / 2);
   }
   if (V.lit === 'toe') ledGlow(g, cb, end, f - 2.4); // on the plinth's face

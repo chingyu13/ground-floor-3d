@@ -314,6 +314,21 @@ function d3TvWall(g, k = 'orig', R = 0) {
   if (R) B(g, 1.4, 3, 3.1, '#26282b', t0 - 0.35, 60, -f + 1.5); // second notch in the south side: outlet 11's cord goes straight across (owner 2026-12-24)
   d3WallNotches(g, -f, o => (o.position.x > b ? [8, 13] : [20, 25])); // north side: at its bottom, the cords then run on the floor under the divider (owner 2026-12-22)
 }
+// 方案 4's cords by name { size, col, pts in the house frame }, filled by buildVersion
+const V4_CORDS = new Map();
+// a cord of the house on a detail page: at(point) turns the house frame into the page's, xMax = where the page ends; hover shows its route
+function detailCord(g, name, at, xMax = 1e9) {
+  const c = V4_CORDS.get(name);
+  if (!c) return;
+  const all = c.pts.map(p => new THREE.Vector3(...at(p))),
+    cut = all.findIndex(p => p.x > xMax), // it goes on past the page's cabinet: a short end, then stop
+    q = cut < 0 ? all : [...all.slice(0, cut), all[cut].clone().setX(xMax)],
+    path = new THREE.CurvePath();
+  for (let i = 1; i < q.length; i++) path.add(new THREE.LineCurve3(q[i - 1], q[i]));
+  P(g, new THREE.TubeGeometry(path, q.length * 16, 0.45, 8, false), mat(c.col, { roughness: 0.5 }), 0, 0, 0).userData.owned =
+    `${name}：${c.size}`;
+  return q;
+}
 let LED_TEX;
 const ledTex = () => {
   if (!LED_TEX) {
