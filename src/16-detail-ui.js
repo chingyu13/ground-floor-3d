@@ -160,7 +160,7 @@ const DETAILS = {
     title: '隔間櫃・錯落階梯書架（系統櫃）',
     short: '隔間櫃',
     match: /^系統櫃・隔間（錯落階梯）$/,
-    sub: '辦公室和客廳中間：下櫃加錯落階梯書架。',
+    sub: '辦公室和客廳中間：下櫃是胡桃木格柵門，檯面底下藏一條燈往下照；上面是錯落階梯書架。',
     colors: '奶油白、胡桃木',
     facts: [
       ['長', '262'],
@@ -169,16 +169,34 @@ const DETAILS = {
     ],
     spec: [
       ['檯面', '兩片系統板（木紋色 3 cm）', ''],
+      ['門的格柵', '賣家現成的胡桃木格柵板', '圖上每條約 1.9 寬 × 1.2 厚、顏色都是估的；請給實際的寬、厚和色樣'],
+      ['東端', '木紋側門，不鎖地板', ''],
+      ['摺疊椅尺寸', null, '圖上先當 41 寬 × 72 高 × 5 厚、5 張，還沒買'],
       [
-        '門的直條',
-        '立體直條紋（圖上畫每條約 1.9 寬 × 1.2 厚，只是示意）',
-        '貴公司有現成的格柵板／直條板材（木紋色）就直接用；沒有再用系統板裁條貼，不用實木',
+        '燈',
+        'LED 燈條 1 條，暖黃光 3000 K，鋁槽加霧面罩',
+        '放在檯面底下的凹槽裡（寬 1.8 × 深 1）；線從凹槽西端的缺口直接上來，插轉角格裡的插座 10，帶調光器；燈自己買自己裝',
       ],
-      ['東端', '不鎖地板', ''],
       ['轉角下櫃', '不開門', '跟門 1 那格之間的兩片側板只做後半，前半空著，從門 1 伸手拿'],
       ['落地板件', '一般板＋防潮', '東端那格底板直接在地上'],
     ],
-    build: () => walnutDetail(dividerDetail()), // its 做法 and 注意 come from divWords
+    hardware: [
+      '櫃體 18 mm、背板 8 mm，朝辦公室外加一片 18 mm 見光背板。格柵門連格柵約 3 厚。',
+      '書架 25 mm 厚板，三合一＋木榫鎖死；立板從下櫃頂板往上鎖。',
+      'HINGES',
+      '格柵門用厚門鉸鏈。',
+      '燈業主自己裝。',
+      '固定：最西邊的立板用 4 支螺絲鎖磚牆；轉角格用 3 支 L 鐵件鎖電視高櫃側板。',
+    ],
+    notes: [
+      '262 比板材 244 長，要分段：下櫃 4 個箱體（37.3／72／97.9／53），見光背板 109.3＋151，檯面 145.3＋117.3，踢腳兩段。',
+      '書架請提供每層承重；上面三層只放輕的。',
+      '先裝電視高櫃並鎖牆，再裝隔間櫃。',
+      '門 1 鉸鏈一定在右邊，不然會撞到電視高櫃。',
+      '共用立板的鉸鏈上下錯開約 5；活動層板避開鉸鏈（離地約 17 和 75）。',
+      '現場丈量後先出施工圖給業主確認。',
+    ],
+    build: () => walnutDetail(dividerDetail()),
   },
   floor: {
     title: '木地板（SPC 石塑地板）',
@@ -293,7 +311,7 @@ DETAILS.tv_ver2 = {
 };
 const detailOf = name => {
   const k = Object.keys(DETAILS).find(k => DETAILS[k].match.test(name || ''));
-  return k === 'divider' ? divPage() : k; // the divider opens at the door front the house shows
+  return k;
 };
 
 const DV = { open: null };
@@ -722,7 +740,8 @@ function closeDetail() {
   render();
 }
 function routeDetail() {
-  const k = decodeURIComponent(location.hash.slice(1));
+  let k = decodeURIComponent(location.hash.slice(1));
+  if (/^divider_/.test(k)) history.replaceState(null, '', '#' + (k = 'divider')); // links to the dropped door options
   if (DETAILS[k] && world) openDetail(k);
   else closeDetail();
 }

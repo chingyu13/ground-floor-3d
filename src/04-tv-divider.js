@@ -325,8 +325,10 @@ function detailCord(g, name, at, xMax = 1e9) {
     q = cut < 0 ? all : [...all.slice(0, cut), all[cut].clone().setX(xMax)],
     path = new THREE.CurvePath();
   for (let i = 1; i < q.length; i++) path.add(new THREE.LineCurve3(q[i - 1], q[i]));
-  P(g, new THREE.TubeGeometry(path, q.length * 16, 0.45, 8, false), mat(c.col, { roughness: 0.5 }), 0, 0, 0).userData.owned =
-    `${name}：${c.size}`;
+  P(g, new THREE.TubeGeometry(path, q.length * 16, 0.45, 8, false), mat(c.col, { roughness: 0.5 }), 0, 0, 0).userData = {
+    owned: `${name}：${c.size}`,
+    cord: true,
+  }; // always shown, left off the 施工圖
   return q;
 }
 let LED_TEX;
@@ -372,121 +374,6 @@ function ledSlot(g, x0, x1, y, zf) {
   m.userData.noHit = true;
   g.add(m);
 }
-// a block x0..x1, zb..zf, h high from y, its front corner at x1 rounded r in plan (the divider's east end)
-function capR(g, x0, x1, zb, zf, r, h, mt, y) {
-  const sh = new THREE.Shape(); // drawn in (x, -z), then laid flat
-  sh.moveTo(x0, -zb);
-  sh.lineTo(x1, -zb);
-  sh.lineTo(x1, -(zf - r));
-  sh.absarc(x1 - r, -(zf - r), r, 0, -Math.PI / 2, true);
-  sh.lineTo(x0, -zf);
-  return P(g, new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false, curveSegments: 16 }).rotateX(-Math.PI / 2), mt, 0, y, 0);
-}
-// a centred leaf w × h × d with the corners in rc ('tl tr bl br') rounded r
-function leafRC(w, h, d, rc, r = 4) {
-  const s = new THREE.Shape(),
-    x0 = -w / 2,
-    x1 = w / 2,
-    y0 = -h / 2,
-    y1 = h / 2,
-    R = k => (rc.includes(k) ? r : 0);
-  s.moveTo(x0 + R('bl'), y0);
-  s.lineTo(x1 - R('br'), y0);
-  if (R('br')) s.absarc(x1 - r, y0 + r, r, -Math.PI / 2, 0, false);
-  s.lineTo(x1, y1 - R('tr'));
-  if (R('tr')) s.absarc(x1 - r, y1 - r, r, 0, Math.PI / 2, false);
-  s.lineTo(x0 + R('tl'), y1);
-  if (R('tl')) s.absarc(x0 + r, y1 - r, r, Math.PI / 2, Math.PI, false);
-  s.lineTo(x0, y0 + R('bl'));
-  if (R('bl')) s.absarc(x0 + r, y0 + r, r, Math.PI, 1.5 * Math.PI, false);
-  return new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 8 }).translate(0, 0, -d / 2);
-}
-// divider fronts to compare (owner 2026-12-22, from the Taobao sideboard photos): cream flat doors and walnut panels, rounded door corners
-// next to the wood, a cream post with a rounded corner at the east end, the top's corner rounded too. Leaves in mm from the wall:
-// the corner box's fixed front, doors 1–5, the chair bay's front (now a door: the east end is the post)
-const DIV_LEAVES = [
-  [2, 370.5],
-  [374.5, 740],
-  [743, 1091],
-  [1094, 1442],
-  [1445, 1756],
-  [1759, 2070],
-  [2073, 2537],
-];
-const DIV_FRONT = {
-  B: { c: 'ccccwww', rc: { 3: 'tr br' } }, // cream on the west, wood on the east (like the first two)
-  C: { c: 'cccwwcc', rc: { 2: 'tr br', 5: 'tl bl' }, eastDrawers: 3 },
-  D: { c: 'ccccccc', rc: {} },
-};
-// fluted next to something quiet, one letter per leaf of DIV_LEAVES: n walnut fluted, p plain in the counter's wood, c cream plain, k cream fluted
-// frame: cream top and end panel round the slats; post: rounded end; wrap: the slats turn the east corner
-const DIV_MIX = {
-  H: { mix: 'nnnnnnn', frame: true, post: true },
-  J: { mix: 'ppnnnnp' },
-  K: { mix: 'ccccnnn', wrap: true },
-  L: { mix: 'kkkkkkk', post: true },
-};
-const SLAT = { t: 1.2, gap: 1.1, pitch: 3 };
-const mixMat = m => (m === 'n' ? dividerWalnut() : m === 'p' ? D3.oak() : D3.paint()),
-  mixGroove = m => (m === 'n' || m === 'p' ? D3.groove() : D3.gap());
-// slats across x0..x1 with a half gap at both ends, so a door joint falls in a groove
-function slatRow(g, x0, x1, y, h, zf, m) {
-  const n = Math.round((x1 - x0) / SLAT.pitch),
-    bw = (x1 - x0) / n;
-  for (let i = 0; i < n; i++) TB(g, bw - SLAT.gap, h, SLAT.t, m, x0 + bw * (i + 0.5), y, zf - SLAT.t / 2);
-}
-// the slats of L's rounded end post: a quarter turn of radius r, then the east face back to zb
-function slatPost(g, e, zf, zb, r, h, m) {
-  const c = r - SLAT.t / 2,
-    n = 4,
-    k = Math.round((zf - r - zb) / SLAT.pitch),
-    bw = (zf - r - zb) / k;
-  for (let i = 0; i < n; i++) {
-    const q = ((i + 0.5) / n) * (Math.PI / 2);
-    B(g, 1.9, h, SLAT.t, m, e - r + c * Math.sin(q), 0, zf - r + c * Math.cos(q)).rotation.y = q;
-  }
-  for (let i = 0; i < k; i++) B(g, SLAT.t, h, bw - SLAT.gap, m, e - SLAT.t / 2, 0, zb + bw * (i + 0.5));
-}
-function dividerMix(g, V, a, C, f) {
-  const e = -a,
-    D = 2 * f,
-    back = -f + 1.6,
-    zf = V.frame ? f - 1 : f, // slat faces; H's sit 1.5 behind the frame
-    leaf = zf - SLAT.t, // plain leaves, and the backs of the slats
-    leg = V.frame ? 3 : V.post ? 8 : 1.8,
-    end = e - leg - (V.wrap ? SLAT.t : 0),
-    hh = C - 12,
-    seam = i => (i ? a + (DIV_LEAVES[i - 1][1] + DIV_LEAVES[i][0]) / 20 : a);
-  B(g, (V.post ? end - (V.frame ? 0 : 3) : end) - a - 3, 8, D - 6, D3.dark(), (a + 3 + (V.post ? end - (V.frame ? 0 : 3) : end)) / 2, 0, 0);
-  [...V.mix].forEach((m, i) => {
-    const x0 = seam(i),
-      x1 = i < 6 ? seam(i + 1) : end,
-      w = x1 - x0,
-      x = (x0 + x1) / 2;
-    B(g, w, C - 11, leaf - 1.8 - back, mixGroove(m), x, 8, (leaf - 1.8 + back) / 2);
-    const slats = m === 'n' || m === 'k';
-    TB(g, w - 0.3, hh, 1.8, slats ? mixGroove(m) : mixMat(m), x, 8.5, leaf - 0.9);
-    if (slats) slatRow(g, x0, x1, 8.5, hh, zf, mixMat(m));
-  });
-  if (V.frame) {
-    B(g, e - a, 3, D + 1, D3.paint(), 0, C - 3, 0);
-    B(g, leg, C - 3, D + 1, D3.paint(), e - leg / 2, 0, 0);
-  } else if (V.post) {
-    capR(g, a, e + 0.5, -f - 0.5, f + 0.5, 8, 3, D3.oak(), C - 3);
-    capR(g, end, e - SLAT.t, back, leaf, 8 - SLAT.t, C - 3, mixGroove('k'), 0);
-    slatPost(g, e, f, back, 8, C - 3, D3.paint());
-  } else {
-    TB(g, e - a + 0.5, 3, D + 1, D3.oak(), 0.25, C - 3, 0);
-    TB(g, leg, C - 4, D - 0.5, mixMat(V.wrap ? 'n' : 'p'), end + leg / 2, 1, 0.25);
-    if (V.wrap) {
-      const q = new THREE.Group();
-      q.position.x = e;
-      q.rotation.y = Math.PI / 2; // local x runs to -z, local z to the east
-      g.add(q);
-      slatRow(q, -f, f - 0.5, 1, C - 4, 0, dividerWalnut());
-    }
-  }
-}
 // 胡桃木 (TV wall and divider, owner 2026-12-23): #564032 on screen, set from the sample photo a little darker than 煙棕紅橡; the 木頭 colour picker leaves it alone
 function dividerWalnut() {
   return smat('dividerWalnut', () => {
@@ -513,124 +400,6 @@ function walnutWood(root) {
     if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(m => (m === oak ? w : m)) : o.material === oak ? w : o.material;
   });
   return root;
-}
-function divVariant(parent, key, value) {
-  const group = new THREE.Group();
-  group.userData.divChoice = { key, values: [].concat(value) };
-  parent.add(group);
-  return group;
-}
-function dividerRail(g, x, y, z, w, gap) {
-  const rail = TB(g, gap, w, 0.9, D3.oak(), 0, -w / 2, 0);
-  rail.rotation.z = Math.PI / 2; // run the grain across the drawer
-  rail.position.set(x, y, z - 0.45);
-}
-function dividerStack(g, x, w, h, z, material, n) {
-  // IMG_1428: recessed horizontal wood bands, about 3% of the whole stack each.
-  const gap = 2.3,
-    height = (h - (n - 1) * gap) / n;
-  for (let i = 0; i < n; i++) {
-    const bottom = 8.5 + i * (height + gap);
-    P(g, leafRC(w, height, 1.8, ''), material, x, bottom + height / 2, z);
-    if (i) dividerRail(g, x, bottom - gap / 2, z, w, gap);
-  }
-}
-// G: a single stack across bays 3 and 4, with the white doors rounded only against the oak.
-function dividerCentreDrawers(g, a, h, z) {
-  const left = i => a + DIV_LEAVES[i][0] / 10,
-    right = i => a + DIV_LEAVES[i][1] / 10;
-  for (const i of [0, 1]) TB(g, right(i) - left(i), h, 1.8, D3.oak(), (left(i) + right(i)) / 2, 8.5, z);
-  for (const i of [2, 5]) {
-    const door = leafRC(right(i) - left(i), h, 1.8, i === 2 ? 'tl bl' : 'tr br');
-    P(g, door, D3.paint(), (left(i) + right(i)) / 2, 8.5 + h / 2, z);
-  }
-  dividerStack(g, (left(3) + right(4)) / 2, right(4) - left(3), h, z, D3.paint(), 3);
-}
-// Thin oak facing, split at the joints between the white doors.
-function dividerBand(g, x0, x1, y, z, gap, corners) {
-  const geo = leafRC(x1 - x0, gap, 0.06, corners, gap / 2);
-  const uv = geo.attributes.uv;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), uv.getX(i));
-  P(g, geo, D3.oak(), (x0 + x1) / 2, y, z + 0.03);
-}
-// E: fixed front, floor-level storage and a square oak door hinged at the office edge.
-function dividerChairBay(g, seam, east, f, ceiling) {
-  const t = 1.8,
-    end = east - t - 0.3,
-    w = end - seam,
-    mid = (end + seam) / 2,
-    back = -f + t,
-    front = f - 3 - t,
-    cream = D3.paint();
-  B(g, w, ceiling, t, cream, mid, 0, -f + t / 2);
-  B(g, w, t, front - back, cream, mid, 0, (front + back) / 2);
-  B(g, w, t, f - 1.5 - back, cream, mid, ceiling - t, (f - 1.5 + back) / 2);
-  B(g, w, 8, t, D3.dark(), mid, 0, front + t / 2);
-  const door = new THREE.Group();
-  door.userData.divChairDoor = true;
-  door.position.set(east, 0, -f + 0.25);
-  g.add(door);
-  TB(door, t, ceiling - 1.3, 2 * f - 0.5, D3.oak(), -t / 2, 1, f - 0.25);
-  const chairs = divVariant(g, 'divChair', 'open');
-  foldedChairs(chairs, end - 8 - DIV_CHAIR.cw / 2, t, back + 1.1, front - 0.8); // leave room at the open door and plinth
-  return end;
-}
-// F and G: a full-height south-facing door swings away from the five folded chairs.
-function dividerSouthDoor(g, l, e, h, z) {
-  const t = 1.8,
-    w = e - l,
-    back = -15.9,
-    front = z - t / 2,
-    door = new THREE.Group();
-  door.userData.divChairDoor = true;
-  door.position.set(e, 0, z + t / 2);
-  g.add(door);
-  for (const [k, m] of [
-    ['F', D3.paint()],
-    ['G', D3.oak()], // the last door in wood (owner 2026-12-22)
-  ])
-    P(divVariant(door, 'divFront', k), leafRC(w, h, t, ''), m, -w / 2, 8.5 + h / 2, -t / 2);
-  const chairs = divVariant(g, 'divChair', 'open');
-  foldedChairs(chairs, (l + e - t) / 2, 8 + t, back, front);
-  return door;
-}
-// F: equal margins on the visible front, including the rounded post but excluding the hidden corner.
-function dividerBandSpan(west, east, first) {
-  const margin = first === 2 ? 42 : 77;
-  return [west + margin, east - margin];
-}
-// E and F share three upper drawers. Only F carries the band onto a moving south door.
-function dividerTopDrawers(g, a, h, z, southDoor, west, east) {
-  const y = 8.5,
-    top = y + h,
-    gap = 2.3,
-    split = top - 15.5,
-    line = split - 0.3 - gap / 2,
-    left = i => a + DIV_LEAVES[i][0] / 10,
-    right = i => a + DIV_LEAVES[i][1] / 10,
-    face = (l, b, e, t) => P(g, leafRC(e - l, t - b, 1.8, ''), D3.paint(), (l + e) / 2, (b + t) / 2, z);
-  face(left(0), y, right(0), top);
-  for (let i = 1; i <= 5; i++) {
-    face(left(i), y, right(i), split - 0.3);
-    if (i % 2) face(left(i), split, right(Math.min(i + 1, 5)), top);
-  }
-  for (const first of [2, 3]) {
-    const band = divVariant(g, 'divStart', String(first)),
-      eBand = divVariant(band, 'divFront', 'E'),
-      fBand = divVariant(band, 'divFront', 'F'),
-      [from, to] = dividerBandSpan(west, east, first);
-    for (let i = first; i <= 5; i++) {
-      const start = i === first ? (left(i) + right(i)) / 2 : left(i);
-      dividerBand(eBand, start, right(i), line, z + 0.9, gap, i === first ? 'tl bl' : '');
-      const l = Math.max(left(i), from),
-        r = Math.min(right(i), to);
-      if (r > l) dividerBand(fBand, l, r, line, z + 0.9, gap, l === from ? 'tl bl' : r === to ? 'tr br' : '');
-    }
-    if (to > left(6)) {
-      const tip = divVariant(divVariant(southDoor, 'divFront', 'F'), 'divStart', String(first));
-      dividerBand(tip, left(6) - right(6), to - right(6), line, 0, gap, 'tr br');
-    }
-  }
 }
 // Divider between office and living room
 const DIV = { L: 262, cw: 36 }; // length; shelf column pitch = the 36 corner behind the TV cupboard, so all four columns are equal
@@ -712,91 +481,28 @@ function d3Divider(g, steps = [4, 3, 2], O) {
     p2 = open ? (top(steps[0]) - yb) / 3 : S,
     T = open ? (k, n) => (inOpen(c + t + k * cw + cw - t) ? yb : C) + n * (inOpen(c + t + k * cw + cw - t) ? p2 : S) : (k, n) => top(n);
   const rowsOf = k => (O && inOpen(c + t + k * cw + cw - t) ? 3 - k : steps[k]);
-  const FR = !open, // door-front options (the 隔間櫃下櫃的門 buttons) only on the plain divider
-    FLT = ['walnut', 'walnutTop', 'walnutToe'], // fluted: no light, light under the counter only, toe-kick light only
-    RP = 8, // the east post: width and corner radius
-    opt = (keys, fn) => {
-      if (!FR) return keys.includes('walnutTop') && fn(g); // Piano divider keeps its original lit oak front.
-      fn(divVariant(g, 'divFront', keys));
-    };
   for (const [s0, s1] of segs) {
     if (s1 - s0 < 1) continue;
     const m = (s0 + s1) / 2,
       len = s1 - s0;
     const p0 = s0 + (s0 === a || s1 === L / 2 ? 3 : 0), // plinth 3 short of the wall too: the phone cords pass there
-      end = s1 === L / 2,
-      xp = L / 2 - RP; // where the east post starts
-    opt([...FLT, ...Object.keys(DIV_FRONT), 'F', 'G', ...Object.keys(DIV_MIX)], h => B(h, len, C - 11, 1.6, D3.paint(), m, 8, -f + 0.8));
-    opt(FLT, h => {
-      B(h, s1 - 3 - p0, 8, D - 6, D3.dark(), (p0 + s1 - 3) / 2, 0, 0);
-      B(h, len, C - 11, D - 3, D3.groove(), m, 8, 0);
-      TB(h, len + (end ? 1 : 0), 3, D + 1, oak, m, C - 3, 0);
-      if (s0 < c) TB(h, Math.min(c, s1) - s0, C - 12, 1.6, oak, (s0 + Math.min(c, s1)) / 2, 8.5, FR ? f - 1.6 : f - 0.9); // plain front of the corner box behind the TV cupboard
-    });
+      end = s1 === L / 2;
+    B(g, len, C - 11, 1.6, D3.paint(), m, 8, -f + 0.8);
+    B(g, s1 - 3 - p0, 8, D - 6, D3.dark(), (p0 + s1 - 3) / 2, 0, 0);
+    B(g, len, C - 11, D - 3, D3.groove(), m, 8, 0);
+    TB(g, len + (end ? 1 : 0), 3, D + 1, oak, m, C - 3, 0);
+    if (s0 < c) TB(g, Math.min(c, s1) - s0, C - 12, 1.6, oak, (s0 + Math.min(c, s1)) / 2, 8.5, open ? f - 0.9 : f - 1.6); // plain front of the corner box behind the TV cupboard
     const r0 = Math.max(s0, c),
       n = Math.round((s1 - r0) / 3);
     if (n > 0) {
-      const bw = (s1 - r0) / n;
-      opt(FLT, h => {
-        const finish = FR ? dividerWalnut() : oak;
-        for (let i = 0; i < n; i++) TB(h, bw - 1.1, C - 12, 1.6, finish, r0 + bw * (i + 0.5), 8.5, f - 0.9);
-      });
-      opt(['walnutTop'], h => ledSlot(h, r0, s1 - 2, C - 3, f));
-      const toe = h => s1 - 3 > Math.max(p0, c) && ledGlow(h, Math.max(p0, c), s1 - 3, f - 1.5);
-      if (FR) opt(['walnutToe'], toe);
-      else toe(g); // the piano divider has both lights
-    }
-    if (FR) {
-      const xe = end ? xp : s1,
-        seam = a + (DIV_LEAVES[5][1] + DIV_LEAVES[6][0]) / 20,
-        hh = C - 12,
-        zl = f - 0.6,
-        cream = D3.paint();
-      opt([...Object.keys(DIV_FRONT), 'F', 'G'], h => {
-        B(h, xe - 3 - p0, 8, D - 6, D3.dark(), (p0 + xe - 3) / 2, 0, 0);
-        if (end) {
-          capR(h, s0, L / 2 + 0.5, -f - 0.5, f + 0.5, RP, 3, oak, C - 3);
-          capR(h, xp, L / 2, -f + 1.6, f + 0.3, RP, C - 3, cream, 0);
-        } else TB(h, len, 3, D + 1, oak, m, C - 3, 0);
-      });
-      opt(Object.keys(DIV_FRONT), h => TB(h, xe - s0, C - 11, D - 3, oak, (s0 + xe) / 2, 8, 0));
-      const south = divVariant(g, 'divFront', ['F', 'G']),
-        southDoor = dividerSouthDoor(south, a + DIV_LEAVES[6][0] / 10, a + DIV_LEAVES[6][1] / 10, hh, zl);
-      {
-        const back = -f + 1.6,
-          front = zl - 0.9,
-          t = 1.8;
-        TB(south, seam - s0, C - 11, front - back, oak, (seam + s0) / 2, 8, (front + back) / 2);
-        B(south, t, C - 11, front - back, cream, seam + t / 2, 8, (front + back) / 2);
-        B(south, xe - seam - t, t, front - back, cream, (xe + seam + t) / 2, 8, (front + back) / 2);
-      }
-      opt(['E'], h => {
-        const fixedStart = a + DIV_LEAVES[6][0] / 10,
-          fixedEnd = dividerChairBay(h, seam, s1, f, C - 3);
-        B(h, seam - p0, 8, D - 6, D3.dark(), (p0 + seam) / 2, 0, 0);
-        B(h, seam - s0, C - 11, 1.8, cream, (s0 + seam) / 2, 8, -f + 0.9);
-        TB(h, seam - s0, C - 11, D - 3.3, oak, (s0 + seam) / 2, 8, 0.15);
-        TB(h, len + 1, 3, D + 1, oak, m, C - 3, 0);
-        TB(h, fixedEnd - fixedStart, hh, 1.8, oak, (fixedStart + fixedEnd) / 2, 8.5, zl);
-      });
-      opt(['E', 'F'], h => dividerTopDrawers(h, a, hh, zl, southDoor, c, s1));
-      opt(['G'], h => dividerCentreDrawers(h, a, hh, zl));
-      for (const k in DIV_MIX) opt([k], h => dividerMix(h, DIV_MIX[k], a, C, f));
-      for (const k in DIV_FRONT)
-        opt([k], h => {
-          const { c: col, rc, eastDrawers } = DIV_FRONT[k];
-          DIV_LEAVES.forEach(([u0, u1], i) => {
-            const x0 = a + u0 / 10,
-              x1 = a + u1 / 10,
-              finish = col[i] === 'w' ? oak : cream;
-            if (x0 < s0 - 0.5 || x1 > s1) return;
-            if (i === DIV_LEAVES.length - 1 && eastDrawers) dividerStack(h, (x0 + x1) / 2, x1 - x0, hh, zl, finish, eastDrawers);
-            else P(h, leafRC(x1 - x0, hh, 1.8, rc[i] || ''), finish, (x0 + x1) / 2, 8.5 + hh / 2, zl);
-          });
-        });
+      const bw = (s1 - r0) / n,
+        finish = open ? oak : dividerWalnut(); // fluted doors, a line light under the counter (decided, owner 2026-12-25)
+      for (let i = 0; i < n; i++) TB(g, bw - 1.1, C - 12, 1.6, finish, r0 + bw * (i + 0.5), 8.5, f - 0.9);
+      ledSlot(g, r0, s1 - 2, C - 3, f);
+      if (open && s1 - 3 > Math.max(p0, c)) ledGlow(g, Math.max(p0, c), s1 - 3, f - 1.5); // the piano divider has both lights
     }
   }
-  opt(FLT, h => TB(h, 1.6, C - 4, D - 1, oak, L / 2 - 0.3, 1, 0));
+  TB(g, 1.6, C - 4, D - 1, oak, L / 2 - 0.3, 1, 0);
   if (open) {
     const w = open[1] - open[0],
       m = (open[0] + open[1]) / 2,

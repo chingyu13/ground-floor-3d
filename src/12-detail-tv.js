@@ -233,7 +233,7 @@ function tvWallDetail(D = 35, opt = {}) {
     o.userData.gear = true; // not the cabinet maker's: hidden with the things placed, kept on the 施工圖
 
   // the cords behind it, as in the house (owner 2026-12-25): seen from the back, or through half-clear doors
-  if (WL) for (const n of V4_CORDS.keys()) if (!/^燈線/.test(n)) detailCord(stuff, n, ([x, y, z]) => [165.3 - z, y, x + 178], b + 12);
+  if (WL) for (const n of V4_CORDS.keys()) if (!/^燈線/.test(n)) detailCord(g, n, ([x, y, z]) => [165.3 - z, y, x + 178], b + 12);
 
   // what goes inside
   stuffBox(stuff, 36, 28, 24, D3.linen(), t0 + 20, A.y0, A.zb + 12.3);

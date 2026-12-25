@@ -278,7 +278,6 @@ function undo(redo) {
   select(null);
   if (step.tf) applySnap(step.tf[redo ? 1 : 0]);
   if (step.tvf) setTvFront(step.tvf[redo ? 1 : 0]);
-  if (step.divider) Object.assign(world, redo ? step.divider.to : step.divider.was);
   if (step.floor) {
     setFloor(step.floor[redo ? 1 : 0]);
     renderRooms();
@@ -569,36 +568,12 @@ function setTvFront(v) {
   });
   for (const b of document.querySelectorAll('[data-tvfront]')) b.setAttribute('aria-pressed', b.dataset.tvfront === v);
 }
-const DIV_CHOICES = ['divFront', 'divStart', 'divChair'];
-function syncDivider() {
-  const section = document.getElementById('divFrontSec');
-  section.hidden = !world.group.children.some(o => o.userData.step) || pianoNow() === 'divider';
-  for (const key of DIV_CHOICES) world[key] ??= DEF3[key];
-  world.group.traverse(o => {
-    const choice = o.userData.divChoice;
-    if (choice) o.visible = choice.values.includes(world[choice.key]);
-    if (o.userData.divChairDoor) o.rotation.y = world.divChair === 'open' ? Math.PI / 2 : 0;
-  });
-  const sideDoor = world.divFront === 'E',
-    southDoor = world.divFront === 'F' || world.divFront === 'G';
-  document.getElementById('divDetail').href = '#' + divPage();
-  document.getElementById('divStartSec').hidden = !sideDoor && world.divFront !== 'F';
-  document.getElementById('divChairSec').hidden = !sideDoor && !southDoor;
-  document.getElementById('divChairOpen').textContent = southDoor ? '開南面門' : '開東側門';
-  for (const key of DIV_CHOICES) {
-    const attr = key.toLowerCase();
-    for (const b of section.querySelectorAll('[data-' + attr + ']')) {
-      b.setAttribute('aria-pressed', b.dataset[attr] === world[key]);
-    }
-  }
-}
 function syncScreens() {
   document.getElementById('toneSec').hidden = current === 4; // 方案 4's colours are decided (owner 2026-12-25)
   document.getElementById('tvFrontSec').hidden = current === 4; // 方案 4's TV wall has one front only
   document.getElementById('tvV2Note').hidden = current !== 4;
   document.getElementById('floorSeg').hidden = current === 4; // 方案 4: the curve to the helmet cell is decided (owner 2026-12-23)
   setTvFront(world.tvFront || DEF3.tvFront);
-  syncDivider();
   if (world.group.children.some(o => o.userData.floorLine)) setFloor(world.floorLine || DEF3.floor);
   if (current >= 3 && !world.toneMats) applyTones();
   syncPiano();
@@ -615,21 +590,6 @@ function syncScreens() {
   document.getElementById('planSec').hidden = !world.group.children.some(o => o.userData.step);
 }
 document.getElementById('planSec').addEventListener('click', e => {
-  if (e.target.closest('#divSideView')) return setView('dividerEast');
-  const df = e.target.closest('#divFrontSec button');
-  if (df && !df.disabled) {
-    const key = DIV_CHOICES.find(k => df.dataset[k.toLowerCase()] !== undefined);
-    if (!key) return;
-    const to = { [key]: df.dataset[key.toLowerCase()] };
-    const was = Object.fromEntries(Object.keys(to).map(k => [k, world[k]]));
-    if (Object.keys(to).some(k => to[k] !== was[k])) {
-      Object.assign(world, to);
-      syncDivider();
-      record({ divider: { was, to } });
-      render();
-    }
-    return;
-  }
   const tf = e.target.closest('[data-tvfront]');
   if (tf) {
     const was = world.tvFront || DEF3.tvFront,
@@ -951,21 +911,19 @@ function setView(name, instant) {
     top: { pos: [0, D * 1.45, 1], tgt: [0, 0, 0] },
     ...EYE_VIEWS(D),
     divider: { pos: [30, 143, 261], tgt: [-63, 109, -38] },
-    dividerEast: { pos: [174, 85, -25], tgt: [54, 45, -51] },
     alley: { pos: [760, 250, D * 0.5 + 330], tgt: [80, 110, D * 0.1] },
     desk: { pos: [SEAT[current][0], 118, seatZ()], tgt: [SEAT[current][0] + (current >= 3 ? -8 : 14), 115, seatZ() + 100] },
     sofa: name === 'sofa' ? sofaSeat() : null,
   }[name];
   camera.fov = name === 'inside' || name === 'front' ? 64 : name === 'desk' || name === 'sofa' ? 70 : 42;
   if (name === 'divider') camera.fov = Math.max(48, THREE.MathUtils.radToDeg(2 * Math.atan(0.56 / camera.aspect)));
-  if (name === 'dividerEast') camera.fov = Math.max(55, THREE.MathUtils.radToDeg(2 * Math.atan(0.45 / camera.aspect)));
   camera.updateProjectionMatrix();
   camera.position.set(...presets.pos);
   controls.target.set(...presets.tgt);
   // these views need the whole house
   const cut = document.getElementById('tgCut'),
     front = document.getElementById('tgFront'),
-    whole = ['inside', 'divider', 'dividerEast', 'desk', 'sofa', 'alley', 'front'].includes(name);
+    whole = ['inside', 'divider', 'desk', 'sofa', 'alley', 'front'].includes(name);
   if (whole && !boxesBefore) {
     boxesBefore = [cut.checked, front.checked];
     cut.checked = false;

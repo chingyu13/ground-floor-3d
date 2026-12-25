@@ -443,44 +443,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       </div>
       <p class="note"><a href="#tv_wall">電視牆細節（門的做法）→</a></p>
       </div>
-      <div id="divFrontSec" hidden>
-        <h2 style="margin-top:16px">隔間櫃（客廳那面）</h2>
-        <p class="note" style="margin:10px 0 5px">下櫃門板</p>
-        <div class="seg" role="group" aria-label="隔間櫃下櫃的門">
-          <button type="button" data-divfront="walnut" aria-pressed="false">格柵板（胡桃木）無燈</button>
-          <button type="button" data-divfront="walnutTop" aria-pressed="true">格柵板（胡桃木）上線燈</button>
-          <button type="button" data-divfront="walnutToe" aria-pressed="false">格柵板（胡桃木）下線燈</button>
-          <button type="button" data-divfront="B" aria-pressed="false">B 左白右木紋</button>
-          <button type="button" data-divfront="C" aria-pressed="false">C 中間一對木紋</button>
-          <button type="button" data-divfront="D" aria-pressed="false">D 全白平門</button>
-          <button type="button" data-divfront="E" aria-pressed="false">E 木色橫條＋東側木門</button>
-          <button type="button" data-divfront="F" aria-pressed="false">F 白色圓弧＋南面開門</button>
-          <button type="button" data-divfront="G" aria-pressed="false">G 白圓角門＋中間三抽</button>
-        </div>
-        <p class="note" style="margin:10px 0 5px">新提案：格柵配素面</p>
-        <div class="seg" role="group" aria-label="隔間櫃下櫃的門（格柵配素面）">
-          <button type="button" data-divfront="H" aria-pressed="false">H 白框包格柵</button>
-          <button type="button" data-divfront="J" aria-pressed="false">J 平板夾格柵</button>
-          <button type="button" data-divfront="K" aria-pressed="false">K 左白右格柵</button>
-          <button type="button" data-divfront="L" aria-pressed="false">L 奶油白格柵圓角</button>
-        </div>
-        <p class="note"><a id="divDetail" href="#divider_walnut">這一款的細節（尺寸、裡面、開門）→</a></p>
-        <div id="divStartSec" hidden>
-          <p class="note" style="margin:10px 0 5px">木色橫條起點（從客廳左邊數）</p>
-          <div class="seg" role="group" aria-label="木色橫條起點">
-            <button type="button" data-divstart="2">第 2 扇</button>
-            <button type="button" data-divstart="3">第 3 扇</button>
-          </div>
-        </div>
-        <div id="divChairSec" hidden>
-          <div class="seg" role="group" aria-label="東端摺疊椅格" style="margin-top:10px">
-            <button type="button" id="divSideView">從東側看</button>
-            <button type="button" data-divchair="closed">關門</button>
-            <button type="button" data-divchair="open" id="divChairOpen">開東側門</button>
-          </div>
-          <p class="note" style="margin:5px 0">摺疊椅暫按摺好後 41 × 72 × 5 公分示意。</p>
-        </div>
-      </div>
       <div id="stepSec" hidden>
         <h2 style="margin-top:16px">隔間櫃上方書架</h2>
         <div class="seg" role="group" aria-label="隔間櫃上方書架">
@@ -488,6 +450,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
           <button type="button" data-step="4-4" aria-pressed="false">4-4</button>
           <button type="button" data-step="4-3-2" aria-pressed="false">4-3-2</button>
         </div>
+        <p class="note"><a href="#divider">隔間櫃細節（尺寸、裡面、開門）→</a></p>
       </div>
       <h2 style="margin-top:16px">辦公桌後面的櫃子</h2>
       <p class="note" style="margin:0 0 6px">號碼就是照片檔名的號碼。寬 160 公分：</p>
@@ -545,7 +508,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-dact="close">全部關上</button>
       </div>
       <label class="dchk"><input type="checkbox" id="dDims" checked> 尺寸</label>
-      <label class="dchk"><input type="checkbox" id="dStuff" checked> 放的東西（不在施工範圍）</label>
+      <label class="dchk"><input type="checkbox" id="dStuff" checked> 放的東西</label>
       <label class="dchk" id="dGhostLbl"><input type="checkbox" id="dGhost"> 門半透明</label>
       <button type="button" id="dUnhide" hidden>恢復隱藏</button>
     </div>

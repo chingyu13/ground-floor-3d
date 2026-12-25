@@ -7,9 +7,6 @@ const DEF3 = {
   sofa: 'black',
   floor: 'curve3',
   tvFront: 'grille',
-  divFront: 'walnutTop', // the line light right above the doors (owner 2026-12-23)
-  divStart: '2',
-  divChair: 'closed',
 };
 const STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' },
   PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
