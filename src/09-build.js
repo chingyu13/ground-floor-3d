@@ -877,11 +877,12 @@ function buildVersion(v) {
             grp.position.set(0, y, y);
             g0.add(grp);
           }
-          const [w, h, c0, c1] = mini ? [3.5, 8.5, '#1f2022', '#303236'] : [12, /四插座/.test(n) ? 11.5 : 7, '#ece3cf', '#d9cfb9']; // mini: one narrow black plate
+          if (mini) return miniPlate(grp, y, /開關/.test(n));
+          const [w, h, c0, c1] = [12, /四插座/.test(n) ? 11.5 : 7, '#ece3cf', '#d9cfb9'];
           B(grp, w, h, 0.6, mat(c0, { roughness: 0.5 }), 0, y - h / 2, 0.3, 0.3);
-          const q = mini ? 2.4 : 3.4; // socket face
+          const q = 3.4; // socket face
           for (const sy of h > 10 ? [-h / 4, h / 4] : [0])
-            for (const sx of mini ? [0] : [-w / 4, w / 4]) B(grp, q, q, 0.2, mat(c1), sx, y + sy - q / 2, 0.65);
+            for (const sx of [-w / 4, w / 4]) B(grp, q, q, 0.2, mat(c1), sx, y + sy - q / 2, 0.65);
           if (timer) {
             B(grp, 8, 12, 4, mat('#eef0f0', { roughness: 0.4 }), 0, y + 7, 2, 0.5);
             Cyl(grp, 3, 3, 0.4, mat('#3b6aa0'), 0, 0, 0, 20).position.set(0, y + 14, 4.1);

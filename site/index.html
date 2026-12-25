@@ -9009,11 +9009,12 @@ function buildVersion(v) {
             grp.position.set(0, y, y);
             g0.add(grp);
           }
-          const [w, h, c0, c1] = mini ? [3.5, 8.5, '#1f2022', '#303236'] : [12, /四插座/.test(n) ? 11.5 : 7, '#ece3cf', '#d9cfb9']; // mini: one narrow black plate
+          if (mini) return miniPlate(grp, y, /開關/.test(n));
+          const [w, h, c0, c1] = [12, /四插座/.test(n) ? 11.5 : 7, '#ece3cf', '#d9cfb9'];
           B(grp, w, h, 0.6, mat(c0, { roughness: 0.5 }), 0, y - h / 2, 0.3, 0.3);
-          const q = mini ? 2.4 : 3.4; // socket face
+          const q = 3.4; // socket face
           for (const sy of h > 10 ? [-h / 4, h / 4] : [0])
-            for (const sx of mini ? [0] : [-w / 4, w / 4]) B(grp, q, q, 0.2, mat(c1), sx, y + sy - q / 2, 0.65);
+            for (const sx of [-w / 4, w / 4]) B(grp, q, q, 0.2, mat(c1), sx, y + sy - q / 2, 0.65);
           if (timer) {
             B(grp, 8, 12, 4, mat('#eef0f0', { roughness: 0.4 }), 0, y + 7, 2, 0.5);
             Cyl(grp, 3, 3, 0.4, mat('#3b6aa0'), 0, 0, 0, 20).position.set(0, y + 14, 4.1);
@@ -11270,6 +11271,22 @@ function dOutlet(g, n, x, y, z, ry = 0, w = 12, h = 7, col = ['#f4f4f2', '#e4e2d
       B(o, 0.9 * k, 0.5, 0.3, '#26272a', mx, cy - 1.5 * k, 0.85); // earth hole
     }
 }
+// narrow upright black plate 3.5 × 8.5, centre at y, back at z 0: one socket (two flat pins and earth) or one rocker switch; returns the plate
+function miniPlate(g, y, isSwitch) {
+  const plate = B(g, 3.5, 8.5, 0.4, '#1f2022', 0, y - 4.25, 0.2),
+    face = '#565a60',
+    dark = '#08090a';
+  if (isSwitch) {
+    B(g, 2.4, 5.4, 0.1, dark, 0, y - 2.7, 0.45); // gap round the rocker
+    B(g, 2.1, 5.1, 0.3, face, 0, y - 2.55, 0.55).rotation.x = 0.025; // rocker, pressed at one end
+    B(g, 1, 0.3, 0.3, '#f2f2f0', 0, y + 1.5, 0.75); // its mark
+  } else {
+    B(g, 2.6, 3.4, 0.2, face, 0, y - 1.7, 0.45);
+    for (const x of [-0.6, 0.6]) B(g, 0.32, 1.1, 0.3, dark, x, y + 0.05, 0.5);
+    B(g, 0.7, 0.6, 0.3, dark, 0, y - 1.15, 0.5);
+  }
+  return plate;
+}
 // shelf: fixed ones are full depth and screwed in
 function dShelf(g, inn, y, fixed, x0 = inn.x0, x1 = inn.x1) {
   const d = inn.zf - inn.zb - (fixed ? 0 : 2),
@@ -11652,8 +11669,7 @@ function tvWallDetail(D = 35, opt = {}) {
       o.position.set(xC, y, zb + 7.5);
       o.rotation.y = -Math.PI / 2;
       g.add(o);
-      B(o, 3.5, 8.5, 0.4, '#1f2022', 0, -4.25, 0.2).userData.outlet = n;
-      B(o, 2.3, 2.8, 0.2, '#303236', 0, -1.4, 0.45);
+      miniPlate(o, 0, n === '9').userData.outlet = n;
     }
   }
   outlet('11', c0, E0 + 35, zb + 16.5, -Math.PI / 2); // on B's south side over the counter, box inside B

@@ -200,8 +200,7 @@ function tvWallDetail(D = 35, opt = {}) {
       o.position.set(xC, y, zb + 7.5);
       o.rotation.y = -Math.PI / 2;
       g.add(o);
-      B(o, 3.5, 8.5, 0.4, '#1f2022', 0, -4.25, 0.2).userData.outlet = n;
-      B(o, 2.3, 2.8, 0.2, '#303236', 0, -1.4, 0.45);
+      miniPlate(o, 0, n === '9').userData.outlet = n;
     }
   }
   outlet('11', c0, E0 + 35, zb + 16.5, -Math.PI / 2); // on B's south side over the counter, box inside B

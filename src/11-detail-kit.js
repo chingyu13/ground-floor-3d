@@ -76,6 +76,22 @@ function dOutlet(g, n, x, y, z, ry = 0, w = 12, h = 7, col = ['#f4f4f2', '#e4e2d
       B(o, 0.9 * k, 0.5, 0.3, '#26272a', mx, cy - 1.5 * k, 0.85); // earth hole
     }
 }
+// narrow upright black plate 3.5 × 8.5, centre at y, back at z 0: one socket (two flat pins and earth) or one rocker switch; returns the plate
+function miniPlate(g, y, isSwitch) {
+  const plate = B(g, 3.5, 8.5, 0.4, '#1f2022', 0, y - 4.25, 0.2),
+    face = '#565a60',
+    dark = '#08090a';
+  if (isSwitch) {
+    B(g, 2.4, 5.4, 0.1, dark, 0, y - 2.7, 0.45); // gap round the rocker
+    B(g, 2.1, 5.1, 0.3, face, 0, y - 2.55, 0.55).rotation.x = 0.025; // rocker, pressed at one end
+    B(g, 1, 0.3, 0.3, '#f2f2f0', 0, y + 1.5, 0.75); // its mark
+  } else {
+    B(g, 2.6, 3.4, 0.2, face, 0, y - 1.7, 0.45);
+    for (const x of [-0.6, 0.6]) B(g, 0.32, 1.1, 0.3, dark, x, y + 0.05, 0.5);
+    B(g, 0.7, 0.6, 0.3, dark, 0, y - 1.15, 0.5);
+  }
+  return plate;
+}
 // shelf: fixed ones are full depth and screwed in
 function dShelf(g, inn, y, fixed, x0 = inn.x0, x1 = inn.x1) {
   const d = inn.zf - inn.zb - (fixed ? 0 : 2),
