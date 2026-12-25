@@ -107,11 +107,16 @@ let downAt = null;
 const ray = new THREE.Raycaster(),
   ndc = new THREE.Vector2();
 const shown = o => !o || (o.visible && shown(o.parent)); // the raycaster also hits things inside a hidden group
+// the raycaster also hits the cut-off top of the walls: not a hit where the material is clipped away (owner 2026-12-25)
+const cutAway = h => {
+  const m = Array.isArray(h.object.material) ? h.object.material[h.face ? h.face.materialIndex : 0] : h.object.material;
+  return !!(m && m.clippingPlanes && m.clippingPlanes.some(q => q.distanceToPoint(h.point) < 0));
+};
 function itemAt(e) {
   const r = renderer.domElement.getBoundingClientRect();
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, (-(e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  const hits = ray.intersectObjects(world.group.children, true).filter(h => h.object.userData.pick && shown(h.object));
+  const hits = ray.intersectObjects(world.group.children, true).filter(h => h.object.userData.pick && shown(h.object) && !cutAway(h));
   const solid = hits.filter(h => h.object.userData.pick.userData.state !== 'faded'); // see through faded walls
   let hit = solid[0] || hits[0];
   const win = h => /^窗戶/.test(h.object.userData.pick.userData.name || '');
@@ -766,7 +771,7 @@ function measurePoint(e) {
     sy = e.clientY - r.top;
   ndc.set((sx / r.width) * 2 - 1, (-sy / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  const hits = ray.intersectObjects(world.group.children, true).filter(h => h.object.isMesh && shownChain(h.object));
+  const hits = ray.intersectObjects(world.group.children, true).filter(h => h.object.isMesh && shownChain(h.object) && !cutAway(h));
   const hit = hits.find(h => !(h.object.userData.pick && h.object.userData.pick.userData.state === 'faded')) || hits[0];
   let p = null;
   if (hit) {
