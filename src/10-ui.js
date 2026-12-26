@@ -478,14 +478,7 @@ const officeNow = () => {
   return o ? o.userData.office : '';
 };
 function syncOffice() {
-  // a 200 cm cabinet pushes the copier toward the archway
-  const now = officeNow(),
-    dx = now && TB_CABS[now] && TB_CABS[now].W === 200 ? 19.5 : 0,
-    c = world.group.children.find(o => o.userData.name === '多功能影印機');
-  if (c && dx !== (world.copierDx || 0)) {
-    c.position.x += dx - (world.copierDx || 0);
-    world.copierDx = dx;
-  }
+  const now = officeNow();
   for (const b of document.querySelectorAll('[data-office]')) b.setAttribute('aria-pressed', b.dataset.office === now);
 }
 const stepNow = () => {

@@ -1740,8 +1740,7 @@ function buildVersion(v) {
       const { W, pal } = TB_CABS[id],
         o = at(`辦公櫃 ${parseInt(id)}（${TB_PAL[pal].label}）`, `${W} × 40 × 200 cm`, -196 + W / 2, -320.5, 0, b => tbCabinet(b, id));
       o.userData.office = id;
-      if (W === 160)
-        Object.assign(o.userData, { pianoDx: { study: 89, north: -60 }, pianoDz: { north: 66.5 }, pianoRy: { north: Math.PI / 2 } }); // D: east of the copier, up to the archway; F: turned onto the west wall
+      Object.assign(o.userData, { pianoDx: { study: 89, north: -60 }, pianoDz: { north: 66.5 }, pianoRy: { north: Math.PI / 2 } }); // D: east of the copier, up to the archway; F: turned onto the west wall
       if (id !== '12') {
         o.userData.startHidden = true;
         o.userData.hideGroup = OFFICE_GROUP;

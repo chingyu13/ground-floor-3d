@@ -245,9 +245,16 @@ const TB_PAL = {
     edge: '#2b2b2e',
     flute: () => TB_PAL.walnutBlack.wood(),
     gap: '#2e1f18', // between the slats
-    led: true,
+    led: 1,
   },
-  light: { label: '米白＋淺木，顏色是假設的', wood: () => D3.oak(), body: '#d6cfc0', edge: '#b89f80', flute: () => D3.oak() },
+  shopKhaki: {
+    label: '卡其，深木色層板，線燈',
+    wood: () => tbWood('shop walnut', '#6a4a3c', '#4a3128', '#83614f'),
+    body: '#c4b9aa', // the shop's own photo
+    edge: '#5f4b41',
+    gap: '#7d7266',
+    led: 0.35, // weaker wash on the light back
+  },
   grey: { label: '深灰', wood: () => tbWood('greywd', '#8a7e74', '#5d534b', '#a99d92'), body: '#55565a', edge: '#94897f' },
 };
 
@@ -285,20 +292,22 @@ const tbGrey = (x, w) => [
     'plain',
   ),
 ];
+const tbFour = kind => [
+  [0, 118, 152, 199, 'open'],
+  [118, 160, 152, 199, 'open'],
+  [0, 83, 106, 152, 'open'],
+  [83, 160, 106, 152, 'flute'],
+  [0, 118, 60, 106, 'open'],
+  [118, 160, 60, 106, 'open'],
+  ...tbGrid([0, 40, 80, 120, 160], [6, 60], kind),
+];
 const TB_CABS = {
   12: {
     W: 160,
     pal: 'walnutBlack', // the four-door cabinet the owner picked 2026-12-26
-    cells: [
-      [0, 118, 152, 199, 'open'],
-      [118, 160, 152, 199, 'open'],
-      [0, 83, 106, 152, 'open'],
-      [83, 160, 106, 152, 'flute'],
-      [0, 118, 60, 106, 'open'],
-      [118, 160, 60, 106, 'open'],
-      ...tbGrid([0, 40, 80, 120, 160], [6, 60], 'door'),
-    ],
+    cells: tbFour('door'),
   },
+  13: { W: 160, pal: 'shopKhaki', cells: tbFour('plain') }, // the same one as the shop shows it
   2: {
     W: 160,
     pal: 'walnut',
@@ -320,31 +329,6 @@ const TB_CABS = {
   6: { W: 160, pal: 'khaki', cells: tbMid(73, 130, 'plain') },
   5: { W: 160, pal: 'black', cells: tbMid(65, 124, 'flute') },
   10: { W: 160, pal: 'grey', cells: tbGrey(0, 160) },
-  '10b': { W: 160, pal: 'light', cells: tbGrey(0, 160) }, // same cabinet in this house's colours: the shop has to confirm it exists
-  4: { W: 200, pal: 'walnut', cells: [[0, 40, 5, 199, 'door'], ...tbUnit(40), ...tbUnit(120)] },
-  9: { W: 200, pal: 'walnut', cells: [...tbUnit(0), ...tbUnit(80), [160, 200, 5, 199, 'door']] },
-  1: {
-    W: 200,
-    pal: 'khaki',
-    cells: [
-      [0, 40, 5, 199, 'door'],
-      ...tbGrid([40, 120], [83, 123, 160, 199], 'open'),
-      ...tbGrid([40, 80, 120], [5, 83], 'door'),
-      ...tbGrid([120, 160, 200], [83, 123, 160, 199], 'glass'),
-      ...tbGrid([120, 200], [5, 31, 57, 83], 'drawer'),
-    ],
-  },
-  11: {
-    W: 200,
-    pal: 'black',
-    cells: [
-      ...tbGrid([0, 120], [77, 118, 158, 199], 'open'),
-      ...tbGrid([0, 40, 80, 120], [5, 77], 'door'),
-      ...tbGrid([120, 160], [5, 40, 78, 117, 156, 199], 'open'),
-      [160, 200, 5, 199, 'door'],
-    ],
-  },
-  8: { W: 200, pal: 'grey', cells: [[0, 40, 60, 199, 'door'], ...tbGrey(40, 200)] },
 };
 // Working storage, no ornaments
 function tbFill(g, x0, x1, y, h, zf, seed) {
@@ -423,29 +407,22 @@ function tbCabinet(g, id) {
     const w = x1 - x0,
       h = y1 - y0,
       xc = X((x0 + x1) / 2);
-    if (kind === 'open' || kind === 'glass') {
+    if (kind === 'open') {
       for (const x of [x0 + 0.5, x1 - 0.5]) B(g, 1.1, h, D - 2, body, X(x), y0, -0.6);
       for (const y of [y0 - 0.9, y1 - 0.9]) B(g, w - 0.6, t, D - 1, edge, xc, y, -0.3);
       if (P0.led) {
         ledStrip(g, w - 3, xc, y1 - 2.7, -f + 3); // under the board above, at the back
-        const q = ledPlane(w - 2.4, h - 3);
+        const q = ledPlane(w - 2.4, h - 3, P0.led);
         q.position.set(xc, y0 + h / 2, -f + 1.5);
         g.add(q);
       }
       tbFill(g, X(x0) + 1.6, X(x1) - 1.6, y0 + 0.9, h - t, f - 5, parseInt(id) * 13 + i * 5 + 2);
-      if (kind === 'glass' && y0 === 83) {
-        const gh = 199 - 83,
-          ink = D3.ink();
-        B(g, w - 0.6, gh - 1, 0.4, glassMat, xc, y0 + 0.5, f - 0.6);
-        for (const s of [-1, 1]) B(g, 2, gh - 0.6, 1.6, ink, xc + s * (w / 2 - 1.2), y0 + 0.3, f - 0.6);
-        for (const y of [y0 + 0.3, 196.6]) B(g, w - 0.6, 2, 1.6, ink, xc, y, f - 0.6);
-      }
       return;
     }
     B(g, w - 1.6, h - 0.4, D - 4, mat('#2f2f31'), xc, y0 + 0.2, -1);
     if (kind === 'flute') {
       const n = Math.round(w / (P0.flute ? 3.6 : 2.6));
-      B(g, w - 0.5, h - 0.5, 1, P0.flute ? mat(P0.gap || '#8b7256') : mat('#2f2f31'), xc, y0 + 0.2, f - 1.6);
+      B(g, w - 0.5, h - 0.5, 1, mat(P0.gap || '#2f2f31'), xc, y0 + 0.2, f - 1.6);
       for (let k = 0; k < n; k++)
         (P0.flute ? TB : B)(
           g,
@@ -460,7 +437,7 @@ function tbCabinet(g, id) {
       return;
     }
     if (kind === 'plain') B(g, w - 0.5, h - 0.5, t, body, xc, y0 + 0.25, f - 0.9, 0.2);
-    else TB(g, w - 0.5, h - (kind === 'drawer' ? 1.2 : 0.5), t, wood, xc, y0 + 0.25, f - 0.9);
+    else TB(g, w - 0.5, h - 0.5, t, wood, xc, y0 + 0.25, f - 0.9);
     if (P0.knob) {
       const tall = h > 120,
         right = tall ? x0 === 0 : Math.round((x0 - (cells[0][4] === 'door' && cells[0][3] > 190 && id !== '2' ? 40 : 0)) / 40) % 2 === 0,
