@@ -606,17 +606,20 @@ document.getElementById('planSec').addEventListener('click', e => {
     }
     return;
   }
-  const lg = e.target.closest('[data-legs]');
-  if (lg) {
-    deskLegs = lg.dataset.legs;
+  const dk = e.target.closest('[data-desk], [data-legs]');
+  if (dk) {
+    const top = !!dk.dataset.desk,
+      attr = top ? 'desk' : 'legs';
+    if (top) deskPick = dk.dataset.desk;
+    else deskLegs = dk.dataset.legs;
+    const m = top ? deskTopMats() : deskLegMat();
     world.group.traverse(o => {
-      if (!o.userData.deskLeg) return;
-      const m = deskLegMat(),
-        faded = o.userData.orig && o.material !== o.userData.orig;
+      if (o.userData.deskPart !== (top ? 'top' : 'leg')) return;
+      const faded = o.userData.orig && o.material !== o.userData.orig;
       if (o.userData.orig) o.userData.orig = m;
-      o.material = faded ? fadedOf(m) : m;
+      o.material = !faded ? m : top ? m.map(fadedOf) : fadedOf(m);
     });
-    for (const b of document.querySelectorAll('[data-legs]')) b.setAttribute('aria-pressed', b === lg);
+    for (const b of document.querySelectorAll(`[data-${attr}]`)) b.setAttribute('aria-pressed', b === dk);
     render();
     return;
   }

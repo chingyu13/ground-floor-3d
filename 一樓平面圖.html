@@ -452,6 +452,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         </div>
         <p class="note"><a href="#divider">隔間櫃細節（尺寸、裡面、開門）→</a></p>
       </div>
+      <h2 style="margin-top:16px">升降桌的桌板</h2>
+      <div class="seg" role="group" aria-label="升降桌的桌板">
+        <button type="button" data-desk="elegant" aria-pressed="true">典雅胡桃木</button>
+        <button type="button" data-desk="tobacco" aria-pressed="false">菸草橡木</button>
+        <button type="button" data-desk="european" aria-pressed="false">歐風胡桃木</button>
+      </div>
       <h2 style="margin-top:16px">升降桌的桌腳</h2>
       <div class="seg" role="group" aria-label="升降桌的桌腳">
         <button type="button" data-legs="black" aria-pressed="true">黑腳</button>
@@ -5911,10 +5917,17 @@ function d3Lamp(g) {
   Cyl(g, 0.9, 0.9, 130, D3.ink(), 0, 2, 0, 10);
   Cyl(g, 14, 20, 26, mat('#f3ead7', { emissive: '#ffdfae', emissiveIntensity: 0.45, side: THREE.DoubleSide }), 0, 126, 0, 28);
 }
-// the new desks' top, 典雅胡桃木 (decided 2026-12-26), from the shop's product photo: greyer on top, redder on the edge
+// the desk shop's three wood tops, from its product photos: [top, dark and light grain, edge, dark and light grain]
+const DESK_TOPS = {
+  elegant: ['#6b5148', '#553d35', '#7e645b', '#55332a', '#40221a', '#684438'], // 典雅胡桃木
+  tobacco: ['#92705b', '#7a5a47', '#a6846e', '#824a2e', '#68371f', '#965d3f'], // 菸草橡木
+  european: ['#91695a', '#784f42', '#a37c6c', '#76301f', '#5c2114', '#8b4230'], // 歐風胡桃木
+};
+let deskPick = 'elegant';
 function deskTopMats() {
-  const top = tbWood('desk top elegant', '#6b5148', '#553d35', '#7e645b'),
-    side = tbWood('desk edge elegant', '#55332a', '#40221a', '#684438');
+  const c = DESK_TOPS[deskPick],
+    top = tbWood('desk top ' + deskPick, ...c.slice(0, 3)),
+    side = tbWood('desk edge ' + deskPick, ...c.slice(3));
   return [side, side, top, side, side, side];
 }
 // the new desks' legs, black or white (the owner is choosing)
@@ -5931,7 +5944,9 @@ function standDesk(g, w, d, h, lift = 0, dark = false) {
     H = h + lift,
     y = -lift;
   if (dark) {
-    const uv = TB(g, w, 2.5, d, deskTopMats(), 0, h - 2.5, 0).geometry.attributes.uv;
+    const top = TB(g, w, 2.5, d, deskTopMats(), 0, h - 2.5, 0),
+      uv = top.geometry.attributes.uv;
+    top.userData.deskPart = 'top';
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), uv.getX(i)); // grain along the desk
   } else B(g, w, 2.5, d, mat('#dedcd6', { roughness: 0.45 }), 0, h - 2.5, 0, 0.9);
   for (const sx of [-1, 1]) {
@@ -5966,7 +5981,7 @@ function standDesk(g, w, d, h, lift = 0, dark = false) {
     B(g, 7, 2.5, d - 14, metal, x, h - 5, 0);
   }
   B(g, w - 48, 4, 5, metal, 0, h - 6.5, 0);
-  if (dark) for (const o of g.children) if (o.material === metal) o.userData.deskLeg = true;
+  if (dark) for (const o of g.children) if (o.material === metal) o.userData.deskPart = 'leg';
   B(g, 13, 2, 3, mat('#2b2b2b'), dark ? 42 - w / 2 : w / 2 - 18, h - 4.5, -d / 2 + 1.5, 0.5); // height control on the sitting side
 }
 function d3Drawers(g) {
@@ -9700,14 +9715,14 @@ function buildVersion(v) {
     ceilLamps();
     at('立燈', '40 × 152 cm', 171, 318, 0, d3Lamp); // clear of outlet 2's timer
     at('植物（大盆栽）', '55 × 55 × 150 cm', 170, 28, 0, b => plant(b, 55, 55, 148, '#efece6', 9));
-    at('升降桌（典雅胡桃木・媽媽的位置，斜對大門）', '150 × 70 cm・高度可調', 3, -104, 0, b => standDesk(b, 150, 70, 74, 0, true));
-    at('升降桌（典雅胡桃木・媽媽的位置，140 cm）', '140 × 70 cm・高度可調・鋼琴在東牆時', -2, -104, 0, b =>
+    at('升降桌（木紋桌板・媽媽的位置，斜對大門）', '150 × 70 cm・高度可調', 3, -104, 0, b => standDesk(b, 150, 70, 74, 0, true));
+    at('升降桌（木紋桌板・媽媽的位置，140 cm）', '140 × 70 cm・高度可調・鋼琴在東牆時', -2, -104, 0, b =>
       standDesk(b, 140, 70, 74, 0, true),
     );
-    at('升降桌（典雅胡桃木・媽媽的位置，120 cm）', '120 × 70 cm・高度可調・鋼琴靠辦公室西牆時', 56, -104, 0, b =>
+    at('升降桌（木紋桌板・媽媽的位置，120 cm）', '120 × 70 cm・高度可調・鋼琴靠辦公室西牆時', 56, -104, 0, b =>
       standDesk(b, 120, 70, 74, 0, true),
     );
-    at('升降桌（典雅胡桃木）', '120 × 70 cm・高度可調', -134, -104, 0, b => standDesk(b, 120, 70, 74, 0, true));
+    at('升降桌（木紋桌板）', '120 × 70 cm・高度可調', -134, -104, 0, b => standDesk(b, 120, 70, 74, 0, true));
     at('辦公椅', '74 × 65 × 118 cm', 38, -174, 0.18, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
     at('辦公椅', '74 × 65 × 118 cm', -132, -174, 0, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
     at(
@@ -9799,7 +9814,7 @@ function buildVersion(v) {
       'north',
     ]).userData.piano = 'north';
     pm(
-      at('升降桌（典雅胡桃木・靠西牆）', '120 × 70 cm・高度可調・鋼琴背靠隔間櫃時', -161, -237, -Math.PI / 2, b =>
+      at('升降桌（木紋桌板・靠西牆）', '120 × 70 cm・高度可調・鋼琴背靠隔間櫃時', -161, -237, -Math.PI / 2, b =>
         standDesk(b, 120, 70, 74, 0, true),
       ),
       ['back'],
@@ -9895,21 +9910,21 @@ function buildVersion(v) {
         c.position.z -= 3;
         if (/^(辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name) && c.position.x > -70 && !c.userData.pm)
           c.userData.pianoDx = c.userData.name === '辦公椅' ? { study: 58, back: 34, north: 16 } : { study: 48, back: 24, north: 16 };
-        if (c.position.x < -70 && !c.userData.pm && /^(升降桌（典雅胡桃木）|辦公椅|電腦螢幕|活動抽屜櫃)$/.test(c.userData.name)) {
+        if (c.position.x < -70 && !c.userData.pm && /^(升降桌（木紋桌板）|辦公椅|電腦螢幕|活動抽屜櫃)$/.test(c.userData.name)) {
           c.userData.pianoDx = { study: 68, north: 16 };
           pm(c, not('back'));
         } // the west desk: just clear of the piano (D), turned to the west wall (E)
       } // the divider is 35 deep; mom's things follow her 140 desk
     pm(
-      g.children.find(c => c.userData.name === '升降桌（典雅胡桃木・媽媽的位置，斜對大門）'),
+      g.children.find(c => c.userData.name === '升降桌（木紋桌板・媽媽的位置，斜對大門）'),
       not('study', 'back'),
     ).userData.pianoDx = { north: 16 }; // F: the desks clear the cabinet on the west wall
     pm(
-      g.children.find(c => c.userData.name === '升降桌（典雅胡桃木・媽媽的位置，140 cm）'),
+      g.children.find(c => c.userData.name === '升降桌（木紋桌板・媽媽的位置，140 cm）'),
       ['back'],
     ).userData.pianoDx = { back: 34 };
     pm(
-      g.children.find(c => c.userData.name === '升降桌（典雅胡桃木・媽媽的位置，120 cm）'),
+      g.children.find(c => c.userData.name === '升降桌（木紋桌板・媽媽的位置，120 cm）'),
       ['study'],
     ); // D: west end where the 140 was, 80 cm to the east wall
     {
@@ -9978,7 +9993,7 @@ function buildVersion(v) {
         /^(系統櫃・(隔間|電視[牆櫃])|插座 ([789]|1[0-6])（|吊扇開關 9（|升降桌|電話$|辦公椅$|電腦螢幕|活動抽屜櫃|鋼琴（(辦公室西牆|背靠隔間櫃|推進隔間櫃))/.test(
           c.userData.name || '',
         ) &&
-        !((c.userData.pm || []).join() === 'back' && /^(升降桌（典雅胡桃木・靠西牆）|辦公椅|電腦螢幕)$/.test(c.userData.name)) // E's west-wall desk stays against the office cabinet
+        !((c.userData.pm || []).join() === 'back' && /^(升降桌（木紋桌板・靠西牆）|辦公椅|電腦螢幕)$/.test(c.userData.name)) // E's west-wall desk stays against the office cabinet
       )
         c.position.z -= NORTH3;
     const edge = mine.find(r => r.edge).edge,
@@ -10669,17 +10684,20 @@ document.getElementById('planSec').addEventListener('click', e => {
     }
     return;
   }
-  const lg = e.target.closest('[data-legs]');
-  if (lg) {
-    deskLegs = lg.dataset.legs;
+  const dk = e.target.closest('[data-desk], [data-legs]');
+  if (dk) {
+    const top = !!dk.dataset.desk,
+      attr = top ? 'desk' : 'legs';
+    if (top) deskPick = dk.dataset.desk;
+    else deskLegs = dk.dataset.legs;
+    const m = top ? deskTopMats() : deskLegMat();
     world.group.traverse(o => {
-      if (!o.userData.deskLeg) return;
-      const m = deskLegMat(),
-        faded = o.userData.orig && o.material !== o.userData.orig;
+      if (o.userData.deskPart !== (top ? 'top' : 'leg')) return;
+      const faded = o.userData.orig && o.material !== o.userData.orig;
       if (o.userData.orig) o.userData.orig = m;
-      o.material = faded ? fadedOf(m) : m;
+      o.material = !faded ? m : top ? m.map(fadedOf) : fadedOf(m);
     });
-    for (const b of document.querySelectorAll('[data-legs]')) b.setAttribute('aria-pressed', b === lg);
+    for (const b of document.querySelectorAll(`[data-${attr}]`)) b.setAttribute('aria-pressed', b === dk);
     render();
     return;
   }
