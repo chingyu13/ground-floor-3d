@@ -2,7 +2,7 @@
 const NORTH3 = 2; // divider, TV wall and the desks stand this far north of where they were drawn (owner 2026-12-09)
 const DEF3 = {
   step: '錯落階梯', // owner 2026-12-23
-  office: '10b',
+  office: '12', // owner 2026-12-26
   piano: 'no',
   sofa: 'black',
   floor: 'curve3',
@@ -1742,7 +1742,7 @@ function buildVersion(v) {
       o.userData.office = id;
       if (W === 160)
         Object.assign(o.userData, { pianoDx: { study: 89, north: -60 }, pianoDz: { north: 66.5 }, pianoRy: { north: Math.PI / 2 } }); // D: east of the copier, up to the archway; F: turned onto the west wall
-      if (id !== '6') {
+      if (id !== '12') {
         o.userData.startHidden = true;
         o.userData.hideGroup = OFFICE_GROUP;
       }

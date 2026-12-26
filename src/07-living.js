@@ -238,6 +238,15 @@ const TB_PAL = {
     body: '#3f4043',
     edge: '#4a4b4e',
   },
+  walnutBlack: {
+    label: '胡桃木＋黑，線燈',
+    wood: () => tbWood('shop walnut', '#6a4a3c', '#4a3128', '#83614f'), // the shop's own swatch photo
+    body: '#232326',
+    edge: '#2b2b2e',
+    flute: () => TB_PAL.walnutBlack.wood(),
+    gap: '#2e1f18', // between the slats
+    led: true,
+  },
   light: { label: '米白＋淺木，顏色是假設的', wood: () => D3.oak(), body: '#d6cfc0', edge: '#b89f80', flute: () => D3.oak() },
   grey: { label: '深灰', wood: () => tbWood('greywd', '#8a7e74', '#5d534b', '#a99d92'), body: '#55565a', edge: '#94897f' },
 };
@@ -277,6 +286,19 @@ const tbGrey = (x, w) => [
   ),
 ];
 const TB_CABS = {
+  12: {
+    W: 160,
+    pal: 'walnutBlack', // the four-door cabinet the owner picked 2026-12-26
+    cells: [
+      [0, 118, 152, 199, 'open'],
+      [118, 160, 152, 199, 'open'],
+      [0, 83, 106, 152, 'open'],
+      [83, 160, 106, 152, 'flute'],
+      [0, 118, 60, 106, 'open'],
+      [118, 160, 60, 106, 'open'],
+      ...tbGrid([0, 40, 80, 120, 160], [6, 60], 'door'),
+    ],
+  },
   2: {
     W: 160,
     pal: 'walnut',
@@ -404,6 +426,12 @@ function tbCabinet(g, id) {
     if (kind === 'open' || kind === 'glass') {
       for (const x of [x0 + 0.5, x1 - 0.5]) B(g, 1.1, h, D - 2, body, X(x), y0, -0.6);
       for (const y of [y0 - 0.9, y1 - 0.9]) B(g, w - 0.6, t, D - 1, edge, xc, y, -0.3);
+      if (P0.led) {
+        ledStrip(g, w - 3, xc, y1 - 2.7, -f + 3); // under the board above, at the back
+        const q = ledPlane(w - 2.4, h - 3);
+        q.position.set(xc, y0 + h / 2, -f + 1.5);
+        g.add(q);
+      }
       tbFill(g, X(x0) + 1.6, X(x1) - 1.6, y0 + 0.9, h - t, f - 5, parseInt(id) * 13 + i * 5 + 2);
       if (kind === 'glass' && y0 === 83) {
         const gh = 199 - 83,
@@ -417,7 +445,7 @@ function tbCabinet(g, id) {
     B(g, w - 1.6, h - 0.4, D - 4, mat('#2f2f31'), xc, y0 + 0.2, -1);
     if (kind === 'flute') {
       const n = Math.round(w / (P0.flute ? 3.6 : 2.6));
-      B(g, w - 0.5, h - 0.5, 1, P0.flute ? mat('#8b7256') : mat('#2f2f31'), xc, y0 + 0.2, f - 1.6);
+      B(g, w - 0.5, h - 0.5, 1, P0.flute ? mat(P0.gap || '#8b7256') : mat('#2f2f31'), xc, y0 + 0.2, f - 1.6);
       for (let k = 0; k < n; k++)
         (P0.flute ? TB : B)(
           g,
