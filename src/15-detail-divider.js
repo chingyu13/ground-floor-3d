@@ -41,6 +41,10 @@ function dividerDetail() {
     P3 = s3 + T / 2, // partitions' centre lines
     jc = pc(2); // the counter's joint, always over a full-height carcass side or partition
 
+  const woodBack = (w, h, x, y) => {
+    const b = TB(g, w, h, T, oak, x, y, -f + T / 2); // walnut like the doors (owner 2026-12-26)
+    b.add(new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry), edgeMat));
+  };
   // plinth 0..8, recessed 3 on both faces and both ends
   // at the chair bay: the front strip runs on to the end door, the office side has no recess
   for (const [z, x9] of [
@@ -61,7 +65,7 @@ function dividerDetail() {
   const zc9 = f - 3 - T; // chair bay floor: from the office back to the front plinth strip
   dBoard(g, end - s5, T, zf - zb, p, (s5 + end) / 2, yc - T, (zb + zf) / 2);
   dBoard(g, end - s5, T, zc9 - zb, p, (s5 + end) / 2, 0, (zb + zc9) / 2); // chair bay: top, and a bottom on the floor (no plinth inside)
-  dBoard(g, end - s5, 8, T, p, (s5 + end) / 2, 0, -f + T / 2); // office back runs to the floor here
+  woodBack(end - s5, 8, (s5 + end) / 2, 0); // office back runs to the floor here
   dPartition(g, K2, P1);
   dPartition(g, K3, P3);
   const SH = 47, // loose shelves
@@ -88,7 +92,7 @@ function dividerDetail() {
     [a, s2],
     [s2, end],
   ])
-    dBoard(g, x1 - x0, yc - 8, T, p, (x0 + x1) / 2, 8, -f + T / 2); // finished back toward the office, two pieces
+    woodBack(x1 - x0, yc - 8, (x0 + x1) / 2, 8); // finished back toward the office, two pieces
   {
     const q = new THREE.Group();
     q.position.set(end, 0, 0);
@@ -261,7 +265,7 @@ function dividerDetail() {
     {
       key: 'G',
       name: '朝辦公室那面',
-      dim: `暖白背板 ${n1(s2 - a)}＋${n1(end - s2)} × ${C - 11}`,
+      dim: `胡桃木背板 ${n1(s2 - a)}＋${n1(end - s2)} × ${C - 11}`,
       box: [a, 0, -f - 0.5, e, yc, -f + T],
       cam: [20, 150, -560],
       text: `整面素面，沒有門。接縫在離西牆 ${n1(s2 - a)}。下面 8 黑色內縮踢腳。`,

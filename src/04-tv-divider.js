@@ -487,7 +487,8 @@ function d3Divider(g, steps = [4, 3, 2], O) {
       len = s1 - s0;
     const p0 = s0 + (s0 === a || s1 === L / 2 ? 3 : 0), // plinth 3 short of the wall too: the phone cords pass there
       end = s1 === L / 2;
-    B(g, len, C - 11, 1.6, D3.paint(), m, 8, -f + 0.8);
+    if (open) B(g, len, C - 11, 1.6, D3.paint(), m, 8, -f + 0.8);
+    else TB(g, len, C - 11, 1.6, dividerWalnut(), m, 8, -f + 0.8); // walnut toward the office too (owner 2026-12-26)
     B(g, s1 - 3 - p0, 8, D - 6, D3.dark(), (p0 + s1 - 3) / 2, 0, 0);
     B(g, len, C - 11, D - 3, D3.groove(), m, 8, 0);
     TB(g, len + (end ? 1 : 0), 3, D + 1, oak, m, C - 3, 0);

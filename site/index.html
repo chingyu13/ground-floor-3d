@@ -452,6 +452,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         </div>
         <p class="note"><a href="#divider">隔間櫃細節（尺寸、裡面、開門）→</a></p>
       </div>
+      <h2 style="margin-top:16px">升降桌的桌板</h2>
+      <div class="seg" role="group" aria-label="升降桌的桌板">
+        <button type="button" data-desk="elegant" aria-pressed="true">典雅胡桃木</button>
+        <button type="button" data-desk="tobacco" aria-pressed="false">菸草橡木</button>
+        <button type="button" data-desk="european" aria-pressed="false">歐風胡桃木</button>
+      </div>
       <h2 style="margin-top:16px">辦公桌後面的櫃子</h2>
       <p class="note" style="margin:0 0 6px">號碼就是照片檔名的號碼。寬 160 公分：</p>
       <div class="seg" role="group" aria-label="寬 160 公分的辦公櫃">
@@ -4403,7 +4409,8 @@ function d3Divider(g, steps = [4, 3, 2], O) {
       len = s1 - s0;
     const p0 = s0 + (s0 === a || s1 === L / 2 ? 3 : 0), // plinth 3 short of the wall too: the phone cords pass there
       end = s1 === L / 2;
-    B(g, len, C - 11, 1.6, D3.paint(), m, 8, -f + 0.8);
+    if (open) B(g, len, C - 11, 1.6, D3.paint(), m, 8, -f + 0.8);
+    else TB(g, len, C - 11, 1.6, dividerWalnut(), m, 8, -f + 0.8); // walnut toward the office too (owner 2026-12-26)
     B(g, s1 - 3 - p0, 8, D - 6, D3.dark(), (p0 + s1 - 3) / 2, 0, 0);
     B(g, len, C - 11, D - 3, D3.groove(), m, 8, 0);
     TB(g, len + (end ? 1 : 0), 3, D + 1, oak, m, C - 3, 0);
@@ -5907,13 +5914,28 @@ function d3Lamp(g) {
   Cyl(g, 0.9, 0.9, 130, D3.ink(), 0, 2, 0, 10);
   Cyl(g, 14, 20, 26, mat('#f3ead7', { emissive: '#ffdfae', emissiveIntensity: 0.45, side: THREE.DoubleSide }), 0, 126, 0, 28);
 }
+// the desk shop's three wood tops, from its product photos: [top, dark and light grain, edge, dark and light grain]
+const DESK_TOPS = {
+  elegant: ['#6b5148', '#553d35', '#7e645b', '#55332a', '#40221a', '#684438'], // 典雅胡桃木
+  tobacco: ['#92705b', '#7a5a47', '#a6846e', '#824a2e', '#68371f', '#965d3f'], // 菸草橡木
+  european: ['#91695a', '#784f42', '#a37c6c', '#76301f', '#5c2114', '#8b4230'], // 歐風胡桃木
+};
+let deskPick = 'elegant';
+function deskTopMats() {
+  const c = DESK_TOPS[deskPick],
+    top = tbWood('desk top ' + deskPick, ...c.slice(0, 3)),
+    side = tbWood('desk edge ' + deskPick, ...c.slice(3));
+  return [side, side, top, side, side, side];
+}
 // Sit-stand desk: today's white ones, or the new walnut top on black legs
 function standDesk(g, w, d, h, lift = 0, dark = false) {
   const metal = mat(dark ? '#232427' : '#d2d1cc', { roughness: 0.4 }),
     H = h + lift,
     y = -lift;
   if (dark) {
-    const uv = TB(g, w, 2.5, d, tbWood('deskwalnut', '#441c11', '#2a0f09', '#5c2c1d'), 0, h - 2.5, 0).geometry.attributes.uv;
+    const m = TB(g, w, 2.5, d, deskTopMats(), 0, h - 2.5, 0),
+      uv = m.geometry.attributes.uv;
+    m.userData.deskTop = true;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), uv.getX(i)); // grain along the desk
   } else B(g, w, 2.5, d, mat('#dedcd6', { roughness: 0.45 }), 0, h - 2.5, 0, 0.9);
   for (const sx of [-1, 1]) {
@@ -5927,13 +5949,13 @@ function standDesk(g, w, d, h, lift = 0, dark = false) {
   B(g, 13, 2, 3, mat('#2b2b2b'), w / 2 - 18, h - 4.5, -d / 2 + 1.5, 0.5); // height control on the sitting side
 }
 function d3Drawers(g) {
-  B(g, 38, 52, 48, D3.gap(), 0, 4, 0);
+  B(g, 38, 52, 48, mat('#17181a', { roughness: 0.5 }), 0, 4, 0);
   for (const [y, h] of [
     [4, 24],
     [28, 14],
     [42, 14],
   ])
-    B(g, 38, h - 0.7, 1.8, D3.paint(), 0, y + 0.3, -24, 0.3);
+    B(g, 38, h - 0.7, 1.8, mat('#2a2b2e', { roughness: 0.45 }), 0, y + 0.3, -24, 0.3);
   B(g, 34, 4, 42, D3.dark(), 0, 0, 0);
 }
 // Ready-made office cabinets the family is choosing from
@@ -9631,14 +9653,12 @@ function buildVersion(v) {
     ceilLamps();
     at('立燈', '40 × 152 cm', 171, 318, 0, d3Lamp); // clear of outlet 2's timer
     at('植物（大盆栽）', '55 × 55 × 150 cm', 170, 28, 0, b => plant(b, 55, 55, 148, '#efece6', 9));
-    at('升降桌（胡桃木黑腳・媽媽的位置，斜對大門）', '150 × 70 cm・高度可調', 3, -104, 0, b => standDesk(b, 150, 70, 74, 0, true));
-    at('升降桌（胡桃木黑腳・媽媽的位置，140 cm）', '140 × 70 cm・高度可調・鋼琴在東牆時', -2, -104, 0, b =>
-      standDesk(b, 140, 70, 74, 0, true),
-    );
-    at('升降桌（胡桃木黑腳・媽媽的位置，120 cm）', '120 × 70 cm・高度可調・鋼琴靠辦公室西牆時', 56, -104, 0, b =>
+    at('升降桌（黑腳・媽媽的位置，斜對大門）', '150 × 70 cm・高度可調', 3, -104, 0, b => standDesk(b, 150, 70, 74, 0, true));
+    at('升降桌（黑腳・媽媽的位置，140 cm）', '140 × 70 cm・高度可調・鋼琴在東牆時', -2, -104, 0, b => standDesk(b, 140, 70, 74, 0, true));
+    at('升降桌（黑腳・媽媽的位置，120 cm）', '120 × 70 cm・高度可調・鋼琴靠辦公室西牆時', 56, -104, 0, b =>
       standDesk(b, 120, 70, 74, 0, true),
     );
-    at('升降桌（胡桃木黑腳）', '120 × 70 cm・高度可調', -134, -104, 0, b => standDesk(b, 120, 70, 74, 0, true));
+    at('升降桌（黑腳）', '120 × 70 cm・高度可調', -134, -104, 0, b => standDesk(b, 120, 70, 74, 0, true));
     at('辦公椅', '74 × 65 × 118 cm', 38, -174, 0.18, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
     at('辦公椅', '74 × 65 × 118 cm', -132, -174, 0, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
     at(
@@ -9731,7 +9751,7 @@ function buildVersion(v) {
       'north',
     ]).userData.piano = 'north';
     pm(
-      at('升降桌（胡桃木黑腳・靠西牆）', '120 × 70 cm・高度可調・鋼琴背靠隔間櫃時', -161, -237, -Math.PI / 2, b =>
+      at('升降桌（黑腳・靠西牆）', '120 × 70 cm・高度可調・鋼琴背靠隔間櫃時', -161, -237, -Math.PI / 2, b =>
         standDesk(b, 120, 70, 74, 0, true),
       ),
       ['back'],
@@ -9827,21 +9847,21 @@ function buildVersion(v) {
         c.position.z -= 3;
         if (/^(辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name) && c.position.x > -70 && !c.userData.pm)
           c.userData.pianoDx = c.userData.name === '辦公椅' ? { study: 58, back: 34, north: 16 } : { study: 48, back: 24, north: 16 };
-        if (c.position.x < -70 && !c.userData.pm && /^(升降桌（胡桃木黑腳）|辦公椅|電腦螢幕|活動抽屜櫃)$/.test(c.userData.name)) {
+        if (c.position.x < -70 && !c.userData.pm && /^(升降桌（黑腳）|辦公椅|電腦螢幕|活動抽屜櫃)$/.test(c.userData.name)) {
           c.userData.pianoDx = { study: 68, north: 16 };
           pm(c, not('back'));
         } // the west desk: just clear of the piano (D), turned to the west wall (E)
       } // the divider is 35 deep; mom's things follow her 140 desk
     pm(
-      g.children.find(c => c.userData.name === '升降桌（胡桃木黑腳・媽媽的位置，斜對大門）'),
+      g.children.find(c => c.userData.name === '升降桌（黑腳・媽媽的位置，斜對大門）'),
       not('study', 'back'),
     ).userData.pianoDx = { north: 16 }; // F: the desks clear the cabinet on the west wall
     pm(
-      g.children.find(c => c.userData.name === '升降桌（胡桃木黑腳・媽媽的位置，140 cm）'),
+      g.children.find(c => c.userData.name === '升降桌（黑腳・媽媽的位置，140 cm）'),
       ['back'],
     ).userData.pianoDx = { back: 34 };
     pm(
-      g.children.find(c => c.userData.name === '升降桌（胡桃木黑腳・媽媽的位置，120 cm）'),
+      g.children.find(c => c.userData.name === '升降桌（黑腳・媽媽的位置，120 cm）'),
       ['study'],
     ); // D: west end where the 140 was, 80 cm to the east wall
     {
@@ -9910,7 +9930,7 @@ function buildVersion(v) {
         /^(系統櫃・(隔間|電視[牆櫃])|插座 ([789]|1[0-6])（|吊扇開關 9（|升降桌|電話$|辦公椅$|電腦螢幕|活動抽屜櫃|鋼琴（(辦公室西牆|背靠隔間櫃|推進隔間櫃))/.test(
           c.userData.name || '',
         ) &&
-        !((c.userData.pm || []).join() === 'back' && /^(升降桌（胡桃木黑腳・靠西牆）|辦公椅|電腦螢幕)$/.test(c.userData.name)) // E's west-wall desk stays against the office cabinet
+        !((c.userData.pm || []).join() === 'back' && /^(升降桌（黑腳・靠西牆）|辦公椅|電腦螢幕)$/.test(c.userData.name)) // E's west-wall desk stays against the office cabinet
       )
         c.position.z -= NORTH3;
     const edge = mine.find(r => r.edge).edge,
@@ -10606,6 +10626,20 @@ document.getElementById('planSec').addEventListener('click', e => {
       record({ floor: [was, to] });
       render();
     }
+    return;
+  }
+  const dk = e.target.closest('[data-desk]');
+  if (dk) {
+    deskPick = dk.dataset.desk;
+    const ms = deskTopMats();
+    world.group.traverse(o => {
+      if (!o.userData.deskTop) return;
+      const faded = o.userData.orig && o.material !== o.userData.orig;
+      if (o.userData.orig) o.userData.orig = ms;
+      o.material = faded ? ms.map(fadedOf) : ms;
+    });
+    for (const b of document.querySelectorAll('[data-desk]')) b.setAttribute('aria-pressed', b === dk);
+    render();
     return;
   }
   const kp = e.target.closest('[data-piano]'),
@@ -13039,6 +13073,10 @@ function dividerDetail() {
     P3 = s3 + T / 2, // partitions' centre lines
     jc = pc(2); // the counter's joint, always over a full-height carcass side or partition
 
+  const woodBack = (w, h, x, y) => {
+    const b = TB(g, w, h, T, oak, x, y, -f + T / 2); // walnut like the doors (owner 2026-12-26)
+    b.add(new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry), edgeMat));
+  };
   // plinth 0..8, recessed 3 on both faces and both ends
   // at the chair bay: the front strip runs on to the end door, the office side has no recess
   for (const [z, x9] of [
@@ -13059,7 +13097,7 @@ function dividerDetail() {
   const zc9 = f - 3 - T; // chair bay floor: from the office back to the front plinth strip
   dBoard(g, end - s5, T, zf - zb, p, (s5 + end) / 2, yc - T, (zb + zf) / 2);
   dBoard(g, end - s5, T, zc9 - zb, p, (s5 + end) / 2, 0, (zb + zc9) / 2); // chair bay: top, and a bottom on the floor (no plinth inside)
-  dBoard(g, end - s5, 8, T, p, (s5 + end) / 2, 0, -f + T / 2); // office back runs to the floor here
+  woodBack(end - s5, 8, (s5 + end) / 2, 0); // office back runs to the floor here
   dPartition(g, K2, P1);
   dPartition(g, K3, P3);
   const SH = 47, // loose shelves
@@ -13086,7 +13124,7 @@ function dividerDetail() {
     [a, s2],
     [s2, end],
   ])
-    dBoard(g, x1 - x0, yc - 8, T, p, (x0 + x1) / 2, 8, -f + T / 2); // finished back toward the office, two pieces
+    woodBack(x1 - x0, yc - 8, (x0 + x1) / 2, 8); // finished back toward the office, two pieces
   {
     const q = new THREE.Group();
     q.position.set(end, 0, 0);
@@ -13259,7 +13297,7 @@ function dividerDetail() {
     {
       key: 'G',
       name: '朝辦公室那面',
-      dim: `暖白背板 ${n1(s2 - a)}＋${n1(end - s2)} × ${C - 11}`,
+      dim: `胡桃木背板 ${n1(s2 - a)}＋${n1(end - s2)} × ${C - 11}`,
       box: [a, 0, -f - 0.5, e, yc, -f + T],
       cam: [20, 150, -560],
       text: `整面素面，沒有門。接縫在離西牆 ${n1(s2 - a)}。下面 8 黑色內縮踢腳。`,
@@ -13749,7 +13787,7 @@ const DETAILS = {
     title: '隔間櫃・錯落階梯書架（系統櫃）',
     short: '隔間櫃',
     match: /^系統櫃・隔間（錯落階梯）$/,
-    sub: '辦公室和客廳中間：下櫃是胡桃木格柵門，檯面底下藏一條燈往下照；上面是錯落階梯書架。',
+    sub: '辦公室和客廳中間：下櫃是胡桃木格柵門，朝辦公室那面也是胡桃木，檯面底下藏一條燈往下照；上面是錯落階梯書架。',
     colors: '奶油白、胡桃木',
     facts: [
       ['長', '262'],
@@ -13770,7 +13808,7 @@ const DETAILS = {
       ['落地板件', '一般板＋防潮', '東端那格底板直接在地上'],
     ],
     hardware: [
-      '櫃體 18 mm、背板 8 mm，朝辦公室外加一片 18 mm 見光背板。格柵門連格柵約 3 厚。',
+      '櫃體 18 mm、背板 8 mm，朝辦公室外加一片 18 mm 斯諾胡桃見光背板。格柵門連格柵約 3 厚。',
       '書架 25 mm 厚板，三合一＋木榫鎖死；立板從下櫃頂板往上鎖。',
       'HINGES',
       '格柵門用厚門鉸鏈。',
@@ -14859,7 +14897,7 @@ const PL_SUBSPEC = {
     '木紋檯面 3 cm 厚 × 262 長（板不夠長要接時，接縫放在書架立板正下方）',
     '木紋立體直條門 5 扇＋固定直條板 1 片（連直條厚 3 cm，厚門鉸鏈）',
     '東端側門 1 扇，木紋面',
-    '朝辦公室加一片 18 mm 暖白見光背板（約 262 × 82）',
+    '朝辦公室加一片 18 mm 木紋見光背板（約 262 × 82）',
     '走線缺口和開孔見隔間櫃那一頁',
   ],
   '2b': ['木紋色 25 mm 厚板，深 35', '開放格，沒有門、沒有背板，兩面見光'],

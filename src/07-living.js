@@ -153,13 +153,28 @@ function d3Lamp(g) {
   Cyl(g, 0.9, 0.9, 130, D3.ink(), 0, 2, 0, 10);
   Cyl(g, 14, 20, 26, mat('#f3ead7', { emissive: '#ffdfae', emissiveIntensity: 0.45, side: THREE.DoubleSide }), 0, 126, 0, 28);
 }
+// the desk shop's three wood tops, from its product photos: [top, dark and light grain, edge, dark and light grain]
+const DESK_TOPS = {
+  elegant: ['#6b5148', '#553d35', '#7e645b', '#55332a', '#40221a', '#684438'], // 典雅胡桃木
+  tobacco: ['#92705b', '#7a5a47', '#a6846e', '#824a2e', '#68371f', '#965d3f'], // 菸草橡木
+  european: ['#91695a', '#784f42', '#a37c6c', '#76301f', '#5c2114', '#8b4230'], // 歐風胡桃木
+};
+let deskPick = 'elegant';
+function deskTopMats() {
+  const c = DESK_TOPS[deskPick],
+    top = tbWood('desk top ' + deskPick, ...c.slice(0, 3)),
+    side = tbWood('desk edge ' + deskPick, ...c.slice(3));
+  return [side, side, top, side, side, side];
+}
 // Sit-stand desk: today's white ones, or the new walnut top on black legs
 function standDesk(g, w, d, h, lift = 0, dark = false) {
   const metal = mat(dark ? '#232427' : '#d2d1cc', { roughness: 0.4 }),
     H = h + lift,
     y = -lift;
   if (dark) {
-    const uv = TB(g, w, 2.5, d, tbWood('deskwalnut', '#441c11', '#2a0f09', '#5c2c1d'), 0, h - 2.5, 0).geometry.attributes.uv;
+    const m = TB(g, w, 2.5, d, deskTopMats(), 0, h - 2.5, 0),
+      uv = m.geometry.attributes.uv;
+    m.userData.deskTop = true;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), uv.getX(i)); // grain along the desk
   } else B(g, w, 2.5, d, mat('#dedcd6', { roughness: 0.45 }), 0, h - 2.5, 0, 0.9);
   for (const sx of [-1, 1]) {
@@ -173,13 +188,13 @@ function standDesk(g, w, d, h, lift = 0, dark = false) {
   B(g, 13, 2, 3, mat('#2b2b2b'), w / 2 - 18, h - 4.5, -d / 2 + 1.5, 0.5); // height control on the sitting side
 }
 function d3Drawers(g) {
-  B(g, 38, 52, 48, D3.gap(), 0, 4, 0);
+  B(g, 38, 52, 48, mat('#17181a', { roughness: 0.5 }), 0, 4, 0);
   for (const [y, h] of [
     [4, 24],
     [28, 14],
     [42, 14],
   ])
-    B(g, 38, h - 0.7, 1.8, D3.paint(), 0, y + 0.3, -24, 0.3);
+    B(g, 38, h - 0.7, 1.8, mat('#2a2b2e', { roughness: 0.45 }), 0, y + 0.3, -24, 0.3);
   B(g, 34, 4, 42, D3.dark(), 0, 0, 0);
 }
 // Ready-made office cabinets the family is choosing from

@@ -1685,14 +1685,12 @@ function buildVersion(v) {
     ceilLamps();
     at('立燈', '40 × 152 cm', 171, 318, 0, d3Lamp); // clear of outlet 2's timer
     at('植物（大盆栽）', '55 × 55 × 150 cm', 170, 28, 0, b => plant(b, 55, 55, 148, '#efece6', 9));
-    at('升降桌（胡桃木黑腳・媽媽的位置，斜對大門）', '150 × 70 cm・高度可調', 3, -104, 0, b => standDesk(b, 150, 70, 74, 0, true));
-    at('升降桌（胡桃木黑腳・媽媽的位置，140 cm）', '140 × 70 cm・高度可調・鋼琴在東牆時', -2, -104, 0, b =>
-      standDesk(b, 140, 70, 74, 0, true),
-    );
-    at('升降桌（胡桃木黑腳・媽媽的位置，120 cm）', '120 × 70 cm・高度可調・鋼琴靠辦公室西牆時', 56, -104, 0, b =>
+    at('升降桌（黑腳・媽媽的位置，斜對大門）', '150 × 70 cm・高度可調', 3, -104, 0, b => standDesk(b, 150, 70, 74, 0, true));
+    at('升降桌（黑腳・媽媽的位置，140 cm）', '140 × 70 cm・高度可調・鋼琴在東牆時', -2, -104, 0, b => standDesk(b, 140, 70, 74, 0, true));
+    at('升降桌（黑腳・媽媽的位置，120 cm）', '120 × 70 cm・高度可調・鋼琴靠辦公室西牆時', 56, -104, 0, b =>
       standDesk(b, 120, 70, 74, 0, true),
     );
-    at('升降桌（胡桃木黑腳）', '120 × 70 cm・高度可調', -134, -104, 0, b => standDesk(b, 120, 70, 74, 0, true));
+    at('升降桌（黑腳）', '120 × 70 cm・高度可調', -134, -104, 0, b => standDesk(b, 120, 70, 74, 0, true));
     at('辦公椅', '74 × 65 × 118 cm', 38, -174, 0.18, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
     at('辦公椅', '74 × 65 × 118 cm', -132, -174, 0, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
     at(
@@ -1785,7 +1783,7 @@ function buildVersion(v) {
       'north',
     ]).userData.piano = 'north';
     pm(
-      at('升降桌（胡桃木黑腳・靠西牆）', '120 × 70 cm・高度可調・鋼琴背靠隔間櫃時', -161, -237, -Math.PI / 2, b =>
+      at('升降桌（黑腳・靠西牆）', '120 × 70 cm・高度可調・鋼琴背靠隔間櫃時', -161, -237, -Math.PI / 2, b =>
         standDesk(b, 120, 70, 74, 0, true),
       ),
       ['back'],
@@ -1881,21 +1879,21 @@ function buildVersion(v) {
         c.position.z -= 3;
         if (/^(辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name) && c.position.x > -70 && !c.userData.pm)
           c.userData.pianoDx = c.userData.name === '辦公椅' ? { study: 58, back: 34, north: 16 } : { study: 48, back: 24, north: 16 };
-        if (c.position.x < -70 && !c.userData.pm && /^(升降桌（胡桃木黑腳）|辦公椅|電腦螢幕|活動抽屜櫃)$/.test(c.userData.name)) {
+        if (c.position.x < -70 && !c.userData.pm && /^(升降桌（黑腳）|辦公椅|電腦螢幕|活動抽屜櫃)$/.test(c.userData.name)) {
           c.userData.pianoDx = { study: 68, north: 16 };
           pm(c, not('back'));
         } // the west desk: just clear of the piano (D), turned to the west wall (E)
       } // the divider is 35 deep; mom's things follow her 140 desk
     pm(
-      g.children.find(c => c.userData.name === '升降桌（胡桃木黑腳・媽媽的位置，斜對大門）'),
+      g.children.find(c => c.userData.name === '升降桌（黑腳・媽媽的位置，斜對大門）'),
       not('study', 'back'),
     ).userData.pianoDx = { north: 16 }; // F: the desks clear the cabinet on the west wall
     pm(
-      g.children.find(c => c.userData.name === '升降桌（胡桃木黑腳・媽媽的位置，140 cm）'),
+      g.children.find(c => c.userData.name === '升降桌（黑腳・媽媽的位置，140 cm）'),
       ['back'],
     ).userData.pianoDx = { back: 34 };
     pm(
-      g.children.find(c => c.userData.name === '升降桌（胡桃木黑腳・媽媽的位置，120 cm）'),
+      g.children.find(c => c.userData.name === '升降桌（黑腳・媽媽的位置，120 cm）'),
       ['study'],
     ); // D: west end where the 140 was, 80 cm to the east wall
     {
@@ -1964,7 +1962,7 @@ function buildVersion(v) {
         /^(系統櫃・(隔間|電視[牆櫃])|插座 ([789]|1[0-6])（|吊扇開關 9（|升降桌|電話$|辦公椅$|電腦螢幕|活動抽屜櫃|鋼琴（(辦公室西牆|背靠隔間櫃|推進隔間櫃))/.test(
           c.userData.name || '',
         ) &&
-        !((c.userData.pm || []).join() === 'back' && /^(升降桌（胡桃木黑腳・靠西牆）|辦公椅|電腦螢幕)$/.test(c.userData.name)) // E's west-wall desk stays against the office cabinet
+        !((c.userData.pm || []).join() === 'back' && /^(升降桌（黑腳・靠西牆）|辦公椅|電腦螢幕)$/.test(c.userData.name)) // E's west-wall desk stays against the office cabinet
       )
         c.position.z -= NORTH3;
     const edge = mine.find(r => r.edge).edge,
