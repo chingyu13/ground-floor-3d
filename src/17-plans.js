@@ -1010,7 +1010,7 @@ function buildPlans() {
     row = ([k, v, h]) =>
       `<tr><th>${esc(k)}</th><td>${v ? esc(v) : '<b class="tbd">待定：＿＿＿＿＿＿</b>'}</td><td>${esc(h || '')}</td></tr>`,
     count = ds => {
-      const hinged = ds.filter(d => !d.slide && !d.fixed);
+      const hinged = ds.filter(d => !d.slide && !d.slideX && !d.fixed);
       return [
         ['門片', `${hinged.length} 扇`],
         ['抽屜', `${ds.filter(d => d.slide).length} 個`],

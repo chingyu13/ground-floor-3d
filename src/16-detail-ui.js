@@ -493,19 +493,25 @@ function initDetail() {
       return;
     }
     d.target = d.target ? 0 : DT.open;
+    if (d.after && d.target) d.after.target = DT.open;
+    if (d.slideX && !d.target) for (const q of DV.doors) if (q.after === d) q.target = 0;
   });
   r.domElement.addEventListener('contextmenu', e => e.preventDefault());
   (function tick() {
     requestAnimationFrame(tick);
     if (!DV.open) return;
     for (const d of DV.doors) {
-      d.angle += (d.target - d.angle) * 0.16;
+      const wait =
+        (d.after && d.target && d.after.angle < DT.open * 0.97) ||
+        (d.slideX && !d.target && DV.doors.some(q => q.after === d && q.angle > 0.03));
+      if (!wait) d.angle += (d.target - d.angle) * 0.16; // a drawer behind a sliding panel and the panel take turns
       if (Math.abs(d.target - d.angle) < 0.002) d.angle = d.target;
       if (d.lift) {
         const dy = (d.angle / DT.open) * d.lift; // a loose piece lifts straight up, with what stands on it
         d.pv.position.y = d.y0 + dy;
         for (const o of d.follow || []) o.position.y = o.userData.y0 + dy;
-      } else if (d.slide) {
+      } else if (d.slideX) d.pv.position.x = d.x0 + (d.angle / DT.open) * d.slideX;
+      else if (d.slide) {
         d.pv.position.z = d.z0 + (d.angle / DT.open) * d.slide;
         for (const m of d.mid || []) m.position.z = d.midZ + ((d.angle / DT.open) * d.slide) / 2;
       } else d.pv.rotation.y = -d.s * Math.min(d.angle, d.max || 9);

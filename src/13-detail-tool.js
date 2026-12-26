@@ -228,6 +228,7 @@ function toolWallDetail() {
     px0 = px1 - PEG.W,
     pzc = zb + PEG.D / 2;
   const form = PEG_FORMS[pegDoor];
+  let slider = null;
   if (form) {
     const m = (px0 + px1) / 2,
       q = new THREE.Group(),
@@ -238,19 +239,40 @@ function toolWallDetail() {
     g.add(q);
     stuff.add(q2);
     const pzf = zb + PEG.D - DR;
-    form.doors().forEach(([x0, x1, y0, y1, sd, pull, face], i) => {
+    form.doors().forEach(([x0, x1, y0, y1, sd, pull], i) => {
       const d = dDoor(g, doors, m + x0, m + x1, y0, y1, pzf, sd, `工具牆小門 ${i + 1}`, { part: 'F', handle: true, max: Math.PI / 2 });
-      if (face) d.leaf.material = face === 'lattice' ? mat('#8b7256') : oak;
-      if (face === 'lattice') pegLattice(d.pv, (d.s * (x1 - x0 - 0.3)) / 2, 0, x1 - x0 - 0.3, y1 - y0 - 0.3, DR);
       if (pull) B(d.pv, 1, PEG_PULL.h, PEG_PULL.d, oak, d.s * (x1 - x0 - 4.15), PEG_PULL.y - y0 - 0.15, DR + PEG_PULL.d / 2);
     });
-    form.drawers().forEach(([x0, x1, y0, y1], i) => {
-      const d = dDrawer(g, doors, m + x0, m + x1, y0, y1, pzf, 26, `工具牆小抽屜 ${i + 1}`, {
+    if (form.slider) {
+      const pv = new THREE.Group();
+      pv.position.set(m, 0, pzc);
+      g.add(pv);
+      const bars = pegSlider(pv);
+      slider = {
+        pv,
+        leaf: bars[0],
+        grab: bars.slice(1),
+        s: 0,
+        angle: 0,
+        target: 0,
+        slideX: pegSlide(),
+        x0: m,
+        label: '工具牆格柵小滑門',
+        hinges: 0,
+        part: 'F',
+      };
+      for (const o of bars) o.userData.door = slider;
+      doors.push(slider);
+    }
+    form.drawers().forEach(([x0, x1, y0, y1, inset = 0], i) => {
+      const d = dDrawer(g, doors, m + x0, m + x1, y0, y1, pzf - inset, 26 - (inset && 2), `工具牆小抽屜 ${i + 1}`, {
         part: 'F',
         pull: null,
-        inner: [m + x0 + T, m + x1 - T / 2],
+        inner: inset ? [m + x0, m + x1] : [m + x0 + T, m + x1 - T / 2],
       });
-      (d || doors[doors.length - 1]).leaf.material = oak;
+      const rec = d || doors[doors.length - 1];
+      if (!form.light) rec.leaf.material = oak;
+      rec.after = slider; // the panel moves away first
     });
   } else {
     dBoard(g, PEG.W - 2 * T, PEG.y1 - PEG.y0 - T, BK, p, (px0 + px1) / 2, PEG.y0, zb + 1.4);
@@ -339,14 +361,14 @@ function toolWallDetail() {
         ? pegDoor === 'open'
           ? '工具牆（半開放）'
           : pegDoor === 'mix'
-            ? '工具牆（木板門＋一條窄格柵）'
+            ? '工具牆（平板門＋格柵小滑門）'
             : '工具牆（四片長門＋四個小格）'
         : '工具牆（層板 4 層）＋直條對開門 2 片',
       dim: `${f1(PEG.W)} × ${PEG.y1 - PEG.y0} × ${PEG.D}`,
       box: [px0, PEG.y0, zb, px1, PEG.y1, zb + PEG.D],
       text:
         pegDoor === 'mix'
-          ? `在鐵窗前面，用背板蓋住。四片門都高 ${PEG.y1 - PEG.y0}，每片 4 個緩衝鉸鏈，木紋直把手 ${PEG_PULL.h}。最左邊一片寬 ${PEG_MIX.w}：深色門板上貼直木條和三根橫木（離地 ${PEG_MIX.rails.join('／')}），不鏤空。其他三片木紋平板門，各寬 ${f1((PEG.W - PEG_MIX.w) / 3)}。門裡是活動層板。`
+          ? `在鐵窗前面，用背板蓋住。上面四片平板門，各寬 ${f1(PEG.W / 4)}，下緣比底板低 ${PEG_MIX.lip} 當把手，用緩衝鉸鏈。檯面上方淨高 ${PEG_MIX.base - PEG.y0}，藏線燈，背板和抽屜用淺色；一片黑橡木鏤空木條滑門（寬 ${f1(PEG.W / 2 - 1.2)}）左右推，上軌道、下導引。左邊三個淺抽屜，前緣退後 ${PEG_MIX.set}。背板 18 mm。`
           : pegDoor === 'cells'
             ? `在鐵窗前面，用背板蓋住。四排各寬 ${f1(PEG.W / 4)}：三片長門高 ${PEG.y1 - PEG.y0}（每片 4 個緩衝鉸鏈，木紋直把手 ${PEG_PULL.h}、凸出 ${PEG_PULL.d}）；左邊數來第二排上面是短門，下緣低 ${PEG_CELLS.lip} 當把手，下面四個開放小格，每格淨高 ${f1(pegCellYs()[1] - pegCellYs()[0] - T)}。門裡是活動層板。`
             : pegDoor === 'open'
