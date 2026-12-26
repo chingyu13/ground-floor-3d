@@ -289,6 +289,15 @@ const TB_PAL = {
     gap: '#2e1f18',
     led: 0.2,
   },
+  walnutKhaki: {
+    label: '胡桃木＋卡其，線燈',
+    wood: () => TB_PAL.walnutBlack.wood(),
+    body: '#dcd5c7', // the shop's khaki, below
+    edge: '#d6cfc1',
+    flute: () => TB_PAL.walnutBlack.wood(),
+    gap: '#2e1f18',
+    led: 0.25,
+  },
   shopKhaki: {
     label: '卡其，深木色層板，線燈',
     wood: () => tbWood('shop walnut', '#6a4a3c', '#4a3128', '#83614f'),
@@ -350,6 +359,7 @@ const TB_CABS = {
     cells: tbFour('door'),
   },
   14: { W: 160, pal: 'walnutWhite', cells: tbFour('door') },
+  15: { W: 160, pal: 'walnutKhaki', cells: tbFour('door') },
   13: { W: 160, pal: 'shopKhaki', cells: tbFour('plain') }, // the same one as the shop shows it
   2: {
     W: 160,
