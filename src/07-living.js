@@ -153,18 +153,20 @@ function d3Lamp(g) {
   Cyl(g, 0.9, 0.9, 130, D3.ink(), 0, 2, 0, 10);
   Cyl(g, 14, 20, 26, mat('#f3ead7', { emissive: '#ffdfae', emissiveIntensity: 0.45, side: THREE.DoubleSide }), 0, 126, 0, 28);
 }
-// White sit-stand desk
-function standDesk(g, w, d, h, lift = 0) {
-  const white = mat('#dedcd6', { roughness: 0.45 }),
-    metal = mat('#d2d1cc', { roughness: 0.4 }),
+// Sit-stand desk: today's white ones, or the new walnut top on black legs
+function standDesk(g, w, d, h, lift = 0, dark = false) {
+  const metal = mat(dark ? '#232427' : '#d2d1cc', { roughness: 0.4 }),
     H = h + lift,
     y = -lift;
-  B(g, w, 2.5, d, white, 0, h - 2.5, 0, 0.9);
+  if (dark) {
+    const uv = TB(g, w, 2.5, d, tbWood('deskwalnut', '#441c11', '#2a0f09', '#5c2c1d'), 0, h - 2.5, 0).geometry.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), uv.getX(i)); // grain along the desk
+  } else B(g, w, 2.5, d, mat('#dedcd6', { roughness: 0.45 }), 0, h - 2.5, 0, 0.9);
   for (const sx of [-1, 1]) {
     const x = sx * (w / 2 - 24);
     B(g, 8, 2.5, d - 4, metal, x, y, 0, 1);
     B(g, 8, H * 0.62, 6, metal, x, y + 2, 0, 0.6);
-    B(g, 6.4, H - 8, 4.6, mat('#c3c2bd', { roughness: 0.35 }), x, y + 4, 0, 0.5); // foot, outer tube, inner telescoping tube
+    B(g, 6.4, H - 8, 4.6, mat(dark ? '#2f3034' : '#c3c2bd', { roughness: 0.35 }), x, y + 4, 0, 0.5); // foot, outer tube, inner telescoping tube
     B(g, 7, 2.5, d - 14, metal, x, h - 5, 0);
   }
   B(g, w - 48, 4, 5, metal, 0, h - 6.5, 0);
