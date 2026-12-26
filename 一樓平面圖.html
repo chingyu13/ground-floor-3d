@@ -5143,7 +5143,7 @@ function d3PlanterDoors(g, L) {
 // Tool cupboard on the solid bit of wall beside the garage window
 const OLD_WOOD = { W: 82, body: 77, D: 46.5, H: 105 }, // owner's tape 2026-12-08: top 82, body 77, deep 46.5
   OLD_GREY = { W: 45, D: 66, H: 83 },
-  RUN = { W: 191.5, D: 50, deep: 66, H: 86, grey: 48.1, top: 4.5, fill: 15.5 };
+  RUN = { W: 191.5, D: 50, deep: 66, H: 86, grey: 48.1, top: 5, fill: 15.5 };
 // The family's solid-wood shoe cabinet
 function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H, body = W - 5) {
   const wood = mat('#87501f', { roughness: 0.42 }),
@@ -12011,7 +12011,7 @@ function toolWallDetail() {
       name: '重機器下櫃',
       dim: `${RW} × ${R.H} × ${R.D}`,
       box: [r0, 0, zb, r1, R.H, rzf + DR],
-      text: `沒有底板和踢腳，機器直接推進去。兩格，每格一片 25 mm 活動層板。左格中間一片固定立板（高 ${f1(hb)}、深 30，靠背板），前端用 L 鐵件鎖地。四扇平板門，下緣離地 2。木紋檯面 4.5 厚。`,
+      text: `沒有底板和踢腳，機器直接推進去。兩格，每格一片 25 mm 活動層板。左格中間一片固定立板（高 ${f1(hb)}、深 30，靠背板），前端用 L 鐵件鎖地。四扇平板門，下緣離地 2。木紋檯面 5 厚。`,
     },
     {
       key: 'F',

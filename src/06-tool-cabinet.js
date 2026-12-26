@@ -1,7 +1,7 @@
 // Tool cupboard on the solid bit of wall beside the garage window
 const OLD_WOOD = { W: 82, body: 77, D: 46.5, H: 105 }, // owner's tape 2026-12-08: top 82, body 77, deep 46.5
   OLD_GREY = { W: 45, D: 66, H: 83 },
-  RUN = { W: 191.5, D: 50, deep: 66, H: 86, grey: 48.1, top: 4.5, fill: 15.5 };
+  RUN = { W: 191.5, D: 50, deep: 66, H: 86, grey: 48.1, top: 5, fill: 15.5 };
 // The family's solid-wood shoe cabinet
 function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H, body = W - 5) {
   const wood = mat('#87501f', { roughness: 0.42 }),
