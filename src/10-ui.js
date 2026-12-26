@@ -453,7 +453,6 @@ function runSteps(steps, redo = true) {
   }
 }
 function showPegDoor() {
-  setPegIron(pegDoor === 'wood' ? 'white' : 'black');
   world.group.traverse(o => {
     if (o.userData.pegDoor) o.visible = o.userData.pegDoor === pegDoor;
   });
@@ -615,6 +614,7 @@ document.getElementById('planSec').addEventListener('click', e => {
   const pd = e.target.closest('[data-pegdoor]');
   if (pd) {
     pegDoor = pd.dataset.pegdoor;
+    setPegIron(pd.dataset.iron);
     showPegDoor();
     for (const b of document.querySelectorAll('[data-pegdoor]')) b.setAttribute('aria-pressed', b === pd);
     render();
