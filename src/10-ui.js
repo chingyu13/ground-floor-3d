@@ -452,7 +452,13 @@ function runSteps(steps, redo = true) {
     setState(o, q, false);
   }
 }
+function showPegDoor() {
+  world.group.traverse(o => {
+    if (o.userData.pegDoor) o.visible = o.userData.pegDoor === pegDoor;
+  });
+}
 function syncPiano() {
+  showPegDoor(); // a plan built before the last choice
   // furniture follows the piano's own state
   if (!world.group.children.some(o => o.userData.piano || o.userData.sofa)) return;
   const m = pianoNow(),
@@ -604,6 +610,14 @@ document.getElementById('planSec').addEventListener('click', e => {
       record({ floor: [was, to] });
       render();
     }
+    return;
+  }
+  const pd = e.target.closest('[data-pegdoor]');
+  if (pd) {
+    pegDoor = pd.dataset.pegdoor;
+    showPegDoor();
+    for (const b of document.querySelectorAll('[data-pegdoor]')) b.setAttribute('aria-pressed', b === pd);
+    render();
     return;
   }
   const dk = e.target.closest('[data-desk], [data-legs]');

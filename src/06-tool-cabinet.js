@@ -483,6 +483,8 @@ function pegHook(g, x, y, z) {
   B(g, 1.2, 0.5, 1, m, x, y - 0.9, z + 0.5);
   B(g, 1.2, 1.4, 0.25, m, x, y - 0.9, z + 0.95);
 } // black hook screwed to the door's slats
+// the tool wall's doors to choose from: fluted, plain wood, plain light board
+let pegDoor = 'rib';
 // slat thickness: things on the doors sit on the slats
 function d3PegHinged(g) {
   const { W, D, y0, y1 } = PEG,
@@ -494,7 +496,17 @@ function d3PegHinged(g) {
   for (let k = 0; k < 2; k++) {
     const x0 = -W / 2 + 1.8 + lw * k + 0.35;
     B(g, lw - 0.7, h, 1.8, mat('#8b7256'), x0 + (lw - 0.7) / 2, y0 + 0.35, D / 2 - 0.9); // leaves inset between the sides, under the top board
-    for (let i = 0; i < n; i++) TB(g, bw - 0.9, h, PEG_RIB, oak, x0 + bw * (i + 0.5), y0 + 0.35, D / 2 + PEG_RIB / 2);
+    const face = (kind, w, m, x) => {
+      const n0 = g.children.length;
+      TB(g, w, h, PEG_RIB, m, x, y0 + 0.35, D / 2 + PEG_RIB / 2);
+      for (const o of g.children.slice(n0)) {
+        o.userData.pegDoor = kind;
+        o.visible = kind === pegDoor;
+      }
+    };
+    for (let i = 0; i < n; i++) face('rib', bw - 0.9, oak, x0 + bw * (i + 0.5));
+    face('wood', lw - 0.7, oak, x0 + (lw - 0.7) / 2);
+    face('plain', lw - 0.7, D3.paint(), x0 + (lw - 0.7) / 2);
   }
 }
 // things on the doors
