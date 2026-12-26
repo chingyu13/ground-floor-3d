@@ -450,6 +450,7 @@ function showPegDoor() {
   world.group.traverse(o => {
     if (o.userData.pegDoor) o.visible = o.userData.pegDoor === pegDoor;
     if (o.userData.pegHung) o.visible = !pegBare;
+    if (o.userData.pegSet) o.visible = o.userData.pegSet === pegForm();
   });
 }
 function syncPiano() {

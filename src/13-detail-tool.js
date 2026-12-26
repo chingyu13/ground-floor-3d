@@ -227,43 +227,68 @@ function toolWallDetail() {
   const px1 = r1 - (RUN2.fill - 0.5),
     px0 = px1 - PEG.W,
     pzc = zb + PEG.D / 2;
-  dBoard(g, PEG.W - 2 * T, PEG.y1 - PEG.y0 - T, BK, p, (px0 + px1) / 2, PEG.y0, zb + 1.4);
-  for (const x of [px0 + 0.9, px1 - 0.9]) dBoard(g, T, PEG.y1 - PEG.y0, PEG.D, p, x, PEG.y0, pzc);
-  dBoard(g, PEG.W - 2 * T, T, PEG.D, p, (px0 + px1) / 2, PEG.y1 - T, pzc);
-  {
-    const q = new THREE.Group(),
+  const form = PEG_FORMS[pegDoor];
+  if (form) {
+    const m = (px0 + px1) / 2,
+      q = new THREE.Group(),
       q2 = new THREE.Group();
-    for (const o of [q, q2]) o.position.set((px0 + px1) / 2, 0, pzc);
-    pegFit(q, dBoard);
-    pegTools(q2);
+    for (const o of [q, q2]) o.position.set(m, 0, pzc);
+    form.fit(q, dBoard);
+    form.stuff(q2);
     g.add(q);
     stuff.add(q2);
-  } // steel uprights, shelves, tools: the same as in the house model
-  {
-    const pm = (px0 + px1) / 2,
-      pzf = zb + PEG.D,
-      w = pm - px0 - DT.gap,
-      h = PEG.y1 - PEG.y0 - DT.gap,
-      n = 22,
-      bw = w / n; // one pair of hinged doors meeting in the middle, teak slats glued on each leaf
-    for (const [x0, x1, sd, t] of [
-      [px0, pm, 'L', '左'],
-      [pm, px1, 'R', '右'],
-    ]) {
-      const d = dDoor(g, doors, x0, x1, PEG.y0, PEG.y1, pzf, sd, `工具牆直條門${t}`, {
+    const pzf = zb + PEG.D - DR;
+    form.doors().forEach(([x0, x1, y0, y1, sd, pull], i) => {
+      const d = dDoor(g, doors, m + x0, m + x1, y0, y1, pzf, sd, `工具牆小門 ${i + 1}`, { part: 'F', handle: true, max: Math.PI / 2 });
+      if (pull) B(d.pv, 1, PEG_PULL.h, PEG_PULL.d, oak, d.s * (x1 - x0 - 4.15), PEG_PULL.y - y0 - 0.15, DR + PEG_PULL.d / 2);
+    });
+    form.drawers().forEach(([x0, x1, y0, y1], i) => {
+      const d = dDrawer(g, doors, m + x0, m + x1, y0, y1, pzf, 26, `工具牆小抽屜 ${i + 1}`, {
         part: 'F',
-        max: sd === 'R' ? Math.PI / 2 : undefined,
+        pull: null,
+        inner: [m + x0 + T, m + x1 - T / 2],
       });
-      d.leaf.material = mat('#8b7256');
-      if (pegDoor === 'rib') for (let i = 0; i < n; i++) TB(d.pv, bw - 0.9, h, 1.2, oak, d.s * bw * (i + 0.5), 0, DR + 0.6);
-      else TB(d.pv, w, h, 1.2, oak, (d.s * w) / 2, 0, DR + 0.6);
-      const on = new THREE.Group();
-      on.position.set((d.s * PEG.W) / 2, -(PEG.y0 + DT.gap / 2), DR - PEG.D / 2);
-      if (!pegBare) (sd === 'R' ? d3PegPhotos : d3PegDecor)(on);
-      on.userData.stuff = true;
-      d.pv.add(on);
-    }
-  } // right leaf: photo grid
+      (d || doors[doors.length - 1]).leaf.material = oak;
+    });
+  } else {
+    dBoard(g, PEG.W - 2 * T, PEG.y1 - PEG.y0 - T, BK, p, (px0 + px1) / 2, PEG.y0, zb + 1.4);
+    for (const x of [px0 + 0.9, px1 - 0.9]) dBoard(g, T, PEG.y1 - PEG.y0, PEG.D, p, x, PEG.y0, pzc);
+    dBoard(g, PEG.W - 2 * T, T, PEG.D, p, (px0 + px1) / 2, PEG.y1 - T, pzc);
+    {
+      const q = new THREE.Group(),
+        q2 = new THREE.Group();
+      for (const o of [q, q2]) o.position.set((px0 + px1) / 2, 0, pzc);
+      pegFit(q, dBoard);
+      pegTools(q2);
+      g.add(q);
+      stuff.add(q2);
+    } // steel uprights, shelves, tools: the same as in the house model
+    {
+      const pm = (px0 + px1) / 2,
+        pzf = zb + PEG.D,
+        w = pm - px0 - DT.gap,
+        h = PEG.y1 - PEG.y0 - DT.gap,
+        n = 22,
+        bw = w / n; // one pair of hinged doors meeting in the middle, teak slats glued on each leaf
+      for (const [x0, x1, sd, t] of [
+        [px0, pm, 'L', '左'],
+        [pm, px1, 'R', '右'],
+      ]) {
+        const d = dDoor(g, doors, x0, x1, PEG.y0, PEG.y1, pzf, sd, `工具牆直條門${t}`, {
+          part: 'F',
+          max: sd === 'R' ? Math.PI / 2 : undefined,
+        });
+        d.leaf.material = mat('#8b7256');
+        if (pegDoor === 'rib') for (let i = 0; i < n; i++) TB(d.pv, bw - 0.9, h, 1.2, oak, d.s * bw * (i + 0.5), 0, DR + 0.6);
+        else TB(d.pv, w, h, 1.2, oak, (d.s * w) / 2, 0, DR + 0.6);
+        const on = new THREE.Group();
+        on.position.set((d.s * PEG.W) / 2, -(PEG.y0 + DT.gap / 2), DR - PEG.D / 2);
+        if (!pegBare) (sd === 'R' ? d3PegPhotos : d3PegDecor)(on);
+        on.userData.stuff = true;
+        d.pv.add(on);
+      }
+    } // right leaf: photo grid
+  }
   const gw = RUN2.fill - 0.5; // the gap that lets the right door open to 90: one light board in front, one on top
   dBoard(g, gw, PEG.y1 - R.H - T, T, p, r1 - gw / 2, R.H, zb + PEG.D - 1.9);
   dBoard(g, gw, T, PEG.D - 1, p, r1 - gw / 2, PEG.y1 - T, zb + (PEG.D - 1) / 2);
@@ -308,10 +333,15 @@ function toolWallDetail() {
     },
     {
       key: 'F',
-      name: '工具牆（層板 4 層）＋直條對開門 2 片',
+      name: form ? (pegDoor === 'open' ? '工具牆（半開放）' : '工具牆（四片長門＋四個小格）') : '工具牆（層板 4 層）＋直條對開門 2 片',
       dim: `${f1(PEG.W)} × ${PEG.y1 - PEG.y0} × ${PEG.D}`,
       box: [px0, PEG.y0, zb, px1, PEG.y1, zb + PEG.D],
-      text: `在鐵窗前面，用背板蓋住。分兩格，每格四層，層板深 28：112、150 兩層固定（每小格 20 公斤），182、210 兩層活動（每片 15 公斤）。格柵板門 2 片，各 ${f1(PEG.W / 2)} × ${PEG.y1 - PEG.y0}，約 20 公斤，反彈器。`,
+      text:
+        pegDoor === 'cells'
+          ? `在鐵窗前面，用背板蓋住。四排各寬 ${f1(PEG.W / 4)}：三片長門高 ${PEG.y1 - PEG.y0}（每片 4 個緩衝鉸鏈，木紋直把手 ${PEG_PULL.h}、凸出 ${PEG_PULL.d}）；左邊數來第二排上面是短門，下緣低 ${PEG_CELLS.lip} 當把手，下面四個開放小格，每格淨高 ${f1(pegCellYs()[1] - pegCellYs()[0] - T)}。門裡是活動層板。`
+          : pegDoor === 'open'
+            ? `在鐵窗前面，用背板蓋住。檯面上方開放，淨高 ${PEG_OPEN.base - PEG_OPEN.lip - PEG.y0}，上面藏線燈。左邊檯面上三個淺抽屜（面板高 ${PEG_OPEN.dh}）放小零件，抽屜上面一格開放。小門 4 片，各寬 ${f1(PEG.W / 4)}，下緣比底板低 ${PEG_OPEN.lip} 當把手，用緩衝鉸鏈。門裡是活動層板。背板 18 mm。`
+            : `在鐵窗前面，用背板蓋住。分兩格，每格四層，層板深 28：112、150 兩層固定（每小格 20 公斤），182、210 兩層活動（每片 15 公斤）。格柵板門 2 片，各 ${f1(PEG.W / 2)} × ${PEG.y1 - PEG.y0}，約 20 公斤，反彈器。`,
     },
     {
       key: 'G',

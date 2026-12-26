@@ -1632,8 +1632,8 @@ function buildVersion(v) {
         ['系統櫃・重機器下櫃門片（隱藏可看裡面）', '176 × 86 cm・4 片，每格一組對開', -171, r, W90, d3RunHeavyDoors],
         ['系統櫃・工具牆', '170.8 × 33 × 167 cm（層板深 28）', -179.5, r + 2.1, W90, b => d3PegWall(b)],
         [
-          '系統櫃・工具牆格柵對開門（2 片，隱藏可看工具牆）',
-          '170.8 × 167 cm・2 片各 85.4 寬，一組對開・木紋直條格柵（貼在門板上）、反彈器',
+          '系統櫃・工具牆的門（隱藏可看裡面）',
+          '170.8 × 167 cm・兩片大門各 85.4 寬，或 4 片各 42.7 寬（半開放版加淺抽屜 3 個）',
           -179.5,
           r + 2.1,
           W90,
@@ -1662,7 +1662,7 @@ function buildVersion(v) {
       named(/^系統櫃・工具高櫃/).userData.groupId = named(/^高櫃側面木紋層架/).userData.groupId = 'tallWood';
       named(/^高櫃側面木紋層架/).userData.fixedIn = true;
       for (const o of mine)
-        if (/^系統櫃・工具牆格柵對開門|^工具牆門上的(照片牆|鐵網層架)/.test(o.userData.name)) {
+        if (/^系統櫃・工具牆的門|^工具牆門上的(照片牆|鐵網層架)/.test(o.userData.name)) {
           o.userData.groupId = 'pegDoors';
           if (!/^系統櫃/.test(o.userData.name)) o.userData.fixedIn = true;
         }
