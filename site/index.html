@@ -426,14 +426,14 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-tone-preset='{"paint":"#f8eee2","wood":"#5f4636"}'>奶油白＋煙棕紅橡</button>
       </div>
       </div>
+      <div id="floorSec">
       <h2>木地板和車庫的交界</h2>
       <div class="seg" id="floorSeg" role="group" aria-label="木地板和車庫的交界">
         <button type="button" data-floor="straight" aria-pressed="false">直線</button>
         <button type="button" data-floor="rounded" aria-pressed="false">直角圓角</button>
         <button type="button" data-floor="curve3" aria-pressed="true">曲線接安全帽格</button>
       </div>
-      <p class="note"><a href="#floor">木地板施工尺寸（給師傅看）→</a></p>
-      <p class="note" id="tvV2Note" hidden><a href="#tv_ver2">電視牆細節（方案 4：矮櫃南端圓角、中間兩扇門上緣下彎）→</a></p>
+      </div>
       <div id="tvFrontSec">
       <h2 style="margin-top:16px">電視下懸空矮櫃的門（散熱）</h2>
       <div class="seg" role="group" aria-label="懸空矮櫃門的散熱款式">
@@ -441,7 +441,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-tvfront="slat" aria-pressed="false">直條鏤空</button>
         <button type="button" data-tvfront="grille" aria-pressed="false">整面格柵</button>
       </div>
-      <p class="note"><a href="#tv_wall">電視牆細節（門的做法）→</a></p>
       </div>
       <div id="stepSec" hidden>
         <h2 style="margin-top:16px">隔間櫃上方書架</h2>
@@ -450,30 +449,17 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
           <button type="button" data-step="4-4" aria-pressed="false">4-4</button>
           <button type="button" data-step="4-3-2" aria-pressed="false">4-3-2</button>
         </div>
-        <p class="note"><a href="#divider">隔間櫃細節（尺寸、裡面、開門）→</a></p>
       </div>
       <h2 style="margin-top:16px">工具櫃上面的兩片門</h2>
       <div class="seg" role="group" aria-label="工具櫃上面的兩片門">
-        <button type="button" data-pegdoor="rib" aria-pressed="true">格柵門</button>
-        <button type="button" data-pegdoor="wood" aria-pressed="false">木紋平門</button>
-        <button type="button" data-pegdoor="plain" aria-pressed="false">克拉米色平門</button>
+        <button type="button" data-pegdoor="rib" aria-pressed="true">格柵門＋黑鐵網</button>
+        <button type="button" data-pegdoor="wood" aria-pressed="false">平板門＋白鐵網</button>
       </div>
-      <h2 style="margin-top:16px">門上的鐵網和小架子</h2>
-      <div class="seg" role="group" aria-label="門上的鐵網和小架子">
-        <button type="button" data-pegiron="black" aria-pressed="true">黑色</button>
-        <button type="button" data-pegiron="white" aria-pressed="false">白色</button>
-      </div>
-      <p class="note"><a href="#tool">工具櫃細節（尺寸、裡面、開門）→</a></p>
       <h2 style="margin-top:16px">升降桌的桌板</h2>
       <div class="seg" role="group" aria-label="升降桌的桌板">
-        <button type="button" data-desk="elegant" aria-pressed="true">典雅胡桃木</button>
-        <button type="button" data-desk="tobacco" aria-pressed="false">菸草橡木</button>
+        <button type="button" data-desk="elegant" aria-pressed="false">典雅胡桃木</button>
+        <button type="button" data-desk="tobacco" aria-pressed="true">菸草橡木</button>
         <button type="button" data-desk="european" aria-pressed="false">歐風胡桃木</button>
-      </div>
-      <h2 style="margin-top:16px">升降桌的桌腳</h2>
-      <div class="seg" role="group" aria-label="升降桌的桌腳">
-        <button type="button" data-legs="black" aria-pressed="true">黑腳</button>
-        <button type="button" data-legs="white" aria-pressed="false">白腳</button>
       </div>
       <h2 style="margin-top:16px">辦公桌後面的櫃子</h2>
       <p class="note" style="margin:0 0 6px">號碼就是照片檔名的號碼。寬 160 公分：</p>
@@ -5647,7 +5633,7 @@ function pegHook(g, x, y, z) {
   B(g, 1.2, 0.5, 1, m, x, y - 0.9, z + 0.5);
   B(g, 1.2, 1.4, 0.25, m, x, y - 0.9, z + 0.95);
 } // hook screwed to the door's slats
-// the tool wall's doors to choose from: fluted, plain wood, plain light board
+// the tool wall's doors to choose from: fluted with black wire, plain wood with white wire
 let pegDoor = 'rib';
 // slat thickness: things on the doors sit on the slats
 function d3PegHinged(g) {
@@ -5670,7 +5656,6 @@ function d3PegHinged(g) {
     };
     for (let i = 0; i < n; i++) face('rib', bw - 0.9, oak, x0 + bw * (i + 0.5));
     face('wood', lw - 0.7, oak, x0 + (lw - 0.7) / 2);
-    face('plain', lw - 0.7, D3.paint(), x0 + (lw - 0.7) / 2);
   }
 }
 // things on the doors
@@ -5958,18 +5943,15 @@ const DESK_TOPS = {
   tobacco: ['#92705b', '#7a5a47', '#a6846e', '#824a2e', '#68371f', '#965d3f'], // 菸草橡木
   european: ['#91695a', '#784f42', '#a37c6c', '#76301f', '#5c2114', '#8b4230'], // 歐風胡桃木
 };
-let deskPick = 'elegant';
+let deskPick = 'tobacco';
 function deskTopMats() {
   const c = DESK_TOPS[deskPick],
     top = tbWood('desk top ' + deskPick, ...c.slice(0, 3)),
     side = tbWood('desk edge ' + deskPick, ...c.slice(3));
   return [side, side, top, side, side, side];
 }
-// the new desks' legs, black or white (the owner is choosing)
-const DESK_LEGS = { black: '#232427', white: '#eff0f3' };
-let deskLegs = 'black';
 const deskLegMat = () => {
-  const m = mat(DESK_LEGS[deskLegs], { roughness: 0.4, metalness: 0.02 });
+  const m = mat('#232427', { roughness: 0.4, metalness: 0.02 });
   m.userData.fixedTone = true;
   return m;
 };
@@ -6016,7 +5998,6 @@ function standDesk(g, w, d, h, lift = 0, dark = false) {
     B(g, 7, 2.5, d - 14, metal, x, h - 5, 0);
   }
   B(g, w - 48, 4, 5, metal, 0, h - 6.5, 0);
-  if (dark) for (const o of g.children) if (o.material === metal) o.userData.deskPart = 'leg';
   B(g, 13, 2, 3, mat('#2b2b2b'), dark ? 42 - w / 2 : w / 2 - 18, h - 4.5, -d / 2 + 1.5, 0.5); // height control on the sitting side
 }
 function d3Drawers(g) {
@@ -10573,6 +10554,7 @@ function runSteps(steps, redo = true) {
   }
 }
 function showPegDoor() {
+  setPegIron(pegDoor === 'wood' ? 'white' : 'black');
   world.group.traverse(o => {
     if (o.userData.pegDoor) o.visible = o.userData.pegDoor === pegDoor;
   });
@@ -10690,8 +10672,7 @@ function setTvFront(v) {
 function syncScreens() {
   document.getElementById('toneSec').hidden = current === 4; // 方案 4's colours are decided (owner 2026-12-25)
   document.getElementById('tvFrontSec').hidden = current === 4; // 方案 4's TV wall has one front only
-  document.getElementById('tvV2Note').hidden = current !== 4;
-  document.getElementById('floorSeg').hidden = current === 4; // 方案 4: the curve to the helmet cell is decided (owner 2026-12-23)
+  document.getElementById('floorSec').hidden = current === 4; // 方案 4: the curve to the helmet cell is decided (owner 2026-12-23)
   setTvFront(world.tvFront || DEF3.tvFront);
   if (world.group.children.some(o => o.userData.floorLine)) setFloor(world.floorLine || DEF3.floor);
   if (current >= 3 && !world.toneMats) applyTones();
@@ -10732,13 +10713,6 @@ document.getElementById('planSec').addEventListener('click', e => {
     }
     return;
   }
-  const pi = e.target.closest('[data-pegiron]');
-  if (pi) {
-    setPegIron(pi.dataset.pegiron);
-    for (const b of document.querySelectorAll('[data-pegiron]')) b.setAttribute('aria-pressed', b === pi);
-    render();
-    return;
-  }
   const pd = e.target.closest('[data-pegdoor]');
   if (pd) {
     pegDoor = pd.dataset.pegdoor;
@@ -10747,20 +10721,17 @@ document.getElementById('planSec').addEventListener('click', e => {
     render();
     return;
   }
-  const dk = e.target.closest('[data-desk], [data-legs]');
+  const dk = e.target.closest('[data-desk]');
   if (dk) {
-    const top = !!dk.dataset.desk,
-      attr = top ? 'desk' : 'legs';
-    if (top) deskPick = dk.dataset.desk;
-    else deskLegs = dk.dataset.legs;
-    const m = top ? deskTopMats() : deskLegMat();
+    deskPick = dk.dataset.desk;
+    const m = deskTopMats();
     world.group.traverse(o => {
-      if (o.userData.deskPart !== (top ? 'top' : 'leg')) return;
+      if (o.userData.deskPart !== 'top') return;
       const faded = o.userData.orig && o.material !== o.userData.orig;
       if (o.userData.orig) o.userData.orig = m;
-      o.material = !faded ? m : top ? m.map(fadedOf) : fadedOf(m);
+      o.material = faded ? m.map(fadedOf) : m;
     });
-    for (const b of document.querySelectorAll(`[data-${attr}]`)) b.setAttribute('aria-pressed', b === dk);
+    for (const b of document.querySelectorAll('[data-desk]')) b.setAttribute('aria-pressed', b === dk);
     render();
     return;
   }
@@ -12019,7 +11990,7 @@ function toolWallDetail() {
       });
       d.leaf.material = mat('#8b7256');
       if (pegDoor === 'rib') for (let i = 0; i < n; i++) TB(d.pv, bw - 0.9, h, 1.2, oak, d.s * bw * (i + 0.5), 0, DR + 0.6);
-      else TB(d.pv, w, h, 1.2, pegDoor === 'wood' ? oak : p, (d.s * w) / 2, 0, DR + 0.6);
+      else TB(d.pv, w, h, 1.2, oak, (d.s * w) / 2, 0, DR + 0.6);
       const on = new THREE.Group();
       on.position.set((d.s * PEG.W) / 2, -(PEG.y0 + DT.gap / 2), DR - PEG.D / 2);
       (sd === 'R' ? d3PegPhotos : d3PegDecor)(on);

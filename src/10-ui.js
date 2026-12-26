@@ -453,6 +453,7 @@ function runSteps(steps, redo = true) {
   }
 }
 function showPegDoor() {
+  setPegIron(pegDoor === 'wood' ? 'white' : 'black');
   world.group.traverse(o => {
     if (o.userData.pegDoor) o.visible = o.userData.pegDoor === pegDoor;
   });
@@ -570,8 +571,7 @@ function setTvFront(v) {
 function syncScreens() {
   document.getElementById('toneSec').hidden = current === 4; // 方案 4's colours are decided (owner 2026-12-25)
   document.getElementById('tvFrontSec').hidden = current === 4; // 方案 4's TV wall has one front only
-  document.getElementById('tvV2Note').hidden = current !== 4;
-  document.getElementById('floorSeg').hidden = current === 4; // 方案 4: the curve to the helmet cell is decided (owner 2026-12-23)
+  document.getElementById('floorSec').hidden = current === 4; // 方案 4: the curve to the helmet cell is decided (owner 2026-12-23)
   setTvFront(world.tvFront || DEF3.tvFront);
   if (world.group.children.some(o => o.userData.floorLine)) setFloor(world.floorLine || DEF3.floor);
   if (current >= 3 && !world.toneMats) applyTones();
@@ -612,13 +612,6 @@ document.getElementById('planSec').addEventListener('click', e => {
     }
     return;
   }
-  const pi = e.target.closest('[data-pegiron]');
-  if (pi) {
-    setPegIron(pi.dataset.pegiron);
-    for (const b of document.querySelectorAll('[data-pegiron]')) b.setAttribute('aria-pressed', b === pi);
-    render();
-    return;
-  }
   const pd = e.target.closest('[data-pegdoor]');
   if (pd) {
     pegDoor = pd.dataset.pegdoor;
@@ -627,20 +620,17 @@ document.getElementById('planSec').addEventListener('click', e => {
     render();
     return;
   }
-  const dk = e.target.closest('[data-desk], [data-legs]');
+  const dk = e.target.closest('[data-desk]');
   if (dk) {
-    const top = !!dk.dataset.desk,
-      attr = top ? 'desk' : 'legs';
-    if (top) deskPick = dk.dataset.desk;
-    else deskLegs = dk.dataset.legs;
-    const m = top ? deskTopMats() : deskLegMat();
+    deskPick = dk.dataset.desk;
+    const m = deskTopMats();
     world.group.traverse(o => {
-      if (o.userData.deskPart !== (top ? 'top' : 'leg')) return;
+      if (o.userData.deskPart !== 'top') return;
       const faded = o.userData.orig && o.material !== o.userData.orig;
       if (o.userData.orig) o.userData.orig = m;
-      o.material = !faded ? m : top ? m.map(fadedOf) : fadedOf(m);
+      o.material = faded ? m.map(fadedOf) : m;
     });
-    for (const b of document.querySelectorAll(`[data-${attr}]`)) b.setAttribute('aria-pressed', b === dk);
+    for (const b of document.querySelectorAll('[data-desk]')) b.setAttribute('aria-pressed', b === dk);
     render();
     return;
   }

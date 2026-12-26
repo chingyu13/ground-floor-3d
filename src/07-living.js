@@ -159,18 +159,15 @@ const DESK_TOPS = {
   tobacco: ['#92705b', '#7a5a47', '#a6846e', '#824a2e', '#68371f', '#965d3f'], // 菸草橡木
   european: ['#91695a', '#784f42', '#a37c6c', '#76301f', '#5c2114', '#8b4230'], // 歐風胡桃木
 };
-let deskPick = 'elegant';
+let deskPick = 'tobacco';
 function deskTopMats() {
   const c = DESK_TOPS[deskPick],
     top = tbWood('desk top ' + deskPick, ...c.slice(0, 3)),
     side = tbWood('desk edge ' + deskPick, ...c.slice(3));
   return [side, side, top, side, side, side];
 }
-// the new desks' legs, black or white (the owner is choosing)
-const DESK_LEGS = { black: '#232427', white: '#eff0f3' };
-let deskLegs = 'black';
 const deskLegMat = () => {
-  const m = mat(DESK_LEGS[deskLegs], { roughness: 0.4, metalness: 0.02 });
+  const m = mat('#232427', { roughness: 0.4, metalness: 0.02 });
   m.userData.fixedTone = true;
   return m;
 };
@@ -217,7 +214,6 @@ function standDesk(g, w, d, h, lift = 0, dark = false) {
     B(g, 7, 2.5, d - 14, metal, x, h - 5, 0);
   }
   B(g, w - 48, 4, 5, metal, 0, h - 6.5, 0);
-  if (dark) for (const o of g.children) if (o.material === metal) o.userData.deskPart = 'leg';
   B(g, 13, 2, 3, mat('#2b2b2b'), dark ? 42 - w / 2 : w / 2 - 18, h - 4.5, -d / 2 + 1.5, 0.5); // height control on the sitting side
 }
 function d3Drawers(g) {

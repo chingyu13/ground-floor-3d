@@ -256,7 +256,7 @@ function toolWallDetail() {
       });
       d.leaf.material = mat('#8b7256');
       if (pegDoor === 'rib') for (let i = 0; i < n; i++) TB(d.pv, bw - 0.9, h, 1.2, oak, d.s * bw * (i + 0.5), 0, DR + 0.6);
-      else TB(d.pv, w, h, 1.2, pegDoor === 'wood' ? oak : p, (d.s * w) / 2, 0, DR + 0.6);
+      else TB(d.pv, w, h, 1.2, oak, (d.s * w) / 2, 0, DR + 0.6);
       const on = new THREE.Group();
       on.position.set((d.s * PEG.W) / 2, -(PEG.y0 + DT.gap / 2), DR - PEG.D / 2);
       (sd === 'R' ? d3PegPhotos : d3PegDecor)(on);

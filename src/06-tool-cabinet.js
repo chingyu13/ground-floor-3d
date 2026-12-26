@@ -496,7 +496,7 @@ function pegHook(g, x, y, z) {
   B(g, 1.2, 0.5, 1, m, x, y - 0.9, z + 0.5);
   B(g, 1.2, 1.4, 0.25, m, x, y - 0.9, z + 0.95);
 } // hook screwed to the door's slats
-// the tool wall's doors to choose from: fluted, plain wood, plain light board
+// the tool wall's doors to choose from: fluted with black wire, plain wood with white wire
 let pegDoor = 'rib';
 // slat thickness: things on the doors sit on the slats
 function d3PegHinged(g) {
@@ -519,7 +519,6 @@ function d3PegHinged(g) {
     };
     for (let i = 0; i < n; i++) face('rib', bw - 0.9, oak, x0 + bw * (i + 0.5));
     face('wood', lw - 0.7, oak, x0 + (lw - 0.7) / 2);
-    face('plain', lw - 0.7, D3.paint(), x0 + (lw - 0.7) / 2);
   }
 }
 // things on the doors

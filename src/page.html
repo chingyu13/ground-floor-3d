@@ -426,14 +426,14 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-tone-preset='{"paint":"#f8eee2","wood":"#5f4636"}'>奶油白＋煙棕紅橡</button>
       </div>
       </div>
+      <div id="floorSec">
       <h2>木地板和車庫的交界</h2>
       <div class="seg" id="floorSeg" role="group" aria-label="木地板和車庫的交界">
         <button type="button" data-floor="straight" aria-pressed="false">直線</button>
         <button type="button" data-floor="rounded" aria-pressed="false">直角圓角</button>
         <button type="button" data-floor="curve3" aria-pressed="true">曲線接安全帽格</button>
       </div>
-      <p class="note"><a href="#floor">木地板施工尺寸（給師傅看）→</a></p>
-      <p class="note" id="tvV2Note" hidden><a href="#tv_ver2">電視牆細節（方案 4：矮櫃南端圓角、中間兩扇門上緣下彎）→</a></p>
+      </div>
       <div id="tvFrontSec">
       <h2 style="margin-top:16px">電視下懸空矮櫃的門（散熱）</h2>
       <div class="seg" role="group" aria-label="懸空矮櫃門的散熱款式">
@@ -441,7 +441,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-tvfront="slat" aria-pressed="false">直條鏤空</button>
         <button type="button" data-tvfront="grille" aria-pressed="false">整面格柵</button>
       </div>
-      <p class="note"><a href="#tv_wall">電視牆細節（門的做法）→</a></p>
       </div>
       <div id="stepSec" hidden>
         <h2 style="margin-top:16px">隔間櫃上方書架</h2>
@@ -450,30 +449,17 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
           <button type="button" data-step="4-4" aria-pressed="false">4-4</button>
           <button type="button" data-step="4-3-2" aria-pressed="false">4-3-2</button>
         </div>
-        <p class="note"><a href="#divider">隔間櫃細節（尺寸、裡面、開門）→</a></p>
       </div>
       <h2 style="margin-top:16px">工具櫃上面的兩片門</h2>
       <div class="seg" role="group" aria-label="工具櫃上面的兩片門">
-        <button type="button" data-pegdoor="rib" aria-pressed="true">格柵門</button>
-        <button type="button" data-pegdoor="wood" aria-pressed="false">木紋平門</button>
-        <button type="button" data-pegdoor="plain" aria-pressed="false">克拉米色平門</button>
+        <button type="button" data-pegdoor="rib" aria-pressed="true">格柵門＋黑鐵網</button>
+        <button type="button" data-pegdoor="wood" aria-pressed="false">平板門＋白鐵網</button>
       </div>
-      <h2 style="margin-top:16px">門上的鐵網和小架子</h2>
-      <div class="seg" role="group" aria-label="門上的鐵網和小架子">
-        <button type="button" data-pegiron="black" aria-pressed="true">黑色</button>
-        <button type="button" data-pegiron="white" aria-pressed="false">白色</button>
-      </div>
-      <p class="note"><a href="#tool">工具櫃細節（尺寸、裡面、開門）→</a></p>
       <h2 style="margin-top:16px">升降桌的桌板</h2>
       <div class="seg" role="group" aria-label="升降桌的桌板">
-        <button type="button" data-desk="elegant" aria-pressed="true">典雅胡桃木</button>
-        <button type="button" data-desk="tobacco" aria-pressed="false">菸草橡木</button>
+        <button type="button" data-desk="elegant" aria-pressed="false">典雅胡桃木</button>
+        <button type="button" data-desk="tobacco" aria-pressed="true">菸草橡木</button>
         <button type="button" data-desk="european" aria-pressed="false">歐風胡桃木</button>
-      </div>
-      <h2 style="margin-top:16px">升降桌的桌腳</h2>
-      <div class="seg" role="group" aria-label="升降桌的桌腳">
-        <button type="button" data-legs="black" aria-pressed="true">黑腳</button>
-        <button type="button" data-legs="white" aria-pressed="false">白腳</button>
       </div>
       <h2 style="margin-top:16px">辦公桌後面的櫃子</h2>
       <p class="note" style="margin:0 0 6px">號碼就是照片檔名的號碼。寬 160 公分：</p>
