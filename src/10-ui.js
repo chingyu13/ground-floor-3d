@@ -612,6 +612,13 @@ document.getElementById('planSec').addEventListener('click', e => {
     }
     return;
   }
+  const pi = e.target.closest('[data-pegiron]');
+  if (pi) {
+    setPegIron(pi.dataset.pegiron);
+    for (const b of document.querySelectorAll('[data-pegiron]')) b.setAttribute('aria-pressed', b === pi);
+    render();
+    return;
+  }
   const pd = e.target.closest('[data-pegdoor]');
   if (pd) {
     pegDoor = pd.dataset.pegdoor;

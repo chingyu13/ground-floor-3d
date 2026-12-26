@@ -458,6 +458,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-pegdoor="wood" aria-pressed="false">木紋平門</button>
         <button type="button" data-pegdoor="plain" aria-pressed="false">克拉米色平門</button>
       </div>
+      <h2 style="margin-top:16px">門上的鐵網和小架子</h2>
+      <div class="seg" role="group" aria-label="門上的鐵網和小架子">
+        <button type="button" data-pegiron="black" aria-pressed="true">黑色</button>
+        <button type="button" data-pegiron="white" aria-pressed="false">白色</button>
+      </div>
       <p class="note"><a href="#tool">工具櫃細節（尺寸、裡面、開門）→</a></p>
       <h2 style="margin-top:16px">升降桌的桌板</h2>
       <div class="seg" role="group" aria-label="升降桌的桌板">
@@ -5623,12 +5628,25 @@ function pegTools(g) {
   for (let k = 0; k < 6; k++) B(g, 13, 1.5, 9, k % 2 ? '#9a9d98' : '#b3b6b0', X(146), s4 + k * 1.6, zs, 0.6);
   P(g, new THREE.SphereGeometry(6.2, 18, 10, 0, 6.283, 0, 1.571), yel, X(162), s4, zs);
 }
+// the wire grids, shelves and hooks on the doors: one material, black or white
+const PEG_IRON = { black: '#2b2b2b', white: '#f3f1ec' };
+const pegIron = () =>
+  smat('peg iron', () => {
+    const m = new THREE.MeshStandardMaterial({ roughness: 0.4 });
+    m.color.set(PEG_IRON.black).convertSRGBToLinear();
+    m.userData = { fixedTone: true, board: 'iron' };
+    return m;
+  });
+function setPegIron(k) {
+  const m = pegIron();
+  for (const q of [m, m.userData.faded]) if (q) q.color.set(PEG_IRON[k]).convertSRGBToLinear();
+}
 function pegHook(g, x, y, z) {
-  const m = D3.ink();
+  const m = pegIron();
   B(g, 1.6, 3.6, 0.2, m, x, y - 2.6, z + 0.1);
   B(g, 1.2, 0.5, 1, m, x, y - 0.9, z + 0.5);
   B(g, 1.2, 1.4, 0.25, m, x, y - 0.9, z + 0.95);
-} // black hook screwed to the door's slats
+} // hook screwed to the door's slats
 // the tool wall's doors to choose from: fluted, plain wood, plain light board
 let pegDoor = 'rib';
 // slat thickness: things on the doors sit on the slats
@@ -5659,7 +5677,7 @@ function d3PegHinged(g) {
 function d3PegPhotos(g) {
   // after the owner's reference
   const z = PEG.D / 2 + PEG_RIB,
-    blk = D3.ink(),
+    iron = pegIron(),
     W = 62,
     H = 94,
     y0 = 128,
@@ -5681,8 +5699,8 @@ function d3PegPhotos(g) {
   ]; // [centre x, centre y
   [[43, slots.map((_, i) => i)]].forEach(([cx, use], pi) => {
     // one grid on the right-hand leaf
-    for (let k = 0; k <= nx; k++) B(g, 0.4, H, 0.4, blk, cx - W / 2 + (W / nx) * k, y0, z + 0.4);
-    for (let k = 0; k <= ny; k++) B(g, W, 0.4, 0.4, blk, cx, y0 + (H / ny) * k - 0.2, z + 0.4);
+    for (let k = 0; k <= nx; k++) B(g, 0.4, H, 0.4, iron, cx - W / 2 + (W / nx) * k, y0, z + 0.4);
+    for (let k = 0; k <= ny; k++) B(g, W, 0.4, 0.4, iron, cx, y0 + (H / ny) * k - 0.2, z + 0.4);
     for (const hx of [-27, -9, 9, 27]) pegHook(g, cx + hx, y0 + H - 0.2, z);
     for (const hx of [-27, 27]) pegHook(g, cx + hx, y0 - 0.2, z); // four hooks carry the top wire
 
@@ -5723,6 +5741,7 @@ function d3PegDecor(g) {
   const z = PEG.D / 2 + PEG_RIB,
     { d, hb, rows } = PEG_RACKS,
     blk = D3.ink(),
+    iron = pegIron(),
     wood = mat('#dcc199', { roughness: 0.6 }),
     cream = '#efe8d8';
   const toy = (x, y, body, belly) => {
@@ -5739,16 +5758,16 @@ function d3PegDecor(g) {
     TB(g, L, 1.5, d, wood, cx, y, z + d / 2);
     const nv = Math.round(L / 7),
       y0 = y + 1.5;
-    for (let k = 0; k <= nv; k++) B(g, 0.5, hb, 0.5, blk, cx - L / 2 + (L / nv) * k, y0, z + 0.3);
-    for (let k = 1; k <= 3; k++) B(g, L, 0.5, 0.5, blk, cx, y0 + (hb / 3) * k - 0.5, z + 0.3); // wire grid against the slats
+    for (let k = 0; k <= nv; k++) B(g, 0.5, hb, 0.5, iron, cx - L / 2 + (L / nv) * k, y0, z + 0.3);
+    for (let k = 1; k <= 3; k++) B(g, L, 0.5, 0.5, iron, cx, y0 + (hb / 3) * k - 0.5, z + 0.3); // wire grid against the slats
     for (const hx of [-L / 2 + 5, 0, L / 2 - 5]) pegHook(g, cx + hx, y0 + hb - 0.5, z);
     for (const hx of [-L / 2 + 5, L / 2 - 5]) pegHook(g, cx + hx, y0 + hb / 3 - 0.5, z); // three hooks under the top wire, two on the lowest wire
 
     for (const sx of [-1, 1]) {
       const len = Math.hypot(d, hb),
-        r = P(g, new THREE.BoxGeometry(0.5, len, 0.5), blk, cx + (sx * L) / 2, y0 + hb / 2, z + d / 2);
+        r = P(g, new THREE.BoxGeometry(0.5, len, 0.5), iron, cx + (sx * L) / 2, y0 + hb / 2, z + d / 2);
       r.rotation.x = Math.atan2(d, hb);
-      B(g, 0.5, 0.5, d, blk, cx + (sx * L) / 2, y - 0.5, z + d / 2);
+      B(g, 0.5, 0.5, d, iron, cx + (sx * L) / 2, y - 0.5, z + d / 2);
     } // sloping side wires
     if (i === 0) {
       toy(cx - 8, y0, '#e9dfb8', '#8a5a34');
@@ -9705,7 +9724,7 @@ function buildVersion(v) {
         ],
         [
           '工具牆門上的照片牆（鐵網夾照片）',
-          '右邊那片門（靠高櫃）一片黑色鐵網（62 × 94），用木夾子夾沒有框的照片，10 張、有大有小（9～22 寬）・四角鎖在格柵上',
+          '右邊那片門（靠高櫃）一片鐵網（62 × 94），用木夾子夾沒有框的照片，10 張、有大有小（9～22 寬）・四角鎖在格柵上',
           -179.5,
           r + 2.1,
           W90,
@@ -9713,7 +9732,7 @@ function buildVersion(v) {
         ],
         [
           '工具牆門上的鐵網層架和玩偶',
-          '左邊那片門（靠大門）2 個黑色鐵網層架（長 56／44 × 深 10，淺木板，離地 182／139）・下面那個比上面那個再往左 6 cm・離鉸鏈邊 12 cm 以上・放玩偶、相框等輕的東西',
+          '左邊那片門（靠大門）2 個鐵網層架（長 56／44 × 深 10，淺木板，離地 182／139）・下面那個比上面那個再往左 6 cm・離鉸鏈邊 12 cm 以上・放玩偶、相框等輕的東西',
           -179.5,
           r + 2.1,
           W90,
@@ -10711,6 +10730,13 @@ document.getElementById('planSec').addEventListener('click', e => {
       record({ floor: [was, to] });
       render();
     }
+    return;
+  }
+  const pi = e.target.closest('[data-pegiron]');
+  if (pi) {
+    setPegIron(pi.dataset.pegiron);
+    for (const b of document.querySelectorAll('[data-pegiron]')) b.setAttribute('aria-pressed', b === pi);
+    render();
     return;
   }
   const pd = e.target.closest('[data-pegdoor]');

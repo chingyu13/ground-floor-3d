@@ -477,12 +477,25 @@ function pegTools(g) {
   for (let k = 0; k < 6; k++) B(g, 13, 1.5, 9, k % 2 ? '#9a9d98' : '#b3b6b0', X(146), s4 + k * 1.6, zs, 0.6);
   P(g, new THREE.SphereGeometry(6.2, 18, 10, 0, 6.283, 0, 1.571), yel, X(162), s4, zs);
 }
+// the wire grids, shelves and hooks on the doors: one material, black or white
+const PEG_IRON = { black: '#2b2b2b', white: '#f3f1ec' };
+const pegIron = () =>
+  smat('peg iron', () => {
+    const m = new THREE.MeshStandardMaterial({ roughness: 0.4 });
+    m.color.set(PEG_IRON.black).convertSRGBToLinear();
+    m.userData = { fixedTone: true, board: 'iron' };
+    return m;
+  });
+function setPegIron(k) {
+  const m = pegIron();
+  for (const q of [m, m.userData.faded]) if (q) q.color.set(PEG_IRON[k]).convertSRGBToLinear();
+}
 function pegHook(g, x, y, z) {
-  const m = D3.ink();
+  const m = pegIron();
   B(g, 1.6, 3.6, 0.2, m, x, y - 2.6, z + 0.1);
   B(g, 1.2, 0.5, 1, m, x, y - 0.9, z + 0.5);
   B(g, 1.2, 1.4, 0.25, m, x, y - 0.9, z + 0.95);
-} // black hook screwed to the door's slats
+} // hook screwed to the door's slats
 // the tool wall's doors to choose from: fluted, plain wood, plain light board
 let pegDoor = 'rib';
 // slat thickness: things on the doors sit on the slats
@@ -513,7 +526,7 @@ function d3PegHinged(g) {
 function d3PegPhotos(g) {
   // after the owner's reference
   const z = PEG.D / 2 + PEG_RIB,
-    blk = D3.ink(),
+    iron = pegIron(),
     W = 62,
     H = 94,
     y0 = 128,
@@ -535,8 +548,8 @@ function d3PegPhotos(g) {
   ]; // [centre x, centre y
   [[43, slots.map((_, i) => i)]].forEach(([cx, use], pi) => {
     // one grid on the right-hand leaf
-    for (let k = 0; k <= nx; k++) B(g, 0.4, H, 0.4, blk, cx - W / 2 + (W / nx) * k, y0, z + 0.4);
-    for (let k = 0; k <= ny; k++) B(g, W, 0.4, 0.4, blk, cx, y0 + (H / ny) * k - 0.2, z + 0.4);
+    for (let k = 0; k <= nx; k++) B(g, 0.4, H, 0.4, iron, cx - W / 2 + (W / nx) * k, y0, z + 0.4);
+    for (let k = 0; k <= ny; k++) B(g, W, 0.4, 0.4, iron, cx, y0 + (H / ny) * k - 0.2, z + 0.4);
     for (const hx of [-27, -9, 9, 27]) pegHook(g, cx + hx, y0 + H - 0.2, z);
     for (const hx of [-27, 27]) pegHook(g, cx + hx, y0 - 0.2, z); // four hooks carry the top wire
 
@@ -577,6 +590,7 @@ function d3PegDecor(g) {
   const z = PEG.D / 2 + PEG_RIB,
     { d, hb, rows } = PEG_RACKS,
     blk = D3.ink(),
+    iron = pegIron(),
     wood = mat('#dcc199', { roughness: 0.6 }),
     cream = '#efe8d8';
   const toy = (x, y, body, belly) => {
@@ -593,16 +607,16 @@ function d3PegDecor(g) {
     TB(g, L, 1.5, d, wood, cx, y, z + d / 2);
     const nv = Math.round(L / 7),
       y0 = y + 1.5;
-    for (let k = 0; k <= nv; k++) B(g, 0.5, hb, 0.5, blk, cx - L / 2 + (L / nv) * k, y0, z + 0.3);
-    for (let k = 1; k <= 3; k++) B(g, L, 0.5, 0.5, blk, cx, y0 + (hb / 3) * k - 0.5, z + 0.3); // wire grid against the slats
+    for (let k = 0; k <= nv; k++) B(g, 0.5, hb, 0.5, iron, cx - L / 2 + (L / nv) * k, y0, z + 0.3);
+    for (let k = 1; k <= 3; k++) B(g, L, 0.5, 0.5, iron, cx, y0 + (hb / 3) * k - 0.5, z + 0.3); // wire grid against the slats
     for (const hx of [-L / 2 + 5, 0, L / 2 - 5]) pegHook(g, cx + hx, y0 + hb - 0.5, z);
     for (const hx of [-L / 2 + 5, L / 2 - 5]) pegHook(g, cx + hx, y0 + hb / 3 - 0.5, z); // three hooks under the top wire, two on the lowest wire
 
     for (const sx of [-1, 1]) {
       const len = Math.hypot(d, hb),
-        r = P(g, new THREE.BoxGeometry(0.5, len, 0.5), blk, cx + (sx * L) / 2, y0 + hb / 2, z + d / 2);
+        r = P(g, new THREE.BoxGeometry(0.5, len, 0.5), iron, cx + (sx * L) / 2, y0 + hb / 2, z + d / 2);
       r.rotation.x = Math.atan2(d, hb);
-      B(g, 0.5, 0.5, d, blk, cx + (sx * L) / 2, y - 0.5, z + d / 2);
+      B(g, 0.5, 0.5, d, iron, cx + (sx * L) / 2, y - 0.5, z + d / 2);
     } // sloping side wires
     if (i === 0) {
       toy(cx - 8, y0, '#e9dfb8', '#8a5a34');
