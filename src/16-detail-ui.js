@@ -2,8 +2,8 @@
 // spec rows: [label, value or null (= 待定, still to be decided with the owner), hint]
 const COMMON_SPEC = [
   ['板材', 'EGGER、Kronospan、Kaindl、Finsa、台灣龍疆，或同等級品牌', '報價單請附品牌、系列和保固年限'],
-  ['暖白色號', null, '請先用貴公司目錄裡不加價的標準色報價'],
-  ['木紋色', '電視牆、隔間櫃：胡桃木；工具櫃：EGGER H1369 ST40 卡塞拉棕黑橡木', '圖上寫「木紋」的板件；請帶最接近的色卡給業主比對'],
+  ['淺色', '工具櫃、電視高櫃櫃體：EGGER U115 ST9 克拉米色', '電視高櫃的門由業主自備'],
+  ['木紋色', '電視牆、隔間櫃：胡桃木；工具櫃：EGGER H1369 ST40 卡塞拉栗黑橡木', '圖上寫「木紋」的板件；請帶最接近的色卡給業主比對'],
   ['甲醛等級', 'E1（歐規 EN 717-1）', ''],
   ['防潮規格', 'V313', ''],
   ['封邊方式', 'EVA 熱熔', ''],
@@ -40,7 +40,7 @@ const DETAILS = {
     short: '工具櫃',
     match: /^系統櫃・(工具高櫃|重機器下櫃|工具牆|工具牆格柵對開門|木直條滑門)|^高櫃側面(內嵌展示格|木紋層架)|^舊實木鞋櫃|^舊灰色系統櫃/,
     sub: '大門進來左手邊整面。',
-    colors: '櫃體和門 EGGER 米色；格柵板、檯面、木紋層板 EGGER H1369',
+    colors: '櫃體和門 EGGER U115 ST9 克拉米色；格柵板、檯面、木紋層板 EGGER H1369',
     facts: [
       ['寬', '266'],
       ['高', '253'],
@@ -294,7 +294,7 @@ function walnutDetail(m) {
 }
 DETAILS.tv_ver2 = {
   ...DETAILS.tv_wall,
-  colors: '奶油白、胡桃木；高櫃和展示格下櫃的櫃體 EGGER 米色',
+  colors: '奶油白、胡桃木；高櫃和展示格下櫃的櫃體 EGGER U115 ST9 克拉米色',
   title: '電視牆・二版（方案 4）',
   short: '電視牆二版',
   match: /^系統櫃・電視櫃 ver2/, // the piece in 方案 4

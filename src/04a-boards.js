@@ -3,8 +3,8 @@ const SAMPLE = {
   cream: { hex: '#f7f1e4', name: '奶油白（暖逸）' },
   redoak: { hex: '#70534f', name: '煙棕紅橡（暖逸）', line: '#4d3536', hi: '#8a6a64', n: 300 },
   walnut: { hex: '#654c4b', name: '胡桃木（暖逸）', line: '#463236', hi: '#7d5a54', n: 220, band: 0.16 },
-  beige: { hex: '#eee4d8', name: '米色（EGGER，台灣廠商）' },
-  dark: { hex: '#514544', name: 'H1369 ST40 卡塞拉棕黑橡木（EGGER，台灣廠商）', line: '#3a3032', hi: '#66585a', n: 260 },
+  beige: { hex: '#efe3d2', name: 'U115 ST9 克拉米色（EGGER，台灣廠商）' },
+  dark: { hex: '#50433b', name: 'H1369 ST40 卡塞拉栗黑橡木（EGGER，台灣廠商）', line: '#382d27', hi: '#66574c', n: 260 },
 };
 // how much of the colour goes on the material so that the lit front reads as the sample: [light boards, wood, own glow of the light boards]
 const SAMPLE_LIT = { house: [0.9, 0.95, 0.12], page: [0.75, 0.75, 0.06] };
