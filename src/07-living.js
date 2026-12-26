@@ -159,18 +159,17 @@ function deskTopMats() {
     side = tbWood('desk edge elegant', '#55332a', '#40221a', '#684438');
   return [side, side, top, side, side, side];
 }
-// the new desks' legs, black or white (the owner is choosing): [frame, inner tube]
-const DESK_LEGS = { black: ['#232427', '#2f3034'], white: ['#efeeea', '#dddcd7'] };
+// the new desks' legs, black or white (the owner is choosing)
+const DESK_LEGS = { black: '#232427', white: '#eff0f3' };
 let deskLegs = 'black';
-const deskLegMat = i => {
-  const m = mat(DESK_LEGS[deskLegs][i], { roughness: 0.4 - i * 0.05, metalness: 0.02 });
+const deskLegMat = () => {
+  const m = mat(DESK_LEGS[deskLegs], { roughness: 0.4, metalness: 0.02 });
   m.userData.fixedTone = true;
   return m;
 };
 // Sit-stand desk: today's white ones, or the new walnut top
 function standDesk(g, w, d, h, lift = 0, dark = false) {
-  const metal = dark ? deskLegMat(0) : mat('#d2d1cc', { roughness: 0.4 }),
-    tube = dark ? deskLegMat(1) : mat('#c3c2bd', { roughness: 0.35 }),
+  const metal = dark ? deskLegMat() : mat('#d2d1cc', { roughness: 0.4 }),
     H = h + lift,
     y = -lift;
   if (dark) {
@@ -179,14 +178,38 @@ function standDesk(g, w, d, h, lift = 0, dark = false) {
   } else B(g, w, 2.5, d, mat('#dedcd6', { roughness: 0.45 }), 0, h - 2.5, 0, 0.9);
   for (const sx of [-1, 1]) {
     const x = sx * (w / 2 - 24);
+    if (dark) {
+      // as in the shop's photo: the thick tube on top, two thinner ones below, foot with slanted ends
+      const c = (d - 4) / 2,
+        foot = new THREE.Shape(
+          [
+            [-c, 0.8],
+            [c, 0.8],
+            [c, 1.4],
+            [c - 6, 3.6],
+            [6 - c, 3.6],
+            [-c, 1.4],
+          ].map(p => new THREE.Vector2(...p)),
+        ),
+        geo = new THREE.ExtrudeGeometry(foot, { depth: 7.5, bevelEnabled: false });
+      geo.translate(0, 0, -3.75);
+      geo.rotateY(Math.PI / 2);
+      P(g, geo, metal, x, 0, 0);
+      for (const s of [-1, 1]) Cyl(g, 1.8, 1.8, 0.8, D3.ink(), x, 0, s * (c - 9), 14);
+      B(g, 5.6, 11, 3.8, metal, x, 3.6, 0, 0.3);
+      B(g, 6.8, 12, 4.8, metal, x, 14, 0, 0.4);
+      B(g, 8, h - 31, 5.8, metal, x, 26, 0, 0.5);
+      B(g, 7, 2.5, d - 14, metal, x, h - 5, 0);
+      continue;
+    }
     B(g, 8, 2.5, d - 4, metal, x, y, 0, 1);
     B(g, 8, H * 0.62, 6, metal, x, y + 2, 0, 0.6);
-    B(g, 6.4, H - 8, 4.6, tube, x, y + 4, 0, 0.5); // foot, outer tube, inner telescoping tube
+    B(g, 6.4, H - 8, 4.6, mat('#c3c2bd', { roughness: 0.35 }), x, y + 4, 0, 0.5); // foot, outer tube, inner telescoping tube
     B(g, 7, 2.5, d - 14, metal, x, h - 5, 0);
   }
   B(g, w - 48, 4, 5, metal, 0, h - 6.5, 0);
-  if (dark) for (const o of g.children) if (o.material === metal || o.material === tube) o.userData.deskLeg = o.material === metal ? 1 : 2;
-  B(g, 13, 2, 3, mat('#2b2b2b'), w / 2 - 18, h - 4.5, -d / 2 + 1.5, 0.5); // height control on the sitting side
+  if (dark) for (const o of g.children) if (o.material === metal) o.userData.deskLeg = true;
+  B(g, 13, 2, 3, mat('#2b2b2b'), dark ? 42 - w / 2 : w / 2 - 18, h - 4.5, -d / 2 + 1.5, 0.5); // height control on the sitting side
 }
 function d3Drawers(g) {
   B(g, 38, 52, 48, mat('#17181a', { roughness: 0.5 }), 0, 4, 0);
@@ -257,6 +280,15 @@ const TB_PAL = {
     gap: '#2e1f18', // between the slats
     led: 1,
   },
+  walnutWhite: {
+    label: '胡桃木＋暖白，線燈',
+    wood: () => TB_PAL.walnutBlack.wood(),
+    body: '#f0ede7', // the swatch photo is dim: its grey-white read against the wall behind it
+    edge: '#eae7e0',
+    flute: () => TB_PAL.walnutBlack.wood(),
+    gap: '#2e1f18',
+    led: 0.2,
+  },
   shopKhaki: {
     label: '卡其，深木色層板，線燈',
     wood: () => tbWood('shop walnut', '#6a4a3c', '#4a3128', '#83614f'),
@@ -317,6 +349,7 @@ const TB_CABS = {
     pal: 'walnutBlack', // the four-door cabinet the owner picked 2026-12-26
     cells: tbFour('door'),
   },
+  14: { W: 160, pal: 'walnutWhite', cells: tbFour('door') },
   13: { W: 160, pal: 'shopKhaki', cells: tbFour('plain') }, // the same one as the shop shows it
   2: {
     W: 160,

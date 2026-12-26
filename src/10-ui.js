@@ -611,7 +611,7 @@ document.getElementById('planSec').addEventListener('click', e => {
     deskLegs = lg.dataset.legs;
     world.group.traverse(o => {
       if (!o.userData.deskLeg) return;
-      const m = deskLegMat(o.userData.deskLeg - 1),
+      const m = deskLegMat(),
         faded = o.userData.orig && o.material !== o.userData.orig;
       if (o.userData.orig) o.userData.orig = m;
       o.material = faded ? fadedOf(m) : m;
