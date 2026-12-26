@@ -6001,10 +6001,10 @@ const TB_PAL = {
   shopKhaki: {
     label: '卡其，深木色層板，線燈',
     wood: () => tbWood('shop walnut', '#6a4a3c', '#4a3128', '#83614f'),
-    body: '#c4b9aa', // the shop's own photo
-    edge: '#5f4b41',
+    body: '#dcd5c7', // renders as the shop's own photo (#c2bbab)
+    edge: '#84736a',
     gap: '#7d7266',
-    led: 0.35, // weaker wash on the light back
+    led: 0.25, // weaker wash on the light back
   },
   grey: { label: '深灰', wood: () => tbWood('greywd', '#8a7e74', '#5d534b', '#a99d92'), body: '#55565a', edge: '#94897f' },
 };
@@ -6148,6 +6148,7 @@ function tbCabinet(g, id) {
     back = mat(P0.body, { roughness: 0.75 }),
     X = x => x - W / 2,
     knob = D3.ink();
+  for (const m of [body, back, edge, edgeFlute(P0)]) m.userData.fixedTone = true; // the shop's colours, not this house's paint
   B(g, W, H - 5, 1, back, 0, 5, -f + 0.6);
   for (const s of [-1, 1]) B(g, t, H - 5, D, body, s * (W / 2 - t / 2), 5, 0);
   B(g, W, t, D, body, 0, H - t, 0);
