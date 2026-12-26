@@ -606,6 +606,20 @@ document.getElementById('planSec').addEventListener('click', e => {
     }
     return;
   }
+  const lg = e.target.closest('[data-legs]');
+  if (lg) {
+    deskLegs = lg.dataset.legs;
+    world.group.traverse(o => {
+      if (!o.userData.deskLeg) return;
+      const m = deskLegMat(o.userData.deskLeg - 1),
+        faded = o.userData.orig && o.material !== o.userData.orig;
+      if (o.userData.orig) o.userData.orig = m;
+      o.material = faded ? fadedOf(m) : m;
+    });
+    for (const b of document.querySelectorAll('[data-legs]')) b.setAttribute('aria-pressed', b === lg);
+    render();
+    return;
+  }
   const kp = e.target.closest('[data-piano]'),
     ks = e.target.closest('[data-sofa]'),
     k = kp || ks,

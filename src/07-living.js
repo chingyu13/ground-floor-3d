@@ -159,9 +159,18 @@ function deskTopMats() {
     side = tbWood('desk edge elegant', '#55332a', '#40221a', '#684438');
   return [side, side, top, side, side, side];
 }
-// Sit-stand desk: today's white ones, or the new walnut top on black legs
+// the new desks' legs, black or white (the owner is choosing): [frame, inner tube]
+const DESK_LEGS = { black: ['#232427', '#2f3034'], white: ['#efeeea', '#dddcd7'] };
+let deskLegs = 'black';
+const deskLegMat = i => {
+  const m = mat(DESK_LEGS[deskLegs][i], { roughness: 0.4 - i * 0.05, metalness: 0.02 });
+  m.userData.fixedTone = true;
+  return m;
+};
+// Sit-stand desk: today's white ones, or the new walnut top
 function standDesk(g, w, d, h, lift = 0, dark = false) {
-  const metal = mat(dark ? '#232427' : '#d2d1cc', { roughness: 0.4 }),
+  const metal = dark ? deskLegMat(0) : mat('#d2d1cc', { roughness: 0.4 }),
+    tube = dark ? deskLegMat(1) : mat('#c3c2bd', { roughness: 0.35 }),
     H = h + lift,
     y = -lift;
   if (dark) {
@@ -172,10 +181,11 @@ function standDesk(g, w, d, h, lift = 0, dark = false) {
     const x = sx * (w / 2 - 24);
     B(g, 8, 2.5, d - 4, metal, x, y, 0, 1);
     B(g, 8, H * 0.62, 6, metal, x, y + 2, 0, 0.6);
-    B(g, 6.4, H - 8, 4.6, mat(dark ? '#2f3034' : '#c3c2bd', { roughness: 0.35 }), x, y + 4, 0, 0.5); // foot, outer tube, inner telescoping tube
+    B(g, 6.4, H - 8, 4.6, tube, x, y + 4, 0, 0.5); // foot, outer tube, inner telescoping tube
     B(g, 7, 2.5, d - 14, metal, x, h - 5, 0);
   }
   B(g, w - 48, 4, 5, metal, 0, h - 6.5, 0);
+  if (dark) for (const o of g.children) if (o.material === metal || o.material === tube) o.userData.deskLeg = o.material === metal ? 1 : 2;
   B(g, 13, 2, 3, mat('#2b2b2b'), w / 2 - 18, h - 4.5, -d / 2 + 1.5, 0.5); // height control on the sitting side
 }
 function d3Drawers(g) {
