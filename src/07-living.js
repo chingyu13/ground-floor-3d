@@ -315,7 +315,14 @@ const TB_PAL = {
     gap: '#7d7266',
     led: 0.25, // weaker wash on the light back
   },
-  grey: { label: '深灰', wood: () => tbWood('greywd', '#8a7e74', '#5d534b', '#a99d92'), body: '#55565a', edge: '#94897f' },
+  shopGrey: {
+    label: '深灰，木色層板，線燈',
+    wood: () => TB_PAL.walnutBlack.wood(),
+    body: '#6c6c6d', // renders as the shop's own photo (#606060)
+    edge: '#a3978f',
+    gap: '#3c3c3e',
+    led: 0.5,
+  },
 };
 
 const tbGrid = (xs, ys, kind) => xs.slice(1).flatMap((x, i) => ys.slice(1).map((y, k) => [xs[i], x, ys[k], y, kind]));
@@ -390,7 +397,7 @@ const TB_CABS = {
   7: { W: 160, pal: 'walnut', cells: [...tbUnit(0), ...tbUnit(80)] },
   6: { W: 160, pal: 'khaki', cells: tbMid(73, 130, 'plain') },
   5: { W: 160, pal: 'black', cells: tbMid(65, 124, 'flute') },
-  10: { W: 160, pal: 'grey', cells: tbGrey(0, 160) },
+  10: { W: 160, pal: 'shopGrey', cells: tbGrey(0, 160) },
 };
 // Working storage, no ornaments
 function tbFill(g, x0, x1, y, h, zf, seed) {

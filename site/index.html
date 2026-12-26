@@ -470,12 +470,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
           <button type="button" data-office="14" aria-pressed="false">四門櫃 胡桃木＋暖白＋線燈</button>
           <button type="button" data-office="15" aria-pressed="false">四門櫃 胡桃木＋卡其＋線燈</button>
           <button type="button" data-office="13" aria-pressed="false">四門櫃 原色卡其＋線燈</button>
+          <button type="button" data-office="10" aria-pressed="false">四門文件櫃 深灰＋線燈</button>
           <button type="button" data-office="2" aria-pressed="false">2 胡桃木</button>
           <button type="button" data-office="3" aria-pressed="false">3 胡桃木</button>
           <button type="button" data-office="7" aria-pressed="false">7 胡桃木</button>
           <button type="button" data-office="6" aria-pressed="false">6 卡其</button>
           <button type="button" data-office="5" aria-pressed="false">5 黑木紋</button>
-          <button type="button" data-office="10" aria-pressed="false">10 深灰</button>
       </div>
       <h2 style="margin-top:16px">鋼琴</h2>
       <div class="seg" role="group" aria-label="鋼琴">
@@ -6076,7 +6076,14 @@ const TB_PAL = {
     gap: '#7d7266',
     led: 0.25, // weaker wash on the light back
   },
-  grey: { label: '深灰', wood: () => tbWood('greywd', '#8a7e74', '#5d534b', '#a99d92'), body: '#55565a', edge: '#94897f' },
+  shopGrey: {
+    label: '深灰，木色層板，線燈',
+    wood: () => TB_PAL.walnutBlack.wood(),
+    body: '#6c6c6d', // renders as the shop's own photo (#606060)
+    edge: '#a3978f',
+    gap: '#3c3c3e',
+    led: 0.5,
+  },
 };
 
 const tbGrid = (xs, ys, kind) => xs.slice(1).flatMap((x, i) => ys.slice(1).map((y, k) => [xs[i], x, ys[k], y, kind]));
@@ -6151,7 +6158,7 @@ const TB_CABS = {
   7: { W: 160, pal: 'walnut', cells: [...tbUnit(0), ...tbUnit(80)] },
   6: { W: 160, pal: 'khaki', cells: tbMid(73, 130, 'plain') },
   5: { W: 160, pal: 'black', cells: tbMid(65, 124, 'flute') },
-  10: { W: 160, pal: 'grey', cells: tbGrey(0, 160) },
+  10: { W: 160, pal: 'shopGrey', cells: tbGrey(0, 160) },
 };
 // Working storage, no ornaments
 function tbFill(g, x0, x1, y, h, zf, seed) {
