@@ -452,12 +452,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         </div>
         <p class="note"><a href="#divider">隔間櫃細節（尺寸、裡面、開門）→</a></p>
       </div>
-      <h2 style="margin-top:16px">升降桌的桌板</h2>
-      <div class="seg" role="group" aria-label="升降桌的桌板">
-        <button type="button" data-desk="elegant" aria-pressed="true">典雅胡桃木</button>
-        <button type="button" data-desk="tobacco" aria-pressed="false">菸草橡木</button>
-        <button type="button" data-desk="european" aria-pressed="false">歐風胡桃木</button>
-      </div>
       <h2 style="margin-top:16px">辦公桌後面的櫃子</h2>
       <p class="note" style="margin:0 0 6px">號碼就是照片檔名的號碼。寬 160 公分：</p>
       <div class="seg" role="group" aria-label="寬 160 公分的辦公櫃">
@@ -5914,17 +5908,10 @@ function d3Lamp(g) {
   Cyl(g, 0.9, 0.9, 130, D3.ink(), 0, 2, 0, 10);
   Cyl(g, 14, 20, 26, mat('#f3ead7', { emissive: '#ffdfae', emissiveIntensity: 0.45, side: THREE.DoubleSide }), 0, 126, 0, 28);
 }
-// the desk shop's three wood tops, from its product photos: [top, dark and light grain, edge, dark and light grain]
-const DESK_TOPS = {
-  elegant: ['#6b5148', '#553d35', '#7e645b', '#55332a', '#40221a', '#684438'], // 典雅胡桃木
-  tobacco: ['#92705b', '#7a5a47', '#a6846e', '#824a2e', '#68371f', '#965d3f'], // 菸草橡木
-  european: ['#91695a', '#784f42', '#a37c6c', '#76301f', '#5c2114', '#8b4230'], // 歐風胡桃木
-};
-let deskPick = 'elegant';
+// the new desks' top, 典雅胡桃木 (decided 2026-12-26), from the shop's product photo: greyer on top, redder on the edge
 function deskTopMats() {
-  const c = DESK_TOPS[deskPick],
-    top = tbWood('desk top ' + deskPick, ...c.slice(0, 3)),
-    side = tbWood('desk edge ' + deskPick, ...c.slice(3));
+  const top = tbWood('desk top elegant', '#6b5148', '#553d35', '#7e645b'),
+    side = tbWood('desk edge elegant', '#55332a', '#40221a', '#684438');
   return [side, side, top, side, side, side];
 }
 // Sit-stand desk: today's white ones, or the new walnut top on black legs
@@ -5933,9 +5920,7 @@ function standDesk(g, w, d, h, lift = 0, dark = false) {
     H = h + lift,
     y = -lift;
   if (dark) {
-    const m = TB(g, w, 2.5, d, deskTopMats(), 0, h - 2.5, 0),
-      uv = m.geometry.attributes.uv;
-    m.userData.deskTop = true;
+    const uv = TB(g, w, 2.5, d, deskTopMats(), 0, h - 2.5, 0).geometry.attributes.uv;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), uv.getX(i)); // grain along the desk
   } else B(g, w, 2.5, d, mat('#dedcd6', { roughness: 0.45 }), 0, h - 2.5, 0, 0.9);
   for (const sx of [-1, 1]) {
@@ -10626,20 +10611,6 @@ document.getElementById('planSec').addEventListener('click', e => {
       record({ floor: [was, to] });
       render();
     }
-    return;
-  }
-  const dk = e.target.closest('[data-desk]');
-  if (dk) {
-    deskPick = dk.dataset.desk;
-    const ms = deskTopMats();
-    world.group.traverse(o => {
-      if (!o.userData.deskTop) return;
-      const faded = o.userData.orig && o.material !== o.userData.orig;
-      if (o.userData.orig) o.userData.orig = ms;
-      o.material = faded ? ms.map(fadedOf) : ms;
-    });
-    for (const b of document.querySelectorAll('[data-desk]')) b.setAttribute('aria-pressed', b === dk);
-    render();
     return;
   }
   const kp = e.target.closest('[data-piano]'),

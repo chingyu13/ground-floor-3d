@@ -613,20 +613,6 @@ document.getElementById('planSec').addEventListener('click', e => {
     }
     return;
   }
-  const dk = e.target.closest('[data-desk]');
-  if (dk) {
-    deskPick = dk.dataset.desk;
-    const ms = deskTopMats();
-    world.group.traverse(o => {
-      if (!o.userData.deskTop) return;
-      const faded = o.userData.orig && o.material !== o.userData.orig;
-      if (o.userData.orig) o.userData.orig = ms;
-      o.material = faded ? ms.map(fadedOf) : ms;
-    });
-    for (const b of document.querySelectorAll('[data-desk]')) b.setAttribute('aria-pressed', b === dk);
-    render();
-    return;
-  }
   const kp = e.target.closest('[data-piano]'),
     ks = e.target.closest('[data-sofa]'),
     k = kp || ks,
