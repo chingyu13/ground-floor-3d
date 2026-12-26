@@ -1,17 +1,15 @@
 // ---------- build one version ----------
 const NORTH3 = 2; // divider, TV wall and the desks stand this far north of where they were drawn (owner 2026-12-09)
 const DEF3 = {
-  step: '錯落階梯', // owner 2026-12-23
   office: '12', // owner 2026-12-26
   piano: 'no',
   sofa: 'black',
   floor: 'curve3',
   tvFront: 'grille',
 };
-const STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' },
-  PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
+const PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
   OFFICE_GROUP = { id: 'office', name: '辦公櫃的其他款式' };
-const choiceGroup = o => (o.userData.step ? STEP_GROUP : o.userData.pm || o.userData.sm ? PIANO_GROUP : OFFICE_GROUP);
+const choiceGroup = o => (o.userData.pm || o.userData.sm ? PIANO_GROUP : OFFICE_GROUP);
 const PIANOS = ['divider', 'study', 'back', 'north', 'sofa', 'no'],
   SOFAS = ['fabric', 'black', 'lshape'],
   planFits = (u, p, s) => (!u.pm || u.pm.includes(p)) && (!u.sm || u.sm.includes(s)); // pm: piano places, sm: sofas
@@ -1527,15 +1525,6 @@ function buildVersion(v) {
     if (!v4) at('花槽下鞋櫃門（隱藏可看裡面）', '55 × 41 cm × 2 片', 80, 400.1, 0, b => d3PlanterDoors(b, 110));
     const W90 = Math.PI / 2;
     [
-      ['系統櫃・隔間（4-4）', `${DIV.L} × 35 cm・書架 ${TVL.top}・矮櫃 ${TVL.low} cm`, DIV.L / 2 - 196, -49, 0, b => d3Divider(b, [4, 4])],
-      [
-        '系統櫃・隔間（4-3-2 階梯）',
-        `${DIV.L} × 35 cm・書架 ${TVL.top}／${TVL.top - TVL.pitch}／${TVL.top - 2 * TVL.pitch}・矮櫃 ${TVL.low} cm`,
-        DIV.L / 2 - 196,
-        -49,
-        0,
-        b => d3Divider(b, [4, 3, 2]),
-      ],
       [
         '系統櫃・隔間（錯落階梯）',
         `${DIV.L} × 35 cm・書架 219／186／153／120・檯面 ${TVL.low} cm`,
@@ -1727,13 +1716,6 @@ function buildVersion(v) {
       -Math.PI / 2,
       up(140, q => canvasArt(q, 87, 3, 100)),
     ).userData.high = true;
-    for (const c of g.children) {
-      const m = /^系統櫃・隔間（([\d-]+|錯落階梯)/.exec(c.userData.name || '');
-      if (m && !/塞鋼琴/.test(c.userData.name)) {
-        c.userData.step = m[1];
-        c.userData.hideGroup = STEP_GROUP;
-      }
-    }
     for (const c of g.children) if (/^系統櫃・電視牆（/.test(c.userData.name)) c.userData.groupId = 'tvwall3';
     for (const c of g.children) if (/^系統櫃・(隔間|電視)/.test(c.userData.name || '')) walnutWood(c);
     if (v4) houseBoards(g);
@@ -1948,8 +1930,8 @@ function buildVersion(v) {
       ); // the lamp lights the corner between the two black sofas
     for (const c of g.children) {
       const u = c.userData;
-      if (!u.pm && !u.sm && !u.step && !u.office) continue;
-      const show = (!u.step || u.step === DEF3.step) && (!u.office || u.office === DEF3.office) && planFits(u, DEF3.piano, DEF3.sofa);
+      if (!u.pm && !u.sm && !u.office) continue;
+      const show = (!u.office || u.office === DEF3.office) && planFits(u, DEF3.piano, DEF3.sofa);
       if (show) {
         delete u.startHidden;
         delete u.hideGroup;

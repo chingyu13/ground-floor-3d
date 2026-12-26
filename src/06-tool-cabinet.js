@@ -306,10 +306,10 @@ function d3RunHeavy(g) {
     }
     B(g, 30, 22, 30, yel, x1 - 17, 39.2, -2, 2);
   }
-  TB(g, fill - 0.5, PEG.y1 - H - 3, 1.5, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2, -f + 1);
-  TB(g, 3, PEG.y1 - H - 5, 1.5, D3.oak(), a - 2.35, H + 2, -2.5);
-  TB(g, fill - 0.5, PEG.y1 - H - 3, 0.6, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2, -3.6);
-  B(g, fill - 0.5, 1.8, 16.8, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2 + PEG.y1 - H - 3 - 1.8, -12.3); // the strip between the tool wall and the tall cabinet is closed
+  // the gap to the tall cabinet lets the tool wall's right door open to 90: one light board in front, one on top
+  const gw = fill - 0.5;
+  B(g, gw, PEG.y1 - H - 1.8, 1.8, p, a - gw / 2, H, PEG.D - f - 1.9);
+  B(g, gw, 1.8, PEG.D - 1, p, a - gw / 2, PEG.y1 - 1.8, (PEG.D - 1) / 2 - f);
 }
 function d3RunHeavyDoors(g) {
   const { D, H, top } = RUN,

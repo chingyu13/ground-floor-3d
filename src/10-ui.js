@@ -436,13 +436,7 @@ const pianoNow = () => shownTag('piano', 'no'),
 const pianoSteps = (piano, sofa) =>
   world.group.children
     .filter(o => o.userData.pm || o.userData.sm)
-    .map(o => [
-      o,
-      o.userData.state || 'normal',
-      planFits(o.userData, piano, sofa) && (!o.userData.step || o.userData.step === (stepNow() || world.step || DEF3.step))
-        ? 'normal'
-        : 'hidden',
-    ])
+    .map(o => [o, o.userData.state || 'normal', planFits(o.userData, piano, sofa) ? 'normal' : 'hidden'])
     .filter(([, p, q]) => p !== q);
 function runSteps(steps, redo = true) {
   for (const [o, a, b] of steps) {
@@ -487,10 +481,6 @@ function syncOffice() {
   const now = officeNow();
   for (const b of document.querySelectorAll('[data-office]')) b.setAttribute('aria-pressed', b.dataset.office === now);
 }
-const stepNow = () => {
-  const o = world.group.children.find(o => o.userData.step && o.userData.state !== 'hidden');
-  return o ? o.userData.step : '';
-};
 // Option 3's three tones
 const TONE_REF = { paint: '#d9d3c5', wood: '#b89f80', floor: '#dbd3c5' },
   TONE_DEF = { paint: '#efebe3', wood: '#5f4636', floor: '#d7cebc' },
@@ -575,17 +565,8 @@ function syncScreens() {
   if (world.group.children.some(o => o.userData.floorLine)) setFloor(world.floorLine || DEF3.floor);
   if (current >= 3 && !world.toneMats) applyTones();
   syncPiano();
-  const st = stepNow();
-  document.getElementById('stepSec').hidden = !world.group.children.some(o => o.userData.step);
-  const inDiv = pianoNow() === 'divider';
-  if (st) world.step = st;
-  for (const b of document.querySelectorAll('[data-step]')) {
-    b.setAttribute('aria-pressed', !inDiv && b.dataset.step === st);
-    b.disabled = inDiv;
-    b.title = inDiv ? '鋼琴塞進隔間櫃時固定用 4-3-2' : '';
-  }
   if (world.group.children.some(o => o.userData.office)) syncOffice();
-  document.getElementById('planSec').hidden = !world.group.children.some(o => o.userData.step);
+  document.getElementById('planSec').hidden = !world.group.children.some(o => o.userData.office);
 }
 document.getElementById('planSec').addEventListener('click', e => {
   const tf = e.target.closest('[data-tvfront]');
@@ -637,19 +618,17 @@ document.getElementById('planSec').addEventListener('click', e => {
   const kp = e.target.closest('[data-piano]'),
     ks = e.target.closest('[data-sofa]'),
     k = kp || ks,
-    d = e.target.closest('[data-step]'),
     oc = e.target.closest('[data-office]');
-  if (!k && !d && !oc) return;
+  if (!k && !oc) return;
   let pp = kp ? kp.dataset.piano : pianoNow(),
     ss = ks ? ks.dataset.sofa : sofaNow();
   if (pp === 'sofa' && ss !== 'black') kp ? (ss = 'black') : (pp = 'no'); // G needs the two black sofas
-  if (d && !k && !oc && pianoNow() === 'divider') return;
   const flip = (tag, key) =>
     world.group.children
       .filter(o => o.userData[tag])
       .map(o => [o, o.userData.state || 'normal', o.userData[tag] === key ? 'normal' : 'hidden'])
       .filter(([, p, q]) => p !== q);
-  const steps = k ? pianoSteps(pp, ss) : oc ? flip('office', oc.dataset.office) : flip('step', d.dataset.step);
+  const steps = k ? pianoSteps(pp, ss) : flip('office', oc.dataset.office);
   if (!steps.length) return;
   select(null);
   runSteps(steps);

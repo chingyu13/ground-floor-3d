@@ -264,10 +264,9 @@ function toolWallDetail() {
       d.pv.add(on);
     }
   } // right leaf: photo grid
-  TB(g, RUN2.fill - 0.5, PEG.y1 - R.H - 3, 1.5, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 1);
-  TB(g, 3, PEG.y1 - R.H - 5, 1.5, oak, r1 - 2.35, R.H + 2, zb + 20);
-  TB(g, RUN2.fill - 0.5, PEG.y1 - R.H - 3, 0.6, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 18.9);
-  dBoard(g, RUN2.fill - 0.5, 1.8, 16.8, mat('#8b7256'), r1 - 2.35, PEG.y1 - 1 - 1.8, zb + 10.2); // closed strip: board behind the slat, cap on top
+  const gw = RUN2.fill - 0.5; // the gap that lets the right door open to 90: one light board in front, one on top
+  dBoard(g, gw, PEG.y1 - R.H - T, T, p, r1 - gw / 2, R.H, zb + PEG.D - 1.9);
+  dBoard(g, gw, T, PEG.D - 1, p, r1 - gw / 2, PEG.y1 - T, zb + (PEG.D - 1) / 2);
   {
     const q = new THREE.Group();
     q.position.set(a, 0, 0);

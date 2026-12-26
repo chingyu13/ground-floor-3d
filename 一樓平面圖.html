@@ -442,14 +442,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-tvfront="grille" aria-pressed="false">整面格柵</button>
       </div>
       </div>
-      <div id="stepSec" hidden>
-        <h2 style="margin-top:16px">隔間櫃上方書架</h2>
-        <div class="seg" role="group" aria-label="隔間櫃上方書架">
-          <button type="button" data-step="錯落階梯" aria-pressed="true">錯落階梯</button>
-          <button type="button" data-step="4-4" aria-pressed="false">4-4</button>
-          <button type="button" data-step="4-3-2" aria-pressed="false">4-3-2</button>
-        </div>
-      </div>
       <h2 style="margin-top:16px">工具櫃上面的兩片門</h2>
       <div class="seg" role="group" aria-label="工具櫃上面的兩片門">
         <button type="button" data-pegdoor="rib" data-iron="black" aria-pressed="true">格柵門＋黑鐵網</button>
@@ -5447,10 +5439,10 @@ function d3RunHeavy(g) {
     }
     B(g, 30, 22, 30, yel, x1 - 17, 39.2, -2, 2);
   }
-  TB(g, fill - 0.5, PEG.y1 - H - 3, 1.5, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2, -f + 1);
-  TB(g, 3, PEG.y1 - H - 5, 1.5, D3.oak(), a - 2.35, H + 2, -2.5);
-  TB(g, fill - 0.5, PEG.y1 - H - 3, 0.6, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2, -3.6);
-  B(g, fill - 0.5, 1.8, 16.8, mat('#8b7256'), a - (fill - 0.5) / 2, H + 2 + PEG.y1 - H - 3 - 1.8, -12.3); // the strip between the tool wall and the tall cabinet is closed
+  // the gap to the tall cabinet lets the tool wall's right door open to 90: one light board in front, one on top
+  const gw = fill - 0.5;
+  B(g, gw, PEG.y1 - H - 1.8, 1.8, p, a - gw / 2, H, PEG.D - f - 1.9);
+  B(g, gw, 1.8, PEG.D - 1, p, a - gw / 2, PEG.y1 - 1.8, (PEG.D - 1) / 2 - f);
 }
 function d3RunHeavyDoors(g) {
   const { D, H, top } = RUN,
@@ -8058,17 +8050,15 @@ function gardenMat(m, plane, side) {
 // ---------- build one version ----------
 const NORTH3 = 2; // divider, TV wall and the desks stand this far north of where they were drawn (owner 2026-12-09)
 const DEF3 = {
-  step: '錯落階梯', // owner 2026-12-23
   office: '12', // owner 2026-12-26
   piano: 'no',
   sofa: 'black',
   floor: 'curve3',
   tvFront: 'grille',
 };
-const STEP_GROUP = { id: 'step', name: '隔間櫃的其他款式' },
-  PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
+const PIANO_GROUP = { id: 'piano', name: '鋼琴、沙發的其他擺法' },
   OFFICE_GROUP = { id: 'office', name: '辦公櫃的其他款式' };
-const choiceGroup = o => (o.userData.step ? STEP_GROUP : o.userData.pm || o.userData.sm ? PIANO_GROUP : OFFICE_GROUP);
+const choiceGroup = o => (o.userData.pm || o.userData.sm ? PIANO_GROUP : OFFICE_GROUP);
 const PIANOS = ['divider', 'study', 'back', 'north', 'sofa', 'no'],
   SOFAS = ['fabric', 'black', 'lshape'],
   planFits = (u, p, s) => (!u.pm || u.pm.includes(p)) && (!u.sm || u.sm.includes(s)); // pm: piano places, sm: sofas
@@ -9584,15 +9574,6 @@ function buildVersion(v) {
     if (!v4) at('花槽下鞋櫃門（隱藏可看裡面）', '55 × 41 cm × 2 片', 80, 400.1, 0, b => d3PlanterDoors(b, 110));
     const W90 = Math.PI / 2;
     [
-      ['系統櫃・隔間（4-4）', `${DIV.L} × 35 cm・書架 ${TVL.top}・矮櫃 ${TVL.low} cm`, DIV.L / 2 - 196, -49, 0, b => d3Divider(b, [4, 4])],
-      [
-        '系統櫃・隔間（4-3-2 階梯）',
-        `${DIV.L} × 35 cm・書架 ${TVL.top}／${TVL.top - TVL.pitch}／${TVL.top - 2 * TVL.pitch}・矮櫃 ${TVL.low} cm`,
-        DIV.L / 2 - 196,
-        -49,
-        0,
-        b => d3Divider(b, [4, 3, 2]),
-      ],
       [
         '系統櫃・隔間（錯落階梯）',
         `${DIV.L} × 35 cm・書架 219／186／153／120・檯面 ${TVL.low} cm`,
@@ -9784,13 +9765,6 @@ function buildVersion(v) {
       -Math.PI / 2,
       up(140, q => canvasArt(q, 87, 3, 100)),
     ).userData.high = true;
-    for (const c of g.children) {
-      const m = /^系統櫃・隔間（([\d-]+|錯落階梯)/.exec(c.userData.name || '');
-      if (m && !/塞鋼琴/.test(c.userData.name)) {
-        c.userData.step = m[1];
-        c.userData.hideGroup = STEP_GROUP;
-      }
-    }
     for (const c of g.children) if (/^系統櫃・電視牆（/.test(c.userData.name)) c.userData.groupId = 'tvwall3';
     for (const c of g.children) if (/^系統櫃・(隔間|電視)/.test(c.userData.name || '')) walnutWood(c);
     if (v4) houseBoards(g);
@@ -10005,8 +9979,8 @@ function buildVersion(v) {
       ); // the lamp lights the corner between the two black sofas
     for (const c of g.children) {
       const u = c.userData;
-      if (!u.pm && !u.sm && !u.step && !u.office) continue;
-      const show = (!u.step || u.step === DEF3.step) && (!u.office || u.office === DEF3.office) && planFits(u, DEF3.piano, DEF3.sofa);
+      if (!u.pm && !u.sm && !u.office) continue;
+      const show = (!u.office || u.office === DEF3.office) && planFits(u, DEF3.piano, DEF3.sofa);
       if (show) {
         delete u.startHidden;
         delete u.hideGroup;
@@ -10541,13 +10515,7 @@ const pianoNow = () => shownTag('piano', 'no'),
 const pianoSteps = (piano, sofa) =>
   world.group.children
     .filter(o => o.userData.pm || o.userData.sm)
-    .map(o => [
-      o,
-      o.userData.state || 'normal',
-      planFits(o.userData, piano, sofa) && (!o.userData.step || o.userData.step === (stepNow() || world.step || DEF3.step))
-        ? 'normal'
-        : 'hidden',
-    ])
+    .map(o => [o, o.userData.state || 'normal', planFits(o.userData, piano, sofa) ? 'normal' : 'hidden'])
     .filter(([, p, q]) => p !== q);
 function runSteps(steps, redo = true) {
   for (const [o, a, b] of steps) {
@@ -10592,10 +10560,6 @@ function syncOffice() {
   const now = officeNow();
   for (const b of document.querySelectorAll('[data-office]')) b.setAttribute('aria-pressed', b.dataset.office === now);
 }
-const stepNow = () => {
-  const o = world.group.children.find(o => o.userData.step && o.userData.state !== 'hidden');
-  return o ? o.userData.step : '';
-};
 // Option 3's three tones
 const TONE_REF = { paint: '#d9d3c5', wood: '#b89f80', floor: '#dbd3c5' },
   TONE_DEF = { paint: '#efebe3', wood: '#5f4636', floor: '#d7cebc' },
@@ -10680,17 +10644,8 @@ function syncScreens() {
   if (world.group.children.some(o => o.userData.floorLine)) setFloor(world.floorLine || DEF3.floor);
   if (current >= 3 && !world.toneMats) applyTones();
   syncPiano();
-  const st = stepNow();
-  document.getElementById('stepSec').hidden = !world.group.children.some(o => o.userData.step);
-  const inDiv = pianoNow() === 'divider';
-  if (st) world.step = st;
-  for (const b of document.querySelectorAll('[data-step]')) {
-    b.setAttribute('aria-pressed', !inDiv && b.dataset.step === st);
-    b.disabled = inDiv;
-    b.title = inDiv ? '鋼琴塞進隔間櫃時固定用 4-3-2' : '';
-  }
   if (world.group.children.some(o => o.userData.office)) syncOffice();
-  document.getElementById('planSec').hidden = !world.group.children.some(o => o.userData.step);
+  document.getElementById('planSec').hidden = !world.group.children.some(o => o.userData.office);
 }
 document.getElementById('planSec').addEventListener('click', e => {
   const tf = e.target.closest('[data-tvfront]');
@@ -10742,19 +10697,17 @@ document.getElementById('planSec').addEventListener('click', e => {
   const kp = e.target.closest('[data-piano]'),
     ks = e.target.closest('[data-sofa]'),
     k = kp || ks,
-    d = e.target.closest('[data-step]'),
     oc = e.target.closest('[data-office]');
-  if (!k && !d && !oc) return;
+  if (!k && !oc) return;
   let pp = kp ? kp.dataset.piano : pianoNow(),
     ss = ks ? ks.dataset.sofa : sofaNow();
   if (pp === 'sofa' && ss !== 'black') kp ? (ss = 'black') : (pp = 'no'); // G needs the two black sofas
-  if (d && !k && !oc && pianoNow() === 'divider') return;
   const flip = (tag, key) =>
     world.group.children
       .filter(o => o.userData[tag])
       .map(o => [o, o.userData.state || 'normal', o.userData[tag] === key ? 'normal' : 'hidden'])
       .filter(([, p, q]) => p !== q);
-  const steps = k ? pianoSteps(pp, ss) : oc ? flip('office', oc.dataset.office) : flip('step', d.dataset.step);
+  const steps = k ? pianoSteps(pp, ss) : flip('office', oc.dataset.office);
   if (!steps.length) return;
   select(null);
   runSteps(steps);
@@ -12002,10 +11955,9 @@ function toolWallDetail() {
       d.pv.add(on);
     }
   } // right leaf: photo grid
-  TB(g, RUN2.fill - 0.5, PEG.y1 - R.H - 3, 1.5, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 1);
-  TB(g, 3, PEG.y1 - R.H - 5, 1.5, oak, r1 - 2.35, R.H + 2, zb + 20);
-  TB(g, RUN2.fill - 0.5, PEG.y1 - R.H - 3, 0.6, mat('#8b7256'), r1 - 2.35, R.H + 2, zb + 18.9);
-  dBoard(g, RUN2.fill - 0.5, 1.8, 16.8, mat('#8b7256'), r1 - 2.35, PEG.y1 - 1 - 1.8, zb + 10.2); // closed strip: board behind the slat, cap on top
+  const gw = RUN2.fill - 0.5; // the gap that lets the right door open to 90: one light board in front, one on top
+  dBoard(g, gw, PEG.y1 - R.H - T, T, p, r1 - gw / 2, R.H, zb + PEG.D - 1.9);
+  dBoard(g, gw, T, PEG.D - 1, p, r1 - gw / 2, PEG.y1 - T, zb + (PEG.D - 1) / 2);
   {
     const q = new THREE.Group();
     q.position.set(a, 0, 0);
