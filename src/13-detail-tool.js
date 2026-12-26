@@ -238,8 +238,10 @@ function toolWallDetail() {
     g.add(q);
     stuff.add(q2);
     const pzf = zb + PEG.D - DR;
-    form.doors().forEach(([x0, x1, y0, y1, sd, pull], i) => {
+    form.doors().forEach(([x0, x1, y0, y1, sd, pull, face], i) => {
       const d = dDoor(g, doors, m + x0, m + x1, y0, y1, pzf, sd, `工具牆小門 ${i + 1}`, { part: 'F', handle: true, max: Math.PI / 2 });
+      if (face) d.leaf.material = face === 'lattice' ? mat('#8b7256') : oak;
+      if (face === 'lattice') pegLattice(d.pv, (d.s * (x1 - x0 - 0.3)) / 2, 0, x1 - x0 - 0.3, y1 - y0 - 0.3, DR);
       if (pull) B(d.pv, 1, PEG_PULL.h, PEG_PULL.d, oak, d.s * (x1 - x0 - 4.15), PEG_PULL.y - y0 - 0.15, DR + PEG_PULL.d / 2);
     });
     form.drawers().forEach(([x0, x1, y0, y1], i) => {
@@ -333,15 +335,23 @@ function toolWallDetail() {
     },
     {
       key: 'F',
-      name: form ? (pegDoor === 'open' ? '工具牆（半開放）' : '工具牆（四片長門＋四個小格）') : '工具牆（層板 4 層）＋直條對開門 2 片',
+      name: form
+        ? pegDoor === 'open'
+          ? '工具牆（半開放）'
+          : pegDoor === 'mix'
+            ? '工具牆（木板門＋一條窄格柵）'
+            : '工具牆（四片長門＋四個小格）'
+        : '工具牆（層板 4 層）＋直條對開門 2 片',
       dim: `${f1(PEG.W)} × ${PEG.y1 - PEG.y0} × ${PEG.D}`,
       box: [px0, PEG.y0, zb, px1, PEG.y1, zb + PEG.D],
       text:
-        pegDoor === 'cells'
-          ? `在鐵窗前面，用背板蓋住。四排各寬 ${f1(PEG.W / 4)}：三片長門高 ${PEG.y1 - PEG.y0}（每片 4 個緩衝鉸鏈，木紋直把手 ${PEG_PULL.h}、凸出 ${PEG_PULL.d}）；左邊數來第二排上面是短門，下緣低 ${PEG_CELLS.lip} 當把手，下面四個開放小格，每格淨高 ${f1(pegCellYs()[1] - pegCellYs()[0] - T)}。門裡是活動層板。`
-          : pegDoor === 'open'
-            ? `在鐵窗前面，用背板蓋住。檯面上方開放，淨高 ${PEG_OPEN.base - PEG_OPEN.lip - PEG.y0}，上面藏線燈。左邊檯面上三個淺抽屜（面板高 ${PEG_OPEN.dh}）放小零件，抽屜上面一格開放。小門 4 片，各寬 ${f1(PEG.W / 4)}，下緣比底板低 ${PEG_OPEN.lip} 當把手，用緩衝鉸鏈。門裡是活動層板。背板 18 mm。`
-            : `在鐵窗前面，用背板蓋住。分兩格，每格四層，層板深 28：112、150 兩層固定（每小格 20 公斤），182、210 兩層活動（每片 15 公斤）。格柵板門 2 片，各 ${f1(PEG.W / 2)} × ${PEG.y1 - PEG.y0}，約 20 公斤，反彈器。`,
+        pegDoor === 'mix'
+          ? `在鐵窗前面，用背板蓋住。四片門都高 ${PEG.y1 - PEG.y0}，每片 4 個緩衝鉸鏈，木紋直把手 ${PEG_PULL.h}。最左邊一片寬 ${PEG_MIX.w}：深色門板上貼直木條和三根橫木（離地 ${PEG_MIX.rails.join('／')}），不鏤空。其他三片木紋平板門，各寬 ${f1((PEG.W - PEG_MIX.w) / 3)}。門裡是活動層板。`
+          : pegDoor === 'cells'
+            ? `在鐵窗前面，用背板蓋住。四排各寬 ${f1(PEG.W / 4)}：三片長門高 ${PEG.y1 - PEG.y0}（每片 4 個緩衝鉸鏈，木紋直把手 ${PEG_PULL.h}、凸出 ${PEG_PULL.d}）；左邊數來第二排上面是短門，下緣低 ${PEG_CELLS.lip} 當把手，下面四個開放小格，每格淨高 ${f1(pegCellYs()[1] - pegCellYs()[0] - T)}。門裡是活動層板。`
+            : pegDoor === 'open'
+              ? `在鐵窗前面，用背板蓋住。檯面上方開放，淨高 ${PEG_OPEN.base - PEG_OPEN.lip - PEG.y0}，上面藏線燈。左邊檯面上三個淺抽屜（面板高 ${PEG_OPEN.dh}）放小零件，抽屜上面一格開放。小門 4 片，各寬 ${f1(PEG.W / 4)}，下緣比底板低 ${PEG_OPEN.lip} 當把手，用緩衝鉸鏈。門裡是活動層板。背板 18 mm。`
+              : `在鐵窗前面，用背板蓋住。分兩格，每格四層，層板深 28：112、150 兩層固定（每小格 20 公斤），182、210 兩層活動（每片 15 公斤）。格柵板門 2 片，各 ${f1(PEG.W / 2)} × ${PEG.y1 - PEG.y0}，約 20 公斤，反彈器。`,
     },
     {
       key: 'G',

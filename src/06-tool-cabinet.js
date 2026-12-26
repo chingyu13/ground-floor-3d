@@ -530,9 +530,14 @@ function d3PegHinged(g0) {
   for (const k in PEG_FORMS) {
     const q = pegSet(g0, k),
       doors = PEG_FORMS[k].doors();
-    for (const [x0, x1, y0, y1, side, pull] of doors) {
-      B(q, x1 - x0 - 0.3, y1 - y0 - 0.3, 1.8, D3.paint(), (x0 + x1) / 2, y0 + 0.15, zf, 0.2);
-      if (x0 > -PEG.W / 2) B(q, 0.3, y1 - y0, 0.4, D3.gap(), x0, y0, zf + 0.6); // joint beside the door
+    for (const [x0, x1, y0, y1, side, pull, face] of doors) {
+      const w = x1 - x0 - 0.3,
+        h = y1 - y0 - 0.3,
+        x = (x0 + x1) / 2;
+      if (face) TB(q, w, h, 1.8, face === 'lattice' ? mat('#8b7256') : D3.oak(), x, y0 + 0.15, zf);
+      else B(q, w, h, 1.8, D3.paint(), x, y0 + 0.15, zf, 0.2);
+      if (face === 'lattice') pegLattice(q, x, y0 + 0.15, w, h, zf + 0.9);
+      if (x0 > -PEG.W / 2) B(q, 0.3, y1 - y0, 0.4, face ? mat('#8b7256') : D3.gap(), x0, y0, zf + 0.6); // joint beside the door
       if (pull) B(q, 1, PEG_PULL.h, PEG_PULL.d, D3.oak(), side === 'L' ? x1 - 4 : x0 + 4, PEG_PULL.y, zf + 0.9 + PEG_PULL.d / 2);
     }
     for (const [x0, x1, y0, y1] of PEG_FORMS[k].drawers()) {
@@ -749,8 +754,69 @@ function pegCellsStuff(g) {
   B(g, 5.5, 17, 6, '#2a9d8f', pegCol(3) + 28, PEG.y0, 0, 1.2);
   B(g, 14, 6.5, 6, '#2a9d8f', pegCol(3) + 29, PEG.y0 + 15, 0, 1.5); // charger and drill
 }
+// Wood doors with one narrow lattice door at the south end (owner's photo)
+const PEG_MIX = { w: 36, rails: [146, 178, 216], bar: 1.2, gap: 1.5, d: 1.2, shelves: [118, 150, 182, 214] }; // the middle rail on the tall cabinet's door line
+const pegMixX = i => (i ? PEG_MIX.w + ((PEG.W - PEG_MIX.w) / 3) * (i - 1) : 0) - PEG.W / 2;
+const pegMixDoors = () =>
+  ['L', 'R', 'L', 'R'].map((side, i) => [pegMixX(i), pegMixX(i + 1), PEG.y0, PEG.y1, side, true, i ? 'wood' : 'lattice']);
+function pegLattice(g, x, y, w, h, z) {
+  // frame, upright bars and cross rails glued on a dark door; x = centre, y = bottom, z = the door's face
+  const { rails, bar, gap, d } = PEG_MIX,
+    oak = D3.oak(),
+    fr = 2.6,
+    iw = w - 2 * fr,
+    n = Math.floor((iw - gap) / (bar + gap)),
+    p = (iw - n * bar) / (n + 1);
+  for (const s of [-1, 1]) TB(g, fr, h, d, oak, x + (s * (w - fr)) / 2, y, z + d / 2);
+  for (const yy of [y, y + h - 1.8, ...rails.map(r => y + r - PEG.y0 - 0.9)]) TB(g, iw, 1.8, d, oak, x, yy, z + d / 2);
+  for (let i = 0; i < n; i++) TB(g, bar, h - 3.6, d - 0.3, oak, x - iw / 2 + p + bar / 2 + i * (bar + p), y + 1.8, z + (d - 0.3) / 2);
+}
+function pegMixFit(g, board = B) {
+  const { W, D, y0, y1 } = PEG,
+    T = 1.8,
+    a = W / 2,
+    dep = D - T,
+    z = -T / 2,
+    p = D3.paint();
+  for (const s of [-1, 1]) board(g, T, y1 - y0, dep, p, s * (a - T / 2), y0, z);
+  board(g, W - 2 * T, T, dep, p, 0, y1 - T, z);
+  for (const i of [1, 2, 3]) board(g, T, y1 - T - y0, dep, D3.oak(), pegMixX(i), y0, z); // dark, so no light line shows between the doors
+  for (let i = 0; i < 4; i++) {
+    const l = i ? pegMixX(i) + T / 2 : -a + T,
+      r = i < 3 ? pegMixX(i + 1) - T / 2 : a - T;
+    board(g, r - l, y1 - T - y0, 0.8, p, (l + r) / 2, y0, -D / 2 + 1.4);
+    for (const y of PEG_MIX.shelves) {
+      const b = board(g, r - l - 0.4, T, dep - 5, p, (l + r) / 2, y - T, z + 1);
+      if (b) b.userData.shelf = '活';
+    }
+  }
+}
+function pegMixStuff(g) {
+  // a few tools and boxes behind the doors
+  const s = PEG_MIX.shelves;
+  for (const [i, y, w, h, c] of [
+    [0, PEG.y0, 26, 14, '#8d9296'],
+    [0, s[0], 26, 13, '#c9a56c'],
+    [1, PEG.y0, 34, 18, '#2f5d5a'],
+    [1, s[0], 32, 13, '#c9a56c'],
+    [1, s[1], 30, 13, '#8d9296'],
+    [2, PEG.y0, 34, 16, '#4b5563'],
+    [2, s[0], 32, 14, '#d8d2c4'],
+    [3, s[0], 32, 15, '#8d9296'],
+    [3, s[1], 30, 13, '#c9a56c'],
+  ]) {
+    const x = (pegMixX(i) + pegMixX(i + 1)) / 2;
+    B(g, w, h, 20, c, x, y, 0, 0.6);
+    B(g, w * 0.5, h * 0.35, 0.2, '#f4f2ea', x, y + h * 0.35, 10.1);
+  }
+  const x = pegMixX(3);
+  B(g, 16, 5, 13, '#26282b', x + 12, PEG.y0, 0, 0.8);
+  B(g, 5.5, 17, 6, '#2a9d8f', x + 30, PEG.y0, 0, 1.2);
+  B(g, 14, 6.5, 6, '#2a9d8f', x + 31, PEG.y0 + 15, 0, 1.5); // charger and drill
+}
 const PEG_FORMS = {
   open: { fit: pegOpenFit, stuff: pegOpenStuff, doors: pegOpenDoors, drawers: pegOpenDrawers },
+  mix: { fit: pegMixFit, stuff: pegMixStuff, doors: pegMixDoors, drawers: () => [] },
   cells: { fit: pegCellsFit, stuff: pegCellsStuff, doors: pegCellsDoors, drawers: () => [] },
 };
 // things on the doors
