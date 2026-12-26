@@ -498,6 +498,15 @@ function pegHook(g, x, y, z) {
 } // hook screwed to the door's slats
 // the tool wall's doors to choose from: fluted or plain wood, with black or white wire
 let pegDoor = 'rib';
+let pegBare = false; // nothing hung on the doors
+const pegHung = make => b => {
+  // what hangs on a door, in a group of its own so it can be switched off
+  const q = new THREE.Group();
+  q.userData.pegHung = true;
+  q.visible = !pegBare;
+  b.add(q);
+  make(q);
+};
 // slat thickness: things on the doors sit on the slats
 function d3PegHinged(g) {
   const { W, D, y0, y1 } = PEG,

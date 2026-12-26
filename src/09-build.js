@@ -1645,7 +1645,7 @@ function buildVersion(v) {
           -179.5,
           r + 2.1,
           W90,
-          d3PegPhotos,
+          pegHung(d3PegPhotos),
         ],
         [
           '工具牆門上的鐵網層架和玩偶',
@@ -1653,7 +1653,7 @@ function buildVersion(v) {
           -179.5,
           r + 2.1,
           W90,
-          d3PegDecor,
+          pegHung(d3PegDecor),
         ],
       ])
         at(...q);

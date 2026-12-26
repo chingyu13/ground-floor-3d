@@ -259,7 +259,7 @@ function toolWallDetail() {
       else TB(d.pv, w, h, 1.2, oak, (d.s * w) / 2, 0, DR + 0.6);
       const on = new THREE.Group();
       on.position.set((d.s * PEG.W) / 2, -(PEG.y0 + DT.gap / 2), DR - PEG.D / 2);
-      (sd === 'R' ? d3PegPhotos : d3PegDecor)(on);
+      if (!pegBare) (sd === 'R' ? d3PegPhotos : d3PegDecor)(on);
       on.userData.stuff = true;
       d.pv.add(on);
     }

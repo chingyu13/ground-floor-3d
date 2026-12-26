@@ -447,6 +447,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-pegdoor="rib" data-iron="black" aria-pressed="true">格柵門＋黑鐵網</button>
         <button type="button" data-pegdoor="wood" data-iron="black" aria-pressed="false">平板門＋黑鐵網</button>
         <button type="button" data-pegdoor="wood" data-iron="white" aria-pressed="false">平板門＋白鐵網</button>
+        <button type="button" data-pegdoor="rib" data-iron="none" aria-pressed="false">格柵門・不掛東西</button>
+        <button type="button" data-pegdoor="wood" data-iron="none" aria-pressed="false">平板門・不掛東西</button>
       </div>
       <h2 style="margin-top:16px">升降桌的桌板</h2>
       <div class="seg" role="group" aria-label="升降桌的桌板">
@@ -5628,6 +5630,15 @@ function pegHook(g, x, y, z) {
 } // hook screwed to the door's slats
 // the tool wall's doors to choose from: fluted or plain wood, with black or white wire
 let pegDoor = 'rib';
+let pegBare = false; // nothing hung on the doors
+const pegHung = make => b => {
+  // what hangs on a door, in a group of its own so it can be switched off
+  const q = new THREE.Group();
+  q.userData.pegHung = true;
+  q.visible = !pegBare;
+  b.add(q);
+  make(q);
+};
 // slat thickness: things on the doors sit on the slats
 function d3PegHinged(g) {
   const { W, D, y0, y1 } = PEG,
@@ -9691,7 +9702,7 @@ function buildVersion(v) {
           -179.5,
           r + 2.1,
           W90,
-          d3PegPhotos,
+          pegHung(d3PegPhotos),
         ],
         [
           '工具牆門上的鐵網層架和玩偶',
@@ -9699,7 +9710,7 @@ function buildVersion(v) {
           -179.5,
           r + 2.1,
           W90,
-          d3PegDecor,
+          pegHung(d3PegDecor),
         ],
       ])
         at(...q);
@@ -10525,6 +10536,7 @@ function runSteps(steps, redo = true) {
 function showPegDoor() {
   world.group.traverse(o => {
     if (o.userData.pegDoor) o.visible = o.userData.pegDoor === pegDoor;
+    if (o.userData.pegHung) o.visible = !pegBare;
   });
 }
 function syncPiano() {
@@ -10671,7 +10683,8 @@ document.getElementById('planSec').addEventListener('click', e => {
   const pd = e.target.closest('[data-pegdoor]');
   if (pd) {
     pegDoor = pd.dataset.pegdoor;
-    setPegIron(pd.dataset.iron);
+    pegBare = pd.dataset.iron === 'none';
+    if (!pegBare) setPegIron(pd.dataset.iron);
     showPegDoor();
     for (const b of document.querySelectorAll('[data-pegdoor]')) b.setAttribute('aria-pressed', b === pd);
     render();
@@ -11947,7 +11960,7 @@ function toolWallDetail() {
       else TB(d.pv, w, h, 1.2, oak, (d.s * w) / 2, 0, DR + 0.6);
       const on = new THREE.Group();
       on.position.set((d.s * PEG.W) / 2, -(PEG.y0 + DT.gap / 2), DR - PEG.D / 2);
-      (sd === 'R' ? d3PegPhotos : d3PegDecor)(on);
+      if (!pegBare) (sd === 'R' ? d3PegPhotos : d3PegDecor)(on);
       on.userData.stuff = true;
       d.pv.add(on);
     }
