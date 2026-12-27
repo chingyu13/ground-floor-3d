@@ -12,12 +12,8 @@ function toolWallDetail() {
     CD = zf - zb,
     zc = (zb + zf) / 2;
   const xd = a - T - wood - 0.9,
-    deep = tallDoor === 'in', // the upper doors set back in a wood frame
-    xl = -a + (deep ? 2 : 1) * T,
-    xr = -xl,
-    ht = H - (deep ? 2 : 1) * T,
-    uf = deep ? zf - TALL_IN.set : zf, // back of the upper doors
-    uc = (zb + uf) / 2,
+    niche = tallSide === 'in',
+    xr = niche ? a - SIDE_IN.d - T : a - T, // the niche narrows the upper box
     up = low + 2.5,
     mid = 178,
     gx0 = -a + T,
@@ -87,77 +83,60 @@ function toolWallDetail() {
   B(g, a - xd - 2.7, 0.3, 0.2, D3.dark(), (xd + a) / 2, TALL2.drawer - 0.15, zf + DR + 0.05);
   B(g, 12, 0.8, 0.8, D3.oak(), xm, low - 6.15, zf + DR + 0.4); // same teak pull on the fixed panel
   // B, C: upper box 108.5..H
-  if (deep) {
-    for (const s of [-1, 1]) dBoard(g, T, H - up, D, p, s * (a - T / 2), up, 0);
-    dBoard(g, W - 2 * T, T, D, p, 0, H - T, 0);
-    B(g, W, 2.5, DR, oak, 0, low, zf + DR / 2);
-    tallFrame(g, D / 2, dBoard, zb);
-  } else {
-    dBoard(g, T, H - up, CD, p, -a + T / 2, up, zc);
-    dBoard(g, T, H - up, CD, p, a - T / 2, up, zc);
-    dBoard(g, W - 2 * T, T, CD - BK, p, 0, up, zc + BK / 2);
-    dBoard(g, W - 2 * T, T, CD - BK, p, 0, H - T, zc + BK / 2);
-  }
-  dBoard(g, xr - xl, ht - up - T, BK, deep ? oak : p, 0, up + T, zb + BK / 2);
-  dBoard(g, xr - xl, T, uf - zb - BK, p, (xl + xr) / 2, mid - T, uc + BK / 2); // fixed shelf on the door line
-  const inn = { x0: xl, x1: xr, zb: zb + BK, zf: uf };
+  dBoard(g, T, H - up, CD, p, -a + T / 2, up, zc);
+  if (niche) tallSidePanel(g, a - T / 2, up, H - up, zc, CD, true);
+  else dBoard(g, T, H - up, CD, p, a - T / 2, up, zc);
+  dBoard(g, W - 2 * T, T, CD - BK, p, 0, up, zc + BK / 2);
+  dBoard(g, W - 2 * T, T, CD - BK, p, 0, H - T, zc + BK / 2);
+  dBoard(g, W - 2 * T, H - up - 2 * T, BK, p, 0, up + T, zb + BK / 2);
+  dBoard(g, xr + a - T, T, CD - BK, p, (-a + T + xr) / 2, mid - T, zc + BK / 2); // fixed shelf on the door line
+  const inn = { x0: -a + T, x1: xr, zb: zb + BK, zf };
   // drawings, the right-hand bay
   const xb = xd - 1.5;
-  dBoard(g, T, mid - T - up - T, uf - zb - BK, p, xb + 0.9, up + T, uc + BK / 2); // on the door joint (48.3 | 48.3)
+  dBoard(g, T, mid - T - up - T, CD - BK, p, xb + 0.9, up + T, zc + BK / 2); // on the door joint (48.3 | 48.3)
   {
-    const L0 = xl,
+    const L0 = -a + T,
       m1 = (L0 + xb) / 2,
       m2 = (xb + T + xr) / 2,
       r = rng(17),
       blue = mat('#1f4f8f', { roughness: 0.6 }),
       paper = '#f1ede4';
-    dBoard(g, T, mid - T - up - T, uf - zb - BK, p, m1, up + T, uc + BK / 2);
+    dBoard(g, T, mid - T - up - T, CD - BK, p, m1, up + T, zc + BK / 2);
     for (const y of [132, 154]) dShelf(g, inn, y, false, xb + T, xr); // right half: two loose shelves
     for (const [x0, x1] of [[L0, m1 - T / 2]]) {
       let x = x0 + 0.4; // drawing sets stand like books
       for (;;) {
         const th = Math.min(2 + Math.round(r() * 8) / 2, 6);
         if (x + th > x1 - 0.3) break;
-        B(stuff, th, 60, 42, blue, x + th / 2, up + T, uf - 28, 0.3);
-        if (th > 1) B(stuff, th - 0.8, 0.3, 40.6, paper, x + th / 2, up + T + 60, uf - 28);
-        B(stuff, th - 0.7, 16, 0.2, paper, x + th / 2, up + T + 34, uf - 6.95);
+        B(stuff, th, 60, 42, blue, x + th / 2, up + T, zf - 28, 0.3);
+        if (th > 1) B(stuff, th - 0.8, 0.3, 40.6, paper, x + th / 2, up + T + 60, zf - 28);
+        B(stuff, th - 0.7, 16, 0.2, paper, x + th / 2, up + T + 34, zf - 6.95);
         x += th + 0.3;
       }
     }
-    B(stuff, 17, 30, 34, '#d8d2c4', (m1 + xb) / 2 + 0.45, up + T, uf - 22, 0.8);
-    B(stuff, 15, 20, 28, '#b9ad97', (m1 + xb) / 2 + 0.45, up + T + 30, uf - 20, 0.8);
+    B(stuff, 17, 30, 34, '#d8d2c4', (m1 + xb) / 2 + 0.45, up + T, zf - 22, 0.8);
+    B(stuff, 15, 20, 28, '#b9ad97', (m1 + xb) / 2 + 0.45, up + T + 30, zf - 20, 0.8);
     for (const [y, w, c] of [
       [up + T, Math.min(36, xr - xb - 6), '#cfc7b6'],
       [132 + T, Math.min(30, xr - xb - 6), '#e8e2d4'],
       [154 + T, Math.min(34, xr - xb - 6), '#d8d2c4'],
     ])
-      B(stuff, w, 15, 34, c, m2, y, uf - 22, 0.8);
+      B(stuff, w, 15, 34, c, m2, y, zf - 22, 0.8);
   } // the other three bays: storage boxes (the rolls and most books moved down)
-  dShelf(g, inn, 214, false, xl, xr); // C: little-used things and gifts
+  dShelf(g, inn, 214, false, -a + T, xr); // C: little-used things and gifts
   for (const [x, y, c] of [
-    [xl + 14.2, mid, '#d8d2c4'],
-    [xl + 44.2, mid, '#e8e2d4'],
-    [xl + 18.2, 214 + T, '#b5674a'],
+    [-a + 16, mid, '#d8d2c4'],
+    [-a + 46, mid, '#e8e2d4'],
+    [-a + 20, 214 + T, '#b5674a'],
   ])
     B(stuff, 26, 22, 30, c, x, y, -6, 1);
   // doors: two rows of two over the closed part
   for (const [y0, y1, part, t] of [
-    [deep ? up + T : up, mid, 'B', '圖'],
-    [mid, deep ? ht : H, 'C', '頂'],
+    [up, mid, 'B', '圖'],
+    [mid, H, 'C', '頂'],
   ]) {
-    const opt = { part, inset: deep };
-    const pair = [
-      dDoor(g, doors, deep ? xl : -a, xd, y0, y1, uf, 'L', `高櫃${t}左`, { ...opt, max: Math.PI / 2 }), // drawn to 90°: the tool wall's door opens in the same corner
-      dDoor(g, doors, xd, deep ? xr : a, y0, y1, uf, 'R', `高櫃${t}右`, { ...opt, max: deep ? Math.PI / 2 : undefined }),
-    ];
-    if (deep && part === 'C')
-      for (const d of pair) {
-        d.lit = tallWash(xr - xd - DT.gap); // the light on the door goes as it opens
-        d.lit.position.set((d.s * (xr - xd - DT.gap)) / 2, y1 - y0 - DT.gap - 20, 0.05);
-        d.litMax = d.lit.material.opacity;
-        d.lit.userData.noHit = true;
-        d.pv.add(d.lit);
-      }
+    dDoor(g, doors, -a, xd, y0, y1, zf, 'L', `高櫃${t}左`, { part, max: Math.PI / 2 }); // drawn to 90°: the tool wall's door opens in the same corner
+    dDoor(g, doors, xd, a, y0, y1, zf, 'R', `高櫃${t}右`, { part });
   }
 
   // E: heavy run south of the tall cabinet
@@ -349,8 +328,16 @@ function toolWallDetail() {
     const q = new THREE.Group();
     q.position.set(a, 0, 0);
     q.rotation.y = Math.PI / 2;
-    d3SideBoards(q);
-    for (const c of q.children) if (!c.userData.board) c.userData.stuff = true; // what stands on the boards
+    if (niche) {
+      const things = new THREE.Group();
+      things.userData.stuff = true;
+      d3SideNiche(q, dBoard);
+      d3SideNicheThings(things);
+      q.add(things);
+    } else {
+      d3SideBoardsOut(q);
+      for (const c of q.children) if (!c.userData.board) c.userData.stuff = true; // what stands on the boards
+    }
     g.add(q);
   } // G: four floating teak boards on the side panel that faces the living room
 
@@ -366,14 +353,14 @@ function toolWallDetail() {
     {
       key: 'B',
       name: '高櫃上段',
-      dim: `${f1(xr - xl)} × ${mid - up - 2 * T} × ${deep ? f1(uf - zb - BK) : 80} 內`,
+      dim: `${f1(W - 2 * T)} × ${mid - up - 2 * T} × 80 內`,
       box: [-a, up, zb, a, mid, zf + DR],
-      text: `中間立板對齊門縫。左半再分兩格（各約 ${f1((xd - 1.5 + a - T - T) / 2)}），右半兩片活動層板。${deep ? `四片門往內縮 ${TALL_IN.set}，外框和背板黑橡木，框頂藏線燈。門用入柱鉸鏈，開到 90 度。` : ''}`,
+      text: `中間立板對齊門縫。左半再分兩格（各約 ${f1((xd - 1.5 + a - T - T) / 2)}），右半兩片活動層板。`,
     },
     {
       key: 'C',
       name: '高櫃頂段',
-      dim: `${f1(xr - xl)} × ${deep ? f1(ht - mid) : H - mid - 2} × ${deep ? f1(uf - zb - BK) : 80} 內`,
+      dim: `${f1(W - 2 * T)} × ${H - mid - 2} × 80 內`,
       box: [-a, mid, zb, a, H, zf + DR],
       text: '一片活動層板。',
     },
@@ -420,10 +407,12 @@ function toolWallDetail() {
     },
     {
       key: 'G',
-      name: '高櫃側面木紋層板 4 片',
-      dim: '長 50／46／40／70 × 深 15 × 厚 5',
-      box: [a, 122, -42.5, a + 15, H, 42.5],
-      text: '離地 218／186／165／122，左右錯開。空心盒＋隱藏支架，從櫃內鎖。靠走道的轉角留 14 不裝。',
+      name: niche ? '高櫃側面內縮展示格' : '高櫃側面木紋層板 4 片',
+      dim: niche ? `${f1(SIDE_IN.x1 - SIDE_IN.x0)} × ${f1(SIDE_IN.y1 - SIDE_IN.y0)} × ${SIDE_IN.d} 內` : '長 50／46／40／70 × 深 15 × 厚 5',
+      box: niche ? [a - 20, 122, -42.5, a, H, 42.5] : [a, 122, -42.5, a + 15, H, 42.5],
+      text: niche
+        ? '縮進高櫃裡，不凸出來。外框、背板、層板都是黑橡木 18 mm，五格大小錯落，每格上緣藏線燈。靠走道留約 12 的素面板鎖門鉸鏈。櫃內右半的寬度變窄。'
+        : '離地 218／186／165／122，左右錯開。空心盒＋隱藏支架，從櫃內鎖。靠走道的轉角留 14 不裝。',
     },
   ];
   const dims = [

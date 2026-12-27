@@ -159,7 +159,7 @@ function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
     cup.rotation.x = Math.PI / 2;
     cup.position.set(s * 2.4, y, 0.2);
     pv.add(cup); // 35 mm cup in the door
-    B(g, 1, 4, 6, metalM(), hx + s * ((opt.inset ? 0 : T) + 0.5), y0 + y - 2, zf - 3.5); // mounting plate on the side
+    B(g, 1, 4, 6, metalM(), hx + s * (T + 0.5), y0 + y - 2, zf - 3.5); // mounting plate on the side
   }
   // push latches at the free edge (two on a tall door): body under/on a board, plunger, steel plate on the door
   const lys = opt.handle ? [] : opt.latchY || (h > 120 ? [y1 - T - 1.6, y0 + T + 0.2] : [y1 - T - 1.6]);
@@ -174,11 +174,6 @@ function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
       B(pv, 1.8, 0.8, 0.1, metalM(), s * (w - li), ly - 0.1 - (y0 + gap / 2), -0.1),
     ];
   });
-  if (opt.inset) {
-    // a door between the sides turns on its front corner
-    for (const c of pv.children) c.position.z -= DR;
-    pv.position.z += DR;
-  }
   const rec = { pv, leaf, s, angle: 0, target: 0, fixed: !!opt.fixed, label, hinges: n, part: opt.part, max: opt.max, latches, y0, y1 }; // max: a hinge that stops earlier than DT.open (radians)
   leaf.userData.door = rec;
   list.push(rec);
@@ -187,7 +182,7 @@ function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
 // light that falls on a door from a strip fixed to the cabinet: gone once the door has swung about 12 degrees
 const doorLight = (d, angle) => {
   if (!d.lit) return;
-  d.lit.material.opacity = (d.litMax || 1) * Math.max(0, 1 - angle / 0.2);
+  d.lit.material.opacity = Math.max(0, 1 - angle / 0.2);
   d.lit.visible = d.lit.material.opacity > 0;
 };
 const dGrommet = (g, x, y, z, axis) => {

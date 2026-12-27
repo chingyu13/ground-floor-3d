@@ -79,7 +79,7 @@ function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H, body 
 }
 
 // The owner's layout
-const TALL2 = { W: 90, D: 85, H: 253, low: 106, wood: 42.3, shelf: 67, drawer: 86, niche: { y0: 126, y1: 246, d: 22.25 } }, // 45 | 45 front (2026-12-08)
+const TALL2 = { W: 90, D: 85, H: 253, low: 106, wood: 42.3, shelf: 67, drawer: 86 }, // 45 | 45 front (2026-12-08)
   RUN2 = { W: 176, fill: 5.2 }; // 90 + 176 (文公尺)
 const tallXd = () => TALL2.W / 2 - 1.8 - TALL2.wood - 0.9; // the lower divider, tall cabinet's frame (+x north)
 const oldWoodFront = () => Math.max(TALL2.W / 2 - 2.2, tallXd() + 1.4 + OLD_WOOD.D); // flush when it fits, else back to the divider
@@ -94,7 +94,10 @@ function d3TallWood(g) {
     gx1 = xd - 0.9;
   // the north side (toward the living room) is one plain panel above the wood
   B(g, 1.8, H, D, p, -a + 0.9, 0, 0);
-  B(g, 1.8, H - low, D, p, a - 0.9, low, 0);
+  const out = tallSet(g, 'out'),
+    inn = tallSet(g, 'in');
+  B(out, 1.8, H - low, D, p, a - 0.9, low, 0);
+  tallSidePanel(inn, a - 0.9, low, H - low, 0, D, false);
   B(g, 1.8, low, D, p, xd, 0, 0);
   B(g, W, 1.8, D, p, 0, H - 1.8, 0);
   B(g, W - 1.8, 2.5, D, p, -0.9, low, 0);
@@ -116,137 +119,93 @@ function d3TallWood(g) {
     }
     B(g, 12, 0.8, 0.8, D3.oak(), x, low - 6.15, f + 0.3); // teak pulls
   }
-  const flat = tallSet(g, 'flat'),
-    deep = tallSet(g, 'in');
-  B(flat, W - 3.6, H - low - 4.3, D - 2, D3.gap(), 0, low + 2.5, -1);
+  B(out, W - 3.6, H - low - 4.3, D - 2, D3.gap(), 0, low + 2.5, -1);
+  const nx = a - SIDE_IN.d - 2; // the niche takes the rest
+  B(inn, nx + a - 1.8, H - low - 4.3, D - 2, D3.gap(), (nx - a + 1.8) / 2, low + 2.5, -1);
+  B(inn, a - 1.8 - nx, H - low - 4.3, 9.5, D3.gap(), (nx + a - 1.8) / 2, low + 2.5, f - 6.75);
   for (const [y0, y1] of [
     [low + 2.5, 178],
     [178, H],
   ]) {
-    d3Doors(flat, -a, xd, y0, y1, f, 1);
-    d3Doors(flat, xd, a, y0, y1, f, 1);
+    d3Doors(g, -a, xd, y0, y1, f, 1);
+    d3Doors(g, xd, a, y0, y1, f, 1);
   } // joints on the divider line
-  tallFrame(deep, f);
-  const { set, T } = TALL_IN,
-    x1 = a - 2 * T,
-    y0 = low + 2.5 + T,
-    y1 = H - 2 * T;
-  B(deep, 2 * x1, y1 - y0, D - set - 2, D3.gap(), 0, y0, -(set + 2) / 2);
-  for (const [l, r] of [
-    [-x1, xd],
-    [xd, x1],
-  ])
-    for (const [b, t] of [
-      [y0, 178],
-      [178, y1],
-    ])
-      B(deep, r - l - 0.3, t - b - 0.3, 1.8, p, (l + r) / 2, b + 0.15, f - set - 0.9);
-  const m = tallWash(2 * x1);
-  m.position.set(0, y1 - 20.3, f - set + 0.1);
-  deep.add(m);
 }
-// The four upper doors to choose from: flat on the front, or set back inside a dark wood frame with a line light (owner 2026-12-27)
-let tallDoor = 'flat';
-const TALL_IN = { set: 5, T: 1.8 }; // set: from the frame's front to the door faces
-const tallWash = w => ledPlane(w, 40, 0.13); // faint: the doors are pale
+// The cabinet's living-room side to choose from: four boards on the panel, or the same things in a niche set into the cabinet (owner 2026-12-27)
+let tallSide = 'out';
+// x along the side (- = aisle), measured inside the frame; tops of the boards; the front 12 stay a plain panel for the door hinges
+const SIDE_IN = { x0: -28.5, x1: 39.5, y0: 124, y1: 249.4, d: 18, T: 1.8, mid: 165, post: 12, left: 206, right: 190 };
 const tallSet = (g, kind) => {
   const q = new THREE.Group();
   q.userData.tallSet = kind;
-  q.visible = kind === tallDoor;
+  q.visible = kind === tallSide;
   g.add(q);
   return q;
 };
-function tallFrame(g, f, board = B, back = -TALL2.D / 2) {
-  // wood lining inside the upper box, wood edges on the boards around it, the light in its top; f = the frame's front
-  const { W, H, low } = TALL2,
-    { set, T } = TALL_IN,
-    oak = D3.oak(),
-    a = W / 2,
-    up = low + 2.5,
-    d = f - back,
-    z = (f + back) / 2;
-  for (const s of [-1, 1]) {
-    board(g, T, H - up - T, d, oak, s * (a - 1.5 * T), up, z);
-    B(g, T, H - up, 0.1, oak, s * (a - T / 2), up, f + 0.05);
-    const q = ledPlane(set, 72, 0.45);
-    q.rotation.y = (-s * Math.PI) / 2;
-    q.position.set(s * (a - 2 * T - 0.1), H - 2 * T - 36, f - set / 2);
-    g.add(q); // the light on the inside of the frame
-  }
-  board(g, W - 2 * T, T, d, oak, 0, H - 2 * T, z);
-  board(g, W - 4 * T, T, d, oak, 0, up, z);
-  B(g, W, T, 0.1, oak, 0, H - T, f + 0.05);
-  B(g, W, 2.5, 0.1, oak, 0, low, f + 0.05);
-  ledStrip(g, W - 4 * T - 1, 0, H - 2 * T - 0.05, f - set / 2);
+function tallSidePanel(g, x, y, h, z, d, edges) {
+  // the side panel with the niche's opening cut through it
+  const q = new THREE.Group(),
+    { x0, x1, y0, y1, T } = SIDE_IN;
+  q.position.x = x;
+  q.rotation.y = Math.PI / 2;
+  g.add(q);
+  dHoledBoard(q, d, h, T, D3.paint(), -z, y, 0, [[(x0 + x1) / 2, y0 - T, x1 - x0 + 2 * T, y1 - y0 + 2 * T]], edges);
 }
-// the other left/right arrangement
-
-function d3SideShelves(g) {
-  // four oak shelves in a recess on the tall cabinet's living-room side
+function d3SideNiche(g, board = B) {
+  // wood frame, back and boards; z = 0 is the panel's face, the niche goes to -z
   const oak = D3.oak(),
-    L = 83,
-    d = TALL2.niche.d - 1,
-    ys = [126, 156, 186, 216],
-    brass = mat('#c2a060', { roughness: 0.3, metalness: 0.2 }); // inside the recess (local -z is into the cabinet)
-  const g0 = g;
-  g = new THREE.Group();
-  g.position.z = -d;
-  g0.add(g);
-  ys.forEach((y, i) => {
-    TB(g, L, 2.5, d, oak, 0, y, d / 2);
-    const y0 = y + 2.5;
-    if (i === 0) {
-      const q = new THREE.Group();
-      q.position.set(-24, y0, 10);
-      plant(q, 14, 14, 20, '#efece6', 3);
-      g.add(q);
-      B(g, 16, 20, 1.6, D3.ink(), 8, y0, 6);
-      B(g, 13, 16, 0.4, '#e8e2d4', 8, y0 + 2, 6.9);
-      P(g, new THREE.CylinderGeometry(5.5, 5.5, 1, 28), brass, 26, y0 + 9, 4).rotation.x = Math.PI / 2;
-    }
-    if (i === 1) {
-      for (const [x, h, c] of [
-        [-26, 18, '#b5674a'],
-        [-14, 12, '#e4dccb'],
-      ])
-        P(
-          g,
-          new THREE.LatheGeometry(
-            [
-              [0.2, 0],
-              [0.33, 0.3],
-              [0.3, 0.62],
-              [0.12, 0.86],
-              [0.16, 1],
-            ].map(v => new THREE.Vector2(v[0] * h, v[1] * h)),
-            20,
-          ),
-          mat(c, { roughness: 0.4, side: THREE.DoubleSide }),
-          x,
-          y0,
-          8,
-        );
-      B(g, 18, 14, 1.4, D3.oak(), 12, y0, 5);
-      B(g, 14, 10, 0.4, '#d9cdb8', 12, y0 + 2, 5.8);
-    }
-    if (i === 2) {
-      for (const x of [-22, -6]) {
-        B(g, 3.2, 14, 1, '#a8452f', x, y0 + 8, 3);
-        P(g, new THREE.CylinderGeometry(4, 4, 0.8, 24), brass, x, y0 + 6, 3.6).rotation.x = Math.PI / 2;
-      } // medals on little stands
-      B(g, 22, 15, 1.4, D3.ink(), 18, y0, 4);
-      B(g, 19, 12, 0.4, '#e8e2d4', 18, y0 + 1.5, 4.8);
-    }
-    if (i === 3) {
-      B(g, 10, 2, 10, mat('#2b2b2b'), -20, y0, 10);
-      B(g, 3, 18, 3, brass, -20, y0 + 2, 10);
-      B(g, 12, 3, 8, brass, -20, y0 + 20, 10);
-      const q = new THREE.Group();
-      q.position.set(14, y0, 10);
-      plant(q, 15, 15, 22, '#efece6', 11);
-      g.add(q);
-    } // a small trophy, a plant
-  });
+    { x0, x1, y0, y1, d, T, mid, post, left, right } = SIDE_IN,
+    xm = (x0 + x1) / 2,
+    w = x1 - x0,
+    zc = -d / 2,
+    zf = -(d + T) / 2,
+    p1 = post + T;
+  for (const x of [x0 - T / 2, x1 + T / 2]) board(g, T, y1 - y0 + 2 * T, d + T, oak, x, y0 - T, zf);
+  for (const y of [y0 - T, y1]) board(g, w, T, d + T, oak, xm, y, zf);
+  board(g, w, y1 - y0, T, oak, xm, y0, -d - T / 2);
+  board(g, w, T, d, oak, xm, mid - T, zc);
+  board(g, T, y1 - mid, d, oak, post + T / 2, mid, zc);
+  board(g, post - x0, T, d, oak, (x0 + post) / 2, left - T, zc);
+  board(g, x1 - p1, T, d, oak, (p1 + x1) / 2, right - T, zc);
+  for (const [l, r, b, t] of [
+    [x0, x1, y0, mid - T],
+    [x0, post, mid, left - T],
+    [x0, post, left, y1],
+    [p1, x1, mid, right - T],
+    [p1, x1, right, y1],
+  ])
+    pegCellLight(g, (l + r) / 2, r - l, t, t - b, -d);
+}
+function d3SideNicheThings(g) {
+  // the same family things as on the four boards
+  const { y0, d, mid, left, right } = SIDE_IN,
+    z = -d / 2,
+    books = (x, y, list) =>
+      list.reduce((px, [w, h, c]) => {
+        B(g, w, h, 11, c, px + w / 2, y, z, 0.2).userData.show = true;
+        return px + w + 0.15;
+      }, x);
+  decor(g, 'camel', -17, y0, z);
+  decor(g, 'trophy_small', 5, y0, z);
+  decor(g, 'photo_family', 26, y0, z);
+  decor(g, 'pothos', -14.5, mid, z + 1.5);
+  B(g, 14, 1.8, 11, '#8a8d92', 4, mid, z, 0.2).userData.show = true;
+  B(g, 13.5, 1.8, 11, '#e8e4da', 4, mid + 1.8, z, 0.2).userData.show = true;
+  books(-26.5, left, [
+    [2.4, 17, '#232326'],
+    [2, 16, '#2e2e33'],
+    [2.6, 18, '#232326'],
+    [2.2, 16, '#3a3a40'],
+  ]);
+  decor(g, 'owls', -1, left, z);
+  decor(g, 'plaque_5', 20.5, mid, z);
+  books(27.5, mid, [
+    [2.2, 17, '#e8e4da'],
+    [2.4, 18, '#3f5f86'],
+    [2, 16, '#e8e4da'],
+    [2.6, 17, '#232326'],
+  ]);
+  decor(g, 'carp_jade', 26.6, right, z);
 }
 // the chosen form of "teak boards on the tall cabinet"
 const SIDE_BOARDS = {
@@ -259,7 +218,13 @@ const SIDE_BOARDS = {
     [122, 70, 7],
   ],
 }; // rows: [height, length, centre]; deliberately uneven spacing (32, 21, 43)
-function d3SideBoards(g) {
+function d3SideBoards(g0) {
+  const inn = tallSet(g0, 'in');
+  d3SideNiche(inn);
+  d3SideNicheThings(inn);
+  d3SideBoardsOut(tallSet(g0, 'out'));
+}
+function d3SideBoardsOut(g) {
   // four teak boards with the family's own things (DECOR) and a few books
   const oak = D3.oak(),
     { d, t, rows } = SIDE_BOARDS;
@@ -561,7 +526,7 @@ function pegHook(g, x, y, z) {
 let pegDoor = 'rib';
 let pegBare = false; // nothing hung on the doors
 let pegCellLit = true; // the line lights in the open cells
-const pegHasCells = () => ['north', 'three', 'duo', 'cells'].includes(pegDoor);
+const pegHasCells = () => tallSide === 'in' || ['north', 'three', 'duo', 'cells'].includes(pegDoor);
 // the tool wall is built once per form: two big doors ('shut') or one of PEG_FORMS
 const pegForm = () => (PEG_FORMS[pegDoor] ? pegDoor : 'shut');
 const pegSet = (g, kind) => {

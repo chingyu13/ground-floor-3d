@@ -450,7 +450,7 @@ function showPegDoor() {
   world.group.traverse(o => {
     if (o.userData.pegDoor) o.visible = o.userData.pegDoor === pegDoor;
     if (o.userData.pegHung) o.visible = !pegBare;
-    if (o.userData.tallSet) o.visible = o.userData.tallSet === tallDoor;
+    if (o.userData.tallSet) o.visible = o.userData.tallSet === tallSide;
     if (o.userData.pegSet) o.visible = o.userData.pegSet === pegForm();
   });
   showCellLight(world.group);
@@ -607,11 +607,11 @@ document.getElementById('planSec').addEventListener('click', e => {
   }
   const cl = e.target.closest('[data-celllight]');
   if (cl) setCellLight(cl.dataset.celllight === 'on');
-  const td = e.target.closest('[data-talldoor]');
-  if (td) {
-    tallDoor = td.dataset.talldoor;
+  const ts = e.target.closest('[data-tallside]');
+  if (ts) {
+    tallSide = ts.dataset.tallside;
     showPegDoor();
-    for (const b of document.querySelectorAll('[data-talldoor]')) b.setAttribute('aria-pressed', b === td);
+    for (const b of document.querySelectorAll('[data-tallside]')) b.setAttribute('aria-pressed', b === ts);
     render();
     return;
   }
