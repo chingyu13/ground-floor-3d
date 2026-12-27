@@ -6105,7 +6105,7 @@ function pegDuoStuff(g) {
       B(g, w, h, 20, c, x, y, 0, 0.6);
       B(g, w * 0.5, h * 0.35, 0.2, '#f4f2ea', x, y + h * 0.35, 10.1);
     };
-  for (const y of [PEG.y0, ...PEG_DUO.lattice[1].slice(0, 2)]) box(1, y, 24, 15, '#a08468');
+  pegLatticeStuff(g, 1, (pegDuoX(1) + pegDuoX(2)) / 2, 23);
   box(2, PEG.y0, 32, 18, '#2f5d5a');
   box(2, sh[0], 32, 14, '#c9a56c');
   box(2, sh[1], 30, 13, '#8d9296');
@@ -6218,6 +6218,35 @@ function pegThreeStuff(g) {
     pegBox(g, -(pegNorthX(i) + pegNorthX(i + 1)) / 2, y, w, h, c);
   pegCharger(g, -pegNorthX(2));
 }
+// What stands behind a lattice door shows through it: only woven baskets and linen boxes in two quiet colours, air above each
+function pegBasket(g, x, y, w, h) {
+  B(g, w, h, 21, '#a88660', x, y, 0, 1);
+  for (let v = 2.4; v < h - 2.4; v += 2.4) B(g, w + 0.3, 0.5, 21.3, '#8a6b49', x, y + v, 0);
+  B(g, w + 1, 1.6, 22, '#96754f', x, y + h - 1.6, 0, 0.6);
+}
+function pegLinen(g, x, y, w, h) {
+  B(g, w, h - 4, 20, '#b9ad9a', x, y, 0, 0.5);
+  B(g, w + 0.8, 4, 20.8, '#a99c88', x, y + h - 4, 0, 0.5); // lid
+  B(g, 2.4, 5, 0.4, '#7a5a3c', x, y + h - 7, 10.5); // leather tab
+}
+function pegLatticeStuff(g, i, x, w) {
+  // sorted by section height: the tall one takes two stacked boxes
+  const [a, b, c] = PEG_DUO.lattice[i],
+    y = PEG.y0;
+  if (i) {
+    pegLinen(g, x, y, w, 19);
+    pegLinen(g, x, y + 19, w, 17);
+    pegBasket(g, x, a, w, 24);
+    pegLinen(g, x, b, w, 21);
+    pegBasket(g, x, c, w, 13);
+  } else {
+    pegBasket(g, x, y, w, 15);
+    pegLinen(g, x, a, w, 20);
+    pegLinen(g, x, a + 20, w, 17);
+    pegBasket(g, x, b, w, 18);
+    pegLinen(g, x, c, w, 25);
+  }
+}
 // Two narrow lattice doors that meet in the middle, then two plain doors (owner 2026-12-27)
 const PEG_TWIN = 34; // one lattice door: the narrowest that still leaves about 21 see-through
 const pegTwinX = i => [0, PEG_TWIN, 2 * PEG_TWIN, PEG_TWIN + PEG.W / 2, PEG.W][i] - PEG.W / 2;
@@ -6249,7 +6278,7 @@ function pegTwinStuff(g) {
   // matching boxes behind the lattice, tools behind the plain doors
   const [s0, s1] = PEG_DUO.shelves,
     x = i => (pegTwinX(i) + pegTwinX(i + 1)) / 2;
-  for (const i of [0, 1]) for (const y of [PEG.y0, ...PEG_DUO.lattice[i].slice(0, 2)]) pegBox(g, x(i), y, 26, 15, '#a08468');
+  for (const i of [0, 1]) pegLatticeStuff(g, i, x(i), 27);
   for (const [i, y, w, h, c] of [
     [2, PEG.y0, 32, 18, '#2f5d5a'],
     [2, s0, 32, 14, '#c9a56c'],
