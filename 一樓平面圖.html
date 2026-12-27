@@ -6172,13 +6172,14 @@ function pegDuoStuff(g) {
 }
 // The slim columns at one end (side 1 = south, -1 = north), then three doors over the free counter;
 // long = the door beside the cells goes down to the counter (owner 2026-12-27)
-const pegStripX = i => pegDuoX(1) + ((PEG.W / 2 - pegDuoX(1)) / 3) * i;
+// door edges: the long door is as wide as the hollow lattice door of the other form, the short ones share the rest
+const pegStripX = (i, long) => (long ? pegDuoX(i + 1) : pegDuoX(1) + ((PEG.W / 2 - pegDuoX(1)) / 3) * i);
 const pegStripDoors = (long, side) => {
   const low = PEG_OPEN.base - PEG_OPEN.lip,
     doors = [
-      [pegSlimEdge(), pegStripX(1), long ? PEG.y0 : low, PEG.y1, 'L', long],
-      [pegStripX(1), pegStripX(2), low, PEG.y1, 'L'],
-      [pegStripX(2), pegStripX(3), low, PEG.y1, 'R'],
+      [pegSlimEdge(), pegStripX(1, long), long ? PEG.y0 : low, PEG.y1, 'L', long],
+      [pegStripX(1, long), pegStripX(2, long), low, PEG.y1, 'L'],
+      [pegStripX(2, long), pegStripX(3, long), low, PEG.y1, 'R'],
     ];
   return side > 0 ? doors : doors.map(([a, b, c, d, h, pull]) => [-b, -a, c, d, h === 'L' ? 'R' : 'L', pull]);
 };
@@ -6195,7 +6196,7 @@ function pegStripFit(long, side, g, board0 = B) {
     oak = D3.oak(),
     in0 = base + 2.5,
     l0 = pegDuoX(1) + T / 2,
-    l1 = long ? pegStripX(1) + T / 2 : l0, // where the free counter starts
+    l1 = long ? pegStripX(1, long) + T / 2 : l0, // where the free counter starts
     lw = l1 - T - l0,
     rw = a - T - l1,
     rx = (a - T + l1) / 2;
@@ -6203,16 +6204,16 @@ function pegStripFit(long, side, g, board0 = B) {
   board(g, T, y1 - y0, dep, side < 0 ? oak : p, a - T / 2, y0, z);
   board(g, W - 2 * T, T, dep, oak, 0, y1 - T, z);
   if (long) {
-    board(g, T, y1 - T - y0, dep, oak, pegStripX(1), y0, z);
+    board(g, T, y1 - T - y0, dep, oak, pegStripX(1, long), y0, z);
     board(g, lw, y1 - T - y0, T, p, l0 + lw / 2, y0, zk); // behind the long door
-  } else board(g, T, y1 - T - in0, dep, oak, pegStripX(1), in0, z);
+  } else board(g, T, y1 - T - in0, dep, oak, pegStripX(1, long), in0, z);
   board(g, rw, 2.5, dep, oak, rx, base, z);
-  board(g, T, y1 - T - in0, dep, oak, pegStripX(2), in0, z);
+  board(g, T, y1 - T - in0, dep, oak, pegStripX(2, long), in0, z);
   board(g, rw, base - y0, T, oak, rx, y0, zk); // 18 mm backs: they carry the cupboard over the counter
   board(g, rw, y1 - T - in0, T, p, rx, in0, zk);
   for (let i = 0; i < 3; i++) {
-    const l = pegStripX(i) + T / 2,
-      r = i === 2 ? a - T : pegStripX(i + 1) - T / 2;
+    const l = pegStripX(i, long) + T / 2,
+      r = i === 2 ? a - T : pegStripX(i + 1, long) - T / 2;
     for (const y of i || !long ? shelves : PEG_DUO.shelves) {
       const b = board(g, r - l - 0.4, T, dep - 5, p, (l + r) / 2, y - T, z + 1.5);
       if (b) b.userData.shelf = '活';
@@ -6225,7 +6226,7 @@ function pegStripStuff(long, side, g) {
   const c0 = PEG_OPEN.base + 2.5,
     [s0, s1] = PEG_DUO.shelves,
     [h0, h1] = PEG_OPEN.shelves,
-    x = i => (side * (pegStripX(i) + pegStripX(i + 1))) / 2;
+    x = i => (side * (pegStripX(i, long) + pegStripX(i + 1, long))) / 2;
   for (const [i, y, w, h, c] of [
     ...(long
       ? [
@@ -6246,9 +6247,9 @@ function pegStripStuff(long, side, g) {
     B(g, w, h, 20, c, x(i), y, 0, 0.6);
     B(g, w * 0.5, h * 0.35, 0.2, '#f4f2ea', x(i), y + h * 0.35, 10.1);
   } // labelled boxes
-  const x0 = pegStripX(long ? 1 : 0);
-  if (side > 0) pegCounterTools(g, x0 + 20, pegStripX(2) + 12);
-  else pegCounterTools(g, -pegStripX(3) + 20, -x0 - 30);
+  const x0 = pegStripX(long ? 1 : 0, long);
+  if (side > 0) pegCounterTools(g, x0 + 20, pegStripX(2, long) + 12);
+  else pegCounterTools(g, -pegStripX(3, long) + 20, -x0 - 30);
 }
 const pegStrip = (long, side) => ({
   fit: (g, board) => pegStripFit(long, side, g, board),
@@ -12693,7 +12694,7 @@ function toolWallDetail() {
         ? `在鐵窗前面，用背板蓋住，黑橡木。${pegDoor === 'north' ? '右' : '左'}邊兩排開放細格，共寬 ${PEG_DUO.w[0]}，每格淨寬 ${f1(pegDuoCells()[0][1] - pegDuoCells()[0][0])}，深 ${PEG_DUO.dep}，層板左右高低錯開，每格上緣藏線燈。${
             pegDoor === 'duo'
               ? `中間一片空心格柵門，寬 ${PEG_DUO.w[1]}：照德康美簍空格柵門的做法，直木條通到底，四周實心，中間的凹槽挖空，層板的高度留實心；門後背板用淺色（U115），不裝燈。右邊兩片平板門各寬 ${f1(pegDuoX(4) - pegDuoX(3))}，木紋直把手。每片 4 個緩衝鉸鏈。`
-              : `${pegDoor === 'strip' ? `旁邊一片長門到檯面，高 ${PEG.y1 - PEG.y0}，4 個緩衝鉸鏈，木紋直把手。右邊兩片短門下面開放` : '三片短門下面開放'}，淨高 ${PEG_OPEN.base - PEG_OPEN.lip - PEG.y0}，上面藏線燈。三片門各寬約 ${f1(pegStripX(1) - pegStripX(0))}，短門下緣比底板低 ${PEG_OPEN.lip} 當把手，用緩衝鉸鏈。背板 18 mm。`
+              : `${pegDoor === 'strip' ? `旁邊一片長門到檯面，高 ${PEG.y1 - PEG.y0}，4 個緩衝鉸鏈，木紋直把手。右邊兩片短門下面開放` : '三片短門下面開放'}，淨高 ${PEG_OPEN.base - PEG_OPEN.lip - PEG.y0}，上面藏線燈。${pegDoor === 'strip' ? `長門寬約 ${PEG_DUO.w[1]}，短門各寬` : '三片門各寬約'} ${f1(pegStripX(2, pegDoor === 'strip') - pegStripX(1, pegDoor === 'strip'))}，短門下緣比底板低 ${PEG_OPEN.lip} 當把手，用緩衝鉸鏈。背板 18 mm。`
           }門裡是活動層板。`
         : pegDoor === 'mix'
           ? `在鐵窗前面，用背板蓋住。上面四片黑橡木平板門，各寬 ${f1(PEG.W / 4)}，下緣比底板低 ${PEG_MIX.lip} 當把手，用緩衝鉸鏈。檯面上方淨高 ${PEG_MIX.base - PEG.y0}，藏線燈，背板和抽屜用淺色；一片黑橡木鏤空木條滑門（寬 ${f1(PEG.W / 2 - 1.2)}）左右推，上軌道、下導引。左邊三個淺抽屜，前緣退後 ${PEG_MIX.set}。背板 18 mm。`
