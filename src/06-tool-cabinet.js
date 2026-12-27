@@ -1110,10 +1110,52 @@ function pegThreeStuff(g) {
     pegBox(g, -(pegNorthX(i) + pegNorthX(i + 1)) / 2, y, w, h, c);
   pegCharger(g, -pegNorthX(2));
 }
+// Two narrow lattice doors that meet in the middle, then two plain doors (owner 2026-12-27)
+const PEG_TWIN = 34; // one lattice door: the narrowest that still leaves about 21 see-through
+const pegTwinX = i => [0, PEG_TWIN, 2 * PEG_TWIN, PEG_TWIN + PEG.W / 2, PEG.W][i] - PEG.W / 2;
+const pegTwinDoors = () => ['L', 'R', 'L', 'R'].map((side, i) => [pegTwinX(i), pegTwinX(i + 1), PEG.y0, PEG.y1, side, i > 1, i < 2]);
+function pegTwinFit(g, board = B) {
+  const { W, D, y0, y1 } = PEG,
+    T = 1.8,
+    a = W / 2,
+    dep = D - T,
+    z = -T / 2,
+    p = D3.paint(),
+    oak = D3.oak(),
+    h = y1 - T - y0;
+  for (const s of [-1, 1]) board(g, T, y1 - y0, dep, s < 0 ? oak : p, s * (a - T / 2), y0, z);
+  board(g, W - 2 * T, T, dep, oak, 0, y1 - T, z);
+  for (const i of [1, 2, 3]) board(g, T, h, dep, oak, pegTwinX(i), y0, z);
+  for (let i = 0; i < 4; i++) {
+    const l = i ? pegTwinX(i) + T / 2 : -a + T,
+      r = i < 3 ? pegTwinX(i + 1) - T / 2 : a - T; // light backs and no lamps, as behind the other lattice door
+    board(g, r - l, h, 0.8, p, (l + r) / 2, y0, -D / 2 + 1.4);
+    for (const y of PEG_DUO.shelves) {
+      const b = board(g, r - l - 0.4, T, dep - 5, p, (l + r) / 2, y - T, z + 1);
+      if (b) b.userData.shelf = '活';
+    }
+  }
+}
+function pegTwinStuff(g) {
+  // matching boxes behind the lattice, tools behind the plain doors
+  const [s0, s1] = PEG_DUO.shelves,
+    x = i => (pegTwinX(i) + pegTwinX(i + 1)) / 2;
+  for (const i of [0, 1]) for (const y of [PEG.y0, s0, s1]) pegBox(g, x(i), y, 26, 15, '#a08468');
+  for (const [i, y, w, h, c] of [
+    [2, PEG.y0, 32, 18, '#2f5d5a'],
+    [2, s0, 32, 14, '#c9a56c'],
+    [2, s1, 30, 13, '#8d9296'],
+    [3, s0, 32, 15, '#4b5563'],
+    [3, s1, 30, 13, '#d8d2c4'],
+  ])
+    pegBox(g, x(i), y, w, h, c);
+  pegCharger(g, pegTwinX(3));
+}
 const PEG_FORMS = {
   north: { fit: pegNorthFit, stuff: pegNorthStuff, doors: pegNorthDoors, drawers: () => [] },
   three: { fit: pegThreeFit, stuff: pegThreeStuff, doors: pegThreeDoors, drawers: () => [] },
   duo: { fit: pegDuoFit, stuff: pegDuoStuff, doors: pegDuoDoors, drawers: () => [] },
+  twin: { fit: pegTwinFit, stuff: pegTwinStuff, doors: pegTwinDoors, drawers: () => [] },
   mix: { fit: pegMixFit, stuff: pegMixStuff, doors: pegMixDoors, drawers: pegMixDrawers, slider: true },
   cells: { fit: pegCellsFit, stuff: pegCellsStuff, doors: pegCellsDoors, drawers: () => [] },
 };
