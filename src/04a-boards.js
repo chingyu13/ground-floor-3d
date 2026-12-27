@@ -146,6 +146,6 @@ function houseBoards(g) {
     if (/^系統櫃・隔間/.test(n)) paintBoards(c, 'cream', 'walnut');
     else if (/^系統櫃・電視/.test(n)) tvBoards(c, 'house');
     else if (/^系統櫃・外套櫃/.test(n)) paintBoards(c, 'cream', 'redoak');
-    else if (/^系統櫃・(工具|重機器)|^高櫃側面木紋層架/.test(n)) paintBoards(c, 'beige', 'andalusia');
+    else if (/^系統櫃・(工具|重機器)|^高櫃側面內嵌展示格/.test(n)) paintBoards(c, 'beige', 'andalusia');
   }
 }

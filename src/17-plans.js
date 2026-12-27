@@ -23,7 +23,7 @@ const PL_SUBS = {
   tool: [
     ['a', '左櫃（重機器下櫃＋工具牆）', ['E', 'F']],
     ['b', '右高櫃', ['A', 'B', 'C']],
-    ['c', '橫桿（高櫃側面木紋層板 4 片）', ['G'], '鎖在 3b 朝客廳的側板上'],
+    ['c', '展示格（高櫃朝客廳那面，內縮）', ['G'], '嵌在 3b 上段裡，背板就是 3b 的側板'],
   ],
   coat: [
     ['a', '外套櫃本體', ['A', 'B', 'C', 'G']],
@@ -63,8 +63,8 @@ const PL_SUBSPEC = {
     '克拉米色櫃體 18 mm；下櫃深 50，上面工具牆深 33',
     '下櫃 4 扇門，落地、沒有底板；每格一片可拿掉的厚層板',
     '木紋檯面',
-    '工具牆：一般背板（蓋住後面的鐵窗）＋層板 4 層，深 28（下面兩層固定）',
-    '工具牆的木紋直條門 2 片，都往左開，各 88 × 167，每片 4 個鉸鏈、反彈器上下各 1 個（所以反彈器共 8 個）',
+    '工具牆：背板蓋住後面的鐵窗；左邊兩排開放細格（核桃木，每格淨寬 20.8、深 20，每排三格），右邊三格各 4 片活動層板',
+    '工具牆的門：核桃木平板長門 3 片，各約 43 × 167，每片 4 個鉸鏈；左右兩片切斜邊、中間 SFJB 把手，不用反彈器（下櫃 4 扇門用）',
   ],
   '3b': [
     '克拉米色櫃體 18 mm，深 85（比一般深），分三段',
@@ -72,7 +72,11 @@ const PL_SUBSPEC = {
     '抽屜 1 個，木紋小把手',
     '下段右格留空，放業主的舊鞋櫃（不做）',
   ],
-  '3c': ['木紋色厚橫板 4 片：深 15、厚 5，長 50／46／40／70', '空心盒＋隱藏支架，鎖在高櫃側板上'],
+  '3c': [
+    '核桃木 18 mm，淨寬 79.6 × 淨高 140.9 × 深 18，縮進高櫃、不凸出來',
+    '橫板 2 片錯開、短立板 2 片，背板同色，沒有格柵',
+    '燈還沒決定，請另外報價',
+  ],
   '4a': [
     '暖白櫃體 18 mm，高 213，不到天花板',
     '大門 2 扇，木紋直把手，每扇 3 個鉸鏈',
@@ -89,7 +93,7 @@ const PL_SUBSPEC = {
     '花槽內 304 不鏽鋼接水盤（約 106 × 18 × 15）',
   ],
 };
-const PL_ASK = { '2a': 1, '2b': 1, '3c': 1, '4a': 1, '4b': 1, '4c': 1, '4d': 1, '4e': 1 };
+const PL_ASK = { '2a': 1, '2b': 1, '4a': 1, '4b': 1, '4c': 1, '4d': 1, '4e': 1 };
 const plSubHtml = u =>
   PL_ASK[u.id] === 1
     ? `<span class="ask">${u.id} ${esc(u.name)}</span>`
@@ -273,7 +277,7 @@ function plElevation(m, mode, view = 'front', crop, subs = [], xray) {
   let s = `<rect x="0" y="0" width="${plR(W)}" height="${plR(H)}" class="bg"/>`;
   s += plLine(X(x0) - 15, Y(0), X(x1) + 15, Y(0), 'floor');
   for (const r of sh) {
-    const cls = r.door && r.o === r.door.leaf ? 'leaf' : r.teak ? 'teak' : r.cyl ? 'cyl' : 'part';
+    const cls = r.door && r.o === r.door.leaf ? (r.teak ? 'leaf teak' : 'leaf') : r.teak ? 'teak' : r.cyl ? 'cyl' : 'part';
     s += `<rect x="${plR(X(r.x0))}" y="${plR(Y(r.y1))}" width="${plR(r.x1 - r.x0)}" height="${plR(r.y1 - r.y0)}" class="${cls}"/>`;
   }
   for (const b of own) {
@@ -449,21 +453,12 @@ function plElevation(m, mode, view = 'front', crop, subs = [], xray) {
     inCrop = r => !crop || Math.min(r.x1, crop[1]) - Math.max(r.x0, crop[0]) > 2,
     subB = u => u.boxes.map(pj).filter(inCrop),
     allB = (m.plSubs || []).flatMap(subB), // dimensions measure the cabinet pieces only, not outlets or things beside them
-    bodyB = (m.plSubs || []).filter(u => !PL_EXTRA.includes(u.id)).flatMap(subB),
     ext = (bs, a, b) => (bs.length ? [Math.max(x0, Math.min(...bs.map(r => r.x0))), Math.min(x1, Math.max(...bs.map(r => r.x1)))] : [a, b]),
     [ax0, ax1] = ext(allB, x0, x1),
-    [bx0, bx1] = ext(bodyB, ax0, ax1),
-    split = bx0 - ax0 > 1 || ax1 - bx1 > 1, // an add-on (3c) sticks out past the cabinet: cabinet total and overall total apart
     dxs = [ax0, ...xs.filter(x => x > ax0 + 0.5 && x < ax1 - 0.5), ax1];
-  s += plChain(dxs, by, true, X, Y, Y(y0) + 2) + plChain(split ? [ax0, bx0, bx1, ax1] : [ax0, ax1], by + 13, true, X, Y, by);
-  if (split) {
-    s += plChain([ax0, ax1], by + 26, true, X, Y, by + 13);
-    s +=
-      plText(X(ax0) - 9, by + 13 + PL.small / 2, '櫃子', 'lbl', PL.small) +
-      plText(X(ax0) - 9, by + 26 + PL.small / 2, `含 ${PL_EXTRA.join('、')}`, 'lbl', PL.small);
-  }
+  s += plChain(dxs, by, true, X, Y, Y(y0) + 2) + plChain([ax0, ax1], by + 13, true, X, Y, by);
   s += plChain(ys, rx, false, X, Y, X(x1) + 2) + plChain([y0, y1], rx + 13, false, X, Y, rx);
-  return { svg: plSvg(W + 14, Y(y0) + 32 + (split ? 15 : 0), s), w: ax1 - ax0, bw: bx1 - bx0, h: y1 - y0, mm: ((W + 14) / PL.s) * 10 }; // bottom cut just under the dimension chains, so the caption sits close
+  return { svg: plSvg(W + 14, Y(y0) + 32, s), w: ax1 - ax0, bw: ax1 - ax0, h: y1 - y0, mm: ((W + 14) / PL.s) * 10 }; // bottom cut just under the dimension chains, so the caption sits close
 }
 // the cabinet in its room, like the detail page: 'shut' (front left, things on), 'empty' (open, front right, things off), 'full' (open, front, things on)
 const PL_SHOTS = {
@@ -795,7 +790,7 @@ const PL_HOLES = {
     '高櫃留線槽：側板做到牆，背板往前退 3 cm，頂板、底板、層板只做到背板；中立板不用開缺口。兩片側板靠牆那一邊各開一個缺口 3 × 5：南側板離地 20～25，往南接展示格下櫃和懸空矮櫃後面的通道；北側板開在最下面（離地 8～13），電話、傳真線從這裡出來，貼牆沿地板從隔間櫃底下穿過去。懸空矮櫃的隔板不用開。業主自己拉線。',
     '高櫃背板：牆上兩個弱電面板開檢修口約 28 × 12（離地 27.5～39.5），現場對位置。原插座 3 的出線盒在線槽裡，只出線，背板不用切口。',
     '吊扇開關 9 和插座 10、11、12、15 的電從原插座 3 的出線盒接，在高櫃背板後面的線槽走；到插座的位置背板鑽小孔（約 ø2）進櫃。',
-    'Wi-Fi 機放展示格由上往下第 2 格：網路線從懸空矮櫃第 3 格走櫃後通道，經高櫃南側板靠牆的缺口進背板後面的線槽往上，穿背板（ø2，離地 165.5），接到插座 15 面板上的網路插座；展示格的層板和背板都不開孔。',
+    'Wi-Fi 機放展示格由上往下第 2 格：網路線從懸空矮櫃第 3 格走櫃後通道，經高櫃南側板靠牆的缺口進背板後面的線槽往上，穿背板（ø2.5，離地 168），接到插座 15 面板上的網路插座；展示格的層板和背板都不開孔。',
     '開孔：插座 7、16、8、11、12、15、10 和吊扇開關 9，見「插座位置」。',
     '矮櫃中間兩片門要散熱，目前考慮三種：開槽／四片都貼直條、中間兩片鏤空／格柵（中間兩片鏤空）。可現場討論。',
   ],
@@ -806,8 +801,6 @@ const PL_HOLES = {
   tool: ['重機器下櫃（左側下方）沒有底板、沒有踢腳：側板直接站在地上，機器直接放地上推進去。', '重機器下櫃四扇一般平板門，下緣離地 2 cm。'],
   coat: ['矮櫃門要透氣（圖上畫門上面兩條透氣縫，款式可提供貴公司現有的與業主討論）。'],
 };
-// sub-items that hang outside the cabinet body: dimensioned apart from the cabinet's own total
-const PL_EXTRA = ['3c'];
 // spec rows left off 規格表 2: structure already in 施工重點, or too fine for a quote
 const PL_SPEC_SKIP = ['高櫃主體中立板', '東端', '轉角下櫃', '隔屏西端', '固定方式'];
 // 施工重點: only what the drawings can't show (the detail pages are short too)
@@ -815,9 +808,9 @@ const PL_BUILD = {
   common: [
     '板材：圖上照櫃體、層板、門片 18 mm，背板 8 mm 畫（例外寫在各座）。',
     '鉸鏈：用規格表上的品牌，角度照貴公司標準做法；數量每扇 2 個，門板圖上另外標「鉸鏈 N 個」的門照圖。',
-    `把手：只有${PL_SHOW.includes('coat') ? '外套櫃中段兩扇大門、' : ''}工具高櫃的抽屜（和旁邊固定板）${PL_SHOW.includes('coat') ? '、安全帽格的薄抽屜' : ''}有把手，其他門都用反彈器。`,
+    `把手：只有${PL_SHOW.includes('coat') ? '外套櫃中段兩扇大門、' : ''}工具高櫃的抽屜（和旁邊固定板）${PL_SHOW.includes('coat') ? '、安全帽格的薄抽屜' : ''}有把手，工具牆三片長門的把手做在門邊，其他門都用反彈器。`,
     '活動層板用層板粒，可以調高低。',
-    '櫃子裡不裝燈（沒有燈條、線燈），只有隔間櫃檯面底下留燈槽。插座、網路線的走線另外有，見各櫃「要開的孔」。',
+    '櫃子裡不裝燈（沒有燈條、線燈），只有隔間櫃檯面底下留燈槽。工具牆細格和高櫃側面展示格要不要裝線燈還沒決定，請另外報價。插座、網路線的走線另外有，見各櫃「要開的孔」。',
     '尺寸是照平面圖換算的，以現場丈量為準；下料前請給業主看一次施工圖。',
   ],
   tv_wall: [
@@ -839,9 +832,10 @@ const PL_BUILD = {
     '重機器下櫃沒有底板（機器直接放地上推進去），側板站在磁磚上。活動層板要放重物（圖上畫 25 mm 厚），請提供承重。左格正中間一片固定立板，深 30（靠背板，前面空著），站在地上，前端下面加 L 型鐵件。',
     '高櫃下段沒有底板，北面開口給舊實木鞋櫃推進去（預留區見圖）。上段的重量怎麼撐，圖上畫的是中間立板、正面落地固定板和牆上兩支 L 型鐵件，只是示意；請提供貴公司的做法。',
     '高櫃 253 比板材 244 長：圖上分下段（0～108.5）和上段（108.5～253）；有其他分法請提出。',
-    '工具牆的門：木紋色直條紋面，貴公司有現成的格柵板／直條板材就直接用。兩片各估約 20 公斤（依板材），每片 4 個鉸鏈。',
+    '工具牆三片長門的鉸鏈由左到右：右、左、右（中間和右邊那片對開）。把手：左右兩片切斜邊、中間 SFJB（門邊下半段）。最右片旁邊是高櫃，限開 90°。每片 4 個鉸鏈。',
+    '高櫃上段右邊兩扇門的鉸鏈鎖在正中間的立板，往左開（右邊讓給展示格）。',
     '工具牆北端靠實牆，南端在窗戶前面（沒有牆可以鎖）；固定方式請提供。',
-    '工具牆的層板放工具：預計固定層板每小格約 20 公斤、活動層板每片約 15 公斤，請提供承重。',
+    '工具牆的層板放工具：活動層板每片約 15 公斤，請提供承重。',
   ],
   coat: [
     '外套櫃從離地 3 到櫃頂 213（不到天花板，不疊頂箱），兩端見光；掛衣桿兩支，中心離地 171。',
@@ -885,7 +879,7 @@ const PL_TV2 = {
     '懸空矮櫃第 2 格底板：靠牆、緊鄰中間隔板ㄩ形缺口 6 × 3（充電座的線）；底板其餘做到牆',
     '高櫃背板檢修口 28 × 12（離地 27.5～39.5）',
     'NICHE',
-    '穿線孔 ø2：高櫃背板在插座旁邊，離地 165.5 再一個（網路線）。展示格的層板、背板不開孔',
+    '穿線孔：高櫃背板在插座旁邊 ø2，離地 168 再一個 ø2.5（網路線）。展示格的層板、背板不開孔',
     '展示格靠高櫃那側有兩片側板（共 3.6 厚），這些孔兩片都要開',
   ],
   // outlet rows that differ on 方案 4: 7 and 16 in the wall, 17 behind the TV (owner 2026-12-17)
@@ -981,6 +975,7 @@ function buildPlans() {
       return pages;
     };
     groups[0].push(fig({ ...xr, svg: xr.svg.replace('<svg ', '<svg class="xray" ') }, '側視（從右側看，透視）')); // boards drawn see-through
+    if (m.side) groups[0].push(fig(plElevation({ ...m, ...m.side, doors: [], plSubs: [] }, 'in', 'right'), m.side.cap)); // what is set into the side, on its own
     let pages = paged(groups);
     if (pages.length > 1 && views.includes('right')) {
       const one = paged(mk(true)); // the whole right side instead of the see-through view and the cropped pair: one sheet (owner 2026-12-09)
