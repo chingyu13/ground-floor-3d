@@ -9589,10 +9589,10 @@ function buildVersion(v) {
             ...(v4 ? [] : [['插座 8（新增・懸空矮櫃南側板外面）', -179.5, 316.3, 34.3, 'S']]), // 方案 4: the round end takes no outlet
             ['吊扇開關 9（新增・木紋展示格由上往下第 3 格側板靠牆，黑色窄面板，只有開關）', -188.5, v4 ? 55.6 : 56.6, 128, 'S', 0, 1],
             [
-              '插座 12（新增・木紋展示格最下面那格，靠高櫃那片側板上，黑色單孔插座，鹽燈用；盒子在高櫃裡）',
+              '插座 12（新增・木紋展示格最下面那格，靠高櫃那片側板上，黑色插座＋USB-C，鹽燈和手機充電用；盒子在高櫃裡）',
               -188.5,
               v4 ? 55.6 : 56.6, // 方案 4: on the face of the walnut lining
-              95,
+              97,
               'S',
               0,
               1,
@@ -9615,7 +9615,7 @@ function buildVersion(v) {
       add(
         n,
         mini
-          ? '窄面板 3.5 × 8.5 cm，直的裝・型號由水電確認'
+          ? `窄面板 3.5 × ${/USB/.test(n) ? 13 : 8.5} cm，直的裝・Panasonic 省空間系列`
           : /四插座/.test(n)
             ? '12 × 11.5 cm・上下兩排各兩個'
             : side === 'W'
@@ -9634,7 +9634,7 @@ function buildVersion(v) {
             grp.position.set(0, y, y);
             g0.add(grp);
           }
-          if (mini) return miniPlate(grp, y, /開關/.test(n));
+          if (mini) return miniPlate(grp, y, /開關/.test(n), /USB/.test(n));
           const [w, h, c0, c1] = [12, /四插座/.test(n) ? 11.5 : 7, '#ece3cf', '#d9cfb9'];
           B(grp, w, h, 0.6, mat(c0, { roughness: 0.5 }), 0, y - h / 2, 0.3, 0.3);
           const q = 3.4; // socket face
@@ -11854,8 +11854,10 @@ function dOutlet(g, n, x, y, z, ry = 0, w = 12, h = 7, col = ['#f4f4f2', '#e4e2d
     }
 }
 // narrow upright black plate 3.5 × 8.5, centre at y, back at z 0: one socket (two flat pins and earth) or one rocker switch; returns the plate
-function miniPlate(g, y, isSwitch) {
-  const plate = B(g, 3.5, 8.5, 0.4, '#1f2022', 0, y - 4.25, 0.2),
+// usb: the 13 cm two-module plate, USB-C over the socket
+function miniPlate(g, y, isSwitch, usb) {
+  const H = usb ? 13 : 8.5,
+    plate = B(g, 3.5, H, 0.4, '#1f2022', 0, y - H / 2, 0.2),
     face = '#565a60',
     dark = '#08090a';
   if (isSwitch) {
@@ -11863,6 +11865,11 @@ function miniPlate(g, y, isSwitch) {
     B(g, 2.1, 5.1, 0.3, face, 0, y - 2.55, 0.55).rotation.x = 0.025; // rocker, pressed at one end
     B(g, 1, 0.3, 0.3, '#f2f2f0', 0, y + 1.5, 0.75); // its mark
   } else {
+    if (usb) {
+      B(g, 2.3, 2.8, 0.2, face, 0, y + 0.85, 0.45); // USB-C module
+      B(g, 0.35, 0.95, 0.3, dark, 0, y + 1.78, 0.5);
+      y -= 2.25;
+    }
     B(g, 2.6, 3.4, 0.2, face, 0, y - 1.7, 0.45);
     for (const x of [-0.6, 0.6]) B(g, 0.32, 1.1, 0.3, dark, x, y + 0.05, 0.5);
     B(g, 0.7, 0.6, 0.3, dark, 0, y - 1.15, 0.5);
@@ -12248,17 +12255,17 @@ function tvWallDetail(D = 35, opt = {}) {
   B(stuff, 16, 10, 6, '#2b2d31', a + 70, 0, zb + 3); // robot vacuum dock against the wall
   if (!RC) outlet('8', a, 30, zb + 16.5, -Math.PI / 2); // floating cabinet's south side panel (owner 2026-12-09)
   {
-    // narrow upright black plates 3.5 × 8.5 at the back of the side panel: 9 = the fan switch alone, 12 = bottom cell, 15 = the Wi-Fi unit (owner 2026-12-24)
+    // narrow upright black plates 3.5 × 8.5 at the back of the side panel: 9 = the fan switch alone, 12 = bottom cell (13 tall, with a USB-C), 15 = the Wi-Fi unit (owner 2026-12-24)
     for (const [n, y] of [
       ['9', 128],
-      ['12', 95],
+      ['12', 97],
       ['15', 161],
     ]) {
       const o = new THREE.Group();
       o.position.set(xC, y, zb + 7.5);
       o.rotation.y = -Math.PI / 2;
       g.add(o);
-      miniPlate(o, 0, n === '9').userData.outlet = n;
+      miniPlate(o, 0, n === '9', n === '12').userData.outlet = n;
     }
   }
   outlet('11', c0, E0 + 35, zb + 16.5, -Math.PI / 2); // on B's south side over the counter, box inside B
@@ -12342,7 +12349,7 @@ function tvWallDetail(D = 35, opt = {}) {
       name: '木紋展示格',
       dim: `${f1(t0 - c0)} × ${hi - lo}，四格各 ${TVL.pitch}`,
       box: [c0, lo, zb, t0, hi, D / 2],
-      text: `開放格，每格淨高 ${RC ? '31.2' : '31'}，朝電視那側不加側板。${RC ? `層板前角圓角 R${RC}。背板 1、層板 4，靠高櫃那側另加一片木紋側板（132 × 33.2）；側板和層板要能拆。` : ''}靠高櫃的側板上有三個黑色窄面板（中心離地）：插座 15（161）、吊扇開關 9（128）、插座 12（95）。`,
+      text: `開放格，每格淨高 ${RC ? '31.2' : '31'}，朝電視那側不加側板。${RC ? `層板前角圓角 R${RC}。背板 1、層板 4，靠高櫃那側另加一片木紋側板（132 × 33.2）；側板和層板要能拆。` : ''}靠高櫃的側板上有三個黑色窄面板（中心離地）：插座 15（161）、吊扇開關 9（128）、插座 12 加 USB-C（97）。`,
     },
     {
       key: 'D',
@@ -16478,25 +16485,25 @@ const PL_OUTLETS = [
     '9',
     'new',
     '木紋展示格由上往下第 3 格，靠高櫃的側板，靠牆',
-    '140.8',
-    '吊扇開關（只有開關、沒有插座）。黑色窄面板 3.5 × 8.5 直的裝，開孔 2.4 × 5，面板朝南，中心離地 128、離牆 7.5。盒子在高櫃裡面，型號由水電確認',
+    '123.8',
+    '吊扇開關（只有開關、沒有插座）。黑色窄面板 3.5 × 8.5 直的裝，開孔 2.4 × 5，面板朝南，中心離地 128、離牆 7.5。盒子在高櫃裡面。Panasonic 開關 WNF5001B＋框 WCN3701＋蓋板 WCFF8501B',
   ],
   [
     '12',
     'new',
     '木紋展示格最下面那格，靠高櫃的側板，靠牆',
-    '90.8',
-    '黑色單孔插座，窄面板和開孔同 9，中心離地 95、離牆 7.5。盒子在高櫃裡面',
+    '90.5',
+    '黑色插座＋USB-C（USB-C 在上），窄面板 3.5 × 13 直的裝，開孔 2.4 × 9.5，中心離地 97、離牆 7.5。盒子在高櫃裡面，後面留 5.5 深。Panasonic 插座 WNF1101MB＋USB-C WNF1283MB＋框 WCN3702＋蓋板 WCFF8502B',
   ],
   [
     '15',
     'new',
     '木紋展示格由上往下第 2 格，靠高櫃的側板，靠牆',
     '156.8',
-    '黑色單孔插座，Wi-Fi 機用，窄面板和開孔同 9，中心離地 161、離牆 7.5。盒子在高櫃裡面',
+    '黑色單孔插座，Wi-Fi 機用，窄面板和開孔同 9，中心離地 161、離牆 7.5。盒子在高櫃裡面。Panasonic 插座 WNF1101MB＋框 WCN3701＋蓋板 WCFF8501B',
   ],
 ];
-const PL_OUT_V3 = Object.fromEntries(['7', '11', '16', '17'].map(n => [n, PL_OUTLETS.find(r => r[0] === n)]));
+const PL_OUT_V3 = Object.fromEntries(['7', '8', '11', '16', '17'].map(n => [n, PL_OUTLETS.find(r => r[0] === n)]));
 const PL_OUT_KIND = {
   wall: '牆上既有（不動）',
   hit: '牆上既有，被櫃子擋住（櫃子要配合）',
@@ -16598,7 +16605,7 @@ const PL_TV2 = {
     '靠牆缺口 3 × 5（圖上紅色）：高櫃南側板離地 20～25、北側板離地 8～13（最下面）、懸空矮櫃北側板離地 25～30；另外高櫃南側板離地 60～63 一個 3 × 3（插座 11 的線）',
     '懸空矮櫃第 2 格底板：靠牆、緊鄰中間隔板ㄩ形缺口 6 × 3（充電座的線）；底板其餘做到牆',
     '高櫃背板檢修口 28 × 12（離地 27.5～39.5）',
-    '插座孔 7.5 × 5.5：10、11；2.4 × 5（直的）：吊扇開關 9、插座 12、15（看「插座位置」）',
+    '插座孔 7.5 × 5.5：10、11；直的 2.4 × 5：9、15；直的 2.4 × 9.5：12（看「插座位置」）',
     '穿線孔 ø2：高櫃背板在插座旁邊，離地 162 再一個（網路線）；展示格靠高櫃的側板離地 168、離牆 12（網路線）。展示格的層板、背板不開孔',
     '展示格靠高櫃那側有兩片側板（共 3.6 厚），這些孔兩片都要開',
   ],
@@ -16632,7 +16639,7 @@ function buildPlans() {
   Object.assign(PL_SUBSPEC, { '1a': T2['1a'], '1b': T2['1b'] });
   PL_HOLES.tv_wall = T2.holes;
   PL_BUILD.tv_wall = T2.build;
-  for (const n of ['7', '11', '16', '17']) {
+  for (const n of ['7', '8', '11', '16', '17']) {
     const i = PL_OUTLETS.findIndex(r => r[0] === n),
       r = plTv2() ? PL_TV2.outlets[n] : PL_OUT_V3[n];
     if (i >= 0) r ? (PL_OUTLETS[i] = r) : PL_OUTLETS.splice(i, 1);

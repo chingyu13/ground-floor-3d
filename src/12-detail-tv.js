@@ -190,17 +190,17 @@ function tvWallDetail(D = 35, opt = {}) {
   B(stuff, 16, 10, 6, '#2b2d31', a + 70, 0, zb + 3); // robot vacuum dock against the wall
   if (!RC) outlet('8', a, 30, zb + 16.5, -Math.PI / 2); // floating cabinet's south side panel (owner 2026-12-09)
   {
-    // narrow upright black plates 3.5 × 8.5 at the back of the side panel: 9 = the fan switch alone, 12 = bottom cell, 15 = the Wi-Fi unit (owner 2026-12-24)
+    // narrow upright black plates 3.5 × 8.5 at the back of the side panel: 9 = the fan switch alone, 12 = bottom cell (13 tall, with a USB-C), 15 = the Wi-Fi unit (owner 2026-12-24)
     for (const [n, y] of [
       ['9', 128],
-      ['12', 95],
+      ['12', 97],
       ['15', 161],
     ]) {
       const o = new THREE.Group();
       o.position.set(xC, y, zb + 7.5);
       o.rotation.y = -Math.PI / 2;
       g.add(o);
-      miniPlate(o, 0, n === '9').userData.outlet = n;
+      miniPlate(o, 0, n === '9', n === '12').userData.outlet = n;
     }
   }
   outlet('11', c0, E0 + 35, zb + 16.5, -Math.PI / 2); // on B's south side over the counter, box inside B
@@ -284,7 +284,7 @@ function tvWallDetail(D = 35, opt = {}) {
       name: '木紋展示格',
       dim: `${f1(t0 - c0)} × ${hi - lo}，四格各 ${TVL.pitch}`,
       box: [c0, lo, zb, t0, hi, D / 2],
-      text: `開放格，每格淨高 ${RC ? '31.2' : '31'}，朝電視那側不加側板。${RC ? `層板前角圓角 R${RC}。背板 1、層板 4，靠高櫃那側另加一片木紋側板（132 × 33.2）；側板和層板要能拆。` : ''}靠高櫃的側板上有三個黑色窄面板（中心離地）：插座 15（161）、吊扇開關 9（128）、插座 12（95）。`,
+      text: `開放格，每格淨高 ${RC ? '31.2' : '31'}，朝電視那側不加側板。${RC ? `層板前角圓角 R${RC}。背板 1、層板 4，靠高櫃那側另加一片木紋側板（132 × 33.2）；側板和層板要能拆。` : ''}靠高櫃的側板上有三個黑色窄面板（中心離地）：插座 15（161）、吊扇開關 9（128）、插座 12 加 USB-C（97）。`,
     },
     {
       key: 'D',

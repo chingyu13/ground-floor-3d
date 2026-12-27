@@ -827,10 +827,10 @@ function buildVersion(v) {
             ...(v4 ? [] : [['插座 8（新增・懸空矮櫃南側板外面）', -179.5, 316.3, 34.3, 'S']]), // 方案 4: the round end takes no outlet
             ['吊扇開關 9（新增・木紋展示格由上往下第 3 格側板靠牆，黑色窄面板，只有開關）', -188.5, v4 ? 55.6 : 56.6, 128, 'S', 0, 1],
             [
-              '插座 12（新增・木紋展示格最下面那格，靠高櫃那片側板上，黑色單孔插座，鹽燈用；盒子在高櫃裡）',
+              '插座 12（新增・木紋展示格最下面那格，靠高櫃那片側板上，黑色插座＋USB-C，鹽燈和手機充電用；盒子在高櫃裡）',
               -188.5,
               v4 ? 55.6 : 56.6, // 方案 4: on the face of the walnut lining
-              95,
+              97,
               'S',
               0,
               1,
@@ -853,7 +853,7 @@ function buildVersion(v) {
       add(
         n,
         mini
-          ? '窄面板 3.5 × 8.5 cm，直的裝・型號由水電確認'
+          ? `窄面板 3.5 × ${/USB/.test(n) ? 13 : 8.5} cm，直的裝・Panasonic 省空間系列`
           : /四插座/.test(n)
             ? '12 × 11.5 cm・上下兩排各兩個'
             : side === 'W'
@@ -872,7 +872,7 @@ function buildVersion(v) {
             grp.position.set(0, y, y);
             g0.add(grp);
           }
-          if (mini) return miniPlate(grp, y, /開關/.test(n));
+          if (mini) return miniPlate(grp, y, /開關/.test(n), /USB/.test(n));
           const [w, h, c0, c1] = [12, /四插座/.test(n) ? 11.5 : 7, '#ece3cf', '#d9cfb9'];
           B(grp, w, h, 0.6, mat(c0, { roughness: 0.5 }), 0, y - h / 2, 0.3, 0.3);
           const q = 3.4; // socket face
