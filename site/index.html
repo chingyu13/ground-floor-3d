@@ -9702,12 +9702,20 @@ function buildVersion(v) {
                   ['插座 16（新增・懸空矮櫃第 3 格背板上）', -191.2, 179.3, 33.5, 'W'],
                 ]),
             ...(v4 ? [] : [['插座 8（新增・懸空矮櫃南側板外面）', -179.5, 316.3, 34.3, 'S']]), // 方案 4: the round end takes no outlet
-            ['吊扇開關 9（新增・木紋展示格由上往下第 3 格側板靠牆，黑色窄面板，只有開關）', -188.5, v4 ? 55.6 : 56.6, 128, 'S', 0, 1],
             [
-              '插座 12（新增・木紋展示格最下面那格，靠高櫃那片側板上，黑色插座＋USB-C，鹽燈和手機充電用；盒子在高櫃裡）',
-              -188.5,
+              '吊扇開關 9（新增・木紋展示格由上往下第 3 格側板靠牆，開關＋USB-A＋USB-C；盒子在高櫃裡）',
+              -187.5,
+              v4 ? 55.6 : 56.6,
+              130,
+              'S',
+              0,
+              1,
+            ],
+            [
+              '插座 12（新增・木紋展示格最下面那格，靠高櫃那片側板上，黑色單孔插座，鹽燈用；盒子在高櫃裡）',
+              -187.5,
               v4 ? 55.6 : 56.6, // 方案 4: on the face of the walnut lining
-              97,
+              95,
               'S',
               0,
               1,
@@ -9716,7 +9724,7 @@ function buildVersion(v) {
             ['插座 10（新增・隔間櫃轉角格，電視牆高櫃北側板上，線從插座 3 在高櫃裡往北拉過來）', -186.5, -32.4, 94.5, 'N'],
             [
               '插座 15（新增・木紋展示格由上往下第 2 格，靠高櫃那片側板上，黑色單孔插座，Wi-Fi 機用；盒子在高櫃裡）',
-              -188.5,
+              -187.5,
               v4 ? 55.6 : 56.6, // 方案 4: on the face of the walnut lining
               161,
               'S',
@@ -9730,7 +9738,9 @@ function buildVersion(v) {
       add(
         n,
         mini
-          ? `窄面板 3.5 × ${/USB/.test(n) ? 13 : 8.5} cm，直的裝・Panasonic 省空間系列`
+          ? /開關/.test(n)
+            ? '7.6 × 12.7 cm，直的裝・Panasonic WTGF14746MB'
+            : '窄面板 3.5 × 8.5 cm，直的裝・Panasonic 省空間系列'
           : /四插座/.test(n)
             ? '12 × 11.5 cm・上下兩排各兩個'
             : side === 'W'
@@ -9749,7 +9759,7 @@ function buildVersion(v) {
             grp.position.set(0, y, y);
             g0.add(grp);
           }
-          if (mini) return miniPlate(grp, y, /開關/.test(n), /USB/.test(n));
+          if (mini) return miniPlate(grp, y, /開關/.test(n));
           const [w, h, c0, c1] = [12, /四插座/.test(n) ? 11.5 : 7, '#ece3cf', '#d9cfb9'];
           B(grp, w, h, 0.6, mat(c0, { roughness: 0.5 }), 0, y - h / 2, 0.3, 0.3);
           const q = 3.4; // socket face
@@ -9917,22 +9927,22 @@ function buildVersion(v) {
         [
           [-195.2, 118.5, 46],
           [lw, 118.5, 48.7], // the south side board is 49.3..51.1: up beside it, then through it at the outlet
-          [lw, 128, 48.7],
-          [-188.5, 128, 48.7],
-          [-188.5, 128, 53.4],
-          [-188.5, 128, 48.7],
-          [lw, 128, 48.7],
+          [lw, 130, 48.7],
+          [-187.5, 130, 48.7],
+          [-187.5, 130, 53.4],
+          [-187.5, 130, 48.7],
+          [lw, 130, 48.7],
           [lw, 161, 48.7],
-          [-188.5, 161, 48.7],
-          [-188.5, 161, 53.4],
+          [-187.5, 161, 48.7],
+          [-187.5, 161, 53.4],
         ],
       );
       cord('電源線（紅）：插座 3 → 12', '原插座 3 的出線盒 → 高櫃背板後面的線槽往下 → 背板開小孔進櫃 → 插座 12', red, [
         [-195.2, 117.5, 45],
         [lb, 117.5, 48.7],
         [lb, 95, 48.7],
-        [-188.5, 95, 48.7],
-        [-188.5, 95, 53.4],
+        [-187.5, 95, 48.7],
+        [-187.5, 95, 53.4],
       ]);
       cord(
         '電源線（紅）：插座 3 → 11',
@@ -11968,23 +11978,21 @@ function dOutlet(g, n, x, y, z, ry = 0, w = 12, h = 7, col = ['#f4f4f2', '#e4e2d
       B(o, 0.9 * k, 0.5, 0.3, '#26272a', mx, cy - 1.5 * k, 0.85); // earth hole
     }
 }
-// narrow upright black plate 3.5 × 8.5, centre at y, back at z 0: one socket (two flat pins and earth) or one rocker switch; returns the plate
-// usb: the 13 cm two-module plate, USB-C over the socket
-function miniPlate(g, y, isSwitch, usb) {
-  const H = usb ? 13 : 8.5,
-    plate = B(g, 3.5, H, 0.4, '#1f2022', 0, y - H / 2, 0.2),
+// upright black plates, centre at y, back at z 0; returns the plate
+// socket: 3.5 × 8.5, one socket; fan switch: the family's Panasonic WTGF14746MB (7.6 × 12.7, rocker over USB-C and USB-A)
+function miniPlate(g, y, isSwitch) {
+  const [w, h] = isSwitch ? [7.6, 12.7] : [3.5, 8.5],
+    plate = B(g, w, h, isSwitch ? 0.9 : 0.4, '#1f2022', 0, y - h / 2, isSwitch ? 0.45 : 0.2),
     face = '#565a60',
     dark = '#08090a';
   if (isSwitch) {
-    B(g, 2.4, 5.4, 0.1, dark, 0, y - 2.7, 0.45); // gap round the rocker
-    B(g, 2.1, 5.1, 0.3, face, 0, y - 2.55, 0.55).rotation.x = 0.025; // rocker, pressed at one end
-    B(g, 1, 0.3, 0.3, '#f2f2f0', 0, y + 1.5, 0.75); // its mark
+    B(g, 4.4, 9.3, 0.1, dark, 0, y - 4.65, 0.92); // gap round the insert
+    B(g, 4.2, 3, 0.3, face, 0, y + 1.55, 1).rotation.x = 0.03; // rocker
+    B(g, 1, 0.25, 0.1, '#f2f2f0', -1.5, y + 3.1, 1.2); // its light
+    B(g, 4.2, 6, 0.2, '#3a3c40', 0, y - 4.55, 0.98);
+    B(g, 0.9, 0.32, 0.1, dark, 0, y - 0.5, 1.06); // USB-C
+    B(g, 1.3, 0.55, 0.1, dark, 0, y - 2.7, 1.06); // USB-A
   } else {
-    if (usb) {
-      B(g, 2.3, 2.8, 0.2, face, 0, y + 0.85, 0.45); // USB-C module
-      B(g, 0.35, 0.95, 0.3, dark, 0, y + 1.78, 0.5);
-      y -= 2.25;
-    }
     B(g, 2.6, 3.4, 0.2, face, 0, y - 1.7, 0.45);
     for (const x of [-0.6, 0.6]) B(g, 0.32, 1.1, 0.3, dark, x, y + 0.05, 0.5);
     B(g, 0.7, 0.6, 0.3, dark, 0, y - 1.15, 0.5);
@@ -12371,17 +12379,17 @@ function tvWallDetail(D = 35, opt = {}) {
   B(stuff, 16, 10, 6, '#2b2d31', a + 70, 0, zb + 3); // robot vacuum dock against the wall
   if (!RC) outlet('8', a, 30, zb + 16.5, -Math.PI / 2); // floating cabinet's south side panel (owner 2026-12-09)
   {
-    // narrow upright black plates 3.5 × 8.5 at the back of the side panel: 9 = the fan switch alone, 12 = bottom cell (13 tall, with a USB-C), 15 = the Wi-Fi unit (owner 2026-12-24)
+    // upright black plates at the back of the side panel: 9 = the fan switch with USB, 12 = bottom cell, 15 = the Wi-Fi unit (owner 2026-12-27)
     for (const [n, y] of [
-      ['9', 128],
-      ['12', 97],
+      ['9', 130],
+      ['12', 95],
       ['15', 161],
     ]) {
       const o = new THREE.Group();
-      o.position.set(xC, y, zb + 7.5);
+      o.position.set(xC, y, zb + 8.5);
       o.rotation.y = -Math.PI / 2;
       g.add(o);
-      miniPlate(o, 0, n === '9', n === '12').userData.outlet = n;
+      miniPlate(o, 0, n === '9').userData.outlet = n;
     }
   }
   outlet('11', c0, E0 + 35, zb + 16.5, -Math.PI / 2); // on B's south side over the counter, box inside B
@@ -12465,7 +12473,7 @@ function tvWallDetail(D = 35, opt = {}) {
       name: '木紋展示格',
       dim: `${f1(t0 - c0)} × ${hi - lo}，四格各 ${TVL.pitch}`,
       box: [c0, lo, zb, t0, hi, D / 2],
-      text: `開放格，每格淨高 ${RC ? '31.2' : '31'}，朝電視那側不加側板。${RC ? `層板前角圓角 R${RC}。背板 1、層板 4，靠高櫃那側另加一片木紋側板（132 × 33.2）；側板和層板要能拆。` : ''}靠高櫃的側板上有三個黑色窄面板（中心離地）：插座 15（161）、吊扇開關 9（128）、插座 12 加 USB-C（97）。`,
+      text: `開放格，每格淨高 ${RC ? '31.2' : '31'}，朝電視那側不加側板。${RC ? `層板前角圓角 R${RC}。背板 1、層板 4，靠高櫃那側另加一片木紋側板（132 × 33.2）；側板和層板要能拆。` : ''}靠高櫃的側板上有三個黑色面板（中心離地）：插座 15（161）、吊扇開關 9 加 USB（130）、插座 12（95）。`,
     },
     {
       key: 'D',
@@ -16542,22 +16550,22 @@ const PL_OUTLETS = [
     '9',
     'new',
     '木紋展示格由上往下第 3 格，靠高櫃的側板，靠牆',
-    '123.8',
-    '吊扇開關（只有開關、沒有插座）。黑色窄面板 3.5 × 8.5 直的裝，開孔 2.4 × 5，面板朝南，中心離地 128、離牆 7.5。盒子在高櫃裡面。Panasonic 開關 WNF5001B＋框 WCN3701＋蓋板 WCFF8501B',
+    '123.7',
+    '吊扇開關＋USB-A＋USB-C，業主已買：Panasonic WTGF14746MB（三路開關）。面板 7.6 寬 × 12.7 高，直的裝，開孔 5.5 寬 × 7.5 高，用螺絲直接鎖在側板上（上下孔距 8.35）；面板朝南，中心離地 130、離牆 8.5。後面深 3.4（兩片側板共 3.6 厚），再留接線的空間。USB 接常電，不經過吊扇開關',
   ],
   [
     '12',
     'new',
     '木紋展示格最下面那格，靠高櫃的側板，靠牆',
-    '90.5',
-    '黑色插座＋USB-C（USB-C 在上），窄面板 3.5 × 13 直的裝，開孔 2.4 × 9.5，中心離地 97、離牆 7.5。盒子在高櫃裡面，後面留 5.5 深。Panasonic 插座 WNF1101MB＋USB-C WNF1283MB＋框 WCN3702＋蓋板 WCFF8502B',
+    '90.8',
+    '黑色單孔插座。窄面板 3.5 × 8.5 直的裝，開孔 2.4 × 5，面板朝南，中心離地 95、離牆 8.5。盒子在高櫃裡面。Panasonic 插座 WNF1101MB＋框 WCN3701＋蓋板 WCFF8501B',
   ],
   [
     '15',
     'new',
     '木紋展示格由上往下第 2 格，靠高櫃的側板，靠牆',
     '156.8',
-    '黑色單孔插座，Wi-Fi 機用，窄面板和開孔同 9，中心離地 161、離牆 7.5。盒子在高櫃裡面。Panasonic 插座 WNF1101MB＋框 WCN3701＋蓋板 WCFF8501B',
+    '黑色單孔插座，Wi-Fi 機用。面板、開孔、型號同 12，中心離地 161、離牆 8.5',
   ],
 ];
 const PL_OUT_V3 = Object.fromEntries(['7', '8', '11', '16', '17'].map(n => [n, PL_OUTLETS.find(r => r[0] === n)]));
@@ -16662,7 +16670,7 @@ const PL_TV2 = {
     '靠牆缺口 3 × 5（圖上紅色）：高櫃南側板離地 20～25、北側板離地 8～13（最下面）、懸空矮櫃北側板離地 25～30；另外高櫃南側板離地 60～63 一個 3 × 3（插座 11 的線）',
     '懸空矮櫃第 2 格底板：靠牆、緊鄰中間隔板ㄩ形缺口 6 × 3（充電座的線）；底板其餘做到牆',
     '高櫃背板檢修口 28 × 12（離地 27.5～39.5）',
-    '插座孔 7.5 × 5.5：10、11；直的 2.4 × 5：9、15；直的 2.4 × 9.5：12（看「插座位置」）',
+    '插座孔 7.5 × 5.5：10、11；直的 5.5 × 7.5：9；直的 2.4 × 5：12、15（看「插座位置」）',
     '穿線孔 ø2：高櫃背板在插座旁邊，離地 162 再一個（網路線）；展示格靠高櫃的側板離地 168、離牆 12（網路線）。展示格的層板、背板不開孔',
     '展示格靠高櫃那側有兩片側板（共 3.6 厚），這些孔兩片都要開',
   ],

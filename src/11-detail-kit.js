@@ -76,23 +76,21 @@ function dOutlet(g, n, x, y, z, ry = 0, w = 12, h = 7, col = ['#f4f4f2', '#e4e2d
       B(o, 0.9 * k, 0.5, 0.3, '#26272a', mx, cy - 1.5 * k, 0.85); // earth hole
     }
 }
-// narrow upright black plate 3.5 × 8.5, centre at y, back at z 0: one socket (two flat pins and earth) or one rocker switch; returns the plate
-// usb: the 13 cm two-module plate, USB-C over the socket
-function miniPlate(g, y, isSwitch, usb) {
-  const H = usb ? 13 : 8.5,
-    plate = B(g, 3.5, H, 0.4, '#1f2022', 0, y - H / 2, 0.2),
+// upright black plates, centre at y, back at z 0; returns the plate
+// socket: 3.5 × 8.5, one socket; fan switch: the family's Panasonic WTGF14746MB (7.6 × 12.7, rocker over USB-C and USB-A)
+function miniPlate(g, y, isSwitch) {
+  const [w, h] = isSwitch ? [7.6, 12.7] : [3.5, 8.5],
+    plate = B(g, w, h, isSwitch ? 0.9 : 0.4, '#1f2022', 0, y - h / 2, isSwitch ? 0.45 : 0.2),
     face = '#565a60',
     dark = '#08090a';
   if (isSwitch) {
-    B(g, 2.4, 5.4, 0.1, dark, 0, y - 2.7, 0.45); // gap round the rocker
-    B(g, 2.1, 5.1, 0.3, face, 0, y - 2.55, 0.55).rotation.x = 0.025; // rocker, pressed at one end
-    B(g, 1, 0.3, 0.3, '#f2f2f0', 0, y + 1.5, 0.75); // its mark
+    B(g, 4.4, 9.3, 0.1, dark, 0, y - 4.65, 0.92); // gap round the insert
+    B(g, 4.2, 3, 0.3, face, 0, y + 1.55, 1).rotation.x = 0.03; // rocker
+    B(g, 1, 0.25, 0.1, '#f2f2f0', -1.5, y + 3.1, 1.2); // its light
+    B(g, 4.2, 6, 0.2, '#3a3c40', 0, y - 4.55, 0.98);
+    B(g, 0.9, 0.32, 0.1, dark, 0, y - 0.5, 1.06); // USB-C
+    B(g, 1.3, 0.55, 0.1, dark, 0, y - 2.7, 1.06); // USB-A
   } else {
-    if (usb) {
-      B(g, 2.3, 2.8, 0.2, face, 0, y + 0.85, 0.45); // USB-C module
-      B(g, 0.35, 0.95, 0.3, dark, 0, y + 1.78, 0.5);
-      y -= 2.25;
-    }
     B(g, 2.6, 3.4, 0.2, face, 0, y - 1.7, 0.45);
     for (const x of [-0.6, 0.6]) B(g, 0.32, 1.1, 0.3, dark, x, y + 0.05, 0.5);
     B(g, 0.7, 0.6, 0.3, dark, 0, y - 1.15, 0.5);
