@@ -131,75 +131,102 @@ function d3TallWood(g) {
     d3Doors(g, xd, a, y0, y1, f, 1);
   } // joints on the divider line
 }
-// The cabinet's living-room side to choose from: four boards on the panel, or the same things in a niche set into the cabinet (owner 2026-12-27)
+// The cabinet's living-room side to choose from: four boards on the panel, or the same things in a lit wood niche set into the cabinet, in two forms (owner 2026-12-27)
 let tallSide = 'out';
 // x along the side (- = aisle), inside the frame; tops of the boards. It fills the whole side of the upper box: the right doors hinge on the middle upright (owner 2026-12-27)
-const SIDE_IN = { x0: -38.9, x1: 40.7, y0: 110.3, y1: 251.2, d: 18, T: 1.8, mid: 160, low: -14, post: 14, left: 208, right: 194 };
+const SIDE_IN = { x0: -38.9, x1: 40.7, y0: 110.3, y1: 251.2, d: 18, T: 1.8 };
+// Tops of its full-width boards, no uprights (owner 2026-12-27: the six uneven cells looked bad)
+const SIDE_FORMS = {
+  rows: {
+    name: '三層長橫板',
+    boards: [158, 205.4],
+  },
+  rib: {
+    name: '直條背板＋兩片橫板',
+    boards: [170, 212],
+  },
+};
+const tallShows = kind => (kind === 'in' ? tallSide !== 'out' : kind === tallSide);
 const tallSet = (g, kind) => {
   const q = new THREE.Group();
   q.userData.tallSet = kind;
-  q.visible = kind === tallSide;
+  q.visible = tallShows(kind);
   g.add(q);
   return q;
 };
-function d3SideNiche(g, board = B) {
+function d3SideNiche(g, form, board = B) {
   // wood frame, back and boards; z = 0 is the panel's face, the niche goes to -z
   const oak = D3.oak(),
-    { x0, x1, y0, y1, d, T, mid, low, post, left, right } = SIDE_IN,
+    { x0, x1, y0, y1, d, T } = SIDE_IN,
     xm = (x0 + x1) / 2,
     w = x1 - x0,
-    zc = -d / 2,
     zf = -(d + T) / 2,
-    p1 = post + T;
+    boards = SIDE_FORMS[form].boards;
   B(g, w + 2 * T, 2.5, 0.1, oak, xm, TALL2.low, 0.05); // wood edge on the board under it
   for (const x of [x0 - T / 2, x1 + T / 2]) board(g, T, y1 - y0 + 2 * T, d + T, oak, x, y0 - T, zf);
   for (const y of [y0 - T, y1]) board(g, w, T, d + T, oak, xm, y, zf);
   board(g, w, y1 - y0, T, oak, xm, y0, -d - T / 2);
-  board(g, w, T, d, oak, xm, mid - T, zc);
-  board(g, T, y1 - mid, d, oak, post + T / 2, mid, zc);
-  board(g, T, mid - T - y0, d, oak, low + T / 2, y0, zc);
-  board(g, post - x0, T, d, oak, (x0 + post) / 2, left - T, zc);
-  board(g, x1 - p1, T, d, oak, (p1 + x1) / 2, right - T, zc);
-  for (const [l, r, b, t] of [
-    [x0, low, y0, mid - T],
-    [low + T, x1, y0, mid - T],
-    [x0, post, mid, left - T],
-    [x0, post, left, y1],
-    [p1, x1, mid, right - T],
-    [p1, x1, right, y1],
-  ])
-    pegCellLight(g, (l + r) / 2, r - l, t, t - b, -d);
+  for (const y of boards) board(g, w, T, d, oak, xm, y - T, -d / 2);
+  if (form === 'rib') {
+    const n = 19,
+      p = w / n;
+    B(g, w, y1 - y0, 0.1, '#17120f', xm, y0, -d + 0.05); // dark grooves
+    for (let i = 0; i < n; i++) TB(g, p - 1.4, y1 - y0, 1, oak, x0 + p * (i + 0.5), y0, -d + 0.5);
+  }
+  // one line light under the top and under each board
+  [y1, ...boards.map(y => y - T)].forEach((y, i) => {
+    const under = i === 1 ? y0 : boards[i ? 0 : 1];
+    pegCellLight(g, xm, w, y, y - under, -d + (form === 'rib' ? 1 : 0));
+  });
 }
-function d3SideNicheThings(g) {
-  // the same family things as on the four boards
-  const { y0, d, mid, left, right } = SIDE_IN,
-    z = -d / 2,
+function d3SideNicheThings(g, form) {
+  // the same family things as on the four boards, in a few groups with room between them
+  const { y0, d } = SIDE_IN,
+    [low, top] = SIDE_FORMS[form].boards,
+    z = -d / 2 + 0.6,
+    put = (key, x, y, dz = 0) => decor(g, key, x, y, z + dz),
     books = (x, y, list) =>
       list.reduce((px, [w, h, c]) => {
         B(g, w, h, 11, c, px + w / 2, y, z, 0.2).userData.show = true;
         return px + w + 0.15;
-      }, x);
-  decor(g, 'camel', -26.5, y0, z);
-  decor(g, 'trophy_small', 3, y0, z);
-  decor(g, 'photo_family', 24, y0, z);
-  decor(g, 'pothos', -21, mid, z + 1.5);
-  B(g, 14, 1.8, 11, '#8a8d92', 2, mid, z, 0.2).userData.show = true;
-  B(g, 13.5, 1.8, 11, '#e8e4da', 2, mid + 1.8, z, 0.2).userData.show = true;
-  books(-35, left, [
-    [2.4, 17, '#232326'],
-    [2, 16, '#2e2e33'],
-    [2.6, 18, '#232326'],
-    [2.2, 16, '#3a3a40'],
-  ]);
-  decor(g, 'owls', -5, left, z);
-  decor(g, 'plaque_5', 22.3, mid, z);
-  books(29.4, mid, [
-    [2.2, 17, '#e8e4da'],
-    [2.4, 18, '#3f5f86'],
-    [2, 16, '#e8e4da'],
-    [2.6, 17, '#232326'],
-  ]);
-  decor(g, 'carp_jade', 28.2, right, z);
+      }, x),
+    dark = [
+      [2.4, 17, '#232326'],
+      [2, 16, '#2e2e33'],
+      [2.6, 18, '#232326'],
+      [2.2, 16, '#3a3a40'],
+    ],
+    pale = [
+      [2.2, 17, '#e8e4da'],
+      [2.4, 18, '#3f5f86'],
+      [2, 16, '#e8e4da'],
+      [2.6, 17, '#232326'],
+    ],
+    pile = (x, y) => {
+      B(g, 20, 1.8, 13, '#8a8d92', x, y, z, 0.2).userData.show = true;
+      B(g, 18.5, 1.8, 12, '#e8e4da', x, y + 1.8, z, 0.2).userData.show = true;
+    };
+  if (form === 'rows') {
+    books(-34, top, dark);
+    put('owls', -14, top);
+    put('carp_jade', 25, top);
+    put('pothos', -20, low, 2);
+    pile(21, low);
+    put('camel', 21, low + 3.6);
+    put('trophy_small', -27, y0);
+    put('photo_family', -7, y0);
+    books(17, y0, pale);
+    put('plaque_5', 33, y0);
+  } else {
+    put('carp_jade', -22, y0);
+    put('pothos', 18, y0, 2.4);
+    books(-34, low, dark);
+    put('photo_family', -12, low);
+    put('trophy_small', 27, low);
+    put('owls', -22, top);
+    pile(20, top);
+    put('camel', 20, top + 3.6);
+  }
 }
 // the chosen form of "teak boards on the tall cabinet"
 const SIDE_BOARDS = {
@@ -213,9 +240,11 @@ const SIDE_BOARDS = {
   ],
 }; // rows: [height, length, centre]; deliberately uneven spacing (32, 21, 43)
 function d3SideBoards(g0) {
-  const inn = tallSet(g0, 'in');
-  d3SideNiche(inn);
-  d3SideNicheThings(inn);
+  for (const k in SIDE_FORMS) {
+    const q = tallSet(g0, k);
+    d3SideNiche(q, k);
+    d3SideNicheThings(q, k);
+  }
   d3SideBoardsOut(tallSet(g0, 'out'));
 }
 function d3SideBoardsOut(g) {
@@ -499,7 +528,7 @@ function pegTools(g) {
 // the tool wall's doors to choose from: fluted or plain wood, or one of PEG_FORMS
 let pegDoor = 'rib';
 let pegCellLit = true; // the line lights in the open cells
-const pegHasCells = () => tallSide === 'in' || ['north', 'three', 'duo', 'cells'].includes(pegDoor);
+const pegHasCells = () => tallSide !== 'out' || ['north', 'three', 'duo', 'cells'].includes(pegDoor);
 // the tool wall is built once per form: two big doors ('shut') or one of PEG_FORMS
 const pegForm = () => (PEG_FORMS[pegDoor] ? pegDoor : 'shut');
 const pegSet = (g, kind) => {

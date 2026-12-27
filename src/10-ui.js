@@ -449,7 +449,7 @@ function runSteps(steps, redo = true) {
 function showPegDoor() {
   world.group.traverse(o => {
     if (o.userData.pegDoor) o.visible = o.userData.pegDoor === pegDoor;
-    if (o.userData.tallSet) o.visible = o.userData.tallSet === tallSide;
+    if (o.userData.tallSet) o.visible = tallShows(o.userData.tallSet);
     if (o.userData.pegSet) o.visible = o.userData.pegSet === pegForm();
   });
   showCellLight(world.group);
