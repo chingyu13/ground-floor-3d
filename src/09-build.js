@@ -948,11 +948,6 @@ function buildVersion(v) {
         lw = -194.7, // the tall cabinet's channel (3 deep behind its back panel): two lanes, by the wall and by the panel
         lb = -193.3,
         zN = -31.8; // just inside the tall cabinet's north side
-      cord('電源線（基座）：插座 5 → 掃地機器人基座', '插座 5 → 沿西牆往下 → 基座後面', '#d93025', [
-        [-194.7, 116, oN + 77],
-        [-194.7, 30, oN + 77],
-        [-194.7, 8, -248],
-      ]);
       cord(
         '網路線（藍）',
         v4
@@ -1039,10 +1034,10 @@ function buildVersion(v) {
           [-194, 1.2, -35.4],
           [-194, 1.2, -71],
           [-193.5, 1, -72],
-          [-55, 1, -72],
-          [-55, 1, -80],
-          [-55, 73, -80],
-          [-55, 74.5, -95],
+          [-73, 1, -72],
+          [-73, 1, -80],
+          [-73, 73, -80],
+          [-73, 74.5, -95],
         ],
       );
       cord(
@@ -1687,20 +1682,20 @@ function buildVersion(v) {
     ceilLamps();
     at('立燈', '40 × 152 cm', 171, 318, 0, d3Lamp); // clear of outlet 2's timer
     at('植物（大盆栽）', '55 × 55 × 150 cm', 170, 28, 0, b => plant(b, 55, 55, 148, '#efece6', 9));
-    at('升降桌（木紋桌板・媽媽的位置，斜對大門）', '150 × 70 cm・高度可調', 21, -104, 0, b => standDesk(b, 150, 70, 74, 0, true));
+    at('升降桌（木紋桌板・媽媽的位置，斜對大門）', '150 × 70 cm・高度可調', 3, -104, 0, b => standDesk(b, 150, 70, 74, 0, true));
     at('升降桌（木紋桌板・媽媽的位置，140 cm）', '140 × 70 cm・高度可調・鋼琴在東牆時', -2, -104, 0, b =>
       standDesk(b, 140, 70, 74, 0, true),
     );
     at('升降桌（木紋桌板・媽媽的位置，120 cm）', '120 × 70 cm・高度可調・鋼琴靠辦公室西牆時', 56, -104, 0, b =>
       standDesk(b, 120, 70, 74, 0, true),
     );
-    at('升降桌（木紋桌板）', '120 × 70 cm・高度可調', -116, -104, 0, b => standDesk(b, 120, 70, 74, 0, true));
-    at('辦公椅', '74 × 65 × 118 cm', 56, -174, 0.18, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
-    at('辦公椅', '74 × 65 × 118 cm', -114, -174, 0, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
+    at('升降桌（木紋桌板）', '120 × 70 cm・高度可調', -134, -104, 0, b => standDesk(b, 120, 70, 74, 0, true));
+    at('辦公椅', '74 × 65 × 118 cm', 38, -174, 0.18, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
+    at('辦公椅', '74 × 65 × 118 cm', -132, -174, 0, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
     at(
       '電腦螢幕（放旁邊，不擋大門）',
       '56 cm 螢幕',
-      -2,
+      -20,
       -98,
       2.4,
       up(74, q => {
@@ -1711,7 +1706,7 @@ function buildVersion(v) {
     at(
       '電腦螢幕',
       '56 cm 螢幕',
-      -122,
+      -140,
       -94,
       Math.PI,
       up(74, q => {
@@ -1719,8 +1714,8 @@ function buildVersion(v) {
         deskSetup(q, 98, 24, 63);
       }),
     );
-    at('活動抽屜櫃', '38 × 50 × 56 cm', -4, -102, 0, d3Drawers);
-    at('活動抽屜櫃', '38 × 50 × 56 cm', -132, -102, 0, d3Drawers);
+    at('活動抽屜櫃', '38 × 50 × 56 cm', -22, -102, 0, d3Drawers);
+    at('活動抽屜櫃', '38 × 50 × 56 cm', -150, -102, 0, d3Drawers);
     at(
       '大橋黑白掛畫',
       '87 × 3 × 100 cm',
@@ -1874,16 +1869,16 @@ function buildVersion(v) {
       if (/^(升降桌|辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name || '')) {
         c.position.z -= 3;
         if (/^(辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name) && c.position.x > -70 && !c.userData.pm)
-          c.userData.pianoDx = c.userData.name === '辦公椅' ? { study: 40, back: 16 } : { study: 30, back: 6 };
+          c.userData.pianoDx = c.userData.name === '辦公椅' ? { study: 58, back: 34, north: 16 } : { study: 48, back: 24, north: 16 };
         if (c.position.x < -70 && !c.userData.pm && /^(升降桌（木紋桌板）|辦公椅|電腦螢幕|活動抽屜櫃)$/.test(c.userData.name)) {
-          c.userData.pianoDx = { study: 50 };
+          c.userData.pianoDx = { study: 68, north: 16 };
           pm(c, not('back'));
         } // the west desk: just clear of the piano (D), turned to the west wall (E)
       } // the divider is 35 deep; mom's things follow her 140 desk
     pm(
       g.children.find(c => c.userData.name === '升降桌（木紋桌板・媽媽的位置，斜對大門）'),
       not('study', 'back'),
-    );
+    ).userData.pianoDx = { north: 16 }; // F: the desks clear the cabinet on the west wall
     pm(
       g.children.find(c => c.userData.name === '升降桌（木紋桌板・媽媽的位置，140 cm）'),
       ['back'],
@@ -1896,10 +1891,10 @@ function buildVersion(v) {
       const o = g.children.find(c => c.userData.name === '多功能影印機');
       if (o) {
         o.rotation.y += Math.PI / 2; // faces east, beside the office cabinet: mom's chair gets the room (owner 2026-12-09)
-        o.position.x -= 16.5;
+        o.position.x += 26.5; // 44 off the cabinet for the vacuum dock; its tray stops 7 short of the archway
         o.position.z -= 4.5;
         Object.assign(o.userData, {
-          pianoDx: { study: -160.5, north: 152.5 },
+          pianoDx: { study: -203.5, north: 109.5 },
           pianoDz: { study: 0.5, north: 346.5, 'north+lshape': -4 },
           pianoRy: { north: -Math.PI },
         });
@@ -1913,7 +1908,7 @@ function buildVersion(v) {
       at(
         '電話',
         '約 18 × 22 cm・放在兩張辦公桌中間（屋主 2026-12-09）・電話線從隔間櫃踢腳板的缺口過來',
-        -55,
+        -73,
         -98,
         Math.PI,
         up(74, b => {
@@ -1924,18 +1919,18 @@ function buildVersion(v) {
         }),
       ),
       not('study', 'back'),
-    );
+    ).userData.pianoDx = { north: 16 }; // follows mom's desk
     pm(
       at(
         '掃地機器人基座（Roomba Plus 405）',
-        '基座 31.5 × 45 × 47.2 cm・機器人 35.1 × 35.7 × 10.6 cm・西牆，辦公櫃和書桌中間・水箱往上提',
-        -171.5,
-        -242,
-        W90,
+        '基座 31.5 × 45 × 47.2 cm・機器人 35.1 × 35.7 × 10.6 cm・辦公櫃和影印機中間・水箱往上提',
+        -14,
+        -315.5,
+        0,
         robotDock,
       ),
-      not('study', 'back', 'north'),
-    ); // clear of the office cabinet's doors (to -261) and the west desk's chair
+      not('study', 'north'),
+    ); // in a 44 wide gap, back to the north wall (owner 2026-12-28)
     for (const c of g.children) {
       if (/^系統櫃・隔間（/.test(c.userData.name || '')) pm(c, /塞鋼琴/.test(c.userData.name) ? ['divider'] : not('divider'));
     } // the step choice applies when the piano is not in the divider
