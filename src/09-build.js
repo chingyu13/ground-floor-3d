@@ -948,6 +948,12 @@ function buildVersion(v) {
         lw = -194.7, // the tall cabinet's channel (3 deep behind its back panel): two lanes, by the wall and by the panel
         lb = -193.3,
         zN = -31.8; // just inside the tall cabinet's north side
+      if (v4)
+        cord('電源線（基座）：插座 7 → 掃地機器人基座', '插座 7 → 懸空矮櫃底板靠牆的缺口 → 沿牆腳往南 → 基座・約 2 m', '#d93025', [
+          [-194.5, 28, 221],
+          [-194.5, 1, 221],
+          [-194.5, 1, 395],
+        ]);
       cord(
         '網路線（藍）',
         v4
@@ -1675,6 +1681,15 @@ function buildVersion(v) {
       named(/^高櫃側面內嵌展示格/).userData.fixedIn = true;
       for (const o of mine) if (/^系統櫃・工具牆的門/.test(o.userData.name)) o.userData.groupId = 'pegDoors';
     }
+    if (v4)
+      at(
+        '掃地機器人基座（Roomba Plus 405，考慮中）',
+        '基座 31.5 × 45 × 47.2 cm・機器人 35.1 × 35.7 × 10.6 cm・水箱往上提・離電視矮櫃約 70',
+        -172.5,
+        360, // stands at 405: at() adds 45 south of the TV wall
+        W90,
+        robotDock,
+      ); // room of 50 each side and 120 in front (owner's guide)
     at('龜背芋', '盆 42 cm', 162, 666, 0, d3Monstera); // alone in the corner between the bench end and the front (2026-12-08)
     at('傘桶', '22 × 46 cm', 108, 672, 0, d3UmbrellaStand).userData.startHidden = true; // taken out for now (owner 2026-12-14); kept in the hidden list, west of the bench end
     at('布沙發', '220 × 92 × 93 cm', 147, 175, -Math.PI / 2, b => d3Sofa(b, 220, 92));

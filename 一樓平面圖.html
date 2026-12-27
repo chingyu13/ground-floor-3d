@@ -2203,6 +2203,25 @@ function stairs(g, w, d, h, c) {
     B(g, w, sh, d / n, shade(c, k % 2 ? 1 : 0.94), 0, 0, -d / 2 + (d / n) * (k + 0.5));
   }
 }
+// robot vacuum on its emptying and washing dock, back to the wall, front to +z (31.5 × 45 × 47.2; robot 10.6 high)
+function robotDock(g) {
+  const W = 31.5,
+    H = 47.2,
+    zb = -22.5,
+    body = mat('#2a2c2f', { roughness: 0.45 }),
+    dark = mat('#17181a', { roughness: 0.6 });
+  B(g, W, 2, 45, dark, 0, 0, 0, 0.8); // base plate the robot drives onto
+  B(g, W, 13, 6, body, 0, 2, zb + 3);
+  for (const s of [-1, 1]) B(g, 1.5, 13, 24, body, s * (W / 2 - 0.75), 2, zb + 12);
+  B(g, W, 15.5, 24, mat('#55585c', { roughness: 0.35 }), 0, 15, zb + 12, 1); // dust bag door
+  for (const s of [-1, 1]) {
+    B(g, W / 2 - 0.4, 14.5, 23, mat(s < 0 ? '#3b3e42' : '#8b9095', { roughness: 0.25 }), (s * W) / 4, 30.7, zb + 12, 1); // the two water tanks
+    B(g, W / 2 - 0.4, 2, 24, dark, (s * W) / 4, H - 2, zb + 12, 0.8);
+  }
+  Cyl(g, 17.6, 17.6, 7, body, 0, 2.4, 7.5, 48); // robot, docked
+  Cyl(g, 4.6, 4.6, 1.2, dark, 0, 9.4, 7.5, 32);
+  B(g, 0.3, 0.3, 12, dark, 0, 9.3, 18);
+}
 // ---------- the family's wall pieces, drawn (no photos); same proportions as the old photo crops
 const BRUSH = '"Kaiti TC", "STKaiti", "BiauKai", "DFKai-SB", "KaiTi", "Songti TC", serif';
 function artCanvas(w, h, draw) {
@@ -9471,6 +9490,12 @@ function buildVersion(v) {
         lw = -194.7, // the tall cabinet's channel (3 deep behind its back panel): two lanes, by the wall and by the panel
         lb = -193.3,
         zN = -31.8; // just inside the tall cabinet's north side
+      if (v4)
+        cord('電源線（基座）：插座 7 → 掃地機器人基座', '插座 7 → 懸空矮櫃底板靠牆的缺口 → 沿牆腳往南 → 基座・約 2 m', '#d93025', [
+          [-194.5, 28, 221],
+          [-194.5, 1, 221],
+          [-194.5, 1, 395],
+        ]);
       cord(
         '網路線（藍）',
         v4
@@ -10198,6 +10223,15 @@ function buildVersion(v) {
       named(/^高櫃側面內嵌展示格/).userData.fixedIn = true;
       for (const o of mine) if (/^系統櫃・工具牆的門/.test(o.userData.name)) o.userData.groupId = 'pegDoors';
     }
+    if (v4)
+      at(
+        '掃地機器人基座（Roomba Plus 405，考慮中）',
+        '基座 31.5 × 45 × 47.2 cm・機器人 35.1 × 35.7 × 10.6 cm・水箱往上提・離電視矮櫃約 70',
+        -172.5,
+        360, // stands at 405: at() adds 45 south of the TV wall
+        W90,
+        robotDock,
+      ); // room of 50 each side and 120 in front (owner's guide)
     at('龜背芋', '盆 42 cm', 162, 666, 0, d3Monstera); // alone in the corner between the bench end and the front (2026-12-08)
     at('傘桶', '22 × 46 cm', 108, 672, 0, d3UmbrellaStand).userData.startHidden = true; // taken out for now (owner 2026-12-14); kept in the hidden list, west of the bench end
     at('布沙發', '220 × 92 × 93 cm', 147, 175, -Math.PI / 2, b => d3Sofa(b, 220, 92));
@@ -12127,7 +12161,9 @@ function tvWallDetail(D = 35, opt = {}) {
     o.userData.gear = true; // not the cabinet maker's: hidden with the things placed, kept on the 施工圖
 
   // the cords behind it, as in the house (owner 2026-12-25): seen from the back, or through half-clear doors
-  if (WL) for (const n of V4_CORDS.keys()) if (!/^燈線/.test(n)) detailCord(g, n, ([x, y, z]) => [165.3 - z, y, x + 178], b + 12);
+  if (WL)
+    for (const n of V4_CORDS.keys())
+      if (!/^(燈線|電源線（基座）)/.test(n)) detailCord(g, n, ([x, y, z]) => [165.3 - z, y, x + 178], b + 12);
 
   // what goes inside
   stuffBox(stuff, 36, 28, 24, D3.linen(), t0 + 20, A.y0, A.zb + 12.3);

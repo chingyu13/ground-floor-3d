@@ -312,3 +312,22 @@ function stairs(g, w, d, h, c) {
     B(g, w, sh, d / n, shade(c, k % 2 ? 1 : 0.94), 0, 0, -d / 2 + (d / n) * (k + 0.5));
   }
 }
+// robot vacuum on its emptying and washing dock, back to the wall, front to +z (31.5 × 45 × 47.2; robot 10.6 high)
+function robotDock(g) {
+  const W = 31.5,
+    H = 47.2,
+    zb = -22.5,
+    body = mat('#2a2c2f', { roughness: 0.45 }),
+    dark = mat('#17181a', { roughness: 0.6 });
+  B(g, W, 2, 45, dark, 0, 0, 0, 0.8); // base plate the robot drives onto
+  B(g, W, 13, 6, body, 0, 2, zb + 3);
+  for (const s of [-1, 1]) B(g, 1.5, 13, 24, body, s * (W / 2 - 0.75), 2, zb + 12);
+  B(g, W, 15.5, 24, mat('#55585c', { roughness: 0.35 }), 0, 15, zb + 12, 1); // dust bag door
+  for (const s of [-1, 1]) {
+    B(g, W / 2 - 0.4, 14.5, 23, mat(s < 0 ? '#3b3e42' : '#8b9095', { roughness: 0.25 }), (s * W) / 4, 30.7, zb + 12, 1); // the two water tanks
+    B(g, W / 2 - 0.4, 2, 24, dark, (s * W) / 4, H - 2, zb + 12, 0.8);
+  }
+  Cyl(g, 17.6, 17.6, 7, body, 0, 2.4, 7.5, 48); // robot, docked
+  Cyl(g, 4.6, 4.6, 1.2, dark, 0, 9.4, 7.5, 32);
+  B(g, 0.3, 0.3, 12, dark, 0, 9.3, 18);
+}
