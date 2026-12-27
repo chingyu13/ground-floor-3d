@@ -533,7 +533,7 @@ function d3PegHinged(g0) {
     const q = pegSet(g0, k),
       doors = PEG_FORMS[k].doors();
     for (const [x0, x1, y0, y1, side, pull, hollow] of doors) {
-      if (hollow) pegHollow(q, (x0 + x1) / 2, y0 + 0.15, x1 - x0 - 0.3, y1 - y0 - 0.3, zf - 0.9);
+      if (hollow) pegHollow(q, hollow, (x0 + x1) / 2, y0 + 0.15, x1 - x0 - 0.3, y1 - y0 - 0.3, zf - 0.9);
       else TB(q, x1 - x0 - 0.3, y1 - y0 - 0.3, 1.8, D3.oak(), (x0 + x1) / 2, y0 + 0.15, zf); // dark wood doors: light ones left the wall too white (owner 2026-12-27)
       if (x0 > -PEG.W / 2) B(q, 0.3, y1 - y0, 0.4, mat('#8b7256'), x0, y0, zf + 0.6); // joint beside the door
       if (pull) B(q, 1, PEG_PULL.h, PEG_PULL.d, D3.oak(), side === 'L' ? x1 - 4 : x0 + 4, PEG_PULL.y, zf + 0.9 + PEG_PULL.d / 2);
@@ -810,6 +810,10 @@ const PEG_DUO = {
   left: [120, 174],
   right: [165.2, 219.2],
   shelves: [118, 150, 182, 214],
+  lattice: [
+    [112, 172, 204],
+    [144, 188, 228],
+  ], // shelves behind a lattice door = its solid bars: uneven, and the two doors never in line (owner 2026-12-27)
   fr: 7,
   bar: 1.9,
   rib: 1.2,
@@ -823,15 +827,15 @@ const pegDuoX = i => {
   return [0, PEG_DUO.one, x, (x + PEG.W) / 2, PEG.W][i] - PEG.W / 2;
 };
 const pegDuoDoors = () => [
-  [pegDuoX(1) - 0.7, pegDuoX(2), PEG.y0, PEG.y1, 'R', false, true],
+  [pegDuoX(1) - 0.7, pegDuoX(2), PEG.y0, PEG.y1, 'R', false, PEG_DUO.lattice[1]],
   [pegDuoX(2), pegDuoX(3), PEG.y0, PEG.y1, 'L', true],
   [pegDuoX(3), pegDuoX(4), PEG.y0, PEG.y1, 'R', true],
 ];
 const pegDuoCells = () => [[-PEG.W / 2 + 1.8, pegDuoX(1) - 0.9, [PEG.y0, ...PEG_DUO.left], PEG.y1 - 1.8]];
-function pegHollow(g, x, y, w, h, z, y0 = 0) {
+function pegHollow(g, shelves, x, y, w, h, z, y0 = 0) {
   // the maker's hollow lattice door: a board with full-height slats, the grooves cut through inside a solid border; z = its back
   // the board stays whole at every shelf: it holds the slats straight and hides the shelf edges; y0 = height of the pivot
-  const { fr, bar, rib, shelves } = PEG_DUO,
+  const { fr, bar, rib } = PEG_DUO,
     oak = D3.oak(),
     n = 2 * Math.floor((w / bar - 1) / 4) + 1,
     lip = (w - (2 * n - 1) * bar) / 2,
@@ -902,7 +906,7 @@ function pegDuoFit(g, board = B) {
     const l = pegDuoX(i) + T / 2,
       r = i === 3 ? a - T : pegDuoX(i + 1) - T / 2; // light backs: they make the gaps of the lattice door show without a lamp (owner 2026-12-27)
     board(g, r - l, h, 0.8, p, (l + r) / 2, y0, zk);
-    for (const y of PEG_DUO.shelves) {
+    for (const y of i === 1 ? PEG_DUO.lattice[1] : PEG_DUO.shelves) {
       const b = board(g, r - l - 0.4, T, dep - 5, p, (l + r) / 2, y - T, z + 1);
       if (b) b.userData.shelf = '活';
     }
@@ -997,7 +1001,7 @@ function pegDuoStuff(g) {
       B(g, w, h, 20, c, x, y, 0, 0.6);
       B(g, w * 0.5, h * 0.35, 0.2, '#f4f2ea', x, y + h * 0.35, 10.1);
     };
-  for (const y of [PEG.y0, sh[0], sh[1]]) box(1, y, 24, 15, '#a08468');
+  for (const y of [PEG.y0, ...PEG_DUO.lattice[1].slice(0, 2)]) box(1, y, 24, 15, '#a08468');
   box(2, PEG.y0, 32, 18, '#2f5d5a');
   box(2, sh[0], 32, 14, '#c9a56c');
   box(2, sh[1], 30, 13, '#8d9296');
@@ -1113,7 +1117,8 @@ function pegThreeStuff(g) {
 // Two narrow lattice doors that meet in the middle, then two plain doors (owner 2026-12-27)
 const PEG_TWIN = 34; // one lattice door: the narrowest that still leaves about 21 see-through
 const pegTwinX = i => [0, PEG_TWIN, 2 * PEG_TWIN, PEG_TWIN + PEG.W / 2, PEG.W][i] - PEG.W / 2;
-const pegTwinDoors = () => ['L', 'R', 'L', 'R'].map((side, i) => [pegTwinX(i), pegTwinX(i + 1), PEG.y0, PEG.y1, side, i > 1, i < 2]);
+const pegTwinDoors = () =>
+  ['L', 'R', 'L', 'R'].map((side, i) => [pegTwinX(i), pegTwinX(i + 1), PEG.y0, PEG.y1, side, i > 1, PEG_DUO.lattice[i]]);
 function pegTwinFit(g, board = B) {
   const { W, D, y0, y1 } = PEG,
     T = 1.8,
@@ -1130,7 +1135,7 @@ function pegTwinFit(g, board = B) {
     const l = i ? pegTwinX(i) + T / 2 : -a + T,
       r = i < 3 ? pegTwinX(i + 1) - T / 2 : a - T; // light backs and no lamps, as behind the other lattice door
     board(g, r - l, h, 0.8, p, (l + r) / 2, y0, -D / 2 + 1.4);
-    for (const y of PEG_DUO.shelves) {
+    for (const y of PEG_DUO.lattice[i] || PEG_DUO.shelves) {
       const b = board(g, r - l - 0.4, T, dep - 5, p, (l + r) / 2, y - T, z + 1);
       if (b) b.userData.shelf = '活';
     }
@@ -1140,7 +1145,7 @@ function pegTwinStuff(g) {
   // matching boxes behind the lattice, tools behind the plain doors
   const [s0, s1] = PEG_DUO.shelves,
     x = i => (pegTwinX(i) + pegTwinX(i + 1)) / 2;
-  for (const i of [0, 1]) for (const y of [PEG.y0, s0, s1]) pegBox(g, x(i), y, 26, 15, '#a08468');
+  for (const i of [0, 1]) for (const y of [PEG.y0, ...PEG_DUO.lattice[i].slice(0, 2)]) pegBox(g, x(i), y, 26, 15, '#a08468');
   for (const [i, y, w, h, c] of [
     [2, PEG.y0, 32, 18, '#2f5d5a'],
     [2, s0, 32, 14, '#c9a56c'],

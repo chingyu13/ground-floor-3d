@@ -245,7 +245,7 @@ function toolWallDetail() {
       if (hollow) {
         d.leaf.visible = false;
         d.leaf.userData.hollow = true; // still takes the click
-        d.grab = pegHollow(d.pv, (d.s * (x1 - x0 - 0.3)) / 2, 0, x1 - x0 - 0.3, y1 - y0 - 0.3, 0, y0 + 0.15);
+        d.grab = pegHollow(d.pv, hollow, (d.s * (x1 - x0 - 0.3)) / 2, 0, x1 - x0 - 0.3, y1 - y0 - 0.3, 0, y0 + 0.15);
         for (const o of d.grab) o.userData.door = d;
       }
       if (pull) B(d.pv, 1, PEG_PULL.h, PEG_PULL.d, oak, d.s * (x1 - x0 - 4.15), PEG_PULL.y - y0 - 0.15, DR + PEG_PULL.d / 2);
@@ -380,11 +380,11 @@ function toolWallDetail() {
       box: [px0, PEG.y0, zb, px1, PEG.y1, zb + PEG.D],
       text:
         pegDoor === 'twin'
-          ? `在鐵窗前面，用背板蓋住，黑橡木。左邊兩片空心格柵門對開，各寬約 ${PEG_TWIN}：照德康美簍空格柵門的做法，直木條通到底，四周實心，中間的凹槽挖空，層板的高度留實心；門後背板用淺色（U115），不裝燈。右邊兩片平板門各寬約 ${f1(pegTwinX(4) - pegTwinX(3))}，木紋直把手。每片 4 個緩衝鉸鏈。門裡是活動層板。`
+          ? `在鐵窗前面，用背板蓋住，黑橡木。左邊兩片空心格柵門對開，各寬約 ${PEG_TWIN}：照德康美簍空格柵門的做法，直木條通到底，四周實心，中間的凹槽挖空，層板的高度留實心，每段高低不同；門後背板用淺色（U115），不裝燈。右邊兩片平板門各寬約 ${f1(pegTwinX(4) - pegTwinX(3))}，木紋直把手。每片 4 個緩衝鉸鏈。門裡是活動層板。`
           : ['duo', 'north', 'three'].includes(pegDoor)
             ? `在鐵窗前面，用背板蓋住，黑橡木。${pegDoor === 'duo' ? '左' : '右'}邊${pegDoor === 'duo' ? '一' : '兩'}排開放細格，共寬 ${pegDoor === 'duo' ? PEG_DUO.one : PEG_DUO.w}，每格淨寬 ${f1(pegSlimCells()[0][1] - pegSlimCells()[0][0])}，深 ${PEG_DUO.dep}，${pegDoor === 'north' ? '也懸空，底部跟短門切齊，每排三格，淨高約 29、38、50' : '每排三格，淨高約 32、52、77'}${pegDoor === 'duo' ? '' : '，兩排上下顛倒'}，每格上緣藏線燈。${
                 pegDoor === 'duo'
-                  ? `中間一片空心格柵門，寬約 ${PEG_DUO.lat}：照德康美簍空格柵門的做法，直木條通到底，四周實心，中間的凹槽挖空，層板的高度留實心；門後背板用淺色（U115），不裝燈。右邊兩片平板門各寬約 ${f1(pegDuoX(4) - pegDuoX(3))}，木紋直把手。每片 4 個緩衝鉸鏈。`
+                  ? `中間一片空心格柵門，寬約 ${PEG_DUO.lat}：照德康美簍空格柵門的做法，直木條通到底，四周實心，中間的凹槽挖空，層板的高度留實心，每段高低不同；門後背板用淺色（U115），不裝燈。右邊兩片平板門各寬約 ${f1(pegDuoX(4) - pegDuoX(3))}，木紋直把手。每片 4 個緩衝鉸鏈。`
                   : pegDoor === 'three'
                     ? `左邊三片長門到檯面，高 ${PEG.y1 - PEG.y0}，各寬約 ${f1(pegNorthX(2) - pegNorthX(1))}，每片 4 個緩衝鉸鏈，木紋直把手。`
                     : `短門和細格下面整條檯面開放，淨高 ${PEG_OPEN.base - PEG_OPEN.lip - PEG.y0}，上面藏線燈。三片門各寬約 ${f1(pegNorthX(2) - pegNorthX(1))}，下緣比底板低 ${PEG_OPEN.lip} 當把手，用緩衝鉸鏈。背板 18 mm。`
