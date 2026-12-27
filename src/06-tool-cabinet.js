@@ -116,14 +116,68 @@ function d3TallWood(g) {
     }
     B(g, 12, 0.8, 0.8, D3.oak(), x, low - 6.15, f + 0.3); // teak pulls
   }
-  B(g, W - 3.6, H - low - 4.3, D - 2, D3.gap(), 0, low + 2.5, -1);
+  const flat = tallSet(g, 'flat'),
+    deep = tallSet(g, 'in');
+  B(flat, W - 3.6, H - low - 4.3, D - 2, D3.gap(), 0, low + 2.5, -1);
   for (const [y0, y1] of [
     [low + 2.5, 178],
     [178, H],
   ]) {
-    d3Doors(g, -a, xd, y0, y1, f, 1);
-    d3Doors(g, xd, a, y0, y1, f, 1);
+    d3Doors(flat, -a, xd, y0, y1, f, 1);
+    d3Doors(flat, xd, a, y0, y1, f, 1);
   } // joints on the divider line
+  tallFrame(deep, f);
+  const { set, T } = TALL_IN,
+    x1 = a - 2 * T,
+    y0 = low + 2.5 + T,
+    y1 = H - 2 * T;
+  B(deep, 2 * x1, y1 - y0, D - set - 2, D3.gap(), 0, y0, -(set + 2) / 2);
+  for (const [l, r] of [
+    [-x1, xd],
+    [xd, x1],
+  ])
+    for (const [b, t] of [
+      [y0, 178],
+      [178, y1],
+    ])
+      B(deep, r - l - 0.3, t - b - 0.3, 1.8, p, (l + r) / 2, b + 0.15, f - set - 0.9);
+  const m = tallWash(2 * x1);
+  m.position.set(0, y1 - 20.3, f - set + 0.1);
+  deep.add(m);
+}
+// The four upper doors to choose from: flat on the front, or set back inside a dark wood frame with a line light (owner 2026-12-27)
+let tallDoor = 'flat';
+const TALL_IN = { set: 5, T: 1.8 }; // set: from the frame's front to the door faces
+const tallWash = w => ledPlane(w, 40, 0.13); // faint: the doors are pale
+const tallSet = (g, kind) => {
+  const q = new THREE.Group();
+  q.userData.tallSet = kind;
+  q.visible = kind === tallDoor;
+  g.add(q);
+  return q;
+};
+function tallFrame(g, f, board = B, back = -TALL2.D / 2) {
+  // wood lining inside the upper box, wood edges on the boards around it, the light in its top; f = the frame's front
+  const { W, H, low } = TALL2,
+    { set, T } = TALL_IN,
+    oak = D3.oak(),
+    a = W / 2,
+    up = low + 2.5,
+    d = f - back,
+    z = (f + back) / 2;
+  for (const s of [-1, 1]) {
+    board(g, T, H - up - T, d, oak, s * (a - 1.5 * T), up, z);
+    B(g, T, H - up, 0.1, oak, s * (a - T / 2), up, f + 0.05);
+    const q = ledPlane(set, 72, 0.45);
+    q.rotation.y = (-s * Math.PI) / 2;
+    q.position.set(s * (a - 2 * T - 0.1), H - 2 * T - 36, f - set / 2);
+    g.add(q); // the light on the inside of the frame
+  }
+  board(g, W - 2 * T, T, d, oak, 0, H - 2 * T, z);
+  board(g, W - 4 * T, T, d, oak, 0, up, z);
+  B(g, W, T, 0.1, oak, 0, H - T, f + 0.05);
+  B(g, W, 2.5, 0.1, oak, 0, low, f + 0.05);
+  ledStrip(g, W - 4 * T - 1, 0, H - 2 * T - 0.05, f - set / 2);
 }
 // the other left/right arrangement
 
