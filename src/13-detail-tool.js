@@ -1,6 +1,8 @@
 function toolWallDetail() {
   const g = new THREE.Group(),
     stuff = new THREE.Group(),
+    side = new THREE.Group(),
+    things = new THREE.Group(),
     doors = [],
     oak = D3.oak(),
     p = D3.paint(),
@@ -12,8 +14,7 @@ function toolWallDetail() {
     CD = zf - zb,
     zc = (zb + zf) / 2;
   const xd = a - T - wood - 0.9,
-    niche = tallSide !== 'out',
-    xr = niche ? a - SIDE_IN.d - T : a - T, // the niche narrows the upper box
+    xr = a - SIDE_IN.d - T, // the side niche narrows the upper box
     up = low + 2.5,
     mid = 178,
     gx0 = -a + T,
@@ -84,7 +85,6 @@ function toolWallDetail() {
   B(g, 12, 0.8, 0.8, D3.oak(), xm, low - 6.15, zf + DR + 0.4); // same teak pull on the fixed panel
   // B, C: upper box 108.5..H
   dBoard(g, T, H - up, CD, p, -a + T / 2, up, zc);
-  if (!niche) dBoard(g, T, H - up, CD, p, a - T / 2, up, zc);
   const uw = xr + a - T,
     ux = (xr - a + T) / 2;
   dBoard(g, uw, T, CD - BK, p, ux, up, zc + BK / 2);
@@ -93,8 +93,8 @@ function toolWallDetail() {
   dBoard(g, xr + a - T, T, CD - BK, p, (-a + T + xr) / 2, mid - T, zc + BK / 2); // fixed shelf on the door line
   const inn = { x0: -a + T, x1: xr, zb: zb + BK, zf };
   // drawings, the right-hand bay
-  const xb = xd - (niche ? T / 2 : 1.5);
-  if (niche) dBoard(g, T, H - T - mid, CD - BK, p, xb + 0.9, mid, zc + BK / 2); // the right doors hinge on the middle upright
+  const xb = xd - T / 2;
+  dBoard(g, T, H - T - mid, CD - BK, p, xb + 0.9, mid, zc + BK / 2); // the right doors hinge on the middle upright
   dBoard(g, T, mid - T - up - T, CD - BK, p, xb + 0.9, up + T, zc + BK / 2); // on the door joint (48.3 | 48.3)
   {
     const L0 = -a + T,
@@ -125,34 +125,21 @@ function toolWallDetail() {
     ])
       B(stuff, w, 15, 34, c, m2, y, zf - 22, 0.8);
   } // the other three bays: storage boxes (the rolls and most books moved down)
-  if (niche) {
-    dShelf(g, inn, 214, false, -a + T, xb);
-    dShelf(g, inn, 214, false, xb + T, xr);
-  } else dShelf(g, inn, 214, false, -a + T, xr); // C: little-used things and gifts
+  dShelf(g, inn, 214, false, -a + T, xb);
+  dShelf(g, inn, 214, false, xb + T, xr); // C: little-used things and gifts
   for (const [x, y, c] of [
     [-a + 16, mid, '#d8d2c4'],
-    [niche ? (xb + T + xr) / 2 : -a + 46, mid, '#e8e2d4'],
+    [(xb + T + xr) / 2, mid, '#e8e2d4'],
     [-a + 20, 214 + T, '#b5674a'],
   ])
-    B(stuff, niche && x > 0 ? 19 : 26, 22, 30, c, x, y, -6, 1);
+    B(stuff, x > 0 ? 19 : 26, 22, 30, c, x, y, -6, 1);
   // doors: two rows of two over the closed part
   for (const [y0, y1, part, t] of [
     [up, mid, 'B', '圖'],
     [mid, H, 'C', '頂'],
   ]) {
     dDoor(g, doors, -a, xd, y0, y1, zf, 'L', `高櫃${t}左`, { part, max: Math.PI / 2 }); // drawn to 90°: the tool wall's door opens in the same corner
-    dDoor(
-      g,
-      doors,
-      xd,
-      a,
-      y0,
-      y1,
-      zf,
-      niche ? 'L' : 'R',
-      `高櫃${t}右`,
-      niche ? { part, half: true, latchIn: 25, max: Math.PI / 2 } : { part },
-    );
+    dDoor(g, doors, xd, a, y0, y1, zf, 'L', `高櫃${t}右`, { part, half: true, latchIn: 25, max: Math.PI / 2 });
   }
 
   // E: heavy run south of the tall cabinet
@@ -239,7 +226,7 @@ function toolWallDetail() {
     [rm, rm + q4, 'L'],
     [rm + q4, r1, 'R'],
   ].forEach(([x0, x1, sd], i) => {
-    dDoor(g, doors, x0, x1, 2, hb - 0.5, rzf, sd, `重機器下櫃 ${i + 1}`, { part: 'E' }); // plain, 2 cm off the floor for air
+    dDoor(g, doors, x0, x1, 2, hb - 0.5, rzf, sd, `重機器下櫃 ${i + 1}`, { part: 'E', max: i > 2 ? Math.PI / 2 : undefined, tuck: i > 2 }); // plain, 2 cm off the floor for air
   });
   // F: tool wall above the counter, plain back panel
   const px1 = r1,
@@ -247,7 +234,7 @@ function toolWallDetail() {
     pzc = zb + PEG.D / 2;
   const form = PEG_FORMS[pegDoor];
   let slider = null;
-  if (form) {
+  {
     const m = (px0 + px1) / 2,
       q = new THREE.Group(),
       q2 = new THREE.Group();
@@ -310,57 +297,17 @@ function toolWallDetail() {
       const rec = d || doors[doors.length - 1];
       rec.after = slider; // the panel moves away first
     });
-  } else {
-    dBoard(g, PEG.W - 2 * T, PEG.y1 - PEG.y0 - T, BK, p, (px0 + px1) / 2, PEG.y0, zb + 1.4);
-    for (const x of [px0 + 0.9, px1 - 0.9]) dBoard(g, T, PEG.y1 - PEG.y0, PEG.D, p, x, PEG.y0, pzc);
-    dBoard(g, PEG.W - 2 * T, T, PEG.D, p, (px0 + px1) / 2, PEG.y1 - T, pzc);
-    {
-      const q = new THREE.Group(),
-        q2 = new THREE.Group();
-      for (const o of [q, q2]) o.position.set((px0 + px1) / 2, 0, pzc);
-      pegFit(q, dBoard);
-      pegTools(q2);
-      g.add(q);
-      stuff.add(q2);
-    } // steel uprights, shelves, tools: the same as in the house model
-    {
-      const pm = (px0 + px1) / 2,
-        pzf = zb + PEG.D,
-        h = PEG.y1 - PEG.y0 - DT.gap,
-        n = 22; // two doors, both hinged on their south side, teak slats glued on each leaf
-      for (const [x0, x1, sd, t] of [
-        [px0, pm, 'L', '左'],
-        [pm, pegLast(px1), 'L', '右'],
-      ]) {
-        const w = x1 - x0 - DT.gap,
-          bw = w / n;
-        const d = dDoor(g, doors, x0, x1, PEG.y0, PEG.y1, pzf, sd, `工具牆直條門${t}`, {
-          part: 'F',
-          max: Math.PI / 2,
-          half: t === '右',
-        });
-        d.leaf.material = mat('#8b7256');
-        if (pegDoor === 'rib') for (let i = 0; i < n; i++) TB(d.pv, bw - 0.9, h, 1.2, oak, d.s * bw * (i + 0.5), 0, DR + 0.6);
-        else TB(d.pv, w, h, 1.2, oak, (d.s * w) / 2, 0, DR + 0.6);
-      }
-    }
   }
   {
-    const q = new THREE.Group();
+    const q = side;
     q.position.set(a, 0, 0);
     q.rotation.y = Math.PI / 2;
-    if (niche) {
-      const things = new THREE.Group();
-      things.userData.stuff = true;
-      d3SideNiche(q, tallSide, dBoard);
-      d3SideNicheThings(things, tallSide);
-      q.add(things);
-    } else {
-      d3SideBoardsOut(q);
-      for (const c of q.children) if (!c.userData.board) c.userData.stuff = true; // what stands on the boards
-    }
+    things.userData.stuff = true;
+    d3SideNiche(q, dBoard);
+    d3SideNicheThings(things);
+    q.add(things);
     g.add(q);
-  } // G: four floating teak boards on the side panel that faces the living room
+  } // G: the display niche in the side that faces the living room
 
   const f1 = v => +(+v).toFixed(1);
   const parts = [
@@ -394,46 +341,17 @@ function toolWallDetail() {
     },
     {
       key: 'F',
-      name: form
-        ? pegDoor === 'twin'
-          ? '工具牆（兩片空心格柵門＋兩片門）'
-          : pegDoor === 'duo'
-            ? '工具牆（一排細格＋空心格柵門＋兩片門）'
-            : pegDoor === 'north'
-              ? '工具牆（半開放：三短門＋兩排細格，都懸空）'
-              : pegDoor === 'three'
-                ? '工具牆（三長門＋兩排細格）'
-                : pegDoor === 'mix'
-                  ? '工具牆（平板門＋格柵小滑門）'
-                  : '工具牆（三片長門＋兩排細格，在門中間）'
-        : '工具牆（層板 4 層）＋直條對開門 2 片',
+      name: `工具牆（${form.name}）`,
       dim: `${f1(PEG.W)} × ${PEG.y1 - PEG.y0} × ${PEG.D}`,
       box: [px0, PEG.y0, zb, px1, PEG.y1, zb + PEG.D],
-      text:
-        pegDoor === 'twin'
-          ? `在鐵窗前面，用背板蓋住，核桃木。左邊兩片空心格柵門對開，各寬約 ${PEG_TWIN}：照德康美簍空格柵門的做法，直木條通到底，四周實心，中間的凹槽挖空，層板的高度留實心，每段高低不同；門後背板用淺色（U115），不裝燈。右邊兩片平板門各寬約 ${f1(pegTwinX(4) - pegTwinX(3))}，木紋直把手。每片 4 個緩衝鉸鏈。門裡是活動層板。`
-          : ['duo', 'north', 'three'].includes(pegDoor)
-            ? `在鐵窗前面，用背板蓋住，核桃木。${pegDoor === 'duo' ? '左' : '右'}邊${pegDoor === 'duo' ? '一' : '兩'}排開放細格，共寬 ${pegDoor === 'duo' ? PEG_DUO.one : PEG_DUO.w}，每格淨寬 ${f1(pegSlimCells()[0][1] - pegSlimCells()[0][0])}，深 ${PEG_DUO.dep}，${pegDoor === 'north' ? '也懸空，底部跟短門切齊，每排三格，淨高約 29、38、50' : '每排三格，淨高約 32、52、77'}${pegDoor === 'duo' ? '' : '，兩排上下顛倒'}，每格上緣藏線燈。${
-                pegDoor === 'duo'
-                  ? `中間一片空心格柵門，寬約 ${PEG_DUO.lat}：照德康美簍空格柵門的做法，直木條通到底，四周實心，中間的凹槽挖空，層板的高度留實心，每段高低不同；門後背板用淺色（U115），不裝燈。右邊兩片平板門各寬約 ${f1(pegDuoX(4) - pegDuoX(3))}，木紋直把手。每片 4 個緩衝鉸鏈。`
-                  : pegDoor === 'three'
-                    ? `左邊三片長門到檯面，高 ${PEG.y1 - PEG.y0}，各寬約 ${f1(pegNorthX(2) - pegNorthX(1))}，每片 4 個緩衝鉸鏈，木紋直把手。`
-                    : `短門和細格下面整條檯面開放，淨高 ${PEG_OPEN.base - PEG_OPEN.lip - PEG.y0}，上面藏線燈。三片門各寬約 ${f1(pegNorthX(2) - pegNorthX(1))}，下緣比底板低 ${PEG_OPEN.lip} 當把手，用緩衝鉸鏈。背板 18 mm。`
-              }門裡是活動層板。`
-            : pegDoor === 'mix'
-              ? `在鐵窗前面，用背板蓋住。上面四片核桃木平板門，各寬 ${f1(PEG.W / 4)}，下緣比底板低 ${PEG_MIX.lip} 當把手，用緩衝鉸鏈。檯面上方淨高 ${PEG_MIX.base - PEG.y0}，藏線燈，背板和抽屜用淺色；一片核桃木鏤空木條滑門（寬 ${f1(PEG.W / 2 - 1.2)}）平常停在北側（右邊），左右推，上軌道、下導引。右邊三個淺抽屜，前緣退後 ${PEG_MIX.set}。背板 18 mm。`
-              : pegDoor === 'cells' || pegDoor === 'south'
-                ? `在鐵窗前面，用背板蓋住，核桃木。三片長門到檯面，高 ${PEG.y1 - PEG.y0}，各寬約 ${f1((pegDoor === 'cells' ? pegMidDoors : pegSouthDoors)()[1][1] - (pegDoor === 'cells' ? pegMidDoors : pegSouthDoors)()[1][0])}，每片 4 個緩衝鉸鏈，${pegDoor === 'cells' ? '木紋直把手' : '鉸鏈由左到右是右、左、右，北邊兩片對開。把手做在門邊：左右兩片切斜邊（背面），中間那片 SFJB 半 J 型（下半段）。最右邊那片限開 90°'}。${pegDoor === 'cells' ? '左邊第一片和第二片門中間' : '最左邊（靠大門）'}是兩排開放細格，每格淨寬 ${f1(pegMidCells(+(pegDoor === 'cells'))[0][1] - pegMidCells(+(pegDoor === 'cells'))[0][0])}，深 ${PEG_DUO.dep}，每排三格，淨高約 32、52、77，兩排上下顛倒，每格上緣藏線燈。門裡是活動層板。`
-                : `在鐵窗前面，用背板蓋住。分兩格，每格四層，層板深 28：112、150 兩層固定（每小格 20 公斤），182、210 兩層活動（每片 15 公斤）。${pegDoor === 'rib' ? '格柵板門' : '平板門'} 2 片，各 ${f1(PEG.W / 2)} × ${PEG.y1 - PEG.y0}，約 20 公斤，都往左開，反彈器。`,
+      text: `在鐵窗前面，用背板蓋住，核桃木。${form.text()}`,
     },
     {
       key: 'G',
-      name: niche ? '高櫃側面內縮展示格' : '高櫃側面木紋層板 4 片',
-      dim: niche ? `${f1(SIDE_IN.x1 - SIDE_IN.x0)} × ${f1(SIDE_IN.y1 - SIDE_IN.y0)} × ${SIDE_IN.d} 內` : '長 50／46／40／70 × 深 15 × 厚 5',
-      box: niche ? [a - 20, 122, -42.5, a, H, 42.5] : [a, 122, -42.5, a + 15, H, 42.5],
-      text: niche
-        ? `縮進高櫃裡，不凸出來。外框、背板、層板都是核桃木 18 mm，做滿高櫃上段整個側面。${SIDE_FORMS[tallSide].name}，${SIDE_FORMS[tallSide].posts ? '兩片直立板把橫板的一端往下接，像階梯' : '沒有立板，橫板從背後鎖'}。${SIDE_FORMS[tallSide].rib ? '背板面貼直木條。' : ''}上緣和每片橫板下面藏線燈。背板就是櫃子的側板。高櫃右邊兩扇門的鉸鏈改鎖在正中間的立板（半蓋），往左開。櫃內右半淨寬剩約 ${f1(xr - xb - T)}。`
-        : '離地 218／186／165／122，左右錯開。空心盒＋隱藏支架，從櫃內鎖。靠走道的轉角留 14 不裝。',
+      name: '高櫃側面內縮展示格',
+      dim: `${f1(SIDE_IN.x1 - SIDE_IN.x0)} × ${f1(SIDE_IN.y1 - SIDE_IN.y0)} × ${SIDE_IN.d} 內`,
+      box: [a - SIDE_IN.d - T, up, -SIDE_IN.x1 - T, a, H, -SIDE_IN.x0 + T],
+      text: `縮進高櫃裡，不凸出來。外框、背板、層板都是核桃木 18 mm，做滿高櫃上段整個側面。兩片錯開的橫板（頂離地 ${SIDE_IN.boards.join('、')}），兩片直立板把橫板的一端往下接，像階梯。上緣和每片橫板下面藏線燈。背板就是櫃子的側板。高櫃右邊兩扇門的鉸鏈鎖在正中間的立板（半蓋），往左開。櫃內右半淨寬剩約 ${f1(xr - xb - T)}。`,
     },
   ];
   const dims = [
@@ -449,5 +367,15 @@ function toolWallDetail() {
     [[r0, R.H, zb], [r0, R.H, rzf + DR], [-8, 6, 0], `深 ${R.D}`],
     [[px0, PEG.y1, zb], [px0, PEG.y1, zb + PEG.D], [-8, 8, 0], `深 ${PEG.D}`],
   ];
-  return { group: g, stuff, doors, parts, dims, center: [(r0 + a) / 2, 125, 0], span: a - r0, wallZ: zb - 0.1 };
+  return {
+    group: g,
+    side: { group: side, stuff: things, cap: '高櫃側面展示格（從客廳看）' },
+    stuff,
+    doors,
+    parts,
+    dims,
+    center: [(r0 + a) / 2, 125, 0],
+    span: a - r0,
+    wallZ: zb - 0.1,
+  };
 }

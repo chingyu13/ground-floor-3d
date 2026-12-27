@@ -234,6 +234,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 #plans .teak { fill: #ddd2c2; stroke: #222; stroke-width: 0.6; }
 #plans .cyl { fill: #ddd2c2; stroke: #222; stroke-width: 0.4; }
 #plans .leaf { fill: #fff; stroke: #111; stroke-width: 0.9; }
+#plans .leaf.teak { fill: #ddd2c2; }
 #plans .own { fill: none; stroke: #888; stroke-width: 0.6; stroke-dasharray: 5 3; }
 #plans .ownl { fill: #777; }
 #plans .drawer { fill: none; stroke: #111; stroke-width: 0.6; stroke-dasharray: 3 2; }
@@ -268,10 +269,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .plfig .k.wall, .plouts .n.wall { color: #2f6f9f; } .plfig .k.hit, .plouts .n.hit { color: #d9822b; } .plfig .k.new, .plouts .n.new { color: #c2412d; }
 .plouts { font-size: 10pt; line-height: 1.35; } .plouts .n { font-weight: 700; }
 .plouts tr.kind td { font-weight: 700; text-align: left; background: #f3f1ec; } .plouts tr.kind.wall td { color: #2f6f9f; } .plouts tr.kind.hit td { color: #d9822b; } .plouts tr.kind.new td { color: #c2412d; }
-.plholes { flex: 0 0 auto; font-size: 8.5pt; line-height: 1.4; margin: 3mm 0 0; }
+.plholes { flex: 0 0 auto; font-size: 8.5pt; line-height: 1.35; margin: 1.5mm 0 0; }
 .plholes h4 { margin: 0 0 1mm; font-size: 10pt; }
 .plholes ul { margin: 0; padding-left: 4mm; columns: 3; column-gap: 8mm; }
-.plholes li { break-inside: avoid; margin-bottom: 0.8mm; }
+.plholes li { break-inside: avoid; margin-bottom: 0.4mm; }
 .pltext { align-self: stretch; flex: 1 1 100%; font-size: 8pt; line-height: 1.4; text-align: left; overflow: hidden; }
 .pltext.half { flex: 1 1 150mm; max-width: 215mm; }
 .pltext.cols { column-count: 3; column-gap: 9mm; font-size: 8pt; line-height: 1.45; }
@@ -447,27 +448,15 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-niche="up" aria-pressed="true">直的</button>
         <button type="button" data-niche="flat" aria-pressed="false">橫的</button>
       </div>
-      <h2 style="margin-top:16px">工具櫃上面的兩片門</h2>
-      <div class="seg" role="group" aria-label="工具櫃上面的兩片門">
-        <button type="button" data-pegdoor="rib" aria-pressed="true">格柵門</button>
-        <button type="button" data-pegdoor="wood" aria-pressed="false">平板門</button>
-        <button type="button" data-pegdoor="cells" aria-pressed="false">三片長門＋兩排細格（在門中間）</button>
-        <button type="button" data-pegdoor="south" aria-pressed="false">三片長門＋兩排細格（在最南邊）</button>
+      <h2 style="margin-top:16px">工具櫃上面</h2>
+      <div class="seg" role="group" aria-label="工具櫃上面">
+        <button type="button" data-pegdoor="south" aria-pressed="true">三片長門＋兩排細格（在最南邊）</button>
         <button type="button" data-pegdoor="mix" aria-pressed="false">平板門＋格柵小滑門</button>
         <button type="button" data-pegdoor="duo" aria-pressed="false">一排細格＋空心格柵門＋兩片門</button>
         <button type="button" data-pegdoor="twin" aria-pressed="false">空心格柵門＋空心格柵門＋兩片門</button>
-        <button type="button" data-pegdoor="north" aria-pressed="false">半開放：三短門＋兩排細格（都懸空）</button>
         <button type="button" data-pegdoor="three" aria-pressed="false">三長門＋兩排細格</button>
       </div>
-      <h2 style="margin-top:16px">工具高櫃朝客廳那面的四片木板</h2>
-      <div class="seg" role="group" aria-label="工具高櫃朝客廳那面的四片木板">
-        <button type="button" data-tallside="out" aria-pressed="true">四片木板（凸出來）</button>
-        <button type="button" data-tallside="rows" aria-pressed="false">內縮：三層長橫板</button>
-        <button type="button" data-tallside="rib" aria-pressed="false">內縮：直條背板＋兩片橫板</button>
-        <button type="button" data-tallside="step" aria-pressed="false">內縮：階梯格（沒有格柵）</button>
-        <button type="button" data-tallside="stepRib" aria-pressed="false">內縮：階梯格（格柵背板）</button>
-      </div>
-      <div id="cellLightRow" hidden>
+      <div>
         <h2 style="margin-top:16px">格子的燈</h2>
         <div class="seg" role="group" aria-label="格子的燈">
           <button type="button" data-celllight="on" aria-pressed="true">打開</button>

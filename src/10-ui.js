@@ -448,12 +448,9 @@ function runSteps(steps, redo = true) {
 }
 function showPegDoor() {
   world.group.traverse(o => {
-    if (o.userData.pegDoor) o.visible = o.userData.pegDoor === pegDoor;
-    if (o.userData.tallSet) o.visible = tallShows(o.userData.tallSet);
-    if (o.userData.pegSet) o.visible = o.userData.pegSet === pegForm();
+    if (o.userData.pegSet) o.visible = o.userData.pegSet === pegDoor;
   });
   showCellLight(world.group);
-  document.getElementById('cellLightRow').hidden = !pegHasCells();
 }
 function setCellLight(on) {
   pegCellLit = on;
@@ -615,14 +612,6 @@ document.getElementById('planSec').addEventListener('click', e => {
   }
   const cl = e.target.closest('[data-celllight]');
   if (cl) setCellLight(cl.dataset.celllight === 'on');
-  const ts = e.target.closest('[data-tallside]');
-  if (ts) {
-    tallSide = ts.dataset.tallside;
-    showPegDoor();
-    for (const b of document.querySelectorAll('[data-tallside]')) b.setAttribute('aria-pressed', b === ts);
-    render();
-    return;
-  }
   const nt = e.target.closest('[data-niche]');
   if (nt) {
     setNiche(nt.dataset.niche);

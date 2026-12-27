@@ -1633,20 +1633,13 @@ function buildVersion(v) {
       for (const q of [
         [
           '系統櫃・工具高櫃（下層施工圖＋實木櫃，上四門）',
-          `${W} × 85 × 253 cm・正面上下都是 ${W / 2}｜${W / 2}・下層 106 cm 高・下層左格放施工圖（內寬約 ${(-xd - 0.9 + W / 2 - 1.8).toFixed(1)}）・朝客廳那面是一整片側板`,
+          `${W} × 85 × 253 cm・正面上下都是 ${W / 2}｜${W / 2}・下層 106 cm 高・下層左格放施工圖（內寬約 ${(-xd - 0.9 + W / 2 - 1.8).toFixed(1)}）・朝客廳那面上段是展示格`,
           -153.5,
           c,
           W90,
           d3TallWood,
         ],
-        [
-          '高櫃側面木紋層架（4 片厚板・交錯）',
-          '長 50／46／40／70 × 深 15 × 厚 5 cm・離地 218／186／165／122・鎖在側板外面',
-          -153.5,
-          448,
-          Math.PI,
-          d3SideBoards,
-        ],
+        ['高櫃側面內嵌展示格（階梯格）', '79.6 × 140.9 × 深 18 cm・縮進高櫃上段，不凸出來', -153.5, 448, Math.PI, d3SideBoards],
         [
           '舊實木鞋櫃（業主既有櫃子・沿用，轉 90 度門朝客廳）',
           `平台 82・本體 77 × 46.5 × 105 cm（實量）・${out > 0 ? `往客廳凸出高櫃約 ${out} cm` : '門齊高櫃北面'}`,
@@ -1664,14 +1657,14 @@ function buildVersion(v) {
           d3RunHeavy,
         ],
         ['系統櫃・重機器下櫃門片（隱藏可看裡面）', '176 × 86 cm・4 片，每格一組對開', -171, r, W90, d3RunHeavyDoors],
-        ['系統櫃・工具牆', '176 × 33 × 167 cm（層板深 28）', -179.5, r, W90, b => d3PegWall(b)],
-        ['系統櫃・工具牆的門（隱藏可看裡面）', '176 × 167 cm・兩片大門各 88 寬，其他款見細節頁', -179.5, r, W90, d3PegHinged],
+        ['系統櫃・工具牆', '176 × 33 × 167 cm', -179.5, r, W90, d3PegWall],
+        ['系統櫃・工具牆的門（隱藏可看裡面）', '176 × 167 cm・三片長門，兩排細格在最南邊；其他款見右邊的按鈕', -179.5, r, W90, d3PegHinged],
       ])
         at(...q);
       const mine = g.children.slice(n0),
         named = re => mine.find(o => re.test(o.userData.name || ''));
-      named(/^系統櫃・工具高櫃/).userData.groupId = named(/^高櫃側面木紋層架/).userData.groupId = 'tallWood';
-      named(/^高櫃側面木紋層架/).userData.fixedIn = true;
+      named(/^系統櫃・工具高櫃/).userData.groupId = named(/^高櫃側面內嵌展示格/).userData.groupId = 'tallWood';
+      named(/^高櫃側面內嵌展示格/).userData.fixedIn = true;
       for (const o of mine) if (/^系統櫃・工具牆的門/.test(o.userData.name)) o.userData.groupId = 'pegDoors';
     }
     at('龜背芋', '盆 42 cm', 162, 666, 0, d3Monstera); // alone in the corner between the bench end and the front (2026-12-08)
