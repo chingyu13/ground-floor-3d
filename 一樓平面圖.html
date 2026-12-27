@@ -5842,7 +5842,7 @@ function pegOpenStuff(g) {
 }
 // Long doors: four columns down to the counter, the second one with a short door over four open cells
 const PEG_PULL = { h: 20, d: 2.2, y: 104 }; // upright wood pull; thin enough for the gap beside the tall cabinet
-const PEG_CELLS = { top: 178, lip: 2, shelves: [118, 150, 182, 214] };
+const PEG_CELLS = { top: 204, lip: 2, shelves: [118, 150, 182, 214] };
 const pegCellsDoors = () => [
   [pegCol(0), pegCol(1), PEG.y0, PEG.y1, 'L', true],
   [pegCol(1), pegCol(2), PEG_CELLS.top - PEG_CELLS.lip, PEG.y1, 'L'],
@@ -5892,7 +5892,7 @@ function pegCellsFit(g, board = B) {
       if (b) b.userData.shelf = '活';
     }
   }
-  const b = board(g, cw - 0.4, T, dep - 5, p, cx, 216 - T, z + 1);
+  const b = board(g, cw - 0.4, T, dep - 5, p, cx, (top + T + y1) / 2 - T, z + 1);
   if (b) b.userData.shelf = '活';
 }
 function pegCellsStuff(g) {
