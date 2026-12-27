@@ -531,8 +531,8 @@ function d3PegHinged(g0) {
     const q = pegSet(g0, k),
       doors = PEG_FORMS[k].doors();
     for (const [x0, x1, y0, y1, side, pull] of doors) {
-      B(q, x1 - x0 - 0.3, y1 - y0 - 0.3, 1.8, D3.paint(), (x0 + x1) / 2, y0 + 0.15, zf, 0.2);
-      if (x0 > -PEG.W / 2) B(q, 0.3, y1 - y0, 0.4, D3.gap(), x0, y0, zf + 0.6); // joint beside the door
+      TB(q, x1 - x0 - 0.3, y1 - y0 - 0.3, 1.8, D3.oak(), (x0 + x1) / 2, y0 + 0.15, zf); // dark wood doors: light ones left the wall too white (owner 2026-12-27)
+      if (x0 > -PEG.W / 2) B(q, 0.3, y1 - y0, 0.4, mat('#8b7256'), x0, y0, zf + 0.6); // joint beside the door
       if (pull) B(q, 1, PEG_PULL.h, PEG_PULL.d, D3.oak(), side === 'L' ? x1 - 4 : x0 + 4, PEG_PULL.y, zf + 0.9 + PEG_PULL.d / 2);
     }
     if (PEG_FORMS[k].slider) pegSlider(q);
@@ -578,6 +578,13 @@ function pegOpenDoors() {
   ];
 }
 const pegOpenDrawers = () => PEG_OPEN.drawers.map(y => [pegCol(0), pegCol(1), y, y + PEG_OPEN.dh]);
+// a line light under a board with its warm wash on the back
+function pegLit(g, x, w, y, h, back) {
+  ledStrip(g, w - 3, x, y - 0.6, back + 7);
+  const q = ledPlane(w, h, 0.75);
+  q.position.set(x, y - h / 2, back + 0.15);
+  g.add(q);
+}
 function pegOpenFit(g, board = B) {
   const { W, D, y0, y1 } = PEG,
     { base, cell, shelves } = PEG_OPEN,
@@ -600,7 +607,7 @@ function pegOpenFit(g, board = B) {
   dk(W - 2 * T, 2.5, dep, 0, base, z);
   dk(T, base - y0, dep, c1, y0, z);
   dk(T, y1 - T - in0, dep, c1, in0, z);
-  for (const i of [2, 3]) board(g, T, y1 - T - in0, dep, p, pegCol(i), in0, z);
+  for (const i of [2, 3]) dk(T, y1 - T - in0, dep, pegCol(i), in0, z); // dark, so no light line shows between the doors
   const cw = c1 - T / 2 - (-a + T),
     cx = (c1 - T / 2 - a + T) / 2,
     rw = a - T - (c1 + T / 2),
@@ -622,8 +629,8 @@ function pegOpenFit(g, board = B) {
     }
   const b = board(g, cw - 0.4, T, sd, p, cx, 216 - T, zs);
   if (b) b.userData.shelf = '活';
-  ledStrip(g, rw - 4, rx, base - 0.6, D / 2 - 5);
-  ledStrip(g, cw - 4, cx, cell - 0.6, D / 2 - 5);
+  pegLit(g, rx, rw, base, base - y0, zk + T / 2);
+  pegLit(g, cx, cw, cell, cell - in0, zk + T / 2);
 }
 function pegOpenStuff(g) {
   // a few tools only: most of it is small things
@@ -688,13 +695,18 @@ function pegCellsFit(g, board = B) {
     [c1, c2, c3] = [1, 2, 3].map(pegCol),
     cw = c2 - c1 - T,
     cx = (c1 + c2) / 2;
-  for (const s of [-1, 1]) board(g, T, y1 - y0, dep, p, s * (a - T / 2), y0, z);
+  for (const s of [-1, 1]) board(g, T, y1 - y0, dep, s < 0 ? D3.oak() : p, s * (a - T / 2), y0, z);
   board(g, W - 2 * T, T, dep, p, 0, y1 - T, z);
   for (const x of [c1, c2]) board(g, T, h, dep, oak, x, y0, z); // the cells' sides
-  board(g, T, h, dep, p, c3, y0, z);
+  board(g, T, h, dep, oak, c3, y0, z);
   board(g, cw, T, dep, oak, cx, top, z);
   for (const y of pegCellYs().slice(1)) board(g, cw, T, dep, oak, cx, y - T, z);
   board(g, cw, top - y0, 0.8, oak, cx, y0, zk);
+  const ys = pegCellYs();
+  ys.forEach((y, i) => {
+    const up = i < ys.length - 1 ? ys[i + 1] - T : top;
+    pegLit(g, cx, cw, up, up - y, zk + 0.4);
+  }); // a light in every cell, as in the owner's photo
   board(g, cw, y1 - T - top - T, 0.8, p, cx, top + T, zk);
   for (const [l, r] of [
     [-a + T, c1 - T / 2],
@@ -786,7 +798,7 @@ function pegMixFit(g, board = B) {
     p = D3.paint(),
     in0 = base + 2.5,
     H = y1 - T - in0;
-  for (const s of [-1, 1]) board(g, T, y1 - y0, dep, p, s * (a - T / 2), y0, z);
+  for (const s of [-1, 1]) board(g, T, y1 - y0, dep, s < 0 ? D3.oak() : p, s * (a - T / 2), y0, z);
   board(g, W - 2 * T, T, dep, p, 0, y1 - T, z);
   board(g, W - 2 * T, 2.5, dep, p, 0, base, z);
   board(g, T, base - y0, dep - set + T, p, pegCol(1), y0, z - (set - T) / 2); // drawers' side, behind the panel
@@ -794,7 +806,7 @@ function pegMixFit(g, board = B) {
   board(g, W - 2 * T, H, T, p, 0, in0, zk); // back boards 18 mm, 1 cm off the wall: they carry the cupboard over the counter
   B(g, W - 2 * T, 1.2, d + 0.4, mat('#2b2b2b', { roughness: 0.5 }), 0, base - 1.2, D / 2 - T - 0.3 - d / 2); // sliding track under the cupboard
   B(g, W - 2 * T, 0.4, 0.6, mat('#2b2b2b', { roughness: 0.5 }), 0, y0, D / 2 - T - 0.3 - d / 2); // guide on the counter
-  for (const i of [1, 2, 3]) board(g, T, H, dep, p, pegCol(i), in0, z);
+  for (const i of [1, 2, 3]) board(g, T, H, dep, D3.oak(), pegCol(i), in0, z);
   for (let i = 0; i < 4; i++) {
     const l = i ? pegCol(i) + T / 2 : -a + T,
       r = i < 3 ? pegCol(i + 1) - T / 2 : a - T;
