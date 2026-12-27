@@ -600,113 +600,68 @@ function pegCounterTools(g, xb, xc) {
   B(g, 18, 6.5, 6, '#2a9d8f', xc + 18, y0 + 15, 0, 1.5);
 }
 const PEG_PULL = { h: 20, d: 2.2, y: 104 }; // upright wood pull; thin enough for the gap beside the tall cabinet
-// Three long doors and, second from the south, a whole column of open cells of different sizes, staggered
-// cells: [left, right, floor, top] clear, measured from the column's left side and the floor; owner 2026-12-27
-const PEG_CELLS = {
-  w: PEG.W / 4 - 1.8,
-  rows: [118, 190, 218], // full-width boards (tops)
-  ups: [
-    [18, 118, 188.2],
-    [21.1, 218, 251.2],
-  ], // [x, y0, y1] short uprights
-  bits: [
-    [0, 18, 160],
-    [19.8, 40.9, 144],
-  ], // [x0, x1, top] boards beside an upright
-  cells: [
-    [0, 40.9, 86, 116.2],
-    [0, 18, 118, 158.2],
-    [0, 18, 160, 188.2],
-    [19.8, 40.9, 118, 142.2],
-    [19.8, 40.9, 144, 188.2],
-    [0, 40.9, 190, 216.2],
-    [0, 21.1, 218, 251.2],
-    [22.9, 40.9, 218, 251.2],
-  ],
-  shelves: [118, 150, 182, 214],
+// Three long doors with the two slim columns between the first and the second (owner 2026-12-27)
+const pegMidX = i => {
+  const w = PEG_DUO.w - 0.9, // the two columns are as wide as in the other forms
+    d = (PEG.W - w) / 3;
+  return [0, d, d + w, 2 * d + w, PEG.W][i] - PEG.W / 2;
 };
-const pegCellsDoors = () => [
-  [pegCol(0), pegCol(1) + 0.7, PEG.y0, PEG.y1, 'L', true],
-  [pegCol(2) - 0.7, pegCol(3), PEG.y0, PEG.y1, 'L', true],
-  [pegCol(3), pegCol(4), PEG.y0, PEG.y1, 'R', true],
+const pegMidDoors = () => [
+  [pegMidX(0), pegMidX(1) + 0.7, PEG.y0, PEG.y1, 'L', true],
+  [pegMidX(2) - 0.7, pegMidX(3), PEG.y0, PEG.y1, 'L', true],
+  [pegMidX(3), pegMidX(4), PEG.y0, PEG.y1, 'R', true],
 ]; // the doors beside the cells cover their side boards but for 2 mm
-function pegCellsFit(g, board = B) {
+const pegMidCells = () => {
+  const l = pegMidX(1) + 0.9,
+    r = pegMidX(2) - 0.9,
+    m = (l + r) / 2,
+    top = PEG.y1 - 1.8;
+  return [
+    [l, m - 0.9, [PEG.y0, ...PEG_DUO.left], top],
+    [m + 0.9, r, [PEG.y0, ...PEG_DUO.right], top],
+  ];
+};
+function pegMidFit(g, board = B) {
   const { W, D, y0, y1 } = PEG,
-    { w, rows, ups, bits, cells, shelves } = PEG_CELLS,
     T = 1.8,
     a = W / 2,
     dep = D - T,
     z = -T / 2,
-    zk = -D / 2 + 1.4,
     cd = PEG_DUO.dep,
-    zc = D / 2 - T - cd / 2, // shallow cells: the light wires run behind them
-    zb = zc - cd / 2 - 0.4,
     p = D3.paint(),
     oak = D3.oak(),
     h = y1 - T - y0,
-    [c1, c2, c3] = [1, 2, 3].map(pegCol),
-    X = v => c1 + T / 2 + v;
+    cells = pegMidCells();
   for (const s of [-1, 1]) board(g, T, y1 - y0, dep, s < 0 ? oak : p, s * (a - T / 2), y0, z);
   board(g, W - 2 * T, T, dep, oak, 0, y1 - T, z);
-  for (const x of [c1, c2, c3]) board(g, T, h, dep, oak, x, y0, z);
-  board(g, w, h, 0.8, oak, X(w / 2), y0, zb);
-  for (const y of rows) board(g, w, T, cd, oak, X(w / 2), y - T, zc);
-  for (const [x, u0, u1] of ups) board(g, T, u1 - u0, cd, oak, X(x + T / 2), u0, zc);
-  for (const [l, r, y] of bits) board(g, r - l, T, cd, oak, X((l + r) / 2), y - T, zc);
-  for (const [l, r, b, t] of cells) pegCellLight(g, X((l + r) / 2), r - l, t, t - b, zb + 0.4);
-  for (const [l, r] of [
-    [-a + T, c1 - T / 2],
-    [c2 + T / 2, c3 - T / 2],
-    [c3 + T / 2, a - T],
-  ]) {
-    board(g, r - l, h, 0.8, p, (l + r) / 2, y0, zk);
-    for (const y of shelves) {
+  for (const i of [1, 2, 3]) board(g, T, h, dep, oak, pegMidX(i), y0, z);
+  board(g, T, h, cd, oak, cells[0][1] + T / 2, y0, D / 2 - T - cd / 2);
+  for (const [l, r, ys, top] of cells) pegSlimColumn(g, board, (l + r) / 2, r - l, ys, top);
+  for (const i of [0, 2, 3]) {
+    const l = i ? pegMidX(i) + T / 2 : -a + T,
+      r = i < 3 ? pegMidX(i + 1) - T / 2 : a - T;
+    board(g, r - l, h, 0.8, p, (l + r) / 2, y0, -D / 2 + 1.4);
+    for (const y of PEG_DUO.shelves) {
       const b = board(g, r - l - 0.4, T, dep - 5, p, (l + r) / 2, y - T, z + 1);
       if (b) b.userData.shelf = '活';
     }
   }
 }
-function pegCellsStuff(g) {
-  // ornaments in the cells, a few boxes and tools behind the doors
-  const X = v => pegCol(1) + 0.9 + v,
-    s = new THREE.Group();
-  s.userData.show = true;
-  g.add(s);
-  [
-    [2.4, 17, '#3f5f86'],
-    [2, 16, '#e8e4da'],
-    [2.6, 18, '#a8452f'],
-    [2.2, 16, '#2e2e33'],
-  ].forEach(([w, h, c], i) => B(s, w, h, 12, c, X(5) + i * 2.7, PEG.y0, 5, 0.2));
-  B(s, 13, 17, 1.4, '#b98a55', X(29), PEG.y0, 5);
-  B(s, 10, 14, 0.3, '#efe8d8', X(29), PEG.y0 + 1.5, 5.9); // photo frame
-  const clay = mat('#a8765a', { roughness: 0.5 });
-  Cyl(s, 3.2, 4.2, 17, clay, X(9), 118, 5, 20);
-  Cyl(s, 1.4, 1.8, 8, clay, X(9), 135, 5, 16); // bottle
-  B(s, 8, 5, 4, D3.ink(), X(30.4), 118, 6, 0.6); // toy camera
-  B(s, 8, 6.5, 6, '#efe8d8', X(9), 160, 6);
-  P(s, new THREE.BoxGeometry(6, 6, 6.4), '#b5674a', X(9), 166.5, 6).rotation.z = Math.PI / 4; // little wooden house
-  const q = new THREE.Group();
-  q.position.set(X(30.4), 144, 5);
-  plant(q, 14, 14, 27, '#efece6', 5);
-  s.add(q);
-  Cyl(s, 5.5, 3.5, 7, mat('#8d9296', { roughness: 0.25 }), X(10.5), 190, 5, 24); // bowl
-  Cyl(s, 3, 4, 15, mat('#e9e4d8', { roughness: 0.3 }), X(10.5), 218, 5, 20);
-  const { shelves } = PEG_CELLS;
+function pegMidStuff(g) {
+  pegSlimStuff(g, 1, pegMidCells());
+  const [s0, s1] = PEG_DUO.shelves;
   for (const [i, y, w, h, c] of [
     [0, PEG.y0, 30, 16, '#4b5563'],
-    [0, shelves[0], 32, 14, '#c9a56c'],
-    [0, shelves[1], 28, 13, '#8d9296'],
+    [0, s0, 32, 14, '#c9a56c'],
+    [0, s1, 28, 13, '#8d9296'],
     [2, PEG.y0, 32, 18, '#2f5d5a'],
-    [2, shelves[0], 30, 13, '#c9a56c'],
-    [2, shelves[1], 30, 13, '#c9a56c'],
-    [3, shelves[0], 32, 15, '#8d9296'],
-    [3, shelves[1], 28, 14, '#d8d2c4'],
-  ]) {
-    B(g, w, h, 20, c, pegCol(i) + 21, y, 0, 0.6);
-    B(g, w * 0.5, h * 0.35, 0.2, '#f4f2ea', pegCol(i) + 21, y + h * 0.35, 10.1);
-  }
-  pegCharger(g, pegCol(3));
+    [2, s0, 30, 13, '#c9a56c'],
+    [2, s1, 30, 13, '#c9a56c'],
+    [3, s0, 32, 15, '#8d9296'],
+    [3, s1, 28, 14, '#d8d2c4'],
+  ])
+    pegBox(g, (pegMidX(i) + pegMidX(i + 1)) / 2, y, w, h, c);
+  pegCharger(g, pegMidX(3));
 }
 function pegCharger(g, x) {
   // charger and drill behind a door that starts at x
@@ -1162,7 +1117,7 @@ const PEG_FORMS = {
   duo: { fit: pegDuoFit, stuff: pegDuoStuff, doors: pegDuoDoors, drawers: () => [] },
   twin: { fit: pegTwinFit, stuff: pegTwinStuff, doors: pegTwinDoors, drawers: () => [] },
   mix: { fit: pegMixFit, stuff: pegMixStuff, doors: pegMixDoors, drawers: pegMixDrawers, slider: true },
-  cells: { fit: pegCellsFit, stuff: pegCellsStuff, doors: pegCellsDoors, drawers: () => [] },
+  cells: { fit: pegMidFit, stuff: pegMidStuff, doors: pegMidDoors, drawers: () => [] },
 };
 // things on the doors
 function d3PegPhotos(g) {
