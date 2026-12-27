@@ -84,15 +84,17 @@ function toolWallDetail() {
   B(g, 12, 0.8, 0.8, D3.oak(), xm, low - 6.15, zf + DR + 0.4); // same teak pull on the fixed panel
   // B, C: upper box 108.5..H
   dBoard(g, T, H - up, CD, p, -a + T / 2, up, zc);
-  if (niche) tallSidePanel(g, a - T / 2, up, H - up, zc, CD, true);
-  else dBoard(g, T, H - up, CD, p, a - T / 2, up, zc);
-  dBoard(g, W - 2 * T, T, CD - BK, p, 0, up, zc + BK / 2);
-  dBoard(g, W - 2 * T, T, CD - BK, p, 0, H - T, zc + BK / 2);
-  dBoard(g, W - 2 * T, H - up - 2 * T, BK, p, 0, up + T, zb + BK / 2);
+  if (!niche) dBoard(g, T, H - up, CD, p, a - T / 2, up, zc);
+  const uw = xr + a - T,
+    ux = (xr - a + T) / 2;
+  dBoard(g, uw, T, CD - BK, p, ux, up, zc + BK / 2);
+  dBoard(g, uw, T, CD - BK, p, ux, H - T, zc + BK / 2);
+  dBoard(g, uw, H - up - 2 * T, BK, p, ux, up + T, zb + BK / 2);
   dBoard(g, xr + a - T, T, CD - BK, p, (-a + T + xr) / 2, mid - T, zc + BK / 2); // fixed shelf on the door line
   const inn = { x0: -a + T, x1: xr, zb: zb + BK, zf };
   // drawings, the right-hand bay
-  const xb = xd - 1.5;
+  const xb = xd - (niche ? T / 2 : 1.5);
+  if (niche) dBoard(g, T, H - T - mid, CD - BK, p, xb + 0.9, mid, zc + BK / 2); // the right doors hinge on the middle upright
   dBoard(g, T, mid - T - up - T, CD - BK, p, xb + 0.9, up + T, zc + BK / 2); // on the door joint (48.3 | 48.3)
   {
     const L0 = -a + T,
@@ -123,20 +125,34 @@ function toolWallDetail() {
     ])
       B(stuff, w, 15, 34, c, m2, y, zf - 22, 0.8);
   } // the other three bays: storage boxes (the rolls and most books moved down)
-  dShelf(g, inn, 214, false, -a + T, xr); // C: little-used things and gifts
+  if (niche) {
+    dShelf(g, inn, 214, false, -a + T, xb);
+    dShelf(g, inn, 214, false, xb + T, xr);
+  } else dShelf(g, inn, 214, false, -a + T, xr); // C: little-used things and gifts
   for (const [x, y, c] of [
     [-a + 16, mid, '#d8d2c4'],
-    [-a + 46, mid, '#e8e2d4'],
+    [niche ? (xb + T + xr) / 2 : -a + 46, mid, '#e8e2d4'],
     [-a + 20, 214 + T, '#b5674a'],
   ])
-    B(stuff, 26, 22, 30, c, x, y, -6, 1);
+    B(stuff, niche && x > 0 ? 19 : 26, 22, 30, c, x, y, -6, 1);
   // doors: two rows of two over the closed part
   for (const [y0, y1, part, t] of [
     [up, mid, 'B', '圖'],
     [mid, H, 'C', '頂'],
   ]) {
     dDoor(g, doors, -a, xd, y0, y1, zf, 'L', `高櫃${t}左`, { part, max: Math.PI / 2 }); // drawn to 90°: the tool wall's door opens in the same corner
-    dDoor(g, doors, xd, a, y0, y1, zf, 'R', `高櫃${t}右`, { part });
+    dDoor(
+      g,
+      doors,
+      xd,
+      a,
+      y0,
+      y1,
+      zf,
+      niche ? 'L' : 'R',
+      `高櫃${t}右`,
+      niche ? { part, half: true, latchIn: 25, max: Math.PI / 2 } : { part },
+    );
   }
 
   // E: heavy run south of the tall cabinet
@@ -411,7 +427,7 @@ function toolWallDetail() {
       dim: niche ? `${f1(SIDE_IN.x1 - SIDE_IN.x0)} × ${f1(SIDE_IN.y1 - SIDE_IN.y0)} × ${SIDE_IN.d} 內` : '長 50／46／40／70 × 深 15 × 厚 5',
       box: niche ? [a - 20, 122, -42.5, a, H, 42.5] : [a, 122, -42.5, a + 15, H, 42.5],
       text: niche
-        ? '縮進高櫃裡，不凸出來。外框、背板、層板都是黑橡木 18 mm，五格大小錯落，每格上緣藏線燈。靠走道留約 12 的素面板鎖門鉸鏈。櫃內右半的寬度變窄。'
+        ? `縮進高櫃裡，不凸出來。外框、背板、層板都是黑橡木 18 mm，做滿高櫃上段整個側面，六格大小錯落，每格上緣藏線燈。背板就是櫃子的側板。高櫃右邊兩扇門的鉸鏈改鎖在正中間的立板（半蓋），往左開。櫃內右半淨寬剩約 ${f1(xr - xb - T)}。`
         : '離地 218／186／165／122，左右錯開。空心盒＋隱藏支架，從櫃內鎖。靠走道的轉角留 14 不裝。',
     },
   ];

@@ -97,9 +97,11 @@ function d3TallWood(g) {
   const out = tallSet(g, 'out'),
     inn = tallSet(g, 'in');
   B(out, 1.8, H - low, D, p, a - 0.9, low, 0);
-  tallSidePanel(inn, a - 0.9, low, H - low, 0, D, false);
+  B(inn, 1.8, 2.5, D, p, a - 0.9, low, 0);
   B(g, 1.8, low, D, p, xd, 0, 0);
-  B(g, W, 1.8, D, p, 0, H - 1.8, 0);
+  const nx = a - SIDE_IN.d - 1.8; // the niche takes the rest
+  B(out, W, 1.8, D, p, 0, H - 1.8, 0);
+  B(inn, nx + a, 1.8, D, p, (nx - a) / 2, H - 1.8, 0);
   B(g, W - 1.8, 2.5, D, p, -0.9, low, 0);
   B(g, gx1 - gx0, 3, D - 6, D3.dark(), (gx0 + gx1) / 2, 0, -1);
   B(g, gx1 - gx0, 1.8, D - 2, p, (gx0 + gx1) / 2, 3, -1);
@@ -120,9 +122,7 @@ function d3TallWood(g) {
     B(g, 12, 0.8, 0.8, D3.oak(), x, low - 6.15, f + 0.3); // teak pulls
   }
   B(out, W - 3.6, H - low - 4.3, D - 2, D3.gap(), 0, low + 2.5, -1);
-  const nx = a - SIDE_IN.d - 2; // the niche takes the rest
   B(inn, nx + a - 1.8, H - low - 4.3, D - 2, D3.gap(), (nx - a + 1.8) / 2, low + 2.5, -1);
-  B(inn, a - 1.8 - nx, H - low - 4.3, 9.5, D3.gap(), (nx + a - 1.8) / 2, low + 2.5, f - 6.75);
   for (const [y0, y1] of [
     [low + 2.5, 178],
     [178, H],
@@ -133,8 +133,8 @@ function d3TallWood(g) {
 }
 // The cabinet's living-room side to choose from: four boards on the panel, or the same things in a niche set into the cabinet (owner 2026-12-27)
 let tallSide = 'out';
-// x along the side (- = aisle), measured inside the frame; tops of the boards; the front 12 stay a plain panel for the door hinges
-const SIDE_IN = { x0: -28.5, x1: 39.5, y0: 124, y1: 249.4, d: 18, T: 1.8, mid: 165, post: 12, left: 206, right: 190 };
+// x along the side (- = aisle), inside the frame; tops of the boards. It fills the whole side of the upper box: the right doors hinge on the middle upright (owner 2026-12-27)
+const SIDE_IN = { x0: -38.9, x1: 40.7, y0: 110.3, y1: 251.2, d: 18, T: 1.8, mid: 160, low: -14, post: 14, left: 208, right: 194 };
 const tallSet = (g, kind) => {
   const q = new THREE.Group();
   q.userData.tallSet = kind;
@@ -142,33 +142,27 @@ const tallSet = (g, kind) => {
   g.add(q);
   return q;
 };
-function tallSidePanel(g, x, y, h, z, d, edges) {
-  // the side panel with the niche's opening cut through it
-  const q = new THREE.Group(),
-    { x0, x1, y0, y1, T } = SIDE_IN;
-  q.position.x = x;
-  q.rotation.y = Math.PI / 2;
-  g.add(q);
-  dHoledBoard(q, d, h, T, D3.paint(), -z, y, 0, [[(x0 + x1) / 2, y0 - T, x1 - x0 + 2 * T, y1 - y0 + 2 * T]], edges);
-}
 function d3SideNiche(g, board = B) {
   // wood frame, back and boards; z = 0 is the panel's face, the niche goes to -z
   const oak = D3.oak(),
-    { x0, x1, y0, y1, d, T, mid, post, left, right } = SIDE_IN,
+    { x0, x1, y0, y1, d, T, mid, low, post, left, right } = SIDE_IN,
     xm = (x0 + x1) / 2,
     w = x1 - x0,
     zc = -d / 2,
     zf = -(d + T) / 2,
     p1 = post + T;
+  B(g, w + 2 * T, 2.5, 0.1, oak, xm, TALL2.low, 0.05); // wood edge on the board under it
   for (const x of [x0 - T / 2, x1 + T / 2]) board(g, T, y1 - y0 + 2 * T, d + T, oak, x, y0 - T, zf);
   for (const y of [y0 - T, y1]) board(g, w, T, d + T, oak, xm, y, zf);
   board(g, w, y1 - y0, T, oak, xm, y0, -d - T / 2);
   board(g, w, T, d, oak, xm, mid - T, zc);
   board(g, T, y1 - mid, d, oak, post + T / 2, mid, zc);
+  board(g, T, mid - T - y0, d, oak, low + T / 2, y0, zc);
   board(g, post - x0, T, d, oak, (x0 + post) / 2, left - T, zc);
   board(g, x1 - p1, T, d, oak, (p1 + x1) / 2, right - T, zc);
   for (const [l, r, b, t] of [
-    [x0, x1, y0, mid - T],
+    [x0, low, y0, mid - T],
+    [low + T, x1, y0, mid - T],
     [x0, post, mid, left - T],
     [x0, post, left, y1],
     [p1, x1, mid, right - T],
@@ -185,27 +179,27 @@ function d3SideNicheThings(g) {
         B(g, w, h, 11, c, px + w / 2, y, z, 0.2).userData.show = true;
         return px + w + 0.15;
       }, x);
-  decor(g, 'camel', -17, y0, z);
-  decor(g, 'trophy_small', 5, y0, z);
-  decor(g, 'photo_family', 26, y0, z);
-  decor(g, 'pothos', -14.5, mid, z + 1.5);
-  B(g, 14, 1.8, 11, '#8a8d92', 4, mid, z, 0.2).userData.show = true;
-  B(g, 13.5, 1.8, 11, '#e8e4da', 4, mid + 1.8, z, 0.2).userData.show = true;
-  books(-26.5, left, [
+  decor(g, 'camel', -26.5, y0, z);
+  decor(g, 'trophy_small', 3, y0, z);
+  decor(g, 'photo_family', 24, y0, z);
+  decor(g, 'pothos', -21, mid, z + 1.5);
+  B(g, 14, 1.8, 11, '#8a8d92', 2, mid, z, 0.2).userData.show = true;
+  B(g, 13.5, 1.8, 11, '#e8e4da', 2, mid + 1.8, z, 0.2).userData.show = true;
+  books(-35, left, [
     [2.4, 17, '#232326'],
     [2, 16, '#2e2e33'],
     [2.6, 18, '#232326'],
     [2.2, 16, '#3a3a40'],
   ]);
-  decor(g, 'owls', -1, left, z);
-  decor(g, 'plaque_5', 20.5, mid, z);
-  books(27.5, mid, [
+  decor(g, 'owls', -5, left, z);
+  decor(g, 'plaque_5', 22.3, mid, z);
+  books(29.4, mid, [
     [2.2, 17, '#e8e4da'],
     [2.4, 18, '#3f5f86'],
     [2, 16, '#e8e4da'],
     [2.6, 17, '#232326'],
   ]);
-  decor(g, 'carp_jade', 26.6, right, z);
+  decor(g, 'carp_jade', 28.2, right, z);
 }
 // the chosen form of "teak boards on the tall cabinet"
 const SIDE_BOARDS = {
@@ -780,7 +774,7 @@ function pegMixStuff(g) {
 const PEG_DUO = {
   w: 46, // two columns side by side
   one: 23, // one column with its end board
-  lat: 30, // the lattice door: wider looked fat (owner 2026-12-27)
+  lat: 34, // the lattice door, as wide as in the form with two: 49 looked fat, 30 too thin (owner 2026-12-27)
   left: [120, 174],
   right: [165.2, 219.2],
   shelves: [118, 150, 182, 214],
@@ -975,7 +969,7 @@ function pegDuoStuff(g) {
       B(g, w, h, 20, c, x, y, 0, 0.6);
       B(g, w * 0.5, h * 0.35, 0.2, '#f4f2ea', x, y + h * 0.35, 10.1);
     };
-  pegLatticeStuff(g, 1, (pegDuoX(1) + pegDuoX(2)) / 2, 23);
+  pegLatticeStuff(g, 1, (pegDuoX(1) + pegDuoX(2)) / 2, 27);
   box(2, PEG.y0, 32, 18, '#2f5d5a');
   box(2, sh[0], 32, 14, '#c9a56c');
   box(2, sh[1], 30, 13, '#8d9296');
