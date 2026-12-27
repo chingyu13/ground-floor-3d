@@ -4408,7 +4408,7 @@ const SD = {
   T: 1.8,
   kick: 5,
   box: [0, 105.9, 209.5], // where each carcass starts; the last one is the folding chairs' bay
-  dock: 50, // centre of the full partition beside the robot vacuum's bay: 0..49.1 has no back, bottom or plinth (owner 2026-12-27)
+  half: 36.9, // the half-deep partition's centre, under the shelf's upright
   posts: [70.5, 140.4], // the partitions' centres
   shelf: 36, // the shelf's second upright starts here
   door: [36.8, 70.5, 105.9, 140.4, 174.45, 208.5, 260.7], // door seams; the last one is a fixed panel
@@ -4461,15 +4461,11 @@ function sdSlats(pv, w, h, dir, slat) {
   return m;
 }
 // front panel of the corner box and the office back's west end: cut out at the wall for the phone cords
-function sdPhoneCut(g, a, x1, y1, h, z, m, x0 = 0) {
-  const c = x0 + SD.cord[0];
-  return [TB(g, x1 - c, y1, SD.T, m, a + (c + x1) / 2, 0, z), TB(g, SD.cord[0], y1 - h, SD.T, m, a + (x0 + c) / 2, h, z)];
-}
-// office back from the vacuum's bay to x1: a strip on the partition's edge, then the cords' cut beside it
-function sdBack(g, a, x1, y1, m) {
-  const z = -SD.D / 2 + SD.T / 2,
-    p = SD.dock - SD.T / 2;
-  return [TB(g, SD.T, y1, SD.T, m, a + SD.dock, 0, z), ...sdPhoneCut(g, a, x1, y1, SD.cord[2], z, m, p + SD.T)];
+function sdPhoneCut(g, a, x1, y1, h, z, m) {
+  return [
+    TB(g, x1 - SD.cord[0], y1, SD.T, m, a + (SD.cord[0] + x1) / 2, 0, z),
+    TB(g, SD.cord[0], y1 - h, SD.T, m, a + SD.cord[0] / 2, h, z),
+  ];
 }
 // the uprights and shelves of the bay at the wall
 function sdCorner(g, a, C, S, oak) {
@@ -4488,17 +4484,9 @@ function d3StaggerDivider(g) {
     zf = f - T,
     slat = dividerWalnut(),
     mid = (x0, x1) => a + (x0 + x1) / 2;
-  const bay = SD.dock - T / 2, // the vacuum's bay ends here
-    dz = zf - 0.2 + f - T,
-    zm = (T - 0.2 - T) / 2,
-    pt = D3.paint();
-  sdBack(g, a, L - T, yc, slat); // walnut toward the office
-  B(g, L - T - bay, yc - SD.kick, dz, D3.groove(), mid(bay, L - T), SD.kick, zm);
-  B(g, T, yc, dz, pt, a + T / 2, 0, zm);
-  B(g, T, SD.kick, dz - SD.cord[0], pt, a + SD.dock, 0, zm - SD.cord[0] / 2);
-  B(g, 0.3, yc - SD.kick, dz, pt, a + bay - 0.15, SD.kick, zm);
-  B(g, bay, T, dz, pt, mid(0, bay), yc - T, zm);
-  TB(g, SD.box[2] - bay - T, SD.kick, T, slat, mid(bay + T, SD.box[2]), 0, zf - 0.2 - T / 2); // plinth behind the doors
+  sdPhoneCut(g, a, L - T, yc, SD.cord[2], -f + T / 2, slat); // walnut toward the office
+  B(g, L - T, yc - SD.kick, zf - 0.2 + f - T, D3.groove(), mid(0, L - T), SD.kick, (T - 0.2 - T) / 2);
+  TB(g, SD.box[2] - SD.cord[0], SD.kick, T, slat, mid(SD.cord[0], SD.box[2]), 0, zf - 0.2 - T / 2); // plinth behind the doors
   sdPhoneCut(g, a, door[0] - 0.15, yc, SD.cord[1], f - T / 2, slat);
   for (let i = 0; i < 6; i++) {
     const q = new THREE.Group(),
@@ -9499,13 +9487,10 @@ function buildVersion(v) {
         lw = -194.7, // the tall cabinet's channel (3 deep behind its back panel): two lanes, by the wall and by the panel
         lb = -193.3,
         zN = -31.8; // just inside the tall cabinet's north side
-      cord('電源線（基座）：插座 18 → 掃地機器人基座', '插座 18 → 沿西牆牆腳進隔間櫃轉角 → 基座後面', '#d93025', [
-        [-194.5, 28, -91],
-        [-194.5, 1, -91],
-        [-193.2, 1, -72],
-        [-193.2, 1, -37.2],
-        [-180, 1, -37.2],
-        [-180, 3, -38],
+      cord('電源線（基座）：插座 5 → 掃地機器人基座', '插座 5 → 沿西牆往下 → 基座後面', '#d93025', [
+        [-194.7, 116, oN + 77],
+        [-194.7, 30, oN + 77],
+        [-194.7, 8, -248],
       ]);
       cord(
         '網路線（藍）',
@@ -9590,13 +9575,13 @@ function buildVersion(v) {
           [lb, 9.8, 42.8],
           [lb, 9.8, -35.4],
           [-194, 9.8, -35.4],
-          [-193.8, 2.4, -36.9], // behind the vacuum dock, through the partition, out of the office back beside it
-          [-142, 2.4, -36.9],
-          [-142, 2.4, -72],
-          [-38, 1, -72],
-          [-38, 1, -80],
-          [-38, 73, -80],
-          [-38, 74.5, -95],
+          [-194, 1.2, -35.4],
+          [-194, 1.2, -71],
+          [-193.5, 1, -72],
+          [-55, 1, -72],
+          [-55, 1, -80],
+          [-55, 73, -80],
+          [-55, 74.5, -95],
         ],
       );
       cord(
@@ -9609,9 +9594,9 @@ function buildVersion(v) {
           [lb, 11.6, 41.2],
           [lb, 11.6, -35.4],
           [-195.2, 11.6, -35.4],
-          [-193.7, 1.2, -36.6],
-          [-193.7, 1.2, -71],
-          [-195.2, 1, -73],
+          [-195.2, 1.2, -35.4],
+          [-195.2, 1.2, -71],
+          [-195.2, 1, -72],
           [-195.2, 1, -290],
           [-178, 1, -290],
           [-176, 10, -290],
@@ -10241,20 +10226,20 @@ function buildVersion(v) {
     ceilLamps();
     at('立燈', '40 × 152 cm', 171, 318, 0, d3Lamp); // clear of outlet 2's timer
     at('植物（大盆栽）', '55 × 55 × 150 cm', 170, 28, 0, b => plant(b, 55, 55, 148, '#efece6', 9));
-    at('升降桌（木紋桌板・媽媽的位置，斜對大門）', '150 × 70 cm・高度可調', 38, -104, 0, b => standDesk(b, 150, 70, 74, 0, true));
+    at('升降桌（木紋桌板・媽媽的位置，斜對大門）', '150 × 70 cm・高度可調', 21, -104, 0, b => standDesk(b, 150, 70, 74, 0, true));
     at('升降桌（木紋桌板・媽媽的位置，140 cm）', '140 × 70 cm・高度可調・鋼琴在東牆時', -2, -104, 0, b =>
       standDesk(b, 140, 70, 74, 0, true),
     );
     at('升降桌（木紋桌板・媽媽的位置，120 cm）', '120 × 70 cm・高度可調・鋼琴靠辦公室西牆時', 56, -104, 0, b =>
       standDesk(b, 120, 70, 74, 0, true),
     );
-    at('升降桌（木紋桌板）', '120 × 70 cm・高度可調', -99, -104, 0, b => standDesk(b, 120, 70, 74, 0, true));
-    at('辦公椅', '74 × 65 × 118 cm', 73, -174, 0.18, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
-    at('辦公椅', '74 × 65 × 118 cm', -97, -174, 0, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
+    at('升降桌（木紋桌板）', '120 × 70 cm・高度可調', -116, -104, 0, b => standDesk(b, 120, 70, 74, 0, true));
+    at('辦公椅', '74 × 65 × 118 cm', 56, -174, 0.18, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
+    at('辦公椅', '74 × 65 × 118 cm', -114, -174, 0, b => officeChair(b, 74, 65, 118, '#46494e', '#26282b'));
     at(
       '電腦螢幕（放旁邊，不擋大門）',
       '56 cm 螢幕',
-      15,
+      -2,
       -98,
       2.4,
       up(74, q => {
@@ -10265,7 +10250,7 @@ function buildVersion(v) {
     at(
       '電腦螢幕',
       '56 cm 螢幕',
-      -105,
+      -122,
       -94,
       Math.PI,
       up(74, q => {
@@ -10273,8 +10258,8 @@ function buildVersion(v) {
         deskSetup(q, 98, 24, 63);
       }),
     );
-    at('活動抽屜櫃', '38 × 50 × 56 cm', 13, -102, 0, d3Drawers);
-    at('活動抽屜櫃', '38 × 50 × 56 cm', -115, -102, 0, d3Drawers);
+    at('活動抽屜櫃', '38 × 50 × 56 cm', -4, -102, 0, d3Drawers);
+    at('活動抽屜櫃', '38 × 50 × 56 cm', -132, -102, 0, d3Drawers);
     at(
       '大橋黑白掛畫',
       '87 × 3 × 100 cm',
@@ -10428,9 +10413,9 @@ function buildVersion(v) {
       if (/^(升降桌|辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name || '')) {
         c.position.z -= 3;
         if (/^(辦公椅|電腦螢幕|活動抽屜櫃)/.test(c.userData.name) && c.position.x > -70 && !c.userData.pm)
-          c.userData.pianoDx = c.userData.name === '辦公椅' ? { study: 23, back: -1 } : { study: 13, back: -11 };
+          c.userData.pianoDx = c.userData.name === '辦公椅' ? { study: 40, back: 16 } : { study: 30, back: 6 };
         if (c.position.x < -70 && !c.userData.pm && /^(升降桌（木紋桌板）|辦公椅|電腦螢幕|活動抽屜櫃)$/.test(c.userData.name)) {
-          c.userData.pianoDx = { study: 33 };
+          c.userData.pianoDx = { study: 50 };
           pm(c, not('back'));
         } // the west desk: just clear of the piano (D), turned to the west wall (E)
       } // the divider is 35 deep; mom's things follow her 140 desk
@@ -10467,7 +10452,7 @@ function buildVersion(v) {
       at(
         '電話',
         '約 18 × 22 cm・放在兩張辦公桌中間（屋主 2026-12-09）・電話線從隔間櫃踢腳板的缺口過來',
-        -38,
+        -55,
         -98,
         Math.PI,
         up(74, b => {
@@ -10482,14 +10467,14 @@ function buildVersion(v) {
     pm(
       at(
         '掃地機器人基座（Roomba Plus 405）',
-        '基座 31.5 × 45 × 47.2 cm・機器人 35.1 × 35.7 × 10.6 cm・放在隔間櫃轉角，朝辦公室・水箱往上提',
-        -170,
-        -60,
-        Math.PI,
+        '基座 31.5 × 45 × 47.2 cm・機器人 35.1 × 35.7 × 10.6 cm・西牆，辦公櫃和書桌中間・水箱往上提',
+        -171.5,
+        -242,
+        W90,
         robotDock,
       ),
-      not('study', 'back', 'divider'),
-    ); // the desks stand 35 east of where they were: its way out along the west wall
+      not('study', 'back', 'north'),
+    ); // clear of the office cabinet's doors (to -261) and the west desk's chair
     for (const c of g.children) {
       if (/^系統櫃・隔間（/.test(c.userData.name || '')) pm(c, /塞鋼琴/.test(c.userData.name) ? ['divider'] : not('divider'));
     } // the step choice applies when the piano is not in the divider
@@ -11513,8 +11498,8 @@ const SEAT = [
   [-117, -145],
   [-113, -125],
   [-129, -145],
-  [83, -152 - NORTH3],
-  [83, -152 - NORTH3],
+  [66, -152 - NORTH3],
+  [66, -152 - NORTH3],
 ]; // seated eye position at the desk, per version (eye height 118 cm)
 // seated on the sofa that faces the TV
 function sofaSeat() {
@@ -13751,22 +13736,22 @@ function dividerDetail() {
     side = (x, lo, hi, z0 = zb, z1 = zf) => edged(dBoard(g, T, hi - lo, z1 - z0, p, x, lo, (z0 + z1) / 2)),
     deck = (x0, x1, y, z0 = zb, z1 = zf) => edged(dBoard(g, x1 - x0, T, z1 - z0, p, (x0 + x1) / 2, y, (z0 + z1) / 2));
   // two boxes on their own sides, 5 off the floor, and the chair bay straight on the floor
-  side(a + T / 2, 0, yc); // to the floor; the phone cords pass beside it
+  side(a + T / 2, SD.kick, yc); // stops above the phone cords
   for (const x of [box[1] - T / 2, box[1] + T / 2 + 0.05, box[2] - T / 2 - 0.1]) side(a + x, 0, yc);
   const inn = [
     [a + T, a + box[1] - T],
     [a + box[1] + T + 0.05, a + box[2] - T - 0.1],
   ].map(([x0, x1]) => ({ x0, x1, y0, y1, zb, zf }));
   inn.forEach(({ x0, x1 }, i) => {
-    const k0 = i ? x0 : a + SD.dock + T / 2; // no bottom, no plinth in the robot vacuum's bay
-    deck(k0, x1, SD.kick);
+    deck(x0, x1, SD.kick);
     deck(x0, x1, y1);
+    const k0 = i ? x0 : a + SD.cord[0];
     line(TB(g, x1 - k0, SD.kick, T, slat, (k0 + x1) / 2, 0, zf - T / 2)); // plinth, walnut, behind the doors
   });
   side(P1, y0, y1);
   side(P3, y0, y1);
-  side(a + SD.dock, SD.cord[2], y1); // full partition beside the vacuum's bay, to the floor; its living-room corner cut for the phone cords
-  side(a + SD.dock, 0, SD.cord[2], zb, zf - SD.cord[0]);
+  const half = [y0, y1, zb, zb + 15]; // corner box: a partition in the back half only, the front half open full height (owner 2026-12-22)
+  side(a + SD.half, ...half);
   const zc9 = zf - T; // chair bay: a fixed white panel behind the slats
   deck(s5 + 1, end, y1, zb, zc9);
   deck(s5 + 1, end, 0, zb, zc9);
@@ -13779,11 +13764,16 @@ function dividerDetail() {
     ];
   for (const [x0, x1, n] of bays) dShelf(g, n, SH, false, x0, x1);
   {
-    dShelf(g, inn[0], SH, false, a + SD.dock + T / 2, P1 - T / 2); // what is left behind door 1
+    const z0 = zb + 15.2, // corner box and door 1's bay: one loose shelf in the open front half, across both (owner 2026-12-22)
+      z1 = z0 + 15,
+      x0 = inn[0].x0,
+      x1 = P1 - T / 2;
+    dBoard(g, x1 - x0, T, z1 - z0, p, (x0 + x1) / 2, SH, (z0 + z1) / 2).userData.shelf = '活';
+    dPins(g, x0, x1, SH, [z0 + 3, z1 - 3]);
   }
   for (const b of sdPhoneCut(g, a, door[0] - 0.15, yc, SD.cord[1], f - T / 2, oak)) b.userData.plFace = 'front'; // fixed front of the corner box; left off the 內配 drawing, like a door
   // walnut back toward the office in three pieces, down to the floor
-  sdBack(g, a, box[1], yc, oak);
+  sdPhoneCut(g, a, box[1], yc, SD.cord[2], -f + T / 2, oak);
   for (const [x0, x1] of [
     [box[1], box[2]],
     [box[2], L - T],
@@ -13919,19 +13909,19 @@ function dividerDetail() {
     },
     {
       key: 'F',
-      name: '轉角下櫃（掃地機器人基座）',
-      dim: `淨寬 ${n1(SD.dock - 1.5 * T)}，淨高 ${n1(y1)}`,
+      name: '轉角下櫃（從門 1 那格伸手進去）',
+      dim: `${n1(P1 - T / 2 - inn[0].x0)} 寬（跟門 1 那格相通），隔板只做後半，深 15`,
       box: [a, 0, -f, dA, yc, f],
       cam: [a + 170, 100, -300],
-      text: `朝辦公室全開：沒有背板、底板、踢腳和層板，基座直接放地上。朝客廳是固定面板。隔板整片做到地，中心離牆 ${SD.dock}；靠客廳的下角開缺口 ${SD.cord[0]} × ${SD.cord[2]} 走電話線。門 1 後面剩淨寬 ${n1(P1 - a - SD.dock - T)}，一片活動層板。`,
+      text: `正面是固定面板（胡桃木平板），兩面都不開門。跟門 1 之間只有一片隔板，在書架立板正下方，只做後半，前半空著，從門 1 伸手拿。活動層板只做前半，跟門 1 共用一片。`,
     },
     {
       key: 'G',
       name: '朝辦公室那面',
-      dim: `胡桃木背板 ${[box[1] - SD.dock + T / 2, box[2] - box[1], L - T - box[2]].map(n1).join('＋')} × ${n1(yc)}`,
+      dim: `胡桃木背板 ${[box[1], box[2] - box[1], L - T - box[2]].map(n1).join('＋')} × ${n1(yc)}`,
       box: [a, 0, -f, e, yc, -f + T],
       cam: [20, 150, -560],
-      text: `整面素面，沒有門，做到地板。靠牆 ${n1(SD.dock - T / 2)} 全開，放掃地機器人基座。隔板旁邊的下角開缺口 ${SD.cord[0]} × ${SD.cord[2]}，電話線從這裡出來。`,
+      text: `整面素面，沒有門，做到地板。靠牆的下角開缺口 ${SD.cord[0]} × ${SD.cord[2]}，電話線、傳真線從這裡過。`,
     },
   ];
   parts.push({
@@ -13965,7 +13955,7 @@ function dividerDetail() {
     ]),
     [[e, C, -f], [e, C, f], [8, 6, 0], `深 ${D}`],
   ];
-  const reach = [{ x: a + SD.dock, y0: 0, y1, lines: ['左邊朝辦公室全開', '沒有背板、底板、踢腳'] }]; // drawn on the 施工圖
+  const reach = [{ x: a + SD.half, y0, y1, lines: ['隔板只做後半（深 15）', '前半空，從門 1 伸手'] }]; // drawn on the 施工圖
   const noKick = [
     { box: new THREE.Box3(new THREE.Vector3(a + box[2], 0, -f), new THREE.Vector3(e, SD.kick, f)), lines: ['東端這格底板直接落地'] },
   ]; // marked on the 施工圖
@@ -14424,7 +14414,7 @@ const DETAILS = {
         'LED 燈條 1 條（0.5 寬 × 0.2 厚），暖黃光 3000 K',
         '放在檯面底下的淺槽裡（寬 0.6 × 深 0.3）；線從凹槽西端的缺口直接上來，插轉角格裡的插座 10，帶調光器；燈自己買自己裝',
       ],
-      ['轉角下櫃', '朝辦公室全開', '放掃地機器人基座；沒有背板、底板、踢腳'],
+      ['轉角下櫃', '不開門', '跟門 1 那格之間的隔板只做後半，前半空著，從門 1 伸手拿'],
       ['落地板件', '一般板＋防潮', '東端那格底板直接在地上'],
     ],
     hardware: [
@@ -16269,7 +16259,7 @@ const PL_HOLES = {
   ],
   divider: [
     '檯面底下朝客廳那邊刻燈槽：寬 0.6 × 深 0.3，對準格柵的溝。槽接到靠牆那頭的缺口（寬 1 × 深 1.8，切穿），燈線從這裡上來。燈業主自己裝。',
-    '靠西牆的下角開缺口，前後打通，電話、傳真線從這裡穿到辦公室：正面固定板寬 6 × 高 13（接電視牆高櫃北側板的缺口），隔板靠客廳的下角、辦公室背板緊靠隔板的下角，各寬 6 × 高 5。',
+    '靠西牆的下角開缺口，前後打通，電話、傳真線從這裡穿到辦公室：正面固定板寬 6 × 高 13（接電視牆高櫃北側板的缺口），踢腳板和辦公室背板寬 6 × 高 5。',
   ],
   tool: ['重機器下櫃（左側下方）沒有底板、沒有踢腳：側板直接站在地上，機器直接放地上推進去。', '重機器下櫃四扇一般平板門，下緣離地 2 cm。'],
   coat: ['矮櫃門要透氣（圖上畫門上面兩條透氣縫，款式可提供貴公司現有的與業主討論）。'],
@@ -16296,8 +16286,8 @@ const PL_BUILD = {
   ],
   divider: [
     '262.5 比板材 244 長：下櫃分三段（105.9＋103.6＋53），檯面兩片（146.3＋116.2），接縫壓在書架立板正下方。',
-    '書架是木紋色 18 mm 板；最靠牆那支立板的正下方有下櫃的側板；第二支（離牆 36）在隔板旁邊約 13，請確認檯面承重；其他立板站在檯面或下一層的層板上，上面三層只放輕的東西。',
-    '轉角下櫃放掃地機器人基座：朝客廳是固定板；朝辦公室全開，靠牆 49.1 寬沒有背板、底板、踢腳、層板。隔板整片全深、做到地，中心離牆 50；靠牆側板也做到地、鎖牆。',
+    '書架是木紋色 18 mm 板；靠牆兩支立板的正下方有下櫃的側板或隔板；其他立板站在檯面或下一層的層板上，上面三層只放輕的東西。',
+    '轉角下櫃：正面是固定板、不開門；跟門 1 那格之間只有一片隔板，在書架立板正下方，只做後半（辦公室那半，深 15），前半從底到頂空著（圖上虛線框），從門 1 伸手拿。',
     '東端摺疊椅那格（圖上紅框）底板直接到地。其他格底下是 5 cm 胡桃木踢腳板，門板蓋到快到地板。',
     '書架兩面開放、沒有背板：請提供固定方式和每格的承重數字。西牆是磚牆，可以鎖。',
   ],

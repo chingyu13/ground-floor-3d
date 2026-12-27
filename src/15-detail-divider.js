@@ -33,22 +33,22 @@ function dividerDetail() {
     side = (x, lo, hi, z0 = zb, z1 = zf) => edged(dBoard(g, T, hi - lo, z1 - z0, p, x, lo, (z0 + z1) / 2)),
     deck = (x0, x1, y, z0 = zb, z1 = zf) => edged(dBoard(g, x1 - x0, T, z1 - z0, p, (x0 + x1) / 2, y, (z0 + z1) / 2));
   // two boxes on their own sides, 5 off the floor, and the chair bay straight on the floor
-  side(a + T / 2, 0, yc); // to the floor; the phone cords pass beside it
+  side(a + T / 2, SD.kick, yc); // stops above the phone cords
   for (const x of [box[1] - T / 2, box[1] + T / 2 + 0.05, box[2] - T / 2 - 0.1]) side(a + x, 0, yc);
   const inn = [
     [a + T, a + box[1] - T],
     [a + box[1] + T + 0.05, a + box[2] - T - 0.1],
   ].map(([x0, x1]) => ({ x0, x1, y0, y1, zb, zf }));
   inn.forEach(({ x0, x1 }, i) => {
-    const k0 = i ? x0 : a + SD.dock + T / 2; // no bottom, no plinth in the robot vacuum's bay
-    deck(k0, x1, SD.kick);
+    deck(x0, x1, SD.kick);
     deck(x0, x1, y1);
+    const k0 = i ? x0 : a + SD.cord[0];
     line(TB(g, x1 - k0, SD.kick, T, slat, (k0 + x1) / 2, 0, zf - T / 2)); // plinth, walnut, behind the doors
   });
   side(P1, y0, y1);
   side(P3, y0, y1);
-  side(a + SD.dock, SD.cord[2], y1); // full partition beside the vacuum's bay, to the floor; its living-room corner cut for the phone cords
-  side(a + SD.dock, 0, SD.cord[2], zb, zf - SD.cord[0]);
+  const half = [y0, y1, zb, zb + 15]; // corner box: a partition in the back half only, the front half open full height (owner 2026-12-22)
+  side(a + SD.half, ...half);
   const zc9 = zf - T; // chair bay: a fixed white panel behind the slats
   deck(s5 + 1, end, y1, zb, zc9);
   deck(s5 + 1, end, 0, zb, zc9);
@@ -61,11 +61,16 @@ function dividerDetail() {
     ];
   for (const [x0, x1, n] of bays) dShelf(g, n, SH, false, x0, x1);
   {
-    dShelf(g, inn[0], SH, false, a + SD.dock + T / 2, P1 - T / 2); // what is left behind door 1
+    const z0 = zb + 15.2, // corner box and door 1's bay: one loose shelf in the open front half, across both (owner 2026-12-22)
+      z1 = z0 + 15,
+      x0 = inn[0].x0,
+      x1 = P1 - T / 2;
+    dBoard(g, x1 - x0, T, z1 - z0, p, (x0 + x1) / 2, SH, (z0 + z1) / 2).userData.shelf = '活';
+    dPins(g, x0, x1, SH, [z0 + 3, z1 - 3]);
   }
   for (const b of sdPhoneCut(g, a, door[0] - 0.15, yc, SD.cord[1], f - T / 2, oak)) b.userData.plFace = 'front'; // fixed front of the corner box; left off the 內配 drawing, like a door
   // walnut back toward the office in three pieces, down to the floor
-  sdBack(g, a, box[1], yc, oak);
+  sdPhoneCut(g, a, box[1], yc, SD.cord[2], -f + T / 2, oak);
   for (const [x0, x1] of [
     [box[1], box[2]],
     [box[2], L - T],
@@ -201,19 +206,19 @@ function dividerDetail() {
     },
     {
       key: 'F',
-      name: '轉角下櫃（掃地機器人基座）',
-      dim: `淨寬 ${n1(SD.dock - 1.5 * T)}，淨高 ${n1(y1)}`,
+      name: '轉角下櫃（從門 1 那格伸手進去）',
+      dim: `${n1(P1 - T / 2 - inn[0].x0)} 寬（跟門 1 那格相通），隔板只做後半，深 15`,
       box: [a, 0, -f, dA, yc, f],
       cam: [a + 170, 100, -300],
-      text: `朝辦公室全開：沒有背板、底板、踢腳和層板，基座直接放地上。朝客廳是固定面板。隔板整片做到地，中心離牆 ${SD.dock}；靠客廳的下角開缺口 ${SD.cord[0]} × ${SD.cord[2]} 走電話線。門 1 後面剩淨寬 ${n1(P1 - a - SD.dock - T)}，一片活動層板。`,
+      text: `正面是固定面板（胡桃木平板），兩面都不開門。跟門 1 之間只有一片隔板，在書架立板正下方，只做後半，前半空著，從門 1 伸手拿。活動層板只做前半，跟門 1 共用一片。`,
     },
     {
       key: 'G',
       name: '朝辦公室那面',
-      dim: `胡桃木背板 ${[box[1] - SD.dock + T / 2, box[2] - box[1], L - T - box[2]].map(n1).join('＋')} × ${n1(yc)}`,
+      dim: `胡桃木背板 ${[box[1], box[2] - box[1], L - T - box[2]].map(n1).join('＋')} × ${n1(yc)}`,
       box: [a, 0, -f, e, yc, -f + T],
       cam: [20, 150, -560],
-      text: `整面素面，沒有門，做到地板。靠牆 ${n1(SD.dock - T / 2)} 全開，放掃地機器人基座。隔板旁邊的下角開缺口 ${SD.cord[0]} × ${SD.cord[2]}，電話線從這裡出來。`,
+      text: `整面素面，沒有門，做到地板。靠牆的下角開缺口 ${SD.cord[0]} × ${SD.cord[2]}，電話線、傳真線從這裡過。`,
     },
   ];
   parts.push({
@@ -247,7 +252,7 @@ function dividerDetail() {
     ]),
     [[e, C, -f], [e, C, f], [8, 6, 0], `深 ${D}`],
   ];
-  const reach = [{ x: a + SD.dock, y0: 0, y1, lines: ['左邊朝辦公室全開', '沒有背板、底板、踢腳'] }]; // drawn on the 施工圖
+  const reach = [{ x: a + SD.half, y0, y1, lines: ['隔板只做後半（深 15）', '前半空，從門 1 伸手'] }]; // drawn on the 施工圖
   const noKick = [
     { box: new THREE.Box3(new THREE.Vector3(a + box[2], 0, -f), new THREE.Vector3(e, SD.kick, f)), lines: ['東端這格底板直接落地'] },
   ]; // marked on the 施工圖

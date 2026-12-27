@@ -456,7 +456,7 @@ const SD = {
   T: 1.8,
   kick: 5,
   box: [0, 105.9, 209.5], // where each carcass starts; the last one is the folding chairs' bay
-  dock: 50, // centre of the full partition beside the robot vacuum's bay: 0..49.1 has no back, bottom or plinth (owner 2026-12-27)
+  half: 36.9, // the half-deep partition's centre, under the shelf's upright
   posts: [70.5, 140.4], // the partitions' centres
   shelf: 36, // the shelf's second upright starts here
   door: [36.8, 70.5, 105.9, 140.4, 174.45, 208.5, 260.7], // door seams; the last one is a fixed panel
@@ -509,15 +509,11 @@ function sdSlats(pv, w, h, dir, slat) {
   return m;
 }
 // front panel of the corner box and the office back's west end: cut out at the wall for the phone cords
-function sdPhoneCut(g, a, x1, y1, h, z, m, x0 = 0) {
-  const c = x0 + SD.cord[0];
-  return [TB(g, x1 - c, y1, SD.T, m, a + (c + x1) / 2, 0, z), TB(g, SD.cord[0], y1 - h, SD.T, m, a + (x0 + c) / 2, h, z)];
-}
-// office back from the vacuum's bay to x1: a strip on the partition's edge, then the cords' cut beside it
-function sdBack(g, a, x1, y1, m) {
-  const z = -SD.D / 2 + SD.T / 2,
-    p = SD.dock - SD.T / 2;
-  return [TB(g, SD.T, y1, SD.T, m, a + SD.dock, 0, z), ...sdPhoneCut(g, a, x1, y1, SD.cord[2], z, m, p + SD.T)];
+function sdPhoneCut(g, a, x1, y1, h, z, m) {
+  return [
+    TB(g, x1 - SD.cord[0], y1, SD.T, m, a + (SD.cord[0] + x1) / 2, 0, z),
+    TB(g, SD.cord[0], y1 - h, SD.T, m, a + SD.cord[0] / 2, h, z),
+  ];
 }
 // the uprights and shelves of the bay at the wall
 function sdCorner(g, a, C, S, oak) {
@@ -536,17 +532,9 @@ function d3StaggerDivider(g) {
     zf = f - T,
     slat = dividerWalnut(),
     mid = (x0, x1) => a + (x0 + x1) / 2;
-  const bay = SD.dock - T / 2, // the vacuum's bay ends here
-    dz = zf - 0.2 + f - T,
-    zm = (T - 0.2 - T) / 2,
-    pt = D3.paint();
-  sdBack(g, a, L - T, yc, slat); // walnut toward the office
-  B(g, L - T - bay, yc - SD.kick, dz, D3.groove(), mid(bay, L - T), SD.kick, zm);
-  B(g, T, yc, dz, pt, a + T / 2, 0, zm);
-  B(g, T, SD.kick, dz - SD.cord[0], pt, a + SD.dock, 0, zm - SD.cord[0] / 2);
-  B(g, 0.3, yc - SD.kick, dz, pt, a + bay - 0.15, SD.kick, zm);
-  B(g, bay, T, dz, pt, mid(0, bay), yc - T, zm);
-  TB(g, SD.box[2] - bay - T, SD.kick, T, slat, mid(bay + T, SD.box[2]), 0, zf - 0.2 - T / 2); // plinth behind the doors
+  sdPhoneCut(g, a, L - T, yc, SD.cord[2], -f + T / 2, slat); // walnut toward the office
+  B(g, L - T, yc - SD.kick, zf - 0.2 + f - T, D3.groove(), mid(0, L - T), SD.kick, (T - 0.2 - T) / 2);
+  TB(g, SD.box[2] - SD.cord[0], SD.kick, T, slat, mid(SD.cord[0], SD.box[2]), 0, zf - 0.2 - T / 2); // plinth behind the doors
   sdPhoneCut(g, a, door[0] - 0.15, yc, SD.cord[1], f - T / 2, slat);
   for (let i = 0; i < 6; i++) {
     const q = new THREE.Group(),
