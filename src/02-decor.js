@@ -900,11 +900,15 @@ const decorCell = (g, v, x0, x1, y) =>
 // where the family's things stand in 方案 3 (house model and detail pages share these)
 const DECOR_TV = [
   ['salt_lamp', 'stone_ball'], // its cord goes to outlet 12 or down to outlet 11
-  ['vase_crystal', 'vase_gourd', 'stone_ball_brown'],
+  ['vase_crystal', 'vase_gourd'], // the brown stone ball in front of them
   [], // the Wi-Fi unit stands here, outlet 15 beside it (owner 2026-12-11); the plaques moved to the divider's step
   ['horse', 'vase_white'],
 ]; // lit display column, bottom cell first
-const decorTvCell = (g, i, x0, x1, y) => decorRow(g, DECOR_TV[i], x0, x1, y);
+function decorTvCell(g, i, x0, x1, y) {
+  if (i !== 1) return decorRow(g, DECOR_TV[i], x0, x1, y);
+  decorRow(g, DECOR_TV[i], x0, x1 - 7, y); // 7 kept free beside the fan switch, so a hand gets to it
+  decor(g, 'stone_ball_brown', (x0 + x1 - 7) / 2, y, 12);
+}
 // floating TV cabinet top: flowers at the free end, the mosaic lamp (outlet 11 beside it) by the display column
 function decorTvTop(g, a, c0, tv, y = 48) {
   decor(g, 'orchid_basket', a + 20, y, 0);

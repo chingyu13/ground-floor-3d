@@ -862,8 +862,8 @@ function buildVersion(v) {
         n,
         mini
           ? /開關/.test(n)
-            ? '7.6 × 12.7 cm，直的裝・Panasonic WTGF14746MB'
-            : '窄面板 3.5 × 8.5 cm，直的裝・Panasonic 省空間系列'
+            ? '面板 7.6 × 12.7 cm・Panasonic WTGF14746MB'
+            : '窄面板 3.5 × 8.5 cm・Panasonic 省空間系列'
           : /四插座/.test(n)
             ? '12 × 11.5 cm・上下兩排各兩個'
             : side === 'W'
@@ -882,7 +882,10 @@ function buildVersion(v) {
             grp.position.set(0, y, y);
             g0.add(grp);
           }
-          if (mini) return miniPlate(grp, y, /開關/.test(n));
+          if (mini) {
+            for (const t of ['up', 'flat']) nichePlate(nicheSet(grp, t), /(\d+)（/.exec(n)[1], t, -196 - x);
+            return;
+          }
           const [w, h, c0, c1] = [12, /四插座/.test(n) ? 11.5 : 7, '#ece3cf', '#d9cfb9'];
           B(grp, w, h, 0.6, mat(c0, { roughness: 0.5 }), 0, y - h / 2, 0.3, 0.3);
           const q = 3.4; // socket face
@@ -920,14 +923,20 @@ function buildVersion(v) {
     );
     // how the cords run (owner 2026-12-17); points in the house frame, cm
     if (opt3) {
-      const cord = (name, size, col, pts) => {
+      const cord = (name, size, col, pts, flat) => {
+        // flat: the way to the plates turned flat
         const grp = new THREE.Group(),
-          path = new THREE.CurvePath(),
           m = mat(col, { roughness: 0.5 }); // hidden behind cabinets like anything else (owner 2026-12-17): fade a cabinet to see in
-        for (let i = 1; i < pts.length; i++) path.add(new THREE.LineCurve3(new THREE.Vector3(...pts[i - 1]), new THREE.Vector3(...pts[i])));
-        P(grp, new THREE.TubeGeometry(path, pts.length * 16, 0.5, 8, false), m, 0, 0, 0);
+        const tube = (to, pts) => {
+          const path = new THREE.CurvePath();
+          for (let i = 1; i < pts.length; i++)
+            path.add(new THREE.LineCurve3(new THREE.Vector3(...pts[i - 1]), new THREE.Vector3(...pts[i])));
+          P(to, new THREE.TubeGeometry(path, pts.length * 16, 0.5, 8, false), m, 0, 0, 0);
+        };
+        tube(flat ? nicheSet(grp, 'up') : grp, pts);
+        if (flat) tube(nicheSet(grp, 'flat'), flat);
         grp.userData = { name, size, cord: true, pts };
-        if (v4) V4_CORDS.set(name, { size, col, pts }); // the detail pages draw the same cords
+        if (v4) V4_CORDS.set(name, { size, col, pts, flat }); // the detail pages draw the same cords
         grp.traverse(o => (o.userData.pick = grp));
         g.add(grp);
       };
@@ -1043,30 +1052,45 @@ function buildVersion(v) {
         ],
       );
       const red = '#d63031';
+      const to915 = t => {
+          const [[y9, d9], [y15, d15]] = [NICHE[9][t], NICHE[15][t]];
+          return [
+            [-195.2, 118.5, 46],
+            [lw, 118.5, 48.7], // the south side board is 49.3..51.1: up beside it, then through it at the outlet
+            [lw, y9, 48.7],
+            [d9 - 196, y9, 48.7],
+            [d9 - 196, y9, 53.4],
+            [d9 - 196, y9, 48.7],
+            [lw, y9, 48.7],
+            [lw, y15, 48.7],
+            [d15 - 196, y15, 48.7],
+            [d15 - 196, y15, 53.4],
+          ];
+        },
+        to12 = t => {
+          const [y, d] = NICHE[12][t];
+          return [
+            [-195.2, 117.5, 45],
+            [lb, 117.5, 48.7],
+            [lb, y, 48.7],
+            [d - 196, y, 48.7],
+            [d - 196, y, 53.4],
+          ];
+        };
       cord(
         '電源線（紅）：插座 3 → 吊扇開關 9、插座 15',
         '原插座 3 的出線盒 → 高櫃背板後面的線槽、靠南側板往上 → 背板各開一個小孔進櫃 → 吊扇開關 9、插座 15',
         red,
-        [
-          [-195.2, 118.5, 46],
-          [lw, 118.5, 48.7], // the south side board is 49.3..51.1: up beside it, then through it at the outlet
-          [lw, 130, 48.7],
-          [-187.5, 130, 48.7],
-          [-187.5, 130, 53.4],
-          [-187.5, 130, 48.7],
-          [lw, 130, 48.7],
-          [lw, 161, 48.7],
-          [-187.5, 161, 48.7],
-          [-187.5, 161, 53.4],
-        ],
+        to915('up'),
+        to915('flat'),
       );
-      cord('電源線（紅）：插座 3 → 12', '原插座 3 的出線盒 → 高櫃背板後面的線槽往下 → 背板開小孔進櫃 → 插座 12', red, [
-        [-195.2, 117.5, 45],
-        [lb, 117.5, 48.7],
-        [lb, 95, 48.7],
-        [-187.5, 95, 48.7],
-        [-187.5, 95, 53.4],
-      ]);
+      cord(
+        '電源線（紅）：插座 3 → 12',
+        '原插座 3 的出線盒 → 高櫃背板後面的線槽往下 → 背板開小孔進櫃 → 插座 12',
+        red,
+        to12('up'),
+        to12('flat'),
+      );
       cord(
         '電源線（紅）：插座 3 → 11',
         '原插座 3 的出線盒 → 高櫃背板後面的線槽往下 → 高櫃南側板靠牆的缺口 → 展示格下櫃後面的通道 → 穿背板進下櫃 → 插座 11',

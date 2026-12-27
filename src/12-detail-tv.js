@@ -190,18 +190,12 @@ function tvWallDetail(D = 35, opt = {}) {
   B(stuff, 16, 10, 6, '#2b2d31', a + 70, 0, zb + 3); // robot vacuum dock against the wall
   if (!RC) outlet('8', a, 30, zb + 16.5, -Math.PI / 2); // floating cabinet's south side panel (owner 2026-12-09)
   {
-    // upright black plates at the back of the side panel: 9 = the fan switch with USB, 12 = bottom cell, 15 = the Wi-Fi unit (owner 2026-12-27)
-    for (const [n, y] of [
-      ['9', 130],
-      ['12', 95],
-      ['15', 161],
-    ]) {
-      const o = new THREE.Group();
-      o.position.set(xC, y, zb + 8.5);
-      o.rotation.y = -Math.PI / 2;
-      g.add(o);
-      miniPlate(o, 0, n === '9').userData.outlet = n;
-    }
+    // black plates at the back of the side panel: 9 = the fan switch with USB, 12 = bottom cell, 15 = the Wi-Fi unit (owner 2026-12-27)
+    const o = new THREE.Group();
+    o.position.set(xC, 0, zb);
+    o.rotation.y = -Math.PI / 2;
+    g.add(o);
+    for (const n in NICHE) nichePlate(o, n, nicheTurn, 0).userData.outlet = n;
   }
   outlet('11', c0, E0 + 35, zb + 16.5, -Math.PI / 2); // on B's south side over the counter, box inside B
   const wallBox = (n, x, y, up, h = 7) => {
@@ -284,7 +278,7 @@ function tvWallDetail(D = 35, opt = {}) {
       name: '木紋展示格',
       dim: `${f1(t0 - c0)} × ${hi - lo}，四格各 ${TVL.pitch}`,
       box: [c0, lo, zb, t0, hi, D / 2],
-      text: `開放格，每格淨高 ${RC ? '31.2' : '31'}，朝電視那側不加側板。${RC ? `層板前角圓角 R${RC}。背板 1、層板 4，靠高櫃那側另加一片木紋側板（132 × 33.2）；側板和層板要能拆。` : ''}靠高櫃的側板上有三個黑色面板（中心離地）：插座 15（161）、吊扇開關 9 加 USB（130）、插座 12（95）。`,
+      text: `開放格，每格淨高 ${RC ? '31.2' : '31'}，朝電視那側不加側板。${RC ? `層板前角圓角 R${RC}。背板 1、層板 4，靠高櫃那側另加一片木紋側板（132 × 33.2）；側板和層板要能拆。` : ''}靠高櫃的側板上有三個黑色面板（中心離地）：插座 15（${nicheAt(15)[0]}）、吊扇開關 9 加 USB（${nicheAt(9)[0]}）、插座 12（${nicheAt(12)[0]}），都是${nicheTurn === 'flat' ? '橫的' : '直的'}。`,
     },
     {
       key: 'D',
@@ -333,7 +327,7 @@ function tvWallDetail(D = 35, opt = {}) {
     dims,
     center: [(a + b) / 2, 125, 0],
     span: b - a,
-    mode: opt.front ? [] : ['f:' + fst],
+    mode: opt.front ? ['n:' + nicheTurn] : ['f:' + fst],
     notch: { y0: NA[0], y1: NA[1], z0: NA[2], z1: NA[3], x0: a, x1: b },
   };
 }

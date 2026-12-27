@@ -320,7 +320,7 @@ const V4_CORDS = new Map();
 function detailCord(g, name, at, xMax = 1e9) {
   const c = V4_CORDS.get(name);
   if (!c) return;
-  const all = c.pts.map(p => new THREE.Vector3(...at(p))),
+  const all = ((nicheTurn === 'flat' && c.flat) || c.pts).map(p => new THREE.Vector3(...at(p))),
     cut = all.findIndex(p => p.x > xMax), // it goes on past the page's cabinet: a short end, then stop
     q = cut < 0 ? all : [...all.slice(0, cut), all[cut].clone().setX(xMax)],
     path = new THREE.CurvePath();

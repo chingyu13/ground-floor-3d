@@ -297,8 +297,12 @@ DETAILS.tv_ver2 = {
   title: '電視牆・二版（方案 4）',
   short: '電視牆二版',
   match: /^系統櫃・電視櫃 ver2/, // the piece in 方案 4
-  modes: null,
-  setMode: null,
+  modes: [
+    ['', '展示格的插座、開關'],
+    ['n:up', '直的'],
+    ['n:flat', '橫的'],
+  ],
+  setMode: k => setNiche(k.slice(2)),
   sub: '懸空矮櫃南端圓角，中間兩扇門上緣做低當扣手。',
   notes: [
     '高櫃 253 比板材 244 長，分主體 8～219 和頂箱 219～253。',

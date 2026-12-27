@@ -463,7 +463,16 @@ function setCellLight(on) {
   document.getElementById('dCellLight').checked = on;
   render();
 }
+// the display cells' socket and switch plates, upright or flat
+function setNiche(turn) {
+  nicheTurn = turn;
+  world.group.traverse(o => {
+    if (o.userData.nicheSet) o.visible = o.userData.nicheSet === turn;
+  });
+  for (const b of document.querySelectorAll('[data-niche]')) b.setAttribute('aria-pressed', b.dataset.niche === turn);
+}
 function syncPiano() {
+  setNiche(nicheTurn);
   showPegDoor(); // a plan built before the last choice
   // furniture follows the piano's own state
   if (!world.group.children.some(o => o.userData.piano || o.userData.sofa)) return;
@@ -611,6 +620,12 @@ document.getElementById('planSec').addEventListener('click', e => {
     tallSide = ts.dataset.tallside;
     showPegDoor();
     for (const b of document.querySelectorAll('[data-tallside]')) b.setAttribute('aria-pressed', b === ts);
+    render();
+    return;
+  }
+  const nt = e.target.closest('[data-niche]');
+  if (nt) {
+    setNiche(nt.dataset.niche);
     render();
     return;
   }

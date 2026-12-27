@@ -97,6 +97,30 @@ function miniPlate(g, y, isSwitch) {
   }
   return plate;
 }
+// the three plates in the TV wall's display cells, upright or flat: [centre height, centre off the wall], cm
+let nicheTurn = 'up';
+const NICHE = {
+    9: { up: [130, 8.5], flat: [127.5, 11.1] },
+    12: { up: [95, 8.5], flat: [92.5, 9] },
+    15: { up: [161, 8.5], flat: [158.5, 9] },
+  },
+  nicheAt = n => NICHE[n][nicheTurn],
+  nicheSet = (g, turn) => {
+    const q = new THREE.Group();
+    q.userData.nicheSet = turn;
+    q.visible = turn === nicheTurn;
+    g.add(q);
+    return q;
+  };
+// one of them in g: +x away from the wall, x0 = where the wall face is; flat, the rocker is outside and the USB by the wall
+function nichePlate(g, n, turn, x0) {
+  const q = new THREE.Group(),
+    [y, d] = NICHE[n][turn];
+  q.position.set(x0 + d, y, 0);
+  if (turn === 'flat') q.rotation.z = n === '9' ? -Math.PI / 2 : Math.PI / 2;
+  g.add(q);
+  return miniPlate(q, 0, n === '9');
+}
 // shelf: fixed ones are full depth and screwed in
 function dShelf(g, inn, y, fixed, x0 = inn.x0, x1 = inn.x1) {
   const d = inn.zf - inn.zb - (fixed ? 0 : 2),
