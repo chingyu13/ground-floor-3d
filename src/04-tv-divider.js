@@ -348,7 +348,7 @@ const ledTex = () => {
   }
   return LED_TEX;
 }; // warm glow, strongest at the texture's top edge
-const ledStrip = (g, w, x, y, z) => B(g, w, 0.6, 1.2, mat('#000000', { emissive: '#ffdcae', emissiveIntensity: 1 }), x, y, z);
+const ledStrip = (g, w, x, y, z, h = 0.6, d = 1.2) => B(g, w, h, d, mat('#000000', { emissive: '#ffdcae', emissiveIntensity: 1 }), x, y, z);
 const ledPlane = (w, h, op = 1) => {
   const m = new THREE.Mesh(
     new THREE.PlaneGeometry(w, h),
@@ -423,7 +423,7 @@ function foldedChairs(stuff, x, y, back, front) {
   }
 }
 // 錯落階梯, the default bookshelf (owner 2026-12-23): on the living-room side each shelf carries the next step; the bay at the wall stays full height
-const STAG = { w: [3 * DIV.cw, 86, 54, 34], split: [53, 30] }; // widths from the bottom up, and where the two lower rows' middle posts stand
+const STAG = { w: [109.1, 84.6, 56.9, 33.3], split: [54.2, 29.7] }; // widths from the bottom up, and where the two lower rows' middle posts stand (the seller's drawing)
 function staggerShelf(g, stuff, a, x, t, D, C, S, oak, books) {
   const top = n => C + n * S,
     { w, split } = STAG,
@@ -449,6 +449,124 @@ function staggerShelf(g, stuff, a, x, t, D, C, S, oak, books) {
     if (bottom < item.position.y) item.position.y += item.position.y - bottom;
   }
 }
+// the divider as the seller's designer drew it (owner 2026-12-27), cm from the west wall: 18 mm boards everywhere, front and back flush with the counter
+const SD = {
+  L: 262.5,
+  D: 36,
+  T: 1.8,
+  kick: 5,
+  box: [0, 105.9, 209.5], // where each carcass starts; the last one is the folding chairs' bay
+  half: 36.9, // the half-deep partition's centre, under the shelf's upright
+  posts: [70.5, 140.4], // the partitions' centres
+  shelf: 36, // the shelf's second upright starts here
+  door: [36.8, 70.5, 105.9, 140.4, 174.45, 208.5, 260.7], // door seams; the last one is a fixed panel
+  joint: 146.3, // the counter's joint, on the boxes' top board
+  notch: [33.1, 34.1], // the light cord's way up, 1.8 in from the front edge
+  groove: [0.4, 1], // from the front edge; 0.3 deep
+  cord: [6, 13, 5], // phone cords at the wall: width, height in the front panel (up to the tall cabinet's notch), height in the plinth and the back
+};
+const SD_LEAF = 1.2; // a door is 1.8 thick with its slats: 1.2 behind, 0.6 of slat
+// counter in two pieces with the light's groove and the notch
+function sdCounter(g, a, C, oak) {
+  const f = SD.D / 2,
+    { T, L, joint, notch, groove } = SD,
+    y = C - T,
+    z1 = f - groove[0],
+    z0 = f - groove[1],
+    part = (u0, u1, v, h, q0, q1) => TB(g, u1 - u0, h, q1 - q0, oak, a + (u0 + u1) / 2, v, (q0 + q1) / 2);
+  for (const [x0, x1] of [
+    [0, joint],
+    [joint, L],
+  ]) {
+    const end = Math.min(x1, L - T);
+    for (const [u0, u1, zf] of x0
+      ? [[x0, x1, f]]
+      : [
+          [x0, notch[0], f],
+          [notch[0], notch[1], f - 1.8],
+          [notch[1], x1, f],
+        ]) {
+      part(u0, u1, y + 0.3, T - 0.3, -f, zf);
+      part(u0, u1, y, 0.3, -f, Math.min(zf, z0));
+      if (zf < f) continue;
+      part(u0, u1, y, 0.3, z1, f);
+      if (u0 === 0) part(u0, u1, y, 0.3, z0, z1);
+    }
+    if (end < x1) part(end, x1, y, 0.3, z0, z1);
+  }
+}
+// slats and their light on a door or panel whose left edge (dir 1) or right edge (dir -1) is the group's origin, back at z 0
+function sdSlats(pv, w, h, dir, slat) {
+  const n = Math.round(w / 3),
+    bw = w / n,
+    m = ledPlane(w, 30, 1); // the light runs down between the slats, which hide the rest
+  B(pv, w, h, 0.3, D3.groove(), (dir * w) / 2, 0, SD_LEAF - 0.1);
+  for (let k = 0; k < n; k++) TB(pv, bw - 1.1, h, SD.T - SD_LEAF, slat, dir * bw * (k + 0.5), 0, (SD_LEAF + SD.T) / 2);
+  for (const x of [0.15, w - 0.15]) TB(pv, 0.32, h + 0.02, SD_LEAF + 0.02, slat, dir * x, -0.01, SD_LEAF / 2); // edge band
+  m.position.set((dir * w) / 2, h - 15, SD_LEAF + 0.15);
+  m.userData.noHit = true;
+  pv.add(m);
+  return m;
+}
+// front panel of the corner box and the office back's west end: cut out at the wall for the phone cords
+function sdPhoneCut(g, a, x1, y1, h, z, m) {
+  return [
+    TB(g, x1 - SD.cord[0], y1, SD.T, m, a + (SD.cord[0] + x1) / 2, 0, z),
+    TB(g, SD.cord[0], y1 - h, SD.T, m, a + SD.cord[0] / 2, h, z),
+  ];
+}
+// the uprights and shelves of the bay at the wall
+function sdCorner(g, a, C, S, oak) {
+  const { T, D, shelf } = SD,
+    H = C + 4 * S;
+  for (const x of [0, shelf]) TB(g, T, H - T - C, D, oak, a + x + T / 2, C, 0);
+  for (let k = 1; k < 4; k++) TB(g, shelf - T, T, D, oak, a + (T + shelf) / 2, C + k * S - T, 0);
+}
+function d3StaggerDivider(g) {
+  const { T, D, L, door, shelf } = SD,
+    f = D / 2,
+    a = -DIV.L / 2,
+    C = TVL.low,
+    S = TVL.pitch,
+    yc = C - T,
+    zf = f - T,
+    slat = dividerWalnut(),
+    mid = (x0, x1) => a + (x0 + x1) / 2;
+  sdPhoneCut(g, a, L - T, yc, SD.cord[2], -f + T / 2, slat); // walnut toward the office
+  B(g, L - T, yc - SD.kick, zf - 0.2 + f - T, D3.groove(), mid(0, L - T), SD.kick, (T - 0.2 - T) / 2);
+  TB(g, SD.box[2] - SD.cord[0], SD.kick, T, slat, mid(SD.cord[0], SD.box[2]), 0, zf - 0.2 - T / 2); // plinth behind the doors
+  sdPhoneCut(g, a, door[0] - 0.15, yc, SD.cord[1], f - T / 2, slat);
+  for (let i = 0; i < 6; i++) {
+    const q = new THREE.Group(),
+      w = door[i + 1] - door[i] - 0.3,
+      h = yc - 1.4;
+    q.position.set(a + door[i] + 0.15, 1, zf);
+    g.add(q);
+    TB(q, w, h, SD_LEAF - 0.3, slat, w / 2, 0, (SD_LEAF - 0.3) / 2);
+    sdSlats(q, w, h, 1, slat);
+  }
+  ledStrip(g, L - T - door[0], mid(door[0], L - T), yc + 0.05, f - (SD.groove[0] + SD.groove[1]) / 2, 0.2, 0.5);
+  sdCounter(g, a, C, slat);
+  TB(g, T, yc - 1.4, D, slat, a + L - T / 2, 1, 0); // the chair bay's side door
+  sdCorner(g, a, C, S, slat);
+  const rr = rng(5),
+    cols = ['#cfc7b6', '#8a9680', '#b5674a', '#5f6f7a', '#e4dccb', '#c9a56c'],
+    books = m => (x, y) => {
+      for (let i = 0; i < m; i++) {
+        const w = 2.2 + rr() * 1.6,
+          h = 20 + rr() * 6;
+        B(g, w, h, 18, cols[(rr() * 6) | 0], x + w / 2, y, 0).userData.show = true;
+        x += w + 0.2;
+      }
+    };
+  DECOR_DIV.corner.forEach((v, k) => {
+    const x = a + T,
+      y = C + k * S;
+    if (v === 'box') B(g, 28, 18, 24, D3.linen(), x + 17.5, y, 0, 1).userData.show = true;
+    else if (v) decorCell(g, v, x - 0.5, x + shelf - T - 0.5, y);
+  });
+  staggerShelf(g, g, a, a + shelf + T, T, D, C, S, slat, books);
+}
 function d3Divider(g, steps = [4, 3, 2], O) {
   const D = (O && O.deep) || 35;
   {
@@ -457,6 +575,7 @@ function d3Divider(g, steps = [4, 3, 2], O) {
     g.add(h);
     g = h;
   } // 35 deep everywhere
+  if (O?.staggered) return d3StaggerDivider(g);
   const L = (O && O.L) || DIV.L,
     oak = D3.oak(),
     f = D / 2,
@@ -546,10 +665,6 @@ function d3Divider(g, steps = [4, 3, 2], O) {
     .forEach((fn, r) => fn(a + t + 0.5, corner ? yb + r * p2 : C + r * S)); // the corner cells
   const yc = open ? yb : C;
   upright(c + t / 2, yc, top(steps[0]) - yc - t);
-  if (O?.staggered) {
-    staggerShelf(g, g, a, c + t, t, D, C, S, oak, books);
-    return;
-  }
   TB(g, 36 + cw + t, t, D, oak, a + (36 + cw + t) / 2, top(steps[0]) - t, 0);
   for (let k = 0; k < steps.length; k++) {
     const rows = rowsOf(k),
