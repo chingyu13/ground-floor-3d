@@ -452,6 +452,16 @@ function showPegDoor() {
     if (o.userData.pegHung) o.visible = !pegBare;
     if (o.userData.pegSet) o.visible = o.userData.pegSet === pegForm();
   });
+  showCellLight(world.group);
+  document.getElementById('cellLightRow').hidden = !pegHasCells();
+}
+function setCellLight(on) {
+  pegCellLit = on;
+  showCellLight(world.group);
+  if (DV && DV.root) showCellLight(DV.root);
+  for (const b of document.querySelectorAll('[data-celllight]')) b.setAttribute('aria-pressed', (b.dataset.celllight === 'on') === on);
+  document.getElementById('dCellLight').checked = on;
+  render();
 }
 function syncPiano() {
   showPegDoor(); // a plan built before the last choice
@@ -594,6 +604,8 @@ document.getElementById('planSec').addEventListener('click', e => {
     }
     return;
   }
+  const cl = e.target.closest('[data-celllight]');
+  if (cl) setCellLight(cl.dataset.celllight === 'on');
   const pd = e.target.closest('[data-pegdoor]');
   if (pd) {
     pegDoor = pd.dataset.pegdoor;

@@ -506,6 +506,8 @@ function pegHook(g, x, y, z) {
 // the tool wall's doors to choose from: fluted or plain wood, with black or white wire
 let pegDoor = 'rib';
 let pegBare = false; // nothing hung on the doors
+let pegCellLit = true; // the line lights in the open cells
+const pegHasCells = () => ['strip', 'north', 'duo', 'cells', 'open'].includes(pegDoor);
 // the tool wall is built once per form: two big doors ('shut'), half open ('open'), long doors with four cells ('cells')
 const pegForm = () => (PEG_FORMS[pegDoor] ? pegDoor : 'shut');
 const pegSet = (g, kind) => {
@@ -586,6 +588,18 @@ function pegLit(g, x, w, y, h, back) {
   q.position.set(x, y - h / 2, back + 0.15);
   g.add(q);
 }
+// the same light in an open cell: the 「格子的燈」 switch turns these off
+function pegCellLight(g, ...a) {
+  const q = new THREE.Group();
+  q.userData.cellLight = true;
+  q.visible = pegCellLit;
+  g.add(q);
+  pegLit(q, ...a);
+}
+const showCellLight = root =>
+  root.traverse(o => {
+    if (o.userData.cellLight) o.visible = pegCellLit;
+  });
 function pegOpenFit(g, board = B) {
   const { W, D, y0, y1 } = PEG,
     { base, cell, shelves } = PEG_OPEN,
@@ -631,7 +645,7 @@ function pegOpenFit(g, board = B) {
   const b = board(g, cw - 0.4, T, sd, p, cx, 216 - T, zs);
   if (b) b.userData.shelf = '活';
   pegLit(g, rx, rw, base, base - y0, zk + T / 2);
-  pegLit(g, cx, cw, cell, cell - in0, zk + T / 2);
+  pegCellLight(g, cx, cw, cell, cell - in0, zk + T / 2);
 }
 function pegCounterTools(g, xb, xc) {
   // the open tool box at xb, charger and drill at xc
@@ -715,7 +729,7 @@ function pegCellsFit(g, board = B) {
   const ys = pegCellYs();
   ys.forEach((y, i) => {
     const up = i < ys.length - 1 ? ys[i + 1] - T : top;
-    pegLit(g, cx, cw, up, up - y, zk + 0.4);
+    pegCellLight(g, cx, cw, up, up - y, zk + 0.4);
   }); // a light in every cell, as in the owner's photo
   board(g, cw, y1 - T - top - T, 0.8, p, cx, top + T, zk);
   for (const [l, r] of [
@@ -930,7 +944,7 @@ function pegSlimFit(g, board, s = 1) {
     ys.forEach((y, i) => {
       const up = i < ys.length - 1 ? ys[i + 1] - T : top;
       if (i) board(g, r - l, T, cd, oak, x, y - T, zc);
-      pegLit(g, x, r - l, up, up - y, zk + 0.4);
+      pegCellLight(g, x, r - l, up, up - y, zk + 0.4);
     });
   }
 }

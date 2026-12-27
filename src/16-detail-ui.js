@@ -557,6 +557,7 @@ function initDetail() {
     if (DV.dims) DV.dims.visible = e.target.checked;
   });
   document.getElementById('dStuff').addEventListener('change', e => dStuffShow(e.target.checked));
+  document.getElementById('dCellLight').addEventListener('change', e => setCellLight(e.target.checked));
   document.getElementById('dGhost').addEventListener('change', e => {
     dGhost(e.target.checked);
   });
@@ -696,6 +697,7 @@ function openDetail(key) {
   DV.scene.add(root);
   dLatchSnap(root, m.doors, m.stuff);
   dStuffShow(document.getElementById('dStuff').checked);
+  document.getElementById('dCellLightLbl').hidden = !(key === 'tool' && pegHasCells());
   const views = def.views || [
     ['front', '正面'],
     ['left', '從左邊看'],

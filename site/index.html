@@ -456,6 +456,13 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-pegdoor="strip" data-iron="none" aria-pressed="false">半開放：兩排細格＋一長門＋兩短門</button>
         <button type="button" data-pegdoor="north" data-iron="none" aria-pressed="false">半開放：三短門＋兩排細格（北側）</button>
       </div>
+      <div id="cellLightRow" hidden>
+        <h2 style="margin-top:16px">格子的燈</h2>
+        <div class="seg" role="group" aria-label="格子的燈">
+          <button type="button" data-celllight="on" aria-pressed="true">打開</button>
+          <button type="button" data-celllight="off" aria-pressed="false">關閉</button>
+        </div>
+      </div>
       <h2 style="margin-top:16px">升降桌的桌板</h2>
       <div class="seg" role="group" aria-label="升降桌的桌板">
         <button type="button" data-desk="elegant" aria-pressed="false">典雅胡桃木</button>
@@ -514,6 +521,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       </div>
       <label class="dchk"><input type="checkbox" id="dDims" checked> 尺寸</label>
       <label class="dchk"><input type="checkbox" id="dStuff" checked> 放的東西</label>
+      <label class="dchk" id="dCellLightLbl" hidden><input type="checkbox" id="dCellLight" checked> 格子的燈</label>
       <label class="dchk" id="dGhostLbl"><input type="checkbox" id="dGhost"> 門半透明</label>
       <button type="button" id="dUnhide" hidden>恢復隱藏</button>
     </div>
@@ -5644,6 +5652,8 @@ function pegHook(g, x, y, z) {
 // the tool wall's doors to choose from: fluted or plain wood, with black or white wire
 let pegDoor = 'rib';
 let pegBare = false; // nothing hung on the doors
+let pegCellLit = true; // the line lights in the open cells
+const pegHasCells = () => ['strip', 'north', 'duo', 'cells', 'open'].includes(pegDoor);
 // the tool wall is built once per form: two big doors ('shut'), half open ('open'), long doors with four cells ('cells')
 const pegForm = () => (PEG_FORMS[pegDoor] ? pegDoor : 'shut');
 const pegSet = (g, kind) => {
@@ -5724,6 +5734,18 @@ function pegLit(g, x, w, y, h, back) {
   q.position.set(x, y - h / 2, back + 0.15);
   g.add(q);
 }
+// the same light in an open cell: the 「格子的燈」 switch turns these off
+function pegCellLight(g, ...a) {
+  const q = new THREE.Group();
+  q.userData.cellLight = true;
+  q.visible = pegCellLit;
+  g.add(q);
+  pegLit(q, ...a);
+}
+const showCellLight = root =>
+  root.traverse(o => {
+    if (o.userData.cellLight) o.visible = pegCellLit;
+  });
 function pegOpenFit(g, board = B) {
   const { W, D, y0, y1 } = PEG,
     { base, cell, shelves } = PEG_OPEN,
@@ -5769,7 +5791,7 @@ function pegOpenFit(g, board = B) {
   const b = board(g, cw - 0.4, T, sd, p, cx, 216 - T, zs);
   if (b) b.userData.shelf = '活';
   pegLit(g, rx, rw, base, base - y0, zk + T / 2);
-  pegLit(g, cx, cw, cell, cell - in0, zk + T / 2);
+  pegCellLight(g, cx, cw, cell, cell - in0, zk + T / 2);
 }
 function pegCounterTools(g, xb, xc) {
   // the open tool box at xb, charger and drill at xc
@@ -5853,7 +5875,7 @@ function pegCellsFit(g, board = B) {
   const ys = pegCellYs();
   ys.forEach((y, i) => {
     const up = i < ys.length - 1 ? ys[i + 1] - T : top;
-    pegLit(g, cx, cw, up, up - y, zk + 0.4);
+    pegCellLight(g, cx, cw, up, up - y, zk + 0.4);
   }); // a light in every cell, as in the owner's photo
   board(g, cw, y1 - T - top - T, 0.8, p, cx, top + T, zk);
   for (const [l, r] of [
@@ -6068,7 +6090,7 @@ function pegSlimFit(g, board, s = 1) {
     ys.forEach((y, i) => {
       const up = i < ys.length - 1 ? ys[i + 1] - T : top;
       if (i) board(g, r - l, T, cd, oak, x, y - T, zc);
-      pegLit(g, x, r - l, up, up - y, zk + 0.4);
+      pegCellLight(g, x, r - l, up, up - y, zk + 0.4);
     });
   }
 }
@@ -11122,6 +11144,16 @@ function showPegDoor() {
     if (o.userData.pegHung) o.visible = !pegBare;
     if (o.userData.pegSet) o.visible = o.userData.pegSet === pegForm();
   });
+  showCellLight(world.group);
+  document.getElementById('cellLightRow').hidden = !pegHasCells();
+}
+function setCellLight(on) {
+  pegCellLit = on;
+  showCellLight(world.group);
+  if (DV && DV.root) showCellLight(DV.root);
+  for (const b of document.querySelectorAll('[data-celllight]')) b.setAttribute('aria-pressed', (b.dataset.celllight === 'on') === on);
+  document.getElementById('dCellLight').checked = on;
+  render();
 }
 function syncPiano() {
   showPegDoor(); // a plan built before the last choice
@@ -11264,6 +11296,8 @@ document.getElementById('planSec').addEventListener('click', e => {
     }
     return;
   }
+  const cl = e.target.closest('[data-celllight]');
+  if (cl) setCellLight(cl.dataset.celllight === 'on');
   const pd = e.target.closest('[data-pegdoor]');
   if (pd) {
     pegDoor = pd.dataset.pegdoor;
@@ -14908,6 +14942,7 @@ function initDetail() {
     if (DV.dims) DV.dims.visible = e.target.checked;
   });
   document.getElementById('dStuff').addEventListener('change', e => dStuffShow(e.target.checked));
+  document.getElementById('dCellLight').addEventListener('change', e => setCellLight(e.target.checked));
   document.getElementById('dGhost').addEventListener('change', e => {
     dGhost(e.target.checked);
   });
@@ -15047,6 +15082,7 @@ function openDetail(key) {
   DV.scene.add(root);
   dLatchSnap(root, m.doors, m.stuff);
   dStuffShow(document.getElementById('dStuff').checked);
+  document.getElementById('dCellLightLbl').hidden = !(key === 'tool' && pegHasCells());
   const views = def.views || [
     ['front', '正面'],
     ['left', '從左邊看'],
