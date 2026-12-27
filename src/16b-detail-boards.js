@@ -4,7 +4,7 @@ for (const key in DETAILS) {
     key === 'tv_ver2'
       ? m => tvBoards(m.group, 'page')
       : key === 'tool'
-        ? m => paintBoards(m.group, 'beige', 'dark', 'page')
+        ? m => paintBoards(m.group, 'beige', 'andalusia', 'page')
         : key === 'coat_testing'
           ? m => paintBoards(m.group, 'cream', 'redoak', 'page')
           : key === 'divider'

@@ -5,6 +5,7 @@ const SAMPLE = {
   walnut: { hex: '#654c4b', name: '胡桃木（暖逸）', line: '#463236', hi: '#7d5a54', n: 220, band: 0.16 },
   beige: { hex: '#efe3d2', name: 'U115 ST9 克拉米色（EGGER，台灣廠商）' },
   dark: { hex: '#50433b', name: 'H1369 ST40 卡塞拉栗黑橡木（EGGER，台灣廠商）', line: '#382d27', hi: '#66574c', n: 260 },
+  andalusia: { hex: '#84664f', name: 'H7536 STU9 安達盧西亞核桃木（EGGER，台灣廠商）', line: '#5a4030', hi: '#a5846a', n: 320, band: 0.2 }, // tool cabinet (owner 2026-12-27)
 };
 // how much of the colour goes on the material so that the lit front reads as the sample: [light boards, wood, own glow of the light boards]
 const SAMPLE_LIT = { house: [0.9, 0.95, 0.12], page: [0.75, 0.75, 0.06] };
@@ -89,7 +90,7 @@ function paintBoards(root, light, wood, scene = 'house', pick) {
               : !m.map && near(m, paint, 10)
                 ? (pick && pick(o)) || light
                 : null;
-      if (wood === 'dark' && !m.map && near(m, groove, 2)) return mat('#2b2425', { roughness: 0.8 }); // between the slats and behind them: the same wood in shadow
+      if (wood === 'andalusia' && !m.map && near(m, groove, 2)) return mat('#3f2d22', { roughness: 0.8 }); // between the slats and behind them: the same wood in shadow
       return key ? sampleMat(key, scene, m.side) : m;
     };
   root.updateMatrixWorld(true);
@@ -122,6 +123,6 @@ function houseBoards(g) {
     if (/^系統櫃・隔間/.test(n)) paintBoards(c, 'cream', 'walnut');
     else if (/^系統櫃・電視/.test(n)) tvBoards(c, 'house');
     else if (/^系統櫃・外套櫃/.test(n)) paintBoards(c, 'cream', 'redoak');
-    else if (/^系統櫃・(工具|重機器)|^高櫃側面木紋層架/.test(n)) paintBoards(c, 'beige', 'dark');
+    else if (/^系統櫃・(工具|重機器)|^高櫃側面木紋層架/.test(n)) paintBoards(c, 'beige', 'andalusia');
   }
 }

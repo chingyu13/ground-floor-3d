@@ -170,7 +170,7 @@ function d3SideNiche(g, form, board = B) {
   if (form === 'rib') {
     const n = 19,
       p = w / n;
-    B(g, w, y1 - y0, 0.1, '#17120f', xm, y0, -d + 0.05); // dark grooves
+    B(g, w, y1 - y0, 0.1, '#2e2018', xm, y0, -d + 0.05); // dark grooves
     for (let i = 0; i < n; i++) TB(g, p - 1.4, y1 - y0, 1, oak, x0 + p * (i + 0.5), y0, -d + 0.5);
   }
   // one line light under the top and under each board
