@@ -76,10 +76,12 @@ function dOutlet(g, n, x, y, z, ry = 0, w = 12, h = 7, col = ['#f4f4f2', '#e4e2d
       B(o, 0.9 * k, 0.5, 0.3, '#26272a', mx, cy - 1.5 * k, 0.85); // earth hole
     }
 }
+const LAN_OFF = 2.25; // the two modules sit this far off the plate's centre
 // upright black plates, centre at y, back at z 0; returns the plate
-// socket: 3.5 × 8.5, one socket; duo: 3.5 × 13, a network jack over a socket; fan switch: the family's Panasonic WTGF14746MB (7.6 × 12.7, rocker over USB-C and USB-A)
-function miniPlate(g, y, isSwitch, duo) {
-  const [w, h] = isSwitch ? [7.6, 12.7] : [3.5, duo ? 13 : 8.5],
+// socket: 3.5 × 8.5, one socket; lan: 3.5 × 13, a network jack over the socket; fan switch: the family's Panasonic WTGF14746MB (7.6 × 12.7, rocker over USB-C and USB-A)
+function miniPlate(g, y, kind) {
+  const isSwitch = kind === 'switch',
+    [w, h] = isSwitch ? [7.6, 12.7] : [3.5, kind === 'lan' ? 13 : 8.5],
     plate = B(g, w, h, isSwitch ? 0.9 : 0.4, '#1f2022', 0, y - h / 2, isSwitch ? 0.45 : 0.2),
     face = '#565a60',
     dark = '#08090a';
@@ -91,14 +93,14 @@ function miniPlate(g, y, isSwitch, duo) {
     B(g, 0.9, 0.32, 0.1, dark, 0, y - 0.5, 1.06); // USB-C
     B(g, 1.3, 0.55, 0.1, dark, 0, y - 2.7, 1.06); // USB-A
   } else {
-    const s = duo ? y - 2.25 : y;
-    B(g, 2.6, 3.4, 0.2, face, 0, s - 1.7, 0.45);
-    for (const x of [-0.6, 0.6]) B(g, 0.32, 1.1, 0.3, dark, x, s + 0.05, 0.5);
-    B(g, 0.7, 0.6, 0.3, dark, 0, s - 1.15, 0.5);
-    if (duo) {
-      B(g, 2.3, 2.8, 0.2, '#3a3c40', 0, y + 0.85, 0.45);
-      B(g, 1.2, 0.9, 0.2, dark, 0, y + 1.6, 0.52); // network jack
+    if (kind === 'lan') {
+      B(g, 2.3, 2.8, 0.2, face, 0, y + LAN_OFF - 1.4, 0.45);
+      B(g, 1.2, 1, 0.3, dark, 0, y + LAN_OFF - 0.5, 0.5);
+      y -= LAN_OFF;
     }
+    B(g, 2.6, 3.4, 0.2, face, 0, y - 1.7, 0.45);
+    for (const x of [-0.6, 0.6]) B(g, 0.32, 1.1, 0.3, dark, x, y + 0.05, 0.5);
+    B(g, 0.7, 0.6, 0.3, dark, 0, y - 1.15, 0.5);
   }
   return plate;
 }
@@ -107,7 +109,7 @@ let nicheTurn = 'up';
 const NICHE = {
     9: { up: [130, 8.5], flat: [127.5, 11.1] },
     12: { up: [95, 8.5], flat: [92.5, 9] },
-    15: { up: [164, 8.5], flat: [158.5, 11.2] },
+    15: { up: [163.3, 8.5], flat: [158.5, 11.25] }, // socket and network jack
   },
   nicheAt = n => NICHE[n][nicheTurn],
   nicheSet = (g, turn) => {
@@ -117,14 +119,19 @@ const NICHE = {
     g.add(q);
     return q;
   };
-// one of them in g: +x away from the wall, x0 = where the wall face is; flat, the rocker is outside and the USB by the wall
+// plate 15's socket (s = -1) or network jack (s = 1): [height, off the wall]
+const niche15 = (t, s) => {
+  const [y, d] = NICHE[15][t];
+  return t === 'flat' ? [y, d - s * LAN_OFF] : [y + s * LAN_OFF, d];
+};
+// one of them in g: +x away from the wall, x0 = where the wall face is; flat, the rocker is outside and the USB by the wall; on 15 the socket is outside
 function nichePlate(g, n, turn, x0) {
   const q = new THREE.Group(),
     [y, d] = NICHE[n][turn];
   q.position.set(x0 + d, y, 0);
   if (turn === 'flat') q.rotation.z = n === '9' ? -Math.PI / 2 : Math.PI / 2;
   g.add(q);
-  return miniPlate(q, 0, n === '9', n === '15');
+  return miniPlate(q, 0, { 9: 'switch', 15: 'lan' }[n]);
 }
 // shelf: fixed ones are full depth and screwed in
 function dShelf(g, inn, y, fixed, x0 = inn.x0, x1 = inn.x1) {
