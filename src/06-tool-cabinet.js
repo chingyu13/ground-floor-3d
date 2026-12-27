@@ -1011,21 +1011,21 @@ function pegBox(g, x, y, w, h, c) {
   B(g, w, h, 20, c, x, y, 0, 0.6);
   B(g, w * 0.5, h * 0.35, 0.2, '#f4f2ea', x, y + h * 0.35, 10.1);
 }
-// A slim column of cells, a long door, a second slim column, two long doors (owner 2026-12-27)
-const PEG_STRIP = [23, 36, 22.1]; // column with its end board, door, column; the two doors share the rest
+// A slim column of cells, two long doors, a second slim column, one long door (owner 2026-12-27)
+const PEG_STRIP = [23, 22.1, 36]; // column with its end board, column, single door; the two doors share the rest
 const pegStripX = i => {
-  const [c, l, c2] = PEG_STRIP,
-    x = c + l + c2;
-  return [0, c, c + l, x, (x + PEG.W) / 2, PEG.W][i] - PEG.W / 2;
+  const [c, c2, l] = PEG_STRIP,
+    x = PEG.W - l - c2;
+  return [0, c, (c + x) / 2, x, x + c2, PEG.W][i] - PEG.W / 2;
 }; // centres of the uprights
 const pegStripDoors = () => [
-  [pegStripX(1) - 0.7, pegStripX(2) + 0.7, PEG.y0, PEG.y1, 'L', true],
-  [pegStripX(3) - 0.7, pegStripX(4), PEG.y0, PEG.y1, 'L', true],
-  [pegStripX(4), pegStripX(5), PEG.y0, PEG.y1, 'R', true],
+  [pegStripX(1) - 0.7, pegStripX(2), PEG.y0, PEG.y1, 'L', true],
+  [pegStripX(2), pegStripX(3) + 0.7, PEG.y0, PEG.y1, 'R', true],
+  [pegStripX(4) - 0.7, pegStripX(5), PEG.y0, PEG.y1, 'R', true],
 ]; // they cover the side boards of the cells but for 2 mm
 const pegStripCells = () => [
   [pegStripX(0) + 1.8, pegStripX(1) - 0.9, [PEG.y0, ...PEG_DUO.left], PEG.y1 - 1.8],
-  [pegStripX(2) + 0.9, pegStripX(3) - 0.9, [PEG.y0, ...PEG_DUO.right], PEG.y1 - 1.8],
+  [pegStripX(3) + 0.9, pegStripX(4) - 0.9, [PEG.y0, ...PEG_DUO.right], PEG.y1 - 1.8],
 ];
 function pegStripFit(g, board = B) {
   const { W, D, y0, y1 } = PEG,
@@ -1040,7 +1040,7 @@ function pegStripFit(g, board = B) {
   board(g, W - 2 * T, T, dep, oak, 0, y1 - T, z);
   for (const i of [1, 2, 3, 4]) board(g, T, h, dep, oak, pegStripX(i), y0, z);
   for (const [l, r, ys, top] of pegStripCells()) pegSlimColumn(g, board, (l + r) / 2, r - l, ys, top);
-  for (const i of [1, 3, 4]) {
+  for (const i of [1, 2, 4]) {
     const l = pegStripX(i) + T / 2,
       r = i === 4 ? a - T : pegStripX(i + 1) - T / 2;
     board(g, r - l, h, 0.8, p, (l + r) / 2, y0, -D / 2 + 1.4);
@@ -1054,17 +1054,17 @@ function pegStripStuff(g) {
   pegSlimStuff(g, 1, pegStripCells());
   const [s0, s1] = PEG_DUO.shelves;
   for (const [i, y, w, h, c] of [
-    [1, PEG.y0, 28, 18, '#2f5d5a'],
-    [1, s0, 28, 14, '#c9a56c'],
-    [1, s1, 28, 13, '#8d9296'],
-    [3, PEG.y0, 32, 18, '#4b5563'],
-    [3, s0, 30, 13, '#c9a56c'],
-    [3, s1, 32, 14, '#d8d2c4'],
-    [4, s0, 32, 15, '#8d9296'],
+    [1, PEG.y0, 32, 18, '#2f5d5a'],
+    [1, s0, 30, 14, '#c9a56c'],
+    [1, s1, 30, 13, '#8d9296'],
+    [2, s0, 30, 13, '#c9a56c'],
+    [2, s1, 32, 14, '#d8d2c4'],
+    [4, PEG.y0, 28, 18, '#4b5563'],
+    [4, s0, 28, 15, '#8d9296'],
     [4, s1, 28, 14, '#2f5d5a'],
   ])
     pegBox(g, (pegStripX(i) + pegStripX(i + 1)) / 2, y, w, h, c);
-  pegCharger(g, pegStripX(4));
+  pegCharger(g, pegStripX(2));
 }
 const PEG_FORMS = {
   strip: { fit: pegStripFit, stuff: pegStripStuff, doors: pegStripDoors, drawers: () => [] },
