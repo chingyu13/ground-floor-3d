@@ -867,9 +867,9 @@ const PEG_DUO = {
   left: [122, 162, 221],
   right: [135, 167, 188, 228],
   shelves: [118, 150, 182, 214],
-  fr: 4.5,
-  bar: 1.2,
-  gap: 1.6,
+  fr: 7,
+  bar: 1.9,
+  rib: 1.2,
 }; // heights: tops of the boards
 const pegDuoX = i => {
   const [c, l] = PEG_DUO.w,
@@ -881,18 +881,19 @@ const pegDuoDoors = () => [
   [pegDuoX(2), pegDuoX(3), PEG.y0, PEG.y1, 'L', true],
   [pegDuoX(3), pegDuoX(4), PEG.y0, PEG.y1, 'R', true],
 ];
-function pegHollow(g, x, y, w, h, z) {
-  // a framed door with real gaps: bars in front, three thin rails behind them keep the bars straight; z = its back
-  const { fr, bar, gap } = PEG_DUO,
+function pegHollow(g, x, y, w, h, z, y0 = 0) {
+  // the maker's hollow lattice door: a board with full-height slats, the grooves cut through inside a solid border; z = its back
+  // the board stays whole at every shelf: it holds the slats straight and hides the shelf edges; y0 = height of the pivot
+  const { fr, bar, rib, shelves } = PEG_DUO,
     oak = D3.oak(),
-    iw = w - 2 * fr,
-    n = Math.floor((iw - gap) / (bar + gap)),
-    p = (iw - n * bar) / (n + 1),
+    n = 2 * Math.floor((w / bar - 1) / 4) + 1,
+    lip = (w - (2 * n - 1) * bar) / 2,
+    side = lip + 3 * bar, // two slats stand on the solid border at each side
     out = [];
-  for (const s of [-1, 1]) out.push(TB(g, fr, h, 1.8, oak, x + (s * (w - fr)) / 2, y, z + 0.9));
-  for (const yy of [y, y + h - fr]) out.push(TB(g, iw, fr, 1.8, oak, x, yy, z + 0.9));
-  for (let i = 0; i < n; i++) out.push(TB(g, bar, h - 2 * fr, 1.2, oak, x - iw / 2 + p + bar / 2 + i * (bar + p), y + fr, z + 1.2));
-  for (const k of [1, 2, 3]) out.push(TB(g, iw, 1.2, 0.6, oak, x, y + (h * k) / 4, z + 0.3));
+  for (const s of [-1, 1]) out.push(TB(g, side, h, 1.8, oak, x + (s * (w - side)) / 2, y, z + 0.9));
+  const solid = [[y, y + fr], ...shelves.map(v => [v - y0 - 3.6, v - y0 + 0.8]), [y + h - fr, y + h]];
+  for (const [a, b] of solid) out.push(TB(g, w - 2 * side, b - a, 1.8, oak, x, a, z + 0.9));
+  for (let i = 0; i < n; i++) out.push(TB(g, bar, h, rib, oak, x - w / 2 + lip + bar / 2 + i * 2 * bar, y, z + 1.8 + rib / 2));
   return out;
 }
 const pegDuoCells = () => {
@@ -906,7 +907,7 @@ const pegDuoCells = () => {
     [m + 0.9, r, [PEG.y0, ...PEG_DUO.right], top],
   ];
 };
-function pegSlimFit(g, board) {
+function pegSlimFit(g, board, s = 1) {
   // the two slim columns with their own sides, 0.8 backs and a light over every cell
   const { D, y0, y1 } = PEG,
     T = 1.8,
@@ -916,10 +917,10 @@ function pegSlimFit(g, board) {
     oak = D3.oak(),
     h = y1 - T - y0,
     cells = pegDuoCells();
-  board(g, T, y1 - y0, dep, oak, -PEG.W / 2 + T / 2, y0, z);
-  for (const x of [cells[0][1] + T / 2, pegDuoX(1)]) board(g, T, h, dep, oak, x, y0, z);
+  board(g, T, y1 - y0, dep, oak, s * (-PEG.W / 2 + T / 2), y0, z);
+  for (const x of [cells[0][1] + T / 2, pegDuoX(1)]) board(g, T, h, dep, oak, s * x, y0, z);
   for (const [l, r, ys, top] of cells) {
-    const x = (l + r) / 2;
+    const x = (s * (l + r)) / 2; // s = -1: mirrored, at the north end
     board(g, r - l, h, 0.8, oak, x, y0, zk);
     ys.forEach((y, i) => {
       const up = i < ys.length - 1 ? ys[i + 1] - T : top;
@@ -958,11 +959,11 @@ function pegDuoFit(g, board = B) {
       }); // lit from behind, so the gaps in the lattice show
   }
 }
-function pegSlimStuff(g) {
+function pegSlimStuff(g, side = 1) {
   // ornaments in the slim cells
   const [[l0, r0, a], [l1, r1, b]] = pegDuoCells(),
-    x0 = (l0 + r0) / 2,
-    x1 = (l1 + r1) / 2,
+    x0 = (side * (l0 + r0)) / 2,
+    x1 = (side * (l1 + r1)) / 2,
     s = new THREE.Group(),
     pot = mat('#e9e4d8', { roughness: 0.3 }),
     clay = mat('#a8765a', { roughness: 0.5 });
@@ -1007,7 +1008,7 @@ function pegDuoStuff(g) {
   B(g, 5.5, 17, 6, '#2a9d8f', x + 30, PEG.y0, 0, 1.2);
   B(g, 14, 6.5, 6, '#2a9d8f', x + 31, PEG.y0 + 15, 0, 1.5); // charger and drill
 }
-// The slim columns, one long door down to the counter, then two short doors over the free counter (owner 2026-12-27)
+// From the north: the slim columns, one long door down to the counter, then two short doors over the free counter (owner 2026-12-27)
 const pegStripX = i => pegDuoX(1) + ((PEG.W / 2 - pegDuoX(1)) / 3) * i;
 const pegStripDoors = () => {
   const low = PEG_OPEN.base - PEG_OPEN.lip;
@@ -1015,9 +1016,10 @@ const pegStripDoors = () => {
     [pegStripX(0), pegStripX(1), PEG.y0, PEG.y1, 'L', true],
     [pegStripX(1), pegStripX(2), low, PEG.y1, 'L'],
     [pegStripX(2), pegStripX(3), low, PEG.y1, 'R'],
-  ];
+  ].map(([a, b, c, d, side, pull]) => [-b, -a, c, d, side === 'L' ? 'R' : 'L', pull]); // mirrored: cells at the north end (owner)
 };
-function pegStripFit(g, board = B) {
+function pegStripFit(g, board0 = B) {
+  const board = (q, w, h, d, m, x, ...r) => board0(q, w, h, d, m, -x, ...r); // worked out from the south, then mirrored
   const { W, D, y0, y1 } = PEG,
     { base, shelves } = PEG_OPEN,
     T = 1.8,
@@ -1033,8 +1035,8 @@ function pegStripFit(g, board = B) {
     lw = l1 - T - l0,
     rw = a - T - l1,
     rx = (a - T + l1) / 2;
-  pegSlimFit(g, board);
-  board(g, T, y1 - y0, dep, p, a - T / 2, y0, z);
+  pegSlimFit(g, board0, -1);
+  board(g, T, y1 - y0, dep, oak, a - T / 2, y0, z);
   board(g, W - 2 * T, T, dep, oak, 0, y1 - T, z);
   board(g, T, y1 - T - y0, dep, oak, pegStripX(1), y0, z);
   board(g, lw, y1 - T - y0, T, p, l0 + lw / 2, y0, zk); // behind the long door
@@ -1050,14 +1052,14 @@ function pegStripFit(g, board = B) {
       if (b) b.userData.shelf = '活';
     }
   }
-  pegLit(g, rx, rw, base, base - y0, zk + T / 2);
+  pegLit(g, -rx, rw, base, base - y0, zk + T / 2);
 }
 function pegStripStuff(g) {
-  pegSlimStuff(g);
+  pegSlimStuff(g, -1);
   const c0 = PEG_OPEN.base + 2.5,
     [s0, s1] = PEG_DUO.shelves,
     [h0, h1] = PEG_OPEN.shelves,
-    x = i => (pegStripX(i) + pegStripX(i + 1)) / 2;
+    x = i => -(pegStripX(i) + pegStripX(i + 1)) / 2;
   for (const [i, y, w, h, c] of [
     [0, PEG.y0, 32, 18, '#2f5d5a'],
     [0, s0, 32, 14, '#c9a56c'],
@@ -1071,7 +1073,7 @@ function pegStripStuff(g) {
     B(g, w, h, 20, c, x(i), y, 0, 0.6);
     B(g, w * 0.5, h * 0.35, 0.2, '#f4f2ea', x(i), y + h * 0.35, 10.1);
   } // labelled boxes
-  pegCounterTools(g, pegStripX(1) + 20, pegStripX(2) + 12);
+  pegCounterTools(g, -pegStripX(3) + 20, -pegStripX(2) + 12);
 }
 const PEG_FORMS = {
   strip: { fit: pegStripFit, stuff: pegStripStuff, doors: pegStripDoors, drawers: () => [] },

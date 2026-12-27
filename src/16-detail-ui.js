@@ -423,7 +423,7 @@ function initDetail() {
         DV.doors.flatMap(d => [d.leaf, ...(d.grab || [])]),
         false,
       )
-      .find(h => shown(h.object));
+      .find(h => h.object.userData.hollow || shown(h.object)); // a click in a gap of the lattice counts too
     return h && h.object.userData.door;
   };
   // right-click without dragging hides a piece the page offers (m.hide); the toolbar button brings them back
