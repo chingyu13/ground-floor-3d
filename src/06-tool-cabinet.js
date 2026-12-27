@@ -80,7 +80,7 @@ function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H, body 
 
 // The owner's layout
 const TALL2 = { W: 90, D: 85, H: 253, low: 106, wood: 42.3, shelf: 67, drawer: 86 }, // 45 | 45 front (2026-12-08)
-  RUN2 = { W: 176, fill: 5.2 }; // 90 + 176 (文公尺)
+  RUN2 = { W: 176 }; // 90 + 176 (文公尺)
 const tallXd = () => TALL2.W / 2 - 1.8 - TALL2.wood - 0.9; // the lower divider, tall cabinet's frame (+x north)
 const oldWoodFront = () => Math.max(TALL2.W / 2 - 2.2, tallXd() + 1.4 + OLD_WOOD.D); // flush when it fits, else back to the divider
 function d3TallWood(g) {
@@ -272,7 +272,7 @@ function d3SideBoardsOut(g) {
 function d3RunHeavy(g) {
   // heavy-tool run: no plinth and no bottom board
   const { D, H, top } = RUN,
-    { W, fill } = RUN2,
+    { W } = RUN2,
     p = D3.paint(),
     f = D / 2,
     a = W / 2,
@@ -319,10 +319,6 @@ function d3RunHeavy(g) {
     }
     B(g, 30, 22, 30, yel, x1 - 17, 39.2, -2, 2);
   }
-  // the gap to the tall cabinet lets the tool wall's right door open to 90: one light board in front, one on top
-  const gw = fill - 0.5;
-  B(g, gw, PEG.y1 - H - 1.8, 1.8, p, a - gw / 2, H, PEG.D - f - 1.9);
-  B(g, gw, 1.8, PEG.D - 1, p, a - gw / 2, PEG.y1 - 1.8, (PEG.D - 1) / 2 - f);
 }
 function d3RunHeavyDoors(g) {
   const { D, H, top } = RUN,
@@ -336,7 +332,8 @@ function d3RunHeavyDoors(g) {
   }
 } // two pairs of doors, one pair per bay, meeting with no post between them
 // In front of the window that is never opened
-const PEG = { W: RUN2.W - RUN2.fill, D: 33, y0: RUN.H, y1: 253 }; // 170.8 × 167
+const PEG = { W: RUN2.W, D: 33, y0: RUN.H, y1: 253 }; // 176 × 167, tight against the tall cabinet (owner 2026-12-27)
+const pegLast = x => x - 0.3; // the last door hinges on its south side: its free edge only has to clear the deep tall cabinet
 function d3PegWall(g0, bare) {
   const g = pegSet(g0, 'shut');
   if (!bare)
@@ -371,7 +368,8 @@ function pegFit(g, board = B) {
     bay = W / 2 - 1.8 - 0.9,
     pin = mat('#8f9396', { roughness: 0.4 }),
     mid = 0.9 + bay / 2;
-  board(g, 1.8, y1 - 2 - y0, d, p, 0, y0, z);
+  const zm = board === B ? D / 2 - 1.8 : D / 2; // the right door hinges on this upright: it reaches the doors
+  board(g, 1.8, y1 - 2 - y0, zm + D / 2 - zb, p, 0, y0, (zm - D / 2 + zb) / 2);
   for (const y of ys)
     for (const sx of [-1, 1]) {
       const f = fixed.includes(y);
@@ -498,27 +496,8 @@ function pegTools(g) {
   P(g, new THREE.SphereGeometry(6.2, 18, 10, 0, 6.283, 0, 1.571), yel, X(162), s4, zs);
 }
 // the wire grids, shelves and hooks on the doors: one material, black or white
-const PEG_IRON = { black: '#2b2b2b', white: '#f3f1ec' };
-const pegIron = () =>
-  smat('peg iron', () => {
-    const m = new THREE.MeshStandardMaterial({ roughness: 0.4 });
-    m.color.set(PEG_IRON.black).convertSRGBToLinear();
-    m.userData = { fixedTone: true, board: 'iron' };
-    return m;
-  });
-function setPegIron(k) {
-  const m = pegIron();
-  for (const q of [m, m.userData.faded]) if (q) q.color.set(PEG_IRON[k]).convertSRGBToLinear();
-}
-function pegHook(g, x, y, z) {
-  const m = pegIron();
-  B(g, 1.6, 3.6, 0.2, m, x, y - 2.6, z + 0.1);
-  B(g, 1.2, 0.5, 1, m, x, y - 0.9, z + 0.5);
-  B(g, 1.2, 1.4, 0.25, m, x, y - 0.9, z + 0.95);
-} // hook screwed to the door's slats
-// the tool wall's doors to choose from: fluted or plain wood, with black or white wire
+// the tool wall's doors to choose from: fluted or plain wood, or one of PEG_FORMS
 let pegDoor = 'rib';
-let pegBare = false; // nothing hung on the doors
 let pegCellLit = true; // the line lights in the open cells
 const pegHasCells = () => tallSide === 'in' || ['north', 'three', 'duo', 'cells'].includes(pegDoor);
 // the tool wall is built once per form: two big doors ('shut') or one of PEG_FORMS
@@ -529,14 +508,6 @@ const pegSet = (g, kind) => {
   q.visible = kind === pegForm();
   g.add(q);
   return q;
-};
-const pegHung = make => b => {
-  // what hangs on a door, in a group of its own so it can be switched off
-  const q = new THREE.Group();
-  q.userData.pegHung = true;
-  q.visible = !pegBare;
-  b.add(q);
-  make(q);
 };
 // slat thickness: things on the doors sit on the slats
 function d3PegHinged(g0) {
@@ -622,7 +593,7 @@ const pegMidX = i => {
 const pegMidDoors = () => [
   [pegMidX(0), pegMidX(1) + 0.7, PEG.y0, PEG.y1, 'L', true],
   [pegMidX(2) - 0.7, pegMidX(3), PEG.y0, PEG.y1, 'L', true],
-  [pegMidX(3), pegMidX(4), PEG.y0, PEG.y1, 'R', true],
+  [pegMidX(3), pegLast(pegMidX(4)), PEG.y0, PEG.y1, 'L', true],
 ]; // the doors beside the cells cover their side boards but for 2 mm
 const pegMidCells = () => {
   const l = pegMidX(1) + 0.9,
@@ -684,7 +655,8 @@ function pegCharger(g, x) {
 }
 // Plain light doors above, and over the counter one open lattice panel that slides sideways in front of the drawers and the charger
 const PEG_MIX = { base: 128, lip: 2, set: 4.4, bar: 1.2, gap: 1.5, d: 2, shelves: [168, 208] }; // set: how far the drawer fronts sit behind the doors
-const pegMixDoors = () => ['L', 'R', 'L', 'R'].map((side, i) => [pegCol(i), pegCol(i + 1), PEG_MIX.base - PEG_MIX.lip, PEG.y1, side]);
+const pegMixDoors = () =>
+  ['L', 'R', 'L', 'L'].map((side, i) => [pegCol(i), i > 2 ? pegLast(pegCol(4)) : pegCol(i + 1), PEG_MIX.base - PEG_MIX.lip, PEG.y1, side]);
 const pegMixDrawers = () => PEG_OPEN.drawers.map(y => [pegCol(3) + 0.9, pegCol(4) - 1.8, y, y + PEG_OPEN.dh, PEG_MIX.set]);
 const pegSlide = () => 2.4 - PEG.W / 2; // travel of the panel: it rests over the north half and slides south (owner 2026-12-27)
 function pegSlider(g) {
@@ -797,7 +769,7 @@ const pegDuoX = i => {
 const pegDuoDoors = () => [
   [pegDuoX(1) - 0.7, pegDuoX(2), PEG.y0, PEG.y1, 'R', false, PEG_DUO.lattice[1]],
   [pegDuoX(2), pegDuoX(3), PEG.y0, PEG.y1, 'L', true],
-  [pegDuoX(3), pegDuoX(4), PEG.y0, PEG.y1, 'R', true],
+  [pegDuoX(3), pegLast(pegDuoX(4)), PEG.y0, PEG.y1, 'L', true],
 ];
 const pegDuoCells = () => [[-PEG.W / 2 + 1.8, pegDuoX(1) - 0.9, [PEG.y0, ...PEG_DUO.left], PEG.y1 - 1.8]];
 function pegHollow(g, shelves, x, y, w, h, z, y0 = 0) {
@@ -1115,7 +1087,15 @@ function pegLatticeStuff(g, i, x, w) {
 const PEG_TWIN = 34; // one lattice door: the narrowest that still leaves about 21 see-through
 const pegTwinX = i => [0, PEG_TWIN, 2 * PEG_TWIN, PEG_TWIN + PEG.W / 2, PEG.W][i] - PEG.W / 2;
 const pegTwinDoors = () =>
-  ['L', 'R', 'L', 'R'].map((side, i) => [pegTwinX(i), pegTwinX(i + 1), PEG.y0, PEG.y1, side, i > 1, PEG_DUO.lattice[i]]);
+  ['L', 'R', 'L', 'L'].map((side, i) => [
+    pegTwinX(i),
+    i > 2 ? pegLast(pegTwinX(4)) : pegTwinX(i + 1),
+    PEG.y0,
+    PEG.y1,
+    side,
+    i > 1,
+    PEG_DUO.lattice[i],
+  ]);
 function pegTwinFit(g, board = B) {
   const { W, D, y0, y1 } = PEG,
     T = 1.8,
@@ -1161,121 +1141,3 @@ const PEG_FORMS = {
   mix: { fit: pegMixFit, stuff: pegMixStuff, doors: pegMixDoors, drawers: pegMixDrawers, slider: true },
   cells: { fit: pegMidFit, stuff: pegMidStuff, doors: pegMidDoors, drawers: () => [] },
 };
-// things on the doors
-function d3PegPhotos(g) {
-  // after the owner's reference
-  const z = PEG.D / 2 + PEG_RIB,
-    iron = pegIron(),
-    W = 36,
-    H = 65,
-    y0 = 137,
-    nx = 5,
-    ny = 9,
-    sky = ['#b9cbd6', '#d8c9b0', '#c5d1bd', '#dcc4bd', '#c9c3d6', '#e6dcc6'],
-    who = ['#3d4a57', '#a8452f', '#2f5d5a', '#d9a63a', '#6b5a4a'];
-  const slots = [
-    [-6, 17, 17, 22],
-    [10.5, 11, 10, 13],
-    [6.5, -8, 18, 13],
-    [-8.5, -21, 11, 14],
-  ]; // [centre x, centre y, w, h] from the grid's centre; sizes and heights all differ, a 2 × 2 block looked like a table (owner)
-  [[43, slots.map((_, i) => i)]].forEach(([cx, use], pi) => {
-    // one grid on the right-hand leaf
-    for (let k = 0; k <= nx; k++) B(g, 0.4, H, 0.4, iron, cx - W / 2 + (W / nx) * k, y0, z + 0.4);
-    for (let k = 0; k <= ny; k++) B(g, W, 0.4, 0.4, iron, cx, y0 + (H / ny) * k - 0.2, z + 0.4);
-    for (const hx of [-14.4, 0, 14.4]) pegHook(g, cx + hx, y0 + H - 0.2, z);
-    for (const hx of [-14.4, 14.4]) pegHook(g, cx + hx, y0 - 0.2, z); // three hooks carry the top wire
-
-    use.forEach((si, i) => {
-      const [dx, dy, w, h] = slots[si],
-        q = new THREE.Group(),
-        n = 1 + ((si + pi) % 3),
-        pw = w - 1.6,
-        ph = h - 1.6,
-        sp = pw / (n + 1),
-        r = Math.min(sp * 0.42, ph * 0.2);
-      q.position.set(cx + dx, y0 + H / 2 + dy, z + 1);
-      q.rotation.z = (((si * 7 + pi * 3) % 5) - 2) * 0.03;
-      B(q, w, h, 0.2, '#f7f4ee', 0, -h / 2, 0);
-      B(q, pw, ph, 0.2, sky[(si + pi * 2) % 6], 0, -ph / 2, 0.1);
-      B(q, 1, 3.2, 0.8, '#c9a878', 0, h / 2 - 1.6, 0.4); // print with a white border, wooden peg at the top
-      for (let k = 0; k < n; k++) {
-        const px = -pw / 2 + sp * (k + 1),
-          hh = ph * (0.4 + ((k * 7) % 3) * 0.06);
-        B(q, r * 2.1, hh, 0.15, who[(k + si) % 5], px, -ph / 2, 0.2, r * 0.6);
-        const hd = P(q, new THREE.CylinderGeometry(r, r, 0.15, 14), mat('#e3c4a8'), px, -ph / 2 + hh + r * 0.8, 0.25);
-        hd.rotation.x = Math.PI / 2;
-      }
-      g.add(q);
-    });
-  });
-}
-const PEG_RACKS = {
-  d: 10,
-  hb: 20,
-  rows: [
-    [-40, 182, 56],
-    [-52, 139, 44],
-  ],
-}; // black wire shelves on the left-hand leaf
-function d3PegDecor(g) {
-  // after the owner's reference
-  const z = PEG.D / 2 + PEG_RIB,
-    { d, hb, rows } = PEG_RACKS,
-    blk = D3.ink(),
-    iron = pegIron(),
-    wood = mat('#dcc199', { roughness: 0.6 }),
-    cream = '#efe8d8';
-  const toy = (x, y, body, belly) => {
-    const zz = z + d - 2.5;
-    P(g, new THREE.SphereGeometry(3.6, 16, 12), body, x, y + 4.2, zz).scale.set(1, 1.15, 0.9);
-    P(g, new THREE.SphereGeometry(2.2, 12, 10), belly, x, y + 3.8, zz + 2.2).scale.set(1, 1.1, 0.5);
-    for (const sx of [-1, 1]) {
-      Cyl(g, 0.35, 0.35, 6.5, '#7a9a55', x + sx * 1.5, y - 5.5, z + d + 1, 8);
-      P(g, new THREE.SphereGeometry(1, 10, 8), '#5d7d3f', x + sx * 1.5, y - 6, z + d + 1.3);
-      for (const ey of [6.2]) P(g, new THREE.SphereGeometry(0.35, 8, 6), blk, x + sx * 1.1, y + ey, zz + 3.1);
-    }
-  };
-  rows.forEach(([cx, y, L], i) => {
-    TB(g, L, 1.5, d, wood, cx, y, z + d / 2);
-    const nv = Math.round(L / 7),
-      y0 = y + 1.5;
-    for (let k = 0; k <= nv; k++) B(g, 0.5, hb, 0.5, iron, cx - L / 2 + (L / nv) * k, y0, z + 0.3);
-    for (let k = 1; k <= 3; k++) B(g, L, 0.5, 0.5, iron, cx, y0 + (hb / 3) * k - 0.5, z + 0.3); // wire grid against the slats
-    for (const hx of [-L / 2 + 5, 0, L / 2 - 5]) pegHook(g, cx + hx, y0 + hb - 0.5, z);
-    for (const hx of [-L / 2 + 5, L / 2 - 5]) pegHook(g, cx + hx, y0 + hb / 3 - 0.5, z); // three hooks under the top wire, two on the lowest wire
-
-    for (const sx of [-1, 1]) {
-      const len = Math.hypot(d, hb),
-        r = P(g, new THREE.BoxGeometry(0.5, len, 0.5), iron, cx + (sx * L) / 2, y0 + hb / 2, z + d / 2);
-      r.rotation.x = Math.atan2(d, hb);
-      B(g, 0.5, 0.5, d, iron, cx + (sx * L) / 2, y - 0.5, z + d / 2);
-    } // sloping side wires
-    if (i === 0) {
-      toy(cx - 8, y0, '#e9dfb8', '#8a5a34');
-      toy(cx + 2, y0, '#e9dfb8', '#8a5a34');
-      B(g, 10, 13, 1.2, '#b98a55', cx - 21, y0, z + 2.5);
-      B(g, 7.5, 10, 0.3, cream, cx - 21, y0 + 1.5, z + 3.2);
-      B(g, 8, 5, 4, blk, cx + 18, y0, z + 5, 0.6);
-      const ln = Cyl(g, 1.8, 1.8, 2, '#8f9396', 0, 0, 0, 16);
-      ln.rotation.x = Math.PI / 2;
-      ln.position.set(cx + 18, y0 + 2.5, z + 8);
-    } // two avocado plushes, a frame, a toy camera
-    if (i === 1) {
-      toy(cx + 6, y0, '#b98a55', '#e3c9a2');
-      B(g, 6, 5, 5, cream, cx - 11, y0, z + 5);
-      const rf = P(g, new THREE.BoxGeometry(4.6, 4.6, 5.2), '#b5674a', cx - 11, y0 + 5, z + 5);
-      rf.rotation.z = Math.PI / 4;
-    } // a bear, a little wooden house
-    if (i === 2) {
-      toy(cx - 14, y0, '#d9b7a8', '#f3e6dc');
-      B(g, 12, 15, 1.2, '#b98a55', cx + 4, y0, z + 2.5);
-      B(g, 9, 12, 0.3, cream, cx + 4, y0 + 1.5, z + 3.2);
-      Cyl(g, 2.6, 2.6, 6, mat('#e9e4d8', { roughness: 0.3 }), cx + 19, y0, z + 5, 16);
-      for (const a of [-0.25, 0, 0.25]) {
-        const st = Cyl(g, 0.12, 0.12, 13, blk, cx + 19 + a * 6, y0 + 5, z + 5, 6);
-        st.rotation.z = -a;
-      }
-    } // a plush, a frame, a reed diffuser
-  });
-}

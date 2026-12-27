@@ -242,8 +242,8 @@ function toolWallDetail() {
     dDoor(g, doors, x0, x1, 2, hb - 0.5, rzf, sd, `重機器下櫃 ${i + 1}`, { part: 'E' }); // plain, 2 cm off the floor for air
   });
   // F: tool wall above the counter, plain back panel
-  const px1 = r1 - (RUN2.fill - 0.5),
-    px0 = px1 - PEG.W,
+  const px1 = r1,
+    px0 = r0,
     pzc = zb + PEG.D / 2;
   const form = PEG_FORMS[pegDoor];
   let slider = null;
@@ -314,32 +314,25 @@ function toolWallDetail() {
     {
       const pm = (px0 + px1) / 2,
         pzf = zb + PEG.D,
-        w = pm - px0 - DT.gap,
         h = PEG.y1 - PEG.y0 - DT.gap,
-        n = 22,
-        bw = w / n; // one pair of hinged doors meeting in the middle, teak slats glued on each leaf
+        n = 22; // two doors, both hinged on their south side, teak slats glued on each leaf
       for (const [x0, x1, sd, t] of [
         [px0, pm, 'L', '左'],
-        [pm, px1, 'R', '右'],
+        [pm, pegLast(px1), 'L', '右'],
       ]) {
+        const w = x1 - x0 - DT.gap,
+          bw = w / n;
         const d = dDoor(g, doors, x0, x1, PEG.y0, PEG.y1, pzf, sd, `工具牆直條門${t}`, {
           part: 'F',
-          max: sd === 'R' ? Math.PI / 2 : undefined,
+          max: Math.PI / 2,
+          half: t === '右',
         });
         d.leaf.material = mat('#8b7256');
         if (pegDoor === 'rib') for (let i = 0; i < n; i++) TB(d.pv, bw - 0.9, h, 1.2, oak, d.s * bw * (i + 0.5), 0, DR + 0.6);
         else TB(d.pv, w, h, 1.2, oak, (d.s * w) / 2, 0, DR + 0.6);
-        const on = new THREE.Group();
-        on.position.set((d.s * PEG.W) / 2, -(PEG.y0 + DT.gap / 2), DR - PEG.D / 2);
-        if (!pegBare) (sd === 'R' ? d3PegPhotos : d3PegDecor)(on);
-        on.userData.stuff = true;
-        d.pv.add(on);
       }
-    } // right leaf: photo grid
+    }
   }
-  const gw = RUN2.fill - 0.5; // the gap that lets the right door open to 90: one light board in front, one on top
-  dBoard(g, gw, PEG.y1 - R.H - T, T, p, r1 - gw / 2, R.H, zb + PEG.D - 1.9);
-  dBoard(g, gw, T, PEG.D - 1, p, r1 - gw / 2, PEG.y1 - T, zb + (PEG.D - 1) / 2);
   {
     const q = new THREE.Group();
     q.position.set(a, 0, 0);
@@ -419,7 +412,7 @@ function toolWallDetail() {
               ? `在鐵窗前面，用背板蓋住。上面四片黑橡木平板門，各寬 ${f1(PEG.W / 4)}，下緣比底板低 ${PEG_MIX.lip} 當把手，用緩衝鉸鏈。檯面上方淨高 ${PEG_MIX.base - PEG.y0}，藏線燈，背板和抽屜用淺色；一片黑橡木鏤空木條滑門（寬 ${f1(PEG.W / 2 - 1.2)}）平常停在北側（右邊），左右推，上軌道、下導引。右邊三個淺抽屜，前緣退後 ${PEG_MIX.set}。背板 18 mm。`
               : pegDoor === 'cells'
                 ? `在鐵窗前面，用背板蓋住，黑橡木。三片長門到檯面，高 ${PEG.y1 - PEG.y0}，各寬約 ${f1(pegMidX(1) - pegMidX(0))}，每片 4 個緩衝鉸鏈，木紋直把手。左邊第一片和第二片門中間是兩排開放細格，每格淨寬 ${f1(pegMidCells()[0][1] - pegMidCells()[0][0])}，深 ${PEG_DUO.dep}，每排三格，淨高約 32、52、77，兩排上下顛倒，每格上緣藏線燈。門裡是活動層板。`
-                : `在鐵窗前面，用背板蓋住。分兩格，每格四層，層板深 28：112、150 兩層固定（每小格 20 公斤），182、210 兩層活動（每片 15 公斤）。格柵板門 2 片，各 ${f1(PEG.W / 2)} × ${PEG.y1 - PEG.y0}，約 20 公斤，反彈器。`,
+                : `在鐵窗前面，用背板蓋住。分兩格，每格四層，層板深 28：112、150 兩層固定（每小格 20 公斤），182、210 兩層活動（每片 15 公斤）。${pegDoor === 'rib' ? '格柵板門' : '平板門'} 2 片，各 ${f1(PEG.W / 2)} × ${PEG.y1 - PEG.y0}，約 20 公斤，都往左開，反彈器。`,
     },
     {
       key: 'G',

@@ -449,7 +449,6 @@ function runSteps(steps, redo = true) {
 function showPegDoor() {
   world.group.traverse(o => {
     if (o.userData.pegDoor) o.visible = o.userData.pegDoor === pegDoor;
-    if (o.userData.pegHung) o.visible = !pegBare;
     if (o.userData.tallSet) o.visible = o.userData.tallSet === tallSide;
     if (o.userData.pegSet) o.visible = o.userData.pegSet === pegForm();
   });
@@ -618,8 +617,6 @@ document.getElementById('planSec').addEventListener('click', e => {
   const pd = e.target.closest('[data-pegdoor]');
   if (pd) {
     pegDoor = pd.dataset.pegdoor;
-    pegBare = pd.dataset.iron === 'none';
-    if (!pegBare) setPegIron(pd.dataset.iron);
     showPegDoor();
     for (const b of document.querySelectorAll('[data-pegdoor]')) b.setAttribute('aria-pressed', b === pd);
     render();

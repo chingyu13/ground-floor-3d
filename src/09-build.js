@@ -1630,35 +1630,15 @@ function buildVersion(v) {
           d3RunHeavy,
         ],
         ['系統櫃・重機器下櫃門片（隱藏可看裡面）', '176 × 86 cm・4 片，每格一組對開', -171, r, W90, d3RunHeavyDoors],
-        ['系統櫃・工具牆', '170.8 × 33 × 167 cm（層板深 28）', -179.5, r + 2.1, W90, b => d3PegWall(b)],
-        ['系統櫃・工具牆的門（隱藏可看裡面）', '170.8 × 167 cm・兩片大門各 85.4 寬，其他款見細節頁', -179.5, r + 2.1, W90, d3PegHinged],
-        [
-          '工具牆門上的照片牆（鐵網夾照片）',
-          '右邊那片門（靠高櫃）一片直的鐵網（36 × 65），用木夾子夾沒有框的照片 4 張，大小不同、高低錯開（10～18 寬）・四角鎖在格柵上',
-          -179.5,
-          r + 2.1,
-          W90,
-          pegHung(d3PegPhotos),
-        ],
-        [
-          '工具牆門上的鐵網層架和玩偶',
-          '左邊那片門（靠大門）2 個鐵網層架（長 56／44 × 深 10，淺木板，離地 182／139）・下面那個比上面那個再往左 6 cm・離鉸鏈邊 12 cm 以上・放玩偶、相框等輕的東西',
-          -179.5,
-          r + 2.1,
-          W90,
-          pegHung(d3PegDecor),
-        ],
+        ['系統櫃・工具牆', '176 × 33 × 167 cm（層板深 28）', -179.5, r, W90, b => d3PegWall(b)],
+        ['系統櫃・工具牆的門（隱藏可看裡面）', '176 × 167 cm・兩片大門各 88 寬，其他款見細節頁', -179.5, r, W90, d3PegHinged],
       ])
         at(...q);
       const mine = g.children.slice(n0),
         named = re => mine.find(o => re.test(o.userData.name || ''));
       named(/^系統櫃・工具高櫃/).userData.groupId = named(/^高櫃側面木紋層架/).userData.groupId = 'tallWood';
       named(/^高櫃側面木紋層架/).userData.fixedIn = true;
-      for (const o of mine)
-        if (/^系統櫃・工具牆的門|^工具牆門上的(照片牆|鐵網層架)/.test(o.userData.name)) {
-          o.userData.groupId = 'pegDoors';
-          if (!/^系統櫃/.test(o.userData.name)) o.userData.fixedIn = true;
-        }
+      for (const o of mine) if (/^系統櫃・工具牆的門/.test(o.userData.name)) o.userData.groupId = 'pegDoors';
     }
     at('龜背芋', '盆 42 cm', 162, 666, 0, d3Monstera); // alone in the corner between the bench end and the front (2026-12-08)
     at('傘桶', '22 × 46 cm', 108, 672, 0, d3UmbrellaStand).userData.startHidden = true; // taken out for now (owner 2026-12-14); kept in the hidden list, west of the bench end

@@ -444,17 +444,14 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       </div>
       <h2 style="margin-top:16px">工具櫃上面的兩片門</h2>
       <div class="seg" role="group" aria-label="工具櫃上面的兩片門">
-        <button type="button" data-pegdoor="rib" data-iron="black" aria-pressed="true">格柵門＋黑鐵網</button>
-        <button type="button" data-pegdoor="wood" data-iron="black" aria-pressed="false">平板門＋黑鐵網</button>
-        <button type="button" data-pegdoor="wood" data-iron="white" aria-pressed="false">平板門＋白鐵網</button>
-        <button type="button" data-pegdoor="rib" data-iron="none" aria-pressed="false">格柵門・不掛東西</button>
-        <button type="button" data-pegdoor="wood" data-iron="none" aria-pressed="false">平板門・不掛東西</button>
-        <button type="button" data-pegdoor="cells" data-iron="none" aria-pressed="false">三片長門＋兩排細格（在門中間）</button>
-        <button type="button" data-pegdoor="mix" data-iron="none" aria-pressed="false">平板門＋格柵小滑門</button>
-        <button type="button" data-pegdoor="duo" data-iron="none" aria-pressed="false">一排細格＋空心格柵門＋兩片門</button>
-        <button type="button" data-pegdoor="twin" data-iron="none" aria-pressed="false">空心格柵門＋空心格柵門＋兩片門</button>
-        <button type="button" data-pegdoor="north" data-iron="none" aria-pressed="false">半開放：三短門＋兩排細格（都懸空）</button>
-        <button type="button" data-pegdoor="three" data-iron="none" aria-pressed="false">三長門＋兩排細格</button>
+        <button type="button" data-pegdoor="rib" aria-pressed="true">格柵門</button>
+        <button type="button" data-pegdoor="wood" aria-pressed="false">平板門</button>
+        <button type="button" data-pegdoor="cells" aria-pressed="false">三片長門＋兩排細格（在門中間）</button>
+        <button type="button" data-pegdoor="mix" aria-pressed="false">平板門＋格柵小滑門</button>
+        <button type="button" data-pegdoor="duo" aria-pressed="false">一排細格＋空心格柵門＋兩片門</button>
+        <button type="button" data-pegdoor="twin" aria-pressed="false">空心格柵門＋空心格柵門＋兩片門</button>
+        <button type="button" data-pegdoor="north" aria-pressed="false">半開放：三短門＋兩排細格（都懸空）</button>
+        <button type="button" data-pegdoor="three" aria-pressed="false">三長門＋兩排細格</button>
       </div>
       <h2 style="margin-top:16px">工具高櫃朝客廳那面的四片木板</h2>
       <div class="seg" role="group" aria-label="工具高櫃朝客廳那面的四片木板">
@@ -5234,7 +5231,7 @@ function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H, body 
 
 // The owner's layout
 const TALL2 = { W: 90, D: 85, H: 253, low: 106, wood: 42.3, shelf: 67, drawer: 86 }, // 45 | 45 front (2026-12-08)
-  RUN2 = { W: 176, fill: 5.2 }; // 90 + 176 (文公尺)
+  RUN2 = { W: 176 }; // 90 + 176 (文公尺)
 const tallXd = () => TALL2.W / 2 - 1.8 - TALL2.wood - 0.9; // the lower divider, tall cabinet's frame (+x north)
 const oldWoodFront = () => Math.max(TALL2.W / 2 - 2.2, tallXd() + 1.4 + OLD_WOOD.D); // flush when it fits, else back to the divider
 function d3TallWood(g) {
@@ -5426,7 +5423,7 @@ function d3SideBoardsOut(g) {
 function d3RunHeavy(g) {
   // heavy-tool run: no plinth and no bottom board
   const { D, H, top } = RUN,
-    { W, fill } = RUN2,
+    { W } = RUN2,
     p = D3.paint(),
     f = D / 2,
     a = W / 2,
@@ -5473,10 +5470,6 @@ function d3RunHeavy(g) {
     }
     B(g, 30, 22, 30, yel, x1 - 17, 39.2, -2, 2);
   }
-  // the gap to the tall cabinet lets the tool wall's right door open to 90: one light board in front, one on top
-  const gw = fill - 0.5;
-  B(g, gw, PEG.y1 - H - 1.8, 1.8, p, a - gw / 2, H, PEG.D - f - 1.9);
-  B(g, gw, 1.8, PEG.D - 1, p, a - gw / 2, PEG.y1 - 1.8, (PEG.D - 1) / 2 - f);
 }
 function d3RunHeavyDoors(g) {
   const { D, H, top } = RUN,
@@ -5490,7 +5483,8 @@ function d3RunHeavyDoors(g) {
   }
 } // two pairs of doors, one pair per bay, meeting with no post between them
 // In front of the window that is never opened
-const PEG = { W: RUN2.W - RUN2.fill, D: 33, y0: RUN.H, y1: 253 }; // 170.8 × 167
+const PEG = { W: RUN2.W, D: 33, y0: RUN.H, y1: 253 }; // 176 × 167, tight against the tall cabinet (owner 2026-12-27)
+const pegLast = x => x - 0.3; // the last door hinges on its south side: its free edge only has to clear the deep tall cabinet
 function d3PegWall(g0, bare) {
   const g = pegSet(g0, 'shut');
   if (!bare)
@@ -5525,7 +5519,8 @@ function pegFit(g, board = B) {
     bay = W / 2 - 1.8 - 0.9,
     pin = mat('#8f9396', { roughness: 0.4 }),
     mid = 0.9 + bay / 2;
-  board(g, 1.8, y1 - 2 - y0, d, p, 0, y0, z);
+  const zm = board === B ? D / 2 - 1.8 : D / 2; // the right door hinges on this upright: it reaches the doors
+  board(g, 1.8, y1 - 2 - y0, zm + D / 2 - zb, p, 0, y0, (zm - D / 2 + zb) / 2);
   for (const y of ys)
     for (const sx of [-1, 1]) {
       const f = fixed.includes(y);
@@ -5652,27 +5647,8 @@ function pegTools(g) {
   P(g, new THREE.SphereGeometry(6.2, 18, 10, 0, 6.283, 0, 1.571), yel, X(162), s4, zs);
 }
 // the wire grids, shelves and hooks on the doors: one material, black or white
-const PEG_IRON = { black: '#2b2b2b', white: '#f3f1ec' };
-const pegIron = () =>
-  smat('peg iron', () => {
-    const m = new THREE.MeshStandardMaterial({ roughness: 0.4 });
-    m.color.set(PEG_IRON.black).convertSRGBToLinear();
-    m.userData = { fixedTone: true, board: 'iron' };
-    return m;
-  });
-function setPegIron(k) {
-  const m = pegIron();
-  for (const q of [m, m.userData.faded]) if (q) q.color.set(PEG_IRON[k]).convertSRGBToLinear();
-}
-function pegHook(g, x, y, z) {
-  const m = pegIron();
-  B(g, 1.6, 3.6, 0.2, m, x, y - 2.6, z + 0.1);
-  B(g, 1.2, 0.5, 1, m, x, y - 0.9, z + 0.5);
-  B(g, 1.2, 1.4, 0.25, m, x, y - 0.9, z + 0.95);
-} // hook screwed to the door's slats
-// the tool wall's doors to choose from: fluted or plain wood, with black or white wire
+// the tool wall's doors to choose from: fluted or plain wood, or one of PEG_FORMS
 let pegDoor = 'rib';
-let pegBare = false; // nothing hung on the doors
 let pegCellLit = true; // the line lights in the open cells
 const pegHasCells = () => tallSide === 'in' || ['north', 'three', 'duo', 'cells'].includes(pegDoor);
 // the tool wall is built once per form: two big doors ('shut') or one of PEG_FORMS
@@ -5683,14 +5659,6 @@ const pegSet = (g, kind) => {
   q.visible = kind === pegForm();
   g.add(q);
   return q;
-};
-const pegHung = make => b => {
-  // what hangs on a door, in a group of its own so it can be switched off
-  const q = new THREE.Group();
-  q.userData.pegHung = true;
-  q.visible = !pegBare;
-  b.add(q);
-  make(q);
 };
 // slat thickness: things on the doors sit on the slats
 function d3PegHinged(g0) {
@@ -5776,7 +5744,7 @@ const pegMidX = i => {
 const pegMidDoors = () => [
   [pegMidX(0), pegMidX(1) + 0.7, PEG.y0, PEG.y1, 'L', true],
   [pegMidX(2) - 0.7, pegMidX(3), PEG.y0, PEG.y1, 'L', true],
-  [pegMidX(3), pegMidX(4), PEG.y0, PEG.y1, 'R', true],
+  [pegMidX(3), pegLast(pegMidX(4)), PEG.y0, PEG.y1, 'L', true],
 ]; // the doors beside the cells cover their side boards but for 2 mm
 const pegMidCells = () => {
   const l = pegMidX(1) + 0.9,
@@ -5838,7 +5806,8 @@ function pegCharger(g, x) {
 }
 // Plain light doors above, and over the counter one open lattice panel that slides sideways in front of the drawers and the charger
 const PEG_MIX = { base: 128, lip: 2, set: 4.4, bar: 1.2, gap: 1.5, d: 2, shelves: [168, 208] }; // set: how far the drawer fronts sit behind the doors
-const pegMixDoors = () => ['L', 'R', 'L', 'R'].map((side, i) => [pegCol(i), pegCol(i + 1), PEG_MIX.base - PEG_MIX.lip, PEG.y1, side]);
+const pegMixDoors = () =>
+  ['L', 'R', 'L', 'L'].map((side, i) => [pegCol(i), i > 2 ? pegLast(pegCol(4)) : pegCol(i + 1), PEG_MIX.base - PEG_MIX.lip, PEG.y1, side]);
 const pegMixDrawers = () => PEG_OPEN.drawers.map(y => [pegCol(3) + 0.9, pegCol(4) - 1.8, y, y + PEG_OPEN.dh, PEG_MIX.set]);
 const pegSlide = () => 2.4 - PEG.W / 2; // travel of the panel: it rests over the north half and slides south (owner 2026-12-27)
 function pegSlider(g) {
@@ -5951,7 +5920,7 @@ const pegDuoX = i => {
 const pegDuoDoors = () => [
   [pegDuoX(1) - 0.7, pegDuoX(2), PEG.y0, PEG.y1, 'R', false, PEG_DUO.lattice[1]],
   [pegDuoX(2), pegDuoX(3), PEG.y0, PEG.y1, 'L', true],
-  [pegDuoX(3), pegDuoX(4), PEG.y0, PEG.y1, 'R', true],
+  [pegDuoX(3), pegLast(pegDuoX(4)), PEG.y0, PEG.y1, 'L', true],
 ];
 const pegDuoCells = () => [[-PEG.W / 2 + 1.8, pegDuoX(1) - 0.9, [PEG.y0, ...PEG_DUO.left], PEG.y1 - 1.8]];
 function pegHollow(g, shelves, x, y, w, h, z, y0 = 0) {
@@ -6269,7 +6238,15 @@ function pegLatticeStuff(g, i, x, w) {
 const PEG_TWIN = 34; // one lattice door: the narrowest that still leaves about 21 see-through
 const pegTwinX = i => [0, PEG_TWIN, 2 * PEG_TWIN, PEG_TWIN + PEG.W / 2, PEG.W][i] - PEG.W / 2;
 const pegTwinDoors = () =>
-  ['L', 'R', 'L', 'R'].map((side, i) => [pegTwinX(i), pegTwinX(i + 1), PEG.y0, PEG.y1, side, i > 1, PEG_DUO.lattice[i]]);
+  ['L', 'R', 'L', 'L'].map((side, i) => [
+    pegTwinX(i),
+    i > 2 ? pegLast(pegTwinX(4)) : pegTwinX(i + 1),
+    PEG.y0,
+    PEG.y1,
+    side,
+    i > 1,
+    PEG_DUO.lattice[i],
+  ]);
 function pegTwinFit(g, board = B) {
   const { W, D, y0, y1 } = PEG,
     T = 1.8,
@@ -6315,124 +6292,6 @@ const PEG_FORMS = {
   mix: { fit: pegMixFit, stuff: pegMixStuff, doors: pegMixDoors, drawers: pegMixDrawers, slider: true },
   cells: { fit: pegMidFit, stuff: pegMidStuff, doors: pegMidDoors, drawers: () => [] },
 };
-// things on the doors
-function d3PegPhotos(g) {
-  // after the owner's reference
-  const z = PEG.D / 2 + PEG_RIB,
-    iron = pegIron(),
-    W = 36,
-    H = 65,
-    y0 = 137,
-    nx = 5,
-    ny = 9,
-    sky = ['#b9cbd6', '#d8c9b0', '#c5d1bd', '#dcc4bd', '#c9c3d6', '#e6dcc6'],
-    who = ['#3d4a57', '#a8452f', '#2f5d5a', '#d9a63a', '#6b5a4a'];
-  const slots = [
-    [-6, 17, 17, 22],
-    [10.5, 11, 10, 13],
-    [6.5, -8, 18, 13],
-    [-8.5, -21, 11, 14],
-  ]; // [centre x, centre y, w, h] from the grid's centre; sizes and heights all differ, a 2 × 2 block looked like a table (owner)
-  [[43, slots.map((_, i) => i)]].forEach(([cx, use], pi) => {
-    // one grid on the right-hand leaf
-    for (let k = 0; k <= nx; k++) B(g, 0.4, H, 0.4, iron, cx - W / 2 + (W / nx) * k, y0, z + 0.4);
-    for (let k = 0; k <= ny; k++) B(g, W, 0.4, 0.4, iron, cx, y0 + (H / ny) * k - 0.2, z + 0.4);
-    for (const hx of [-14.4, 0, 14.4]) pegHook(g, cx + hx, y0 + H - 0.2, z);
-    for (const hx of [-14.4, 14.4]) pegHook(g, cx + hx, y0 - 0.2, z); // three hooks carry the top wire
-
-    use.forEach((si, i) => {
-      const [dx, dy, w, h] = slots[si],
-        q = new THREE.Group(),
-        n = 1 + ((si + pi) % 3),
-        pw = w - 1.6,
-        ph = h - 1.6,
-        sp = pw / (n + 1),
-        r = Math.min(sp * 0.42, ph * 0.2);
-      q.position.set(cx + dx, y0 + H / 2 + dy, z + 1);
-      q.rotation.z = (((si * 7 + pi * 3) % 5) - 2) * 0.03;
-      B(q, w, h, 0.2, '#f7f4ee', 0, -h / 2, 0);
-      B(q, pw, ph, 0.2, sky[(si + pi * 2) % 6], 0, -ph / 2, 0.1);
-      B(q, 1, 3.2, 0.8, '#c9a878', 0, h / 2 - 1.6, 0.4); // print with a white border, wooden peg at the top
-      for (let k = 0; k < n; k++) {
-        const px = -pw / 2 + sp * (k + 1),
-          hh = ph * (0.4 + ((k * 7) % 3) * 0.06);
-        B(q, r * 2.1, hh, 0.15, who[(k + si) % 5], px, -ph / 2, 0.2, r * 0.6);
-        const hd = P(q, new THREE.CylinderGeometry(r, r, 0.15, 14), mat('#e3c4a8'), px, -ph / 2 + hh + r * 0.8, 0.25);
-        hd.rotation.x = Math.PI / 2;
-      }
-      g.add(q);
-    });
-  });
-}
-const PEG_RACKS = {
-  d: 10,
-  hb: 20,
-  rows: [
-    [-40, 182, 56],
-    [-52, 139, 44],
-  ],
-}; // black wire shelves on the left-hand leaf
-function d3PegDecor(g) {
-  // after the owner's reference
-  const z = PEG.D / 2 + PEG_RIB,
-    { d, hb, rows } = PEG_RACKS,
-    blk = D3.ink(),
-    iron = pegIron(),
-    wood = mat('#dcc199', { roughness: 0.6 }),
-    cream = '#efe8d8';
-  const toy = (x, y, body, belly) => {
-    const zz = z + d - 2.5;
-    P(g, new THREE.SphereGeometry(3.6, 16, 12), body, x, y + 4.2, zz).scale.set(1, 1.15, 0.9);
-    P(g, new THREE.SphereGeometry(2.2, 12, 10), belly, x, y + 3.8, zz + 2.2).scale.set(1, 1.1, 0.5);
-    for (const sx of [-1, 1]) {
-      Cyl(g, 0.35, 0.35, 6.5, '#7a9a55', x + sx * 1.5, y - 5.5, z + d + 1, 8);
-      P(g, new THREE.SphereGeometry(1, 10, 8), '#5d7d3f', x + sx * 1.5, y - 6, z + d + 1.3);
-      for (const ey of [6.2]) P(g, new THREE.SphereGeometry(0.35, 8, 6), blk, x + sx * 1.1, y + ey, zz + 3.1);
-    }
-  };
-  rows.forEach(([cx, y, L], i) => {
-    TB(g, L, 1.5, d, wood, cx, y, z + d / 2);
-    const nv = Math.round(L / 7),
-      y0 = y + 1.5;
-    for (let k = 0; k <= nv; k++) B(g, 0.5, hb, 0.5, iron, cx - L / 2 + (L / nv) * k, y0, z + 0.3);
-    for (let k = 1; k <= 3; k++) B(g, L, 0.5, 0.5, iron, cx, y0 + (hb / 3) * k - 0.5, z + 0.3); // wire grid against the slats
-    for (const hx of [-L / 2 + 5, 0, L / 2 - 5]) pegHook(g, cx + hx, y0 + hb - 0.5, z);
-    for (const hx of [-L / 2 + 5, L / 2 - 5]) pegHook(g, cx + hx, y0 + hb / 3 - 0.5, z); // three hooks under the top wire, two on the lowest wire
-
-    for (const sx of [-1, 1]) {
-      const len = Math.hypot(d, hb),
-        r = P(g, new THREE.BoxGeometry(0.5, len, 0.5), iron, cx + (sx * L) / 2, y0 + hb / 2, z + d / 2);
-      r.rotation.x = Math.atan2(d, hb);
-      B(g, 0.5, 0.5, d, iron, cx + (sx * L) / 2, y - 0.5, z + d / 2);
-    } // sloping side wires
-    if (i === 0) {
-      toy(cx - 8, y0, '#e9dfb8', '#8a5a34');
-      toy(cx + 2, y0, '#e9dfb8', '#8a5a34');
-      B(g, 10, 13, 1.2, '#b98a55', cx - 21, y0, z + 2.5);
-      B(g, 7.5, 10, 0.3, cream, cx - 21, y0 + 1.5, z + 3.2);
-      B(g, 8, 5, 4, blk, cx + 18, y0, z + 5, 0.6);
-      const ln = Cyl(g, 1.8, 1.8, 2, '#8f9396', 0, 0, 0, 16);
-      ln.rotation.x = Math.PI / 2;
-      ln.position.set(cx + 18, y0 + 2.5, z + 8);
-    } // two avocado plushes, a frame, a toy camera
-    if (i === 1) {
-      toy(cx + 6, y0, '#b98a55', '#e3c9a2');
-      B(g, 6, 5, 5, cream, cx - 11, y0, z + 5);
-      const rf = P(g, new THREE.BoxGeometry(4.6, 4.6, 5.2), '#b5674a', cx - 11, y0 + 5, z + 5);
-      rf.rotation.z = Math.PI / 4;
-    } // a bear, a little wooden house
-    if (i === 2) {
-      toy(cx - 14, y0, '#d9b7a8', '#f3e6dc');
-      B(g, 12, 15, 1.2, '#b98a55', cx + 4, y0, z + 2.5);
-      B(g, 9, 12, 0.3, cream, cx + 4, y0 + 1.5, z + 3.2);
-      Cyl(g, 2.6, 2.6, 6, mat('#e9e4d8', { roughness: 0.3 }), cx + 19, y0, z + 5, 16);
-      for (const a of [-0.25, 0, 0.25]) {
-        const st = Cyl(g, 0.12, 0.12, 13, blk, cx + 19 + a * 6, y0 + 5, z + 5, 6);
-        st.rotation.z = -a;
-      }
-    } // a plush, a frame, a reed diffuser
-  });
-}
 function d3PianoPlain(g, bx = 0) {
   // the family's upright with its white lace cover; bx slides the bench along the keys
   lacePiano(g, 155, 66, 131); // measured 2026-12-07
@@ -10334,35 +10193,15 @@ function buildVersion(v) {
           d3RunHeavy,
         ],
         ['系統櫃・重機器下櫃門片（隱藏可看裡面）', '176 × 86 cm・4 片，每格一組對開', -171, r, W90, d3RunHeavyDoors],
-        ['系統櫃・工具牆', '170.8 × 33 × 167 cm（層板深 28）', -179.5, r + 2.1, W90, b => d3PegWall(b)],
-        ['系統櫃・工具牆的門（隱藏可看裡面）', '170.8 × 167 cm・兩片大門各 85.4 寬，其他款見細節頁', -179.5, r + 2.1, W90, d3PegHinged],
-        [
-          '工具牆門上的照片牆（鐵網夾照片）',
-          '右邊那片門（靠高櫃）一片直的鐵網（36 × 65），用木夾子夾沒有框的照片 4 張，大小不同、高低錯開（10～18 寬）・四角鎖在格柵上',
-          -179.5,
-          r + 2.1,
-          W90,
-          pegHung(d3PegPhotos),
-        ],
-        [
-          '工具牆門上的鐵網層架和玩偶',
-          '左邊那片門（靠大門）2 個鐵網層架（長 56／44 × 深 10，淺木板，離地 182／139）・下面那個比上面那個再往左 6 cm・離鉸鏈邊 12 cm 以上・放玩偶、相框等輕的東西',
-          -179.5,
-          r + 2.1,
-          W90,
-          pegHung(d3PegDecor),
-        ],
+        ['系統櫃・工具牆', '176 × 33 × 167 cm（層板深 28）', -179.5, r, W90, b => d3PegWall(b)],
+        ['系統櫃・工具牆的門（隱藏可看裡面）', '176 × 167 cm・兩片大門各 88 寬，其他款見細節頁', -179.5, r, W90, d3PegHinged],
       ])
         at(...q);
       const mine = g.children.slice(n0),
         named = re => mine.find(o => re.test(o.userData.name || ''));
       named(/^系統櫃・工具高櫃/).userData.groupId = named(/^高櫃側面木紋層架/).userData.groupId = 'tallWood';
       named(/^高櫃側面木紋層架/).userData.fixedIn = true;
-      for (const o of mine)
-        if (/^系統櫃・工具牆的門|^工具牆門上的(照片牆|鐵網層架)/.test(o.userData.name)) {
-          o.userData.groupId = 'pegDoors';
-          if (!/^系統櫃/.test(o.userData.name)) o.userData.fixedIn = true;
-        }
+      for (const o of mine) if (/^系統櫃・工具牆的門/.test(o.userData.name)) o.userData.groupId = 'pegDoors';
     }
     at('龜背芋', '盆 42 cm', 162, 666, 0, d3Monstera); // alone in the corner between the bench end and the front (2026-12-08)
     at('傘桶', '22 × 46 cm', 108, 672, 0, d3UmbrellaStand).userData.startHidden = true; // taken out for now (owner 2026-12-14); kept in the hidden list, west of the bench end
@@ -11176,7 +11015,6 @@ function runSteps(steps, redo = true) {
 function showPegDoor() {
   world.group.traverse(o => {
     if (o.userData.pegDoor) o.visible = o.userData.pegDoor === pegDoor;
-    if (o.userData.pegHung) o.visible = !pegBare;
     if (o.userData.tallSet) o.visible = o.userData.tallSet === tallSide;
     if (o.userData.pegSet) o.visible = o.userData.pegSet === pegForm();
   });
@@ -11345,8 +11183,6 @@ document.getElementById('planSec').addEventListener('click', e => {
   const pd = e.target.closest('[data-pegdoor]');
   if (pd) {
     pegDoor = pd.dataset.pegdoor;
-    pegBare = pd.dataset.iron === 'none';
-    if (!pegBare) setPegIron(pd.dataset.iron);
     showPegDoor();
     for (const b of document.querySelectorAll('[data-pegdoor]')) b.setAttribute('aria-pressed', b === pd);
     render();
@@ -12605,8 +12441,8 @@ function toolWallDetail() {
     dDoor(g, doors, x0, x1, 2, hb - 0.5, rzf, sd, `重機器下櫃 ${i + 1}`, { part: 'E' }); // plain, 2 cm off the floor for air
   });
   // F: tool wall above the counter, plain back panel
-  const px1 = r1 - (RUN2.fill - 0.5),
-    px0 = px1 - PEG.W,
+  const px1 = r1,
+    px0 = r0,
     pzc = zb + PEG.D / 2;
   const form = PEG_FORMS[pegDoor];
   let slider = null;
@@ -12677,32 +12513,25 @@ function toolWallDetail() {
     {
       const pm = (px0 + px1) / 2,
         pzf = zb + PEG.D,
-        w = pm - px0 - DT.gap,
         h = PEG.y1 - PEG.y0 - DT.gap,
-        n = 22,
-        bw = w / n; // one pair of hinged doors meeting in the middle, teak slats glued on each leaf
+        n = 22; // two doors, both hinged on their south side, teak slats glued on each leaf
       for (const [x0, x1, sd, t] of [
         [px0, pm, 'L', '左'],
-        [pm, px1, 'R', '右'],
+        [pm, pegLast(px1), 'L', '右'],
       ]) {
+        const w = x1 - x0 - DT.gap,
+          bw = w / n;
         const d = dDoor(g, doors, x0, x1, PEG.y0, PEG.y1, pzf, sd, `工具牆直條門${t}`, {
           part: 'F',
-          max: sd === 'R' ? Math.PI / 2 : undefined,
+          max: Math.PI / 2,
+          half: t === '右',
         });
         d.leaf.material = mat('#8b7256');
         if (pegDoor === 'rib') for (let i = 0; i < n; i++) TB(d.pv, bw - 0.9, h, 1.2, oak, d.s * bw * (i + 0.5), 0, DR + 0.6);
         else TB(d.pv, w, h, 1.2, oak, (d.s * w) / 2, 0, DR + 0.6);
-        const on = new THREE.Group();
-        on.position.set((d.s * PEG.W) / 2, -(PEG.y0 + DT.gap / 2), DR - PEG.D / 2);
-        if (!pegBare) (sd === 'R' ? d3PegPhotos : d3PegDecor)(on);
-        on.userData.stuff = true;
-        d.pv.add(on);
       }
-    } // right leaf: photo grid
+    }
   }
-  const gw = RUN2.fill - 0.5; // the gap that lets the right door open to 90: one light board in front, one on top
-  dBoard(g, gw, PEG.y1 - R.H - T, T, p, r1 - gw / 2, R.H, zb + PEG.D - 1.9);
-  dBoard(g, gw, T, PEG.D - 1, p, r1 - gw / 2, PEG.y1 - T, zb + (PEG.D - 1) / 2);
   {
     const q = new THREE.Group();
     q.position.set(a, 0, 0);
@@ -12782,7 +12611,7 @@ function toolWallDetail() {
               ? `在鐵窗前面，用背板蓋住。上面四片黑橡木平板門，各寬 ${f1(PEG.W / 4)}，下緣比底板低 ${PEG_MIX.lip} 當把手，用緩衝鉸鏈。檯面上方淨高 ${PEG_MIX.base - PEG.y0}，藏線燈，背板和抽屜用淺色；一片黑橡木鏤空木條滑門（寬 ${f1(PEG.W / 2 - 1.2)}）平常停在北側（右邊），左右推，上軌道、下導引。右邊三個淺抽屜，前緣退後 ${PEG_MIX.set}。背板 18 mm。`
               : pegDoor === 'cells'
                 ? `在鐵窗前面，用背板蓋住，黑橡木。三片長門到檯面，高 ${PEG.y1 - PEG.y0}，各寬約 ${f1(pegMidX(1) - pegMidX(0))}，每片 4 個緩衝鉸鏈，木紋直把手。左邊第一片和第二片門中間是兩排開放細格，每格淨寬 ${f1(pegMidCells()[0][1] - pegMidCells()[0][0])}，深 ${PEG_DUO.dep}，每排三格，淨高約 32、52、77，兩排上下顛倒，每格上緣藏線燈。門裡是活動層板。`
-                : `在鐵窗前面，用背板蓋住。分兩格，每格四層，層板深 28：112、150 兩層固定（每小格 20 公斤），182、210 兩層活動（每片 15 公斤）。格柵板門 2 片，各 ${f1(PEG.W / 2)} × ${PEG.y1 - PEG.y0}，約 20 公斤，反彈器。`,
+                : `在鐵窗前面，用背板蓋住。分兩格，每格四層，層板深 28：112、150 兩層固定（每小格 20 公斤），182、210 兩層活動（每片 15 公斤）。${pegDoor === 'rib' ? '格柵板門' : '平板門'} 2 片，各 ${f1(PEG.W / 2)} × ${PEG.y1 - PEG.y0}，約 20 公斤，都往左開，反彈器。`,
     },
     {
       key: 'G',
@@ -14526,7 +14355,7 @@ const DETAILS = {
     notes: [
       '高櫃 253 比板材 244 長，分 0～108.5 和 108.5～253 兩段。',
       '工具牆北端側板鎖實牆；南端在窗戶前面，上端怎麼固定請現場確認。不鎖鐵窗。',
-      '工具牆門打開伸出檯面約 62。右門跟高櫃左邊兩扇同時開大會互碰，不用加限位。',
+      '工具牆兩片門都往左開，右片的鉸鏈鎖正中間的立板。打開伸出檯面約 70。',
       '活動層板避開門鉸鏈（離地約 195 和 244）。',
       '現場丈量後先出施工圖給業主確認。',
     ],
@@ -15746,7 +15575,7 @@ const PL_SUBSPEC = {
     '下櫃 4 扇門，落地、沒有底板；每格一片可拿掉的厚層板',
     '木紋檯面',
     '工具牆：一般背板（蓋住後面的鐵窗）＋層板 4 層，深 28（下面兩層固定）',
-    '工具牆的木紋直條對開門 2 片，各 85.4 × 167，每片 4 個鉸鏈、反彈器上下各 1 個（所以反彈器共 8 個）',
+    '工具牆的木紋直條門 2 片，都往左開，各 88 × 167，每片 4 個鉸鏈、反彈器上下各 1 個（所以反彈器共 8 個）',
   ],
   '3b': [
     '克拉米色櫃體 18 mm，深 85（比一般深），分三段',
