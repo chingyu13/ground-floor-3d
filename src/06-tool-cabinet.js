@@ -806,6 +806,7 @@ function pegMixStuff(g) {
 const PEG_DUO = {
   w: 46, // two columns side by side
   one: 23, // one column with its end board
+  lat: 36, // the lattice door: wider looked fat (owner 2026-12-27)
   left: [120, 174],
   right: [165.2, 219.2],
   shelves: [118, 150, 182, 214],
@@ -816,8 +817,11 @@ const PEG_DUO = {
 }; // three cells a column, 32 / 52 / 77 high, the second column upside down (owner 2026-12-27); heights: tops of the boards; dep = clear depth of the cells, shallow so their sides look slim
 const pegSlimX = PEG_DUO.w - PEG.W / 2; // the inner upright of the two slim columns side by side
 const pegSlimEdge = () => pegSlimX - 0.7; // the door beside the cells covers their side board but for 2 mm
-// one slim column, the lattice door, two plain doors: three doors of one width (owner 2026-12-27)
-const pegDuoX = i => (i ? PEG_DUO.one + ((PEG.W - PEG_DUO.one) / 3) * (i - 1) : 0) - PEG.W / 2;
+// one slim column, a narrow lattice door, two plain doors that share the rest (owner 2026-12-27)
+const pegDuoX = i => {
+  const x = PEG_DUO.one + PEG_DUO.lat;
+  return [0, PEG_DUO.one, x, (x + PEG.W) / 2, PEG.W][i] - PEG.W / 2;
+};
 const pegDuoDoors = () => [
   [pegDuoX(1) - 0.7, pegDuoX(2), PEG.y0, PEG.y1, 'R', false, true],
   [pegDuoX(2), pegDuoX(3), PEG.y0, PEG.y1, 'L', true],
@@ -997,7 +1001,7 @@ function pegDuoStuff(g) {
       B(g, w, h, 20, c, x, y, 0, 0.6);
       B(g, w * 0.5, h * 0.35, 0.2, '#f4f2ea', x, y + h * 0.35, 10.1);
     };
-  for (const y of [PEG.y0, sh[0], sh[1]]) box(1, y, 34, 16, '#a08468');
+  for (const y of [PEG.y0, sh[0], sh[1]]) box(1, y, 27, 15, '#a08468');
   box(2, PEG.y0, 32, 18, '#2f5d5a');
   box(2, sh[0], 32, 14, '#c9a56c');
   box(2, sh[1], 30, 13, '#8d9296');

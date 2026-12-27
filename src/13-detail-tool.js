@@ -385,7 +385,7 @@ function toolWallDetail() {
         : ['duo', 'north', 'three'].includes(pegDoor)
           ? `在鐵窗前面，用背板蓋住，黑橡木。${pegDoor === 'duo' ? '左' : '右'}邊${pegDoor === 'duo' ? '一' : '兩'}排開放細格，共寬 ${pegDoor === 'duo' ? PEG_DUO.one : PEG_DUO.w}，每格淨寬 ${f1(pegSlimCells()[0][1] - pegSlimCells()[0][0])}，深 ${PEG_DUO.dep}，${pegDoor === 'north' ? '也懸空，底部跟短門切齊，每排兩格，淨高約 46、73' : '每排三格，淨高約 32、52、77'}${pegDoor === 'duo' ? '' : '，兩排上下顛倒'}，每格上緣藏線燈。${
               pegDoor === 'duo'
-                ? `三片門同寬，各約 ${f1(pegDuoX(4) - pegDuoX(3))}。中間一片空心格柵門：照德康美簍空格柵門的做法，直木條通到底，四周實心，中間的凹槽挖空，層板的高度留實心；門後背板用淺色（U115），不裝燈。右邊兩片平板門，木紋直把手。每片 4 個緩衝鉸鏈。`
+                ? `中間一片空心格柵門，寬約 ${PEG_DUO.lat}：照德康美簍空格柵門的做法，直木條通到底，四周實心，中間的凹槽挖空，層板的高度留實心；門後背板用淺色（U115），不裝燈。右邊兩片平板門各寬約 ${f1(pegDuoX(4) - pegDuoX(3))}，木紋直把手。每片 4 個緩衝鉸鏈。`
                 : pegDoor === 'three'
                   ? `左邊三片長門到檯面，高 ${PEG.y1 - PEG.y0}，各寬約 ${f1(pegNorthX(2) - pegNorthX(1))}，每片 4 個緩衝鉸鏈，木紋直把手。`
                   : `短門和細格下面整條檯面開放，淨高 ${PEG_OPEN.base - PEG_OPEN.lip - PEG.y0}，上面藏線燈。三片門各寬約 ${f1(pegNorthX(2) - pegNorthX(1))}，下緣比底板低 ${PEG_OPEN.lip} 當把手，用緩衝鉸鏈。背板 18 mm。`
