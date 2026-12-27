@@ -447,6 +447,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-pegdoor="rib" aria-pressed="true">格柵門</button>
         <button type="button" data-pegdoor="wood" aria-pressed="false">平板門</button>
         <button type="button" data-pegdoor="cells" aria-pressed="false">三片長門＋兩排細格（在門中間）</button>
+        <button type="button" data-pegdoor="south" aria-pressed="false">三片長門＋兩排細格（在最南邊）</button>
         <button type="button" data-pegdoor="mix" aria-pressed="false">平板門＋格柵小滑門</button>
         <button type="button" data-pegdoor="duo" aria-pressed="false">一排細格＋空心格柵門＋兩片門</button>
         <button type="button" data-pegdoor="twin" aria-pressed="false">空心格柵門＋空心格柵門＋兩片門</button>
@@ -5797,7 +5798,7 @@ function pegTools(g) {
 // the tool wall's doors to choose from: fluted or plain wood, or one of PEG_FORMS
 let pegDoor = 'rib';
 let pegCellLit = true; // the line lights in the open cells
-const pegHasCells = () => tallSide !== 'out' || ['north', 'three', 'duo', 'cells'].includes(pegDoor);
+const pegHasCells = () => tallSide !== 'out' || ['north', 'three', 'duo', 'cells', 'south'].includes(pegDoor);
 // the tool wall is built once per form: two big doors ('shut') or one of PEG_FORMS
 const pegForm = () => (PEG_FORMS[pegDoor] ? pegDoor : 'shut');
 const pegSet = (g, kind) => {
@@ -5882,20 +5883,22 @@ function pegCounterTools(g, xb, xc) {
   B(g, 18, 6.5, 6, '#2a9d8f', xc + 18, y0 + 15, 0, 1.5);
 }
 const PEG_PULL = { h: 20, d: 2.2, y: 104 }; // upright wood pull; thin enough for the gap beside the tall cabinet
-// Three long doors with the two slim columns between the first and the second (owner 2026-12-27)
-const pegMidX = i => {
-  const w = PEG_DUO.w - 0.9, // the two columns are as wide as in the other forms
+// Three long doors with two slim columns: at = 1 between the first and the second door, 0 at the south end (owner 2026-12-27)
+const pegMidX = (i, at = 1) => {
+  const w = PEG_DUO.w - 0.9 * at, // the two columns are as wide as in the other forms
     d = (PEG.W - w) / 3;
-  return [0, d, d + w, 2 * d + w, PEG.W][i] - PEG.W / 2;
+  return [0, at ? d : w, d + w, 2 * d + w, PEG.W][i] - PEG.W / 2;
 };
-const pegMidDoors = () => [
-  [pegMidX(0), pegMidX(1) + 0.7, PEG.y0, PEG.y1, 'L', true],
-  [pegMidX(2) - 0.7, pegMidX(3), PEG.y0, PEG.y1, 'L', true],
-  [pegMidX(3), pegLast(pegMidX(4)), PEG.y0, PEG.y1, 'L', true],
-]; // the doors beside the cells cover their side boards but for 2 mm
-const pegMidCells = () => {
-  const l = pegMidX(1) + 0.9,
-    r = pegMidX(2) - 0.9,
+const pegMidDoors = (at = 1) =>
+  [0, 1, 2, 3]
+    .filter(i => i !== at)
+    .map(i => {
+      const x1 = pegMidX(i + 1, at);
+      return [pegMidX(i, at) - (i === at + 1 ? 0.7 : 0), i === 3 ? pegLast(x1) : x1 + (i === at - 1 ? 0.7 : 0), PEG.y0, PEG.y1, 'L', true];
+    }); // the doors beside the cells cover their side boards but for 2 mm
+const pegMidCells = (at = 1) => {
+  const l = pegMidX(at, at) + (at ? 0.9 : 1.8),
+    r = pegMidX(at + 1, at) - 0.9,
     m = (l + r) / 2,
     top = PEG.y1 - 1.8;
   return [
@@ -5903,7 +5906,7 @@ const pegMidCells = () => {
     [m + 0.9, r, [PEG.y0, ...PEG_DUO.right], top],
   ];
 };
-function pegMidFit(g, board = B) {
+function pegMidFit(g, board = B, at = 1) {
   const { W, D, y0, y1 } = PEG,
     T = 1.8,
     a = W / 2,
@@ -5913,15 +5916,16 @@ function pegMidFit(g, board = B) {
     p = D3.paint(),
     oak = D3.oak(),
     h = y1 - T - y0,
-    cells = pegMidCells();
+    cells = pegMidCells(at);
   for (const s of [-1, 1]) board(g, T, y1 - y0, dep, s < 0 ? oak : p, s * (a - T / 2), y0, z);
   board(g, W - 2 * T, T, dep, oak, 0, y1 - T, z);
-  for (const i of [1, 2, 3]) board(g, T, h, dep, oak, pegMidX(i), y0, z);
+  for (const i of [1, 2, 3]) board(g, T, h, dep, oak, pegMidX(i, at), y0, z);
   board(g, T, h, cd, oak, cells[0][1] + T / 2, y0, D / 2 - T - cd / 2);
   for (const [l, r, ys, top] of cells) pegSlimColumn(g, board, (l + r) / 2, r - l, ys, top);
-  for (const i of [0, 2, 3]) {
-    const l = i ? pegMidX(i) + T / 2 : -a + T,
-      r = i < 3 ? pegMidX(i + 1) - T / 2 : a - T;
+  for (const i of [0, 1, 2, 3]) {
+    if (i === at) continue;
+    const l = i ? pegMidX(i, at) + T / 2 : -a + T,
+      r = i < 3 ? pegMidX(i + 1, at) - T / 2 : a - T;
     board(g, r - l, h, 0.8, p, (l + r) / 2, y0, -D / 2 + 1.4);
     for (const y of PEG_DUO.shelves) {
       const b = board(g, r - l - 0.4, T, dep - 5, p, (l + r) / 2, y - T, z + 1);
@@ -5929,21 +5933,21 @@ function pegMidFit(g, board = B) {
     }
   }
 }
-function pegMidStuff(g) {
-  pegSlimStuff(g, 1, pegMidCells());
+function pegMidStuff(g, at = 1) {
+  pegSlimStuff(g, 1, pegMidCells(at));
   const [s0, s1] = PEG_DUO.shelves;
   for (const [i, y, w, h, c] of [
-    [0, PEG.y0, 30, 16, '#4b5563'],
-    [0, s0, 32, 14, '#c9a56c'],
-    [0, s1, 28, 13, '#8d9296'],
+    [1 - at, PEG.y0, 30, 16, '#4b5563'],
+    [1 - at, s0, 32, 14, '#c9a56c'],
+    [1 - at, s1, 28, 13, '#8d9296'],
     [2, PEG.y0, 32, 18, '#2f5d5a'],
     [2, s0, 30, 13, '#c9a56c'],
     [2, s1, 30, 13, '#c9a56c'],
     [3, s0, 32, 15, '#8d9296'],
     [3, s1, 28, 14, '#d8d2c4'],
   ])
-    pegBox(g, (pegMidX(i) + pegMidX(i + 1)) / 2, y, w, h, c);
-  pegCharger(g, pegMidX(3));
+    pegBox(g, (pegMidX(i, at) + pegMidX(i + 1, at)) / 2, y, w, h, c);
+  pegCharger(g, pegMidX(3, at));
 }
 function pegCharger(g, x) {
   // charger and drill behind a door that starts at x
@@ -6437,7 +6441,8 @@ const PEG_FORMS = {
   duo: { fit: pegDuoFit, stuff: pegDuoStuff, doors: pegDuoDoors, drawers: () => [] },
   twin: { fit: pegTwinFit, stuff: pegTwinStuff, doors: pegTwinDoors, drawers: () => [] },
   mix: { fit: pegMixFit, stuff: pegMixStuff, doors: pegMixDoors, drawers: pegMixDrawers, slider: true },
-  cells: { fit: pegMidFit, stuff: pegMidStuff, doors: pegMidDoors, drawers: () => [] },
+  cells: { fit: (g, board) => pegMidFit(g, board), stuff: g => pegMidStuff(g), doors: () => pegMidDoors(), drawers: () => [] },
+  south: { fit: (g, board) => pegMidFit(g, board, 0), stuff: g => pegMidStuff(g, 0), doors: () => pegMidDoors(0), drawers: () => [] },
 };
 function d3PianoPlain(g, bx = 0) {
   // the family's upright with its white lace cover; bx slides the bench along the keys
@@ -12756,8 +12761,8 @@ function toolWallDetail() {
               }門裡是活動層板。`
             : pegDoor === 'mix'
               ? `在鐵窗前面，用背板蓋住。上面四片核桃木平板門，各寬 ${f1(PEG.W / 4)}，下緣比底板低 ${PEG_MIX.lip} 當把手，用緩衝鉸鏈。檯面上方淨高 ${PEG_MIX.base - PEG.y0}，藏線燈，背板和抽屜用淺色；一片核桃木鏤空木條滑門（寬 ${f1(PEG.W / 2 - 1.2)}）平常停在北側（右邊），左右推，上軌道、下導引。右邊三個淺抽屜，前緣退後 ${PEG_MIX.set}。背板 18 mm。`
-              : pegDoor === 'cells'
-                ? `在鐵窗前面，用背板蓋住，核桃木。三片長門到檯面，高 ${PEG.y1 - PEG.y0}，各寬約 ${f1(pegMidX(1) - pegMidX(0))}，每片 4 個緩衝鉸鏈，木紋直把手。左邊第一片和第二片門中間是兩排開放細格，每格淨寬 ${f1(pegMidCells()[0][1] - pegMidCells()[0][0])}，深 ${PEG_DUO.dep}，每排三格，淨高約 32、52、77，兩排上下顛倒，每格上緣藏線燈。門裡是活動層板。`
+              : pegDoor === 'cells' || pegDoor === 'south'
+                ? `在鐵窗前面，用背板蓋住，核桃木。三片長門到檯面，高 ${PEG.y1 - PEG.y0}，各寬約 ${f1(pegMidDoors(+(pegDoor === 'cells'))[1][1] - pegMidDoors(+(pegDoor === 'cells'))[1][0])}，每片 4 個緩衝鉸鏈，木紋直把手。${pegDoor === 'cells' ? '左邊第一片和第二片門中間' : '最左邊（靠大門）'}是兩排開放細格，每格淨寬 ${f1(pegMidCells(+(pegDoor === 'cells'))[0][1] - pegMidCells(+(pegDoor === 'cells'))[0][0])}，深 ${PEG_DUO.dep}，每排三格，淨高約 32、52、77，兩排上下顛倒，每格上緣藏線燈。門裡是活動層板。`
                 : `在鐵窗前面，用背板蓋住。分兩格，每格四層，層板深 28：112、150 兩層固定（每小格 20 公斤），182、210 兩層活動（每片 15 公斤）。${pegDoor === 'rib' ? '格柵板門' : '平板門'} 2 片，各 ${f1(PEG.W / 2)} × ${PEG.y1 - PEG.y0}，約 20 公斤，都往左開，反彈器。`,
     },
     {
