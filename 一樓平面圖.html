@@ -4510,14 +4510,18 @@ function d3Divider(g, steps = [4, 3, 2], O) {
     decorRow(g, DECOR_DIV.counter, xe + 2, xe + 108, C);
   }
 }
-// The real boards, from the owner's photo of the samples side by side (2026-12-25), white balanced on the labels; hex = as seen on screen
+// The real boards, from the owner's photos of the samples side by side (2026-12-25; woods again 2026-12-27, light on and off), balanced on the cream sample; hex = as seen on screen
 const SAMPLE = {
   cream: { hex: '#f7f1e4', name: '奶油白（暖逸）' },
-  redoak: { hex: '#70534f', name: '煙棕紅橡（暖逸）', line: '#4d3536', hi: '#8a6a64', n: 300 },
-  walnut: { hex: '#654c4b', name: '胡桃木（暖逸）', line: '#463236', hi: '#7d5a54', n: 220, band: 0.16 },
+  redoak: { hex: '#7b5c4c', name: '煙棕紅橡（暖逸）', line: '#553b30', hi: '#94735f', n: 300 },
+  walnut: { hex: '#6a5448', name: '胡桃木（暖逸）', line: '#49372f', hi: '#806554', n: 220, band: 0.16 },
   beige: { hex: '#efe3d2', name: 'U115 ST9 克拉米色（EGGER，台灣廠商）' },
   dark: { hex: '#50433b', name: 'H1369 ST40 卡塞拉栗黑橡木（EGGER，台灣廠商）', line: '#382d27', hi: '#66574c', n: 260 },
-  andalusia: { hex: '#84664f', name: 'H7536 STU9 安達盧西亞核桃木（EGGER，台灣廠商）', line: '#5a4030', hi: '#a5846a', n: 320, band: 0.2 }, // tool cabinet (owner 2026-12-27)
+  andalusia: { hex: '#8a6a55', name: 'H7536 STU9 安達盧西亞核桃木（EGGER，台灣廠商）', line: '#5a4030', hi: '#a5846a', n: 320, band: 0.2 }, // tool cabinet (owner 2026-12-27)
+  // the family's own wood cabinet: body, mouldings in shade, top edge
+  oldwood: { hex: '#6b3f25', name: '舊實木鞋櫃', line: '#4a2813', hi: '#834f2f', n: 200, band: 0.12 },
+  oldwoodDeep: { hex: '#5b341d', name: '舊實木鞋櫃', line: '#40220f', hi: '#6e4127', n: 160 },
+  oldwoodLite: { hex: '#7d4a2b', name: '舊實木鞋櫃', line: '#5a3219', hi: '#956040', n: 200 },
 };
 // how much of the colour goes on the material so that the lit front reads as the sample: [light boards, wood, own glow of the light boards]
 const SAMPLE_LIT = { house: [0.9, 0.95, 0.12], page: [0.75, 0.75, 0.06] };
@@ -5156,12 +5160,12 @@ const OLD_WOOD = { W: 82, body: 77, D: 46.5, H: 105 }, // owner's tape 2026-12-0
   OLD_GREY = { W: 45, D: 66, H: 83 },
   RUN = { W: 191.5, D: 50, deep: 66, H: 86, grey: 48.1, top: 5, fill: 15.5 };
 // The family's solid-wood shoe cabinet
-function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H, body = W - 5) {
-  const wood = mat('#87501f', { roughness: 0.42 }),
-    deep = mat('#6f3f17', { roughness: 0.45 }),
-    lite = mat('#9a5f2c', { roughness: 0.4 }),
-    brass = mat('#a88a52', { roughness: 0.35, metalness: 0.15 }),
-    dark = mat('#3a2412', { roughness: 0.6 });
+function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H, body = W - 5, scene = 'house') {
+  const wood = sampleMat('oldwood', scene),
+    deep = sampleMat('oldwoodDeep', scene),
+    lite = sampleMat('oldwoodLite', scene),
+    brass = mat('#8f8058', { roughness: 0.35, metalness: 0.15 }),
+    dark = mat('#33231a', { roughness: 0.6 });
   const bw = body,
     bd = D - 2.5,
     f = bd / 2 - 1.25,
@@ -5208,8 +5212,8 @@ function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H, body 
     B(g, dw, dh, 2, wood, x, dy, f + 1, 0.5);
     const gx = dw - 9,
       gy = dh - 12,
-      groove = mat('#4f2b12', { roughness: 0.6 }),
-      bevel = mat('#7d491c', { roughness: 0.45 });
+      groove = mat('#3f2110', { roughness: 0.6 }),
+      bevel = deep;
     for (const [w0, h0, xx, yy] of [
       [gx, 0.7, x, dy + 6],
       [gx, 0.7, x, dy + 6 + gy - 0.7],
@@ -5226,6 +5230,20 @@ function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H, body 
     Cyl(g, 0.9, 0.9, 1.4, dark, rx, 40.4, f + 2.3, 10).rotation.x = Math.PI / 2;
   }
   B(g, 0.5, dh0(), 0.3, deep, 0, plinth + 0.2, f + 2.05);
+  // grain at its real size, along the longer side of each board
+  for (const m of g.children) {
+    if (!m.isMesh || !m.material.map) continue;
+    const { position: p, normal: n, uv } = m.geometry.attributes,
+      s = new THREE.Box3().setFromBufferAttribute(p).getSize(new THREE.Vector3());
+    for (let i = 0; i < p.count; i++) {
+      const side = Math.abs(n.getX(i)) > 0.7,
+        flat = Math.abs(n.getY(i)) > 0.7,
+        a = (side ? p.getZ(i) : p.getX(i)) + m.position.x,
+        b = (flat ? p.getZ(i) : p.getY(i)) + m.position.y;
+      if (s.x > s.y * 1.05) uv.setXY(i, b, a);
+      else uv.setXY(i, a, b);
+    }
+  }
   function dh0() {
     return dTop - plinth - 0.4;
   }
@@ -12301,7 +12319,7 @@ function toolWallDetail() {
     const q = new THREE.Group();
     q.position.set(oldWoodFront() - OLD_WOOD.D / 2, 0, zb + 0.5 + OLD_WOOD.W / 2);
     q.rotation.y = Math.PI / 2;
-    oldWoodCabinet(q);
+    oldWoodCabinet(q, undefined, undefined, undefined, undefined, 'page');
     q.userData.owned = '舊實木鞋櫃（業主既有櫃子）';
     q.userData.plName = '舊實木鞋櫃預留區'; // 施工圖: written down the space it slides into
     q.userData.stuff = true;

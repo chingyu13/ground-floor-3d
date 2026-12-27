@@ -3,12 +3,12 @@ const OLD_WOOD = { W: 82, body: 77, D: 46.5, H: 105 }, // owner's tape 2026-12-0
   OLD_GREY = { W: 45, D: 66, H: 83 },
   RUN = { W: 191.5, D: 50, deep: 66, H: 86, grey: 48.1, top: 5, fill: 15.5 };
 // The family's solid-wood shoe cabinet
-function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H, body = W - 5) {
-  const wood = mat('#87501f', { roughness: 0.42 }),
-    deep = mat('#6f3f17', { roughness: 0.45 }),
-    lite = mat('#9a5f2c', { roughness: 0.4 }),
-    brass = mat('#a88a52', { roughness: 0.35, metalness: 0.15 }),
-    dark = mat('#3a2412', { roughness: 0.6 });
+function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H, body = W - 5, scene = 'house') {
+  const wood = sampleMat('oldwood', scene),
+    deep = sampleMat('oldwoodDeep', scene),
+    lite = sampleMat('oldwoodLite', scene),
+    brass = mat('#8f8058', { roughness: 0.35, metalness: 0.15 }),
+    dark = mat('#33231a', { roughness: 0.6 });
   const bw = body,
     bd = D - 2.5,
     f = bd / 2 - 1.25,
@@ -55,8 +55,8 @@ function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H, body 
     B(g, dw, dh, 2, wood, x, dy, f + 1, 0.5);
     const gx = dw - 9,
       gy = dh - 12,
-      groove = mat('#4f2b12', { roughness: 0.6 }),
-      bevel = mat('#7d491c', { roughness: 0.45 });
+      groove = mat('#3f2110', { roughness: 0.6 }),
+      bevel = deep;
     for (const [w0, h0, xx, yy] of [
       [gx, 0.7, x, dy + 6],
       [gx, 0.7, x, dy + 6 + gy - 0.7],
@@ -73,6 +73,20 @@ function oldWoodCabinet(g, W = OLD_WOOD.W, D = OLD_WOOD.D, H = OLD_WOOD.H, body 
     Cyl(g, 0.9, 0.9, 1.4, dark, rx, 40.4, f + 2.3, 10).rotation.x = Math.PI / 2;
   }
   B(g, 0.5, dh0(), 0.3, deep, 0, plinth + 0.2, f + 2.05);
+  // grain at its real size, along the longer side of each board
+  for (const m of g.children) {
+    if (!m.isMesh || !m.material.map) continue;
+    const { position: p, normal: n, uv } = m.geometry.attributes,
+      s = new THREE.Box3().setFromBufferAttribute(p).getSize(new THREE.Vector3());
+    for (let i = 0; i < p.count; i++) {
+      const side = Math.abs(n.getX(i)) > 0.7,
+        flat = Math.abs(n.getY(i)) > 0.7,
+        a = (side ? p.getZ(i) : p.getX(i)) + m.position.x,
+        b = (flat ? p.getZ(i) : p.getY(i)) + m.position.y;
+      if (s.x > s.y * 1.05) uv.setXY(i, b, a);
+      else uv.setXY(i, a, b);
+    }
+  }
   function dh0() {
     return dTop - plinth - 0.4;
   }

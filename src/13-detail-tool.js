@@ -71,7 +71,7 @@ function toolWallDetail() {
     const q = new THREE.Group();
     q.position.set(oldWoodFront() - OLD_WOOD.D / 2, 0, zb + 0.5 + OLD_WOOD.W / 2);
     q.rotation.y = Math.PI / 2;
-    oldWoodCabinet(q);
+    oldWoodCabinet(q, undefined, undefined, undefined, undefined, 'page');
     q.userData.owned = '舊實木鞋櫃（業主既有櫃子）';
     q.userData.plName = '舊實木鞋櫃預留區'; // 施工圖: written down the space it slides into
     q.userData.stuff = true;

@@ -1,11 +1,15 @@
-// The real boards, from the owner's photo of the samples side by side (2026-12-25), white balanced on the labels; hex = as seen on screen
+// The real boards, from the owner's photos of the samples side by side (2026-12-25; woods again 2026-12-27, light on and off), balanced on the cream sample; hex = as seen on screen
 const SAMPLE = {
   cream: { hex: '#f7f1e4', name: '奶油白（暖逸）' },
-  redoak: { hex: '#70534f', name: '煙棕紅橡（暖逸）', line: '#4d3536', hi: '#8a6a64', n: 300 },
-  walnut: { hex: '#654c4b', name: '胡桃木（暖逸）', line: '#463236', hi: '#7d5a54', n: 220, band: 0.16 },
+  redoak: { hex: '#7b5c4c', name: '煙棕紅橡（暖逸）', line: '#553b30', hi: '#94735f', n: 300 },
+  walnut: { hex: '#6a5448', name: '胡桃木（暖逸）', line: '#49372f', hi: '#806554', n: 220, band: 0.16 },
   beige: { hex: '#efe3d2', name: 'U115 ST9 克拉米色（EGGER，台灣廠商）' },
   dark: { hex: '#50433b', name: 'H1369 ST40 卡塞拉栗黑橡木（EGGER，台灣廠商）', line: '#382d27', hi: '#66574c', n: 260 },
-  andalusia: { hex: '#84664f', name: 'H7536 STU9 安達盧西亞核桃木（EGGER，台灣廠商）', line: '#5a4030', hi: '#a5846a', n: 320, band: 0.2 }, // tool cabinet (owner 2026-12-27)
+  andalusia: { hex: '#8a6a55', name: 'H7536 STU9 安達盧西亞核桃木（EGGER，台灣廠商）', line: '#5a4030', hi: '#a5846a', n: 320, band: 0.2 }, // tool cabinet (owner 2026-12-27)
+  // the family's own wood cabinet: body, mouldings in shade, top edge
+  oldwood: { hex: '#6b3f25', name: '舊實木鞋櫃', line: '#4a2813', hi: '#834f2f', n: 200, band: 0.12 },
+  oldwoodDeep: { hex: '#5b341d', name: '舊實木鞋櫃', line: '#40220f', hi: '#6e4127', n: 160 },
+  oldwoodLite: { hex: '#7d4a2b', name: '舊實木鞋櫃', line: '#5a3219', hi: '#956040', n: 200 },
 };
 // how much of the colour goes on the material so that the lit front reads as the sample: [light boards, wood, own glow of the light boards]
 const SAMPLE_LIT = { house: [0.9, 0.95, 0.12], page: [0.75, 0.75, 0.06] };
