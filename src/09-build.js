@@ -846,7 +846,7 @@ function buildVersion(v) {
             ['插座 11（新增・展示格下櫃南側板，檯面上方）', -179.5, 97.3, v4 ? 62.3 : 57.3, 'S'],
             ['插座 10（新增・隔間櫃轉角格，電視牆高櫃北側板上，線從插座 3 在高櫃裡往北拉過來）', -186.5, -32.4, 94.5, 'N'],
             [
-              '插座 15（新增・木紋展示格由上往下第 2 格，靠高櫃那片側板上，黑色單孔插座，Wi-Fi 機用；盒子在高櫃裡）',
+              '插座 15（新增・木紋展示格由上往下第 2 格，靠高櫃那片側板上，黑色，上面網路插座、下面單孔插座，Wi-Fi 機用；盒子在高櫃裡）',
               -187.5,
               v4 ? 55.6 : 56.6, // 方案 4: on the face of the walnut lining
               161,
@@ -978,14 +978,11 @@ function buildVersion(v) {
             ],
       );
       // the modem's switch up to the Wi-Fi unit in the display column (owner 2026-12-23): the same way back, then up the tall cabinet's channel
-      cord(
-        '網路線（淺藍）：交換器 → Wi-Fi 機',
-        (v4
-          ? '懸空矮櫃第 3 格的交換器 → 沿第 3、4 格下層的牆 → 矮櫃北側板靠牆的缺口'
-          : '懸空矮櫃第 3 格的交換器 → 背板上緣的孔 → 矮櫃後面的通道') +
-          ' → 展示格下櫃後面的通道 → 高櫃南側板靠牆的缺口 → 高櫃背板後面的線槽往上 → 背板 ø2.5 孔 → 側板 ø2.5 孔（插座 15 旁邊）→ Wi-Fi 機',
-        '#4fc3f7',
-        [
+      const toWifi = t => {
+        const [y, d] = NICHE[15][t],
+          jx = (t === 'up' ? d : d - 2.25) - 196,
+          jy = t === 'up' ? y + 2.25 : y; // the jack in plate 15
+        return [
           ...(v4
             ? [
                 [-182, 28.6, 190.5],
@@ -1006,13 +1003,24 @@ function buildVersion(v) {
           [lb, 26, 35.8], // up between the two low-voltage plates, behind the inspection opening
           [lb, 168, 35.8],
           [lb, 168, 48.7],
-          [-187.5, 168, 48.7],
-          [-187.5, 168, 57], // the hole is in line with the plates
-          [-182.5, 167, 58.5],
-          [-182.5, 156, 59],
+          [jx, 168, 48.7],
+          [jx, jy, 50],
+          [jx, jy, 58],
+          [-182.5, jy - 1, 59.5],
+          [-182.5, 156, 60],
           [-182.5, 156, 66],
           [-181.5, 157.5, 70],
-        ],
+        ];
+      };
+      cord(
+        '網路線（淺藍）：交換器 → Wi-Fi 機',
+        (v4
+          ? '懸空矮櫃第 3 格的交換器 → 沿第 3、4 格下層的牆 → 矮櫃北側板靠牆的缺口'
+          : '懸空矮櫃第 3 格的交換器 → 背板上緣的孔 → 矮櫃後面的通道') +
+          ' → 展示格下櫃後面的通道 → 高櫃南側板靠牆的缺口 → 高櫃背板後面的線槽往上 → 背板 ø2.5 孔 → 側板上的網路插座（跟插座 15 同一個面板）→ 短線接 Wi-Fi 機',
+        '#4fc3f7',
+        toWifi('up'),
+        toWifi('flat'),
       );
       cord(
         '電話線 114（紫）',
@@ -1053,7 +1061,8 @@ function buildVersion(v) {
       );
       const red = '#d63031';
       const to915 = t => {
-          const [[y9, d9], [y15, d15]] = [NICHE[9][t], NICHE[15][t]];
+          const [[y9, d9], [y15, d15]] = [NICHE[9][t], NICHE[15][t]],
+            [s15, x15] = t === 'up' ? [y15 - 2.25, d15 - 196] : [y15, d15 + 2.25 - 196]; // the socket half of plate 15
           return [
             [-195.2, 118.5, 46],
             [lw, 118.5, 48.7], // the south side board is 49.3..51.1: up beside it, then through it at the outlet
@@ -1062,9 +1071,9 @@ function buildVersion(v) {
             [d9 - 196, y9, 53.4],
             [d9 - 196, y9, 48.7],
             [lw, y9, 48.7],
-            [lw, y15, 48.7],
-            [d15 - 196, y15, 48.7],
-            [d15 - 196, y15, 53.4],
+            [lw, s15, 48.7],
+            [x15, s15, 48.7],
+            [x15, s15, 53.4],
           ];
         },
         to12 = t => {
