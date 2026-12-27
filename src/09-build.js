@@ -846,10 +846,10 @@ function buildVersion(v) {
             ['插座 11（新增・展示格下櫃南側板，檯面上方）', -179.5, 97.3, v4 ? 62.3 : 57.3, 'S'],
             ['插座 10（新增・隔間櫃轉角格，電視牆高櫃北側板上，線從插座 3 在高櫃裡往北拉過來）', -186.5, -32.4, 94.5, 'N'],
             [
-              '插座 15（新增・木紋展示格由上往下第 2 格，靠高櫃那片側板上，黑色單孔插座，Wi-Fi 機用；盒子在高櫃裡）',
+              '插座 15（新增・木紋展示格由上往下第 2 格，靠高櫃那片側板上，黑色單孔插座＋網路插座，Wi-Fi 機用；盒子在高櫃裡）',
               -187.5,
               v4 ? 55.6 : 56.6, // 方案 4: on the face of the walnut lining
-              161,
+              163.3,
               'S',
               0,
               1,
@@ -863,7 +863,7 @@ function buildVersion(v) {
         mini
           ? /開關/.test(n)
             ? '面板 7.6 × 12.7 cm・Panasonic WTGF14746MB'
-            : '窄面板 3.5 × 8.5 cm・Panasonic 省空間系列'
+            : `窄面板 3.5 × ${/網路/.test(n) ? '13' : '8.5'} cm・Panasonic 省空間系列`
           : /四插座/.test(n)
             ? '12 × 11.5 cm・上下兩排各兩個'
             : side === 'W'
@@ -978,14 +978,10 @@ function buildVersion(v) {
             ],
       );
       // the modem's switch up to the Wi-Fi unit in the display column (owner 2026-12-23): the same way back, then up the tall cabinet's channel
-      cord(
-        '網路線（淺藍）：交換器 → Wi-Fi 機',
-        (v4
-          ? '懸空矮櫃第 3 格的交換器 → 沿第 3、4 格下層的牆 → 矮櫃北側板靠牆的缺口'
-          : '懸空矮櫃第 3 格的交換器 → 背板上緣的孔 → 矮櫃後面的通道') +
-          ' → 展示格下櫃後面的通道 → 高櫃南側板靠牆的缺口 → 高櫃背板後面的線槽往上 → 背板 ø2 孔 → 側板 ø2 孔（插座 15 旁邊）→ Wi-Fi 機',
-        '#4fc3f7',
-        [
+      const toLan = t => {
+        const [y, d] = niche15(t, 1),
+          x = d - 196;
+        return [
           ...(v4
             ? [
                 [-182, 28.6, 190.5],
@@ -1004,15 +1000,26 @@ function buildVersion(v) {
           [lw, lo2, 80],
           [lw, lo2, 36.4],
           [lb, 26, 35.8], // up between the two low-voltage plates, behind the inspection opening
-          [lb, 162.5, 35.8],
-          [lb, 162.5, 48.7],
-          [-185, 162.5, 48.7],
-          [-185, 168, 48.7],
-          [-185, 168, 57],
-          [-185, 156, 59],
+          [lb, 165.5, 35.8],
+          [lb, 165.5, 48.7],
+          [x, 165.5, 48.7],
+          [x, y, 48.7],
+          [x, y, 56.5],
+          [x + (t === 'up' ? 3 : 0), y - 1, 57.5], // the short cord, clear of the socket
+          [x + (t === 'up' ? 3 : 0), 156, 59],
           [-184, 156, 66],
           [-181.5, 157.5, 70],
-        ],
+        ];
+      };
+      cord(
+        '網路線（淺藍）：交換器 → Wi-Fi 機',
+        (v4
+          ? '懸空矮櫃第 3 格的交換器 → 沿第 3、4 格下層的牆 → 矮櫃北側板靠牆的缺口'
+          : '懸空矮櫃第 3 格的交換器 → 背板上緣的孔 → 矮櫃後面的通道') +
+          ' → 展示格下櫃後面的通道 → 高櫃南側板靠牆的缺口 → 高櫃背板後面的線槽往上 → 背板 ø2 孔 → 插座 15 面板上的網路插座 → 短網路線 → Wi-Fi 機',
+        '#4fc3f7',
+        toLan('up'),
+        toLan('flat'),
       );
       cord(
         '電話線 114（紫）',
@@ -1053,7 +1060,7 @@ function buildVersion(v) {
       );
       const red = '#d63031';
       const to915 = t => {
-          const [[y9, d9], [y15, d15]] = [NICHE[9][t], NICHE[15][t]];
+          const [[y9, d9], [y15, d15]] = [NICHE[9][t], niche15(t, -1)];
           return [
             [-195.2, 118.5, 46],
             [lw, 118.5, 48.7], // the south side board is 49.3..51.1: up beside it, then through it at the outlet
@@ -1062,7 +1069,8 @@ function buildVersion(v) {
             [d9 - 196, y9, 53.4],
             [d9 - 196, y9, 48.7],
             [lw, y9, 48.7],
-            [lw, y15, 48.7],
+            [lw, y15 - 2.5, 48.7], // under the network cord
+            [d15 - 196, y15 - 2.5, 48.7],
             [d15 - 196, y15, 48.7],
             [d15 - 196, y15, 53.4],
           ];
