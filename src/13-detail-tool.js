@@ -382,7 +382,7 @@ function toolWallDetail() {
         pegDoor === 'strip'
           ? `在鐵窗前面，用背板蓋住，黑橡木。由左到右：一排開放細格、兩片長門、一排開放細格、一片長門，三片門同寬，各約 ${f1(PEG_STRIP[2])}。細格每格淨寬約 ${f1(pegStripCells()[0][1] - pegStripCells()[0][0])}，深 ${PEG_DUO.dep}，每排三格，淨高約 32、52、77，第二排上下顛倒，每格上緣藏線燈。長門都到檯面，高 ${PEG.y1 - PEG.y0}，每片 4 個緩衝鉸鏈，木紋直把手。門裡是活動層板。`
           : ['duo', 'north', 'three'].includes(pegDoor)
-            ? `在鐵窗前面，用背板蓋住，黑橡木。${pegDoor === 'duo' ? '左' : '右'}邊兩排開放細格，共寬 ${PEG_DUO.w[0]}，每格淨寬 ${f1(pegDuoCells()[0][1] - pegDuoCells()[0][0])}，深 ${PEG_DUO.dep}，層板左右高低錯開，每格上緣藏線燈。${
+            ? `在鐵窗前面，用背板蓋住，黑橡木。${pegDoor === 'duo' ? '左' : '右'}邊兩排開放細格，共寬 ${PEG_DUO.w[0]}，每格淨寬 ${f1(pegDuoCells()[0][1] - pegDuoCells()[0][0])}，深 ${PEG_DUO.dep}，每排三格，淨高約 32、52、77，兩排上下顛倒，每格上緣藏線燈。${
                 pegDoor === 'duo'
                   ? `中間一片空心格柵門，寬 ${PEG_DUO.w[1]}：照德康美簍空格柵門的做法，直木條通到底，四周實心，中間的凹槽挖空，層板的高度留實心；門後背板用淺色（U115），不裝燈。右邊兩片平板門各寬 ${f1(pegDuoX(4) - pegDuoX(3))}，木紋直把手。每片 4 個緩衝鉸鏈。`
                   : pegDoor === 'three'

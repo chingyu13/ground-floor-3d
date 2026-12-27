@@ -5752,22 +5752,22 @@ const PEG_CELLS = {
   w: PEG.W / 4 - 1.8,
   rows: [118, 190, 218], // full-width boards (tops)
   ups: [
-    [15, 118, 188.2],
-    [24, 218, 251.2],
+    [18, 118, 188.2],
+    [21.1, 218, 251.2],
   ], // [x, y0, y1] short uprights
   bits: [
-    [0, 15, 160],
-    [16.8, 40.9, 144],
+    [0, 18, 160],
+    [19.8, 40.9, 144],
   ], // [x0, x1, top] boards beside an upright
   cells: [
     [0, 40.9, 86, 116.2],
-    [0, 15, 118, 158.2],
-    [0, 15, 160, 188.2],
-    [16.8, 40.9, 118, 142.2],
-    [16.8, 40.9, 144, 188.2],
+    [0, 18, 118, 158.2],
+    [0, 18, 160, 188.2],
+    [19.8, 40.9, 118, 142.2],
+    [19.8, 40.9, 144, 188.2],
     [0, 40.9, 190, 216.2],
-    [0, 24, 218, 251.2],
-    [25.8, 40.9, 218, 251.2],
+    [0, 21.1, 218, 251.2],
+    [22.9, 40.9, 218, 251.2],
   ],
   shelves: [118, 150, 182, 214],
 };
@@ -5827,17 +5827,17 @@ function pegCellsStuff(g) {
   B(s, 13, 17, 1.4, '#b98a55', X(29), PEG.y0, 5);
   B(s, 10, 14, 0.3, '#efe8d8', X(29), PEG.y0 + 1.5, 5.9); // photo frame
   const clay = mat('#a8765a', { roughness: 0.5 });
-  Cyl(s, 3.2, 4.2, 17, clay, X(7.5), 118, 5, 20);
-  Cyl(s, 1.4, 1.8, 8, clay, X(7.5), 135, 5, 16); // bottle
-  B(s, 8, 5, 4, D3.ink(), X(29), 118, 6, 0.6); // toy camera
-  B(s, 8, 6.5, 6, '#efe8d8', X(7.5), 160, 6);
-  P(s, new THREE.BoxGeometry(6, 6, 6.4), '#b5674a', X(7.5), 166.5, 6).rotation.z = Math.PI / 4; // little wooden house
+  Cyl(s, 3.2, 4.2, 17, clay, X(9), 118, 5, 20);
+  Cyl(s, 1.4, 1.8, 8, clay, X(9), 135, 5, 16); // bottle
+  B(s, 8, 5, 4, D3.ink(), X(30.4), 118, 6, 0.6); // toy camera
+  B(s, 8, 6.5, 6, '#efe8d8', X(9), 160, 6);
+  P(s, new THREE.BoxGeometry(6, 6, 6.4), '#b5674a', X(9), 166.5, 6).rotation.z = Math.PI / 4; // little wooden house
   const q = new THREE.Group();
-  q.position.set(X(29), 144, 5);
+  q.position.set(X(30.4), 144, 5);
   plant(q, 14, 14, 27, '#efece6', 5);
   s.add(q);
-  Cyl(s, 5.5, 3.5, 7, mat('#8d9296', { roughness: 0.25 }), X(12), 190, 5, 24); // bowl
-  Cyl(s, 3, 4, 15, mat('#e9e4d8', { roughness: 0.3 }), X(12), 218, 5, 20);
+  Cyl(s, 5.5, 3.5, 7, mat('#8d9296', { roughness: 0.25 }), X(10.5), 190, 5, 24); // bowl
+  Cyl(s, 3, 4, 15, mat('#e9e4d8', { roughness: 0.3 }), X(10.5), 218, 5, 20);
   const { shelves } = PEG_CELLS;
   for (const [i, y, w, h, c] of [
     [0, PEG.y0, 30, 16, '#4b5563'],
@@ -5951,14 +5951,14 @@ function pegMixStuff(g) {
 // Two slim columns of staggered open cells, a see-through lattice door, two plain doors: all dark (owner's photo and words)
 const PEG_DUO = {
   w: [46, 36],
-  left: [122, 162, 221],
-  right: [135, 167, 188, 228],
+  left: [120, 174],
+  right: [165.2, 219.2],
   shelves: [118, 150, 182, 214],
   fr: 7,
   bar: 1.9,
   rib: 1.2,
   dep: 20,
-}; // heights: tops of the boards; dep = clear depth of the cells, shallow so their sides look slim
+}; // three cells a column, 32 / 52 / 77 high, the second column upside down (owner 2026-12-27); heights: tops of the boards; dep = clear depth of the cells, shallow so their sides look slim
 const pegDuoX = i => {
   const [c, l] = PEG_DUO.w,
     d = (PEG.W - c - l) / 2;
@@ -6053,29 +6053,79 @@ function pegSlimStuff(g, side = 1, cols = pegDuoCells()) {
   const [[l0, r0, a], [l1, r1, b]] = cols,
     x0 = (side * (l0 + r0)) / 2,
     x1 = (side * (l1 + r1)) / 2,
-    s = new THREE.Group(),
-    pot = mat('#e9e4d8', { roughness: 0.3 }),
-    clay = mat('#a8765a', { roughness: 0.5 });
-  s.userData.show = true;
-  g.add(s);
-  Cyl(s, 3.2, 4.2, 15, clay, x0, a[1], 5, 20);
-  Cyl(s, 1.4, 1.8, 7, clay, x0, a[1] + 15, 5, 16); // bottle
-  const q = new THREE.Group();
-  q.position.set(x0, a[2], 5);
-  plant(q, 12, 12, 24, '#efece6', 5);
-  s.add(q);
-  B(s, 12, 16, 1.4, '#b98a55', x0, a[0], 5);
-  B(s, 9, 13, 0.3, '#efe8d8', x0, a[0] + 1.5, 5.9); // photo frame
-  Cyl(s, 3.4, 2.6, 11, mat('#8d9296', { roughness: 0.25 }), x0 - 3, a[3], 5, 20);
-  B(s, 8, 6.5, 6, '#efe8d8', x1, b[0], 6);
-  P(s, new THREE.BoxGeometry(6, 6, 6.4), '#b5674a', x1, b[0] + 6.5, 6).rotation.z = Math.PI / 4; // little wooden house
+    q = new THREE.Group(),
+    clay = mat('#a8765a', { roughness: 0.55 }),
+    pale = mat('#e9e4d8', { roughness: 0.35 }),
+    stone = mat('#8d8578', { roughness: 0.5 }),
+    pot = (x, y, pts, m) =>
+      P(
+        q,
+        new THREE.LatheGeometry(
+          pts.map(v => new THREE.Vector2(...v)),
+          32,
+        ),
+        m,
+        x,
+        y,
+        4,
+      ); // one big thing a cell, quiet colours
+  q.userData.show = true;
+  g.add(q);
+  const leaf = new THREE.Group();
+  leaf.position.set(x0, a[0], 4);
+  plant(leaf, 15, 15, 25, '#efece6', 6);
+  q.add(leaf);
+  B(q, 16, 22, 1.4, '#b98a55', x0, a[1], 3);
+  B(q, 13, 19, 0.3, '#efe8d8', x0, a[1] + 1.5, 3.9); // photo frame
+  pot(
+    x0,
+    a[2],
+    [
+      [0, 0],
+      [4.5, 0],
+      [6.8, 8],
+      [7, 16],
+      [4, 27],
+      [2.2, 33],
+      [2.8, 38],
+      [2, 38],
+    ],
+    clay,
+  );
+  pot(
+    x1,
+    b[0],
+    [
+      [0, 0],
+      [5, 0],
+      [7.4, 9],
+      [7.4, 20],
+      [4.6, 32],
+      [2.6, 38],
+      [3.2, 44],
+      [2.4, 44],
+    ],
+    pale,
+  );
   [
-    [2.4, 17, '#3f5f86'],
-    [2, 16, '#e8e4da'],
-    [2.6, 18, '#a8452f'],
-  ].forEach(([w, h, c], i) => B(s, w, h, 12, c, x1 - 6 + i * 2.7, b[1], 5, 0.2));
-  B(s, 8, 5, 4, D3.ink(), x1, b[2], 6, 0.6); // toy camera
-  Cyl(s, 4, 3, 13, pot, x1, b[3], 5, 20);
+    ['#5b6670', 2.8, 24],
+    ['#d8d0c0', 2.4, 22],
+    ['#8a5f4a', 3, 25],
+    ['#3a3a3c', 2.4, 23],
+  ].forEach(([c, w, h], i) => B(q, w, h, 15, c, x1 - 4.5 + i * 3, b[1], 3, 0.2));
+  pot(
+    x1,
+    b[2],
+    [
+      [0, 0],
+      [4.4, 0],
+      [7.4, 5],
+      [7.6, 10],
+      [5.6, 14],
+      [4.8, 14],
+    ],
+    stone,
+  );
 }
 function pegDuoStuff(g) {
   // matching boxes behind the lattice, tools behind the plain doors
@@ -6199,11 +6249,6 @@ function pegThreeStuff(g) {
 }
 // A slim column of cells, two long doors, a second slim column, one long door (owner 2026-12-27)
 const PEG_STRIP = [23, 22.1, (PEG.W - 45.1) / 3]; // column with its end board, column, single door: three doors of one width
-// three cells a column, 32 / 52 / 77 high; the second column is the first turned upside down
-const PEG_STRIP_YS = [
-  [120, 174],
-  [165.2, 219.2],
-];
 const pegStripX = i => {
   const [c, c2, l] = PEG_STRIP,
     x = PEG.W - l - c2;
@@ -6215,8 +6260,8 @@ const pegStripDoors = () => [
   [pegStripX(4) - 0.7, pegStripX(5), PEG.y0, PEG.y1, 'R', true],
 ]; // they cover the side boards of the cells but for 2 mm
 const pegStripCells = () => [
-  [pegStripX(0) + 1.8, pegStripX(1) - 0.9, [PEG.y0, ...PEG_STRIP_YS[0]], PEG.y1 - 1.8],
-  [pegStripX(3) + 0.9, pegStripX(4) - 0.9, [PEG.y0, ...PEG_STRIP_YS[1]], PEG.y1 - 1.8],
+  [pegStripX(0) + 1.8, pegStripX(1) - 0.9, [PEG.y0, ...PEG_DUO.left], PEG.y1 - 1.8],
+  [pegStripX(3) + 0.9, pegStripX(4) - 0.9, [PEG.y0, ...PEG_DUO.right], PEG.y1 - 1.8],
 ];
 function pegStripFit(g, board = B) {
   const { W, D, y0, y1 } = PEG,
@@ -6242,82 +6287,7 @@ function pegStripFit(g, board = B) {
   }
 }
 function pegStripStuff(g) {
-  const [[l0, r0, a], [l1, r1, b]] = pegStripCells(),
-    x0 = (l0 + r0) / 2,
-    x1 = (l1 + r1) / 2,
-    q = new THREE.Group(),
-    clay = mat('#a8765a', { roughness: 0.55 }),
-    pale = mat('#e9e4d8', { roughness: 0.35 }),
-    stone = mat('#8d8578', { roughness: 0.5 }),
-    pot = (x, y, pts, m) =>
-      P(
-        q,
-        new THREE.LatheGeometry(
-          pts.map(v => new THREE.Vector2(...v)),
-          32,
-        ),
-        m,
-        x,
-        y,
-        4,
-      ); // one big thing a cell, quiet colours
-  q.userData.show = true;
-  g.add(q);
-  const leaf = new THREE.Group();
-  leaf.position.set(x0, a[0], 4);
-  plant(leaf, 15, 15, 25, '#efece6', 6);
-  q.add(leaf);
-  B(q, 16, 22, 1.4, '#b98a55', x0, a[1], 3);
-  B(q, 13, 19, 0.3, '#efe8d8', x0, a[1] + 1.5, 3.9); // photo frame
-  pot(
-    x0,
-    a[2],
-    [
-      [0, 0],
-      [4.5, 0],
-      [6.8, 8],
-      [7, 16],
-      [4, 27],
-      [2.2, 33],
-      [2.8, 38],
-      [2, 38],
-    ],
-    clay,
-  );
-  pot(
-    x1,
-    b[0],
-    [
-      [0, 0],
-      [5, 0],
-      [7.4, 9],
-      [7.4, 20],
-      [4.6, 32],
-      [2.6, 38],
-      [3.2, 44],
-      [2.4, 44],
-    ],
-    pale,
-  );
-  [
-    ['#5b6670', 2.8, 24],
-    ['#d8d0c0', 2.4, 22],
-    ['#8a5f4a', 3, 25],
-    ['#3a3a3c', 2.4, 23],
-  ].forEach(([c, w, h], i) => B(q, w, h, 15, c, x1 - 4.5 + i * 3, b[1], 3, 0.2));
-  pot(
-    x1,
-    b[2],
-    [
-      [0, 0],
-      [4.4, 0],
-      [7.4, 5],
-      [7.6, 10],
-      [5.6, 14],
-      [4.8, 14],
-    ],
-    stone,
-  );
+  pegSlimStuff(g, 1, pegStripCells());
   const [s0, s1] = PEG_DUO.shelves;
   for (const [i, y, w, h, c] of [
     [1, PEG.y0, 32, 18, '#2f5d5a'],
@@ -12761,7 +12731,7 @@ function toolWallDetail() {
         pegDoor === 'strip'
           ? `在鐵窗前面，用背板蓋住，黑橡木。由左到右：一排開放細格、兩片長門、一排開放細格、一片長門，三片門同寬，各約 ${f1(PEG_STRIP[2])}。細格每格淨寬約 ${f1(pegStripCells()[0][1] - pegStripCells()[0][0])}，深 ${PEG_DUO.dep}，每排三格，淨高約 32、52、77，第二排上下顛倒，每格上緣藏線燈。長門都到檯面，高 ${PEG.y1 - PEG.y0}，每片 4 個緩衝鉸鏈，木紋直把手。門裡是活動層板。`
           : ['duo', 'north', 'three'].includes(pegDoor)
-            ? `在鐵窗前面，用背板蓋住，黑橡木。${pegDoor === 'duo' ? '左' : '右'}邊兩排開放細格，共寬 ${PEG_DUO.w[0]}，每格淨寬 ${f1(pegDuoCells()[0][1] - pegDuoCells()[0][0])}，深 ${PEG_DUO.dep}，層板左右高低錯開，每格上緣藏線燈。${
+            ? `在鐵窗前面，用背板蓋住，黑橡木。${pegDoor === 'duo' ? '左' : '右'}邊兩排開放細格，共寬 ${PEG_DUO.w[0]}，每格淨寬 ${f1(pegDuoCells()[0][1] - pegDuoCells()[0][0])}，深 ${PEG_DUO.dep}，每排三格，淨高約 32、52、77，兩排上下顛倒，每格上緣藏線燈。${
                 pegDoor === 'duo'
                   ? `中間一片空心格柵門，寬 ${PEG_DUO.w[1]}：照德康美簍空格柵門的做法，直木條通到底，四周實心，中間的凹槽挖空，層板的高度留實心；門後背板用淺色（U115），不裝燈。右邊兩片平板門各寬 ${f1(pegDuoX(4) - pegDuoX(3))}，木紋直把手。每片 4 個緩衝鉸鏈。`
                   : pegDoor === 'three'
