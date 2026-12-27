@@ -964,18 +964,12 @@ function pegDuoFit(g, board = B) {
   for (const i of [2, 3]) board(g, T, h, dep, oak, pegDuoX(i), y0, z);
   for (let i = 1; i < 4; i++) {
     const l = pegDuoX(i) + T / 2,
-      r = i === 3 ? a - T : pegDuoX(i + 1) - T / 2,
-      m = i === 1 ? oak : p; // dark inside behind the see-through door
-    board(g, r - l, h, 0.8, m, (l + r) / 2, y0, zk);
+      r = i === 3 ? a - T : pegDuoX(i + 1) - T / 2; // light backs: they make the gaps of the lattice door show without a lamp (owner 2026-12-27)
+    board(g, r - l, h, 0.8, p, (l + r) / 2, y0, zk);
     for (const y of PEG_DUO.shelves) {
-      const b = board(g, r - l - 0.4, T, dep - 5, m, (l + r) / 2, y - T, z + 1);
+      const b = board(g, r - l - 0.4, T, dep - 5, p, (l + r) / 2, y - T, z + 1);
       if (b) b.userData.shelf = '活';
     }
-    if (i === 1)
-      [...PEG_DUO.shelves, y1].forEach((y, n) => {
-        const lo = n ? PEG_DUO.shelves[n - 1] : y0;
-        pegLit(g, (l + r) / 2, r - l, y - T, y - T - lo, zk + 0.4);
-      }); // lit from behind, so the gaps in the lattice show
   }
 }
 function pegSlimStuff(g, side = 1) {
