@@ -639,8 +639,9 @@ function d3PegHinged(g0) {
   for (const k in PEG_FORMS) {
     const q = pegSet(g0, k),
       doors = PEG_FORMS[k].doors();
-    for (const [x0, x1, y0, y1, side, pull, hollow] of doors) {
-      if (hollow) pegHollow(q, hollow, (x0 + x1) / 2, y0 + 0.15, x1 - x0 - 0.3, y1 - y0 - 0.3, zf - 0.9);
+    for (const [x0, x1, y0, y1, side, pull, hollow, edge] of doors) {
+      if (edge) pegEdgeDoor(q, edge, side, (x0 + x1) / 2, y0 + 0.15, x1 - x0 - 0.3, y1 - y0 - 0.3, zf - 0.9);
+      else if (hollow) pegHollow(q, hollow, (x0 + x1) / 2, y0 + 0.15, x1 - x0 - 0.3, y1 - y0 - 0.3, zf - 0.9);
       else TB(q, x1 - x0 - 0.3, y1 - y0 - 0.3, 1.8, D3.oak(), (x0 + x1) / 2, y0 + 0.15, zf); // dark wood doors: light ones left the wall too white (owner 2026-12-27)
       if (x0 > -PEG.W / 2) B(q, 0.3, y1 - y0, 0.4, mat('#8b7256'), x0, y0, zf + 0.6); // joint beside the door
       if (pull) B(q, 1, PEG_PULL.h, PEG_PULL.d, D3.oak(), side === 'L' ? x1 - 4 : x0 + 4, PEG_PULL.y, zf + 0.9 + PEG_PULL.d / 2);
@@ -713,13 +714,59 @@ const pegMidX = (i, at = 1) => {
     d = (PEG.W - w) / 3;
   return [0, at ? d : w, d + w, 2 * d + w, PEG.W][i] - PEG.W / 2;
 };
-const pegMidDoors = (at = 1) =>
-  [0, 1, 2, 3]
-    .filter(i => i !== at)
-    .map(i => {
-      const x1 = pegMidX(i + 1, at);
-      return [pegMidX(i, at) - (i === at + 1 ? 0.7 : 0), i === 3 ? pegLast(x1) : x1 + (i === at - 1 ? 0.7 : 0), PEG.y0, PEG.y1, 'L', true];
-    }); // the doors beside the cells cover their side boards but for 2 mm
+const pegMidDoors = () => [
+  [pegMidX(0), pegMidX(1) + 0.7, PEG.y0, PEG.y1, 'L', true],
+  [pegMidX(2) - 0.7, pegMidX(3), PEG.y0, PEG.y1, 'L', true],
+  [pegMidX(3), pegLast(pegMidX(4)), PEG.y0, PEG.y1, 'L', true],
+]; // the doors beside the cells cover their side boards but for 2 mm
+// hinges right, left, right: the two north doors open as a pair; no pull sticks out, so the last one opens beside the deep tall cabinet (owner 2026-12-27)
+const pegSouthDoors = () => [
+  [pegMidX(1, 0) - 0.7, pegMidX(2, 0), PEG.y0, PEG.y1, 'R', false, null, 'bevel'],
+  [pegMidX(2, 0), pegMidX(3, 0), PEG.y0, PEG.y1, 'L', false, null, 'sfjb'],
+  [pegMidX(3, 0), pegMidX(4, 0) - 0.4, PEG.y0, PEG.y1, 'R', false, null, 'bevel'],
+];
+const PEG_EDGE = { bevel: 1.2, slot: 2.2, slant: 2.8, lip: 0.3 }; // bevel cut on the back along the whole edge; SFJB: finger channel in the lower half of the edge (maker's drawing: 22 mm)
+function pegEdgeDoor(g, kind, side, x, y, w, h, z) {
+  // a door whose free edge is the handle; x = its middle, z = its back
+  const e = side === 'L' ? 1 : -1,
+    { bevel, slot, slant, lip } = PEG_EDGE,
+    T = 1.8,
+    oak = D3.oak(),
+    a = w / 2,
+    sh = new THREE.Shape(),
+    out = [],
+    add = (geo, m) => {
+      const { position: p, uv } = geo.attributes;
+      for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) + x + p.getZ(i), p.getY(i) + y);
+      const q = new THREE.Mesh(geo, m);
+      q.position.set(x, y, z);
+      g.add(q);
+      out.push(q);
+    },
+    line = pts => pts.forEach(([u, v], i) => (i ? sh.lineTo(u, v) : sh.moveTo(u, v)));
+  if (kind === 'bevel') {
+    line([
+      [-e * a, 0],
+      [e * (a - bevel), 0],
+      [e * a, -bevel],
+      [e * a, -T],
+      [-e * a, -T],
+    ]);
+    add(new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2), oak);
+  } else {
+    line([
+      [-e * a, 0],
+      [e * (a - slot), 0],
+      [e * (a - slot), h / 2 - slant],
+      [e * a, h / 2],
+      [e * a, h],
+      [-e * a, h],
+    ]);
+    add(new THREE.ExtrudeGeometry(sh, { depth: T, bevelEnabled: false }), oak);
+    add(new THREE.BoxGeometry(slot, h / 2, lip).translate(e * (a - slot / 2), h / 4, lip / 2), mat('#4a3222', { roughness: 0.7 })); // the channel's thin back
+  }
+  return out;
+}
 const pegMidCells = (at = 1) => {
   const l = pegMidX(at, at) + (at ? 0.9 : 1.8),
     r = pegMidX(at + 1, at) - 0.9,
@@ -1265,6 +1312,6 @@ const PEG_FORMS = {
   duo: { fit: pegDuoFit, stuff: pegDuoStuff, doors: pegDuoDoors, drawers: () => [] },
   twin: { fit: pegTwinFit, stuff: pegTwinStuff, doors: pegTwinDoors, drawers: () => [] },
   mix: { fit: pegMixFit, stuff: pegMixStuff, doors: pegMixDoors, drawers: pegMixDrawers, slider: true },
-  cells: { fit: (g, board) => pegMidFit(g, board), stuff: g => pegMidStuff(g), doors: () => pegMidDoors(), drawers: () => [] },
-  south: { fit: (g, board) => pegMidFit(g, board, 0), stuff: g => pegMidStuff(g, 0), doors: () => pegMidDoors(0), drawers: () => [] },
+  cells: { fit: (g, board) => pegMidFit(g, board), stuff: g => pegMidStuff(g), doors: pegMidDoors, drawers: () => [] },
+  south: { fit: (g, board) => pegMidFit(g, board, 0), stuff: g => pegMidStuff(g, 0), doors: pegSouthDoors, drawers: () => [] },
 };

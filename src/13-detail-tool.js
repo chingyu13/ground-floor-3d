@@ -257,9 +257,21 @@ function toolWallDetail() {
     g.add(q);
     stuff.add(q2);
     const pzf = zb + PEG.D - DR;
-    form.doors().forEach(([x0, x1, y0, y1, sd, pull, hollow], i) => {
-      const d = dDoor(g, doors, m + x0, m + x1, y0, y1, pzf, sd, `工具牆小門 ${i + 1}`, { part: 'F', handle: true, max: Math.PI / 2 });
+    form.doors().forEach(([x0, x1, y0, y1, sd, pull, hollow, edge], i) => {
+      const d = dDoor(g, doors, m + x0, m + x1, y0, y1, pzf, sd, `工具牆小門 ${i + 1}`, {
+        part: 'F',
+        handle: true,
+        max: Math.PI / 2,
+        tuck: !!edge,
+        half: !!edge && i < 2, // both hang on the upright between them
+      });
       d.leaf.material = oak;
+      if (edge) {
+        d.leaf.visible = false;
+        d.leaf.userData.hollow = true;
+        d.grab = pegEdgeDoor(d.pv, edge, sd, (d.s * (x1 - x0 - 0.3)) / 2, 0, x1 - x0 - 0.3, y1 - y0 - 0.3, -DR);
+        for (const o of d.grab) o.userData.door = d;
+      }
       if (hollow) {
         d.leaf.visible = false;
         d.leaf.userData.hollow = true; // still takes the click
@@ -411,7 +423,7 @@ function toolWallDetail() {
             : pegDoor === 'mix'
               ? `在鐵窗前面，用背板蓋住。上面四片核桃木平板門，各寬 ${f1(PEG.W / 4)}，下緣比底板低 ${PEG_MIX.lip} 當把手，用緩衝鉸鏈。檯面上方淨高 ${PEG_MIX.base - PEG.y0}，藏線燈，背板和抽屜用淺色；一片核桃木鏤空木條滑門（寬 ${f1(PEG.W / 2 - 1.2)}）平常停在北側（右邊），左右推，上軌道、下導引。右邊三個淺抽屜，前緣退後 ${PEG_MIX.set}。背板 18 mm。`
               : pegDoor === 'cells' || pegDoor === 'south'
-                ? `在鐵窗前面，用背板蓋住，核桃木。三片長門到檯面，高 ${PEG.y1 - PEG.y0}，各寬約 ${f1(pegMidDoors(+(pegDoor === 'cells'))[1][1] - pegMidDoors(+(pegDoor === 'cells'))[1][0])}，每片 4 個緩衝鉸鏈，木紋直把手。${pegDoor === 'cells' ? '左邊第一片和第二片門中間' : '最左邊（靠大門）'}是兩排開放細格，每格淨寬 ${f1(pegMidCells(+(pegDoor === 'cells'))[0][1] - pegMidCells(+(pegDoor === 'cells'))[0][0])}，深 ${PEG_DUO.dep}，每排三格，淨高約 32、52、77，兩排上下顛倒，每格上緣藏線燈。門裡是活動層板。`
+                ? `在鐵窗前面，用背板蓋住，核桃木。三片長門到檯面，高 ${PEG.y1 - PEG.y0}，各寬約 ${f1((pegDoor === 'cells' ? pegMidDoors : pegSouthDoors)()[1][1] - (pegDoor === 'cells' ? pegMidDoors : pegSouthDoors)()[1][0])}，每片 4 個緩衝鉸鏈，${pegDoor === 'cells' ? '木紋直把手' : '鉸鏈由左到右是右、左、右，北邊兩片對開。把手做在門邊：左右兩片切斜邊（背面），中間那片 SFJB 半 J 型（下半段）。最右邊那片限開 90°'}。${pegDoor === 'cells' ? '左邊第一片和第二片門中間' : '最左邊（靠大門）'}是兩排開放細格，每格淨寬 ${f1(pegMidCells(+(pegDoor === 'cells'))[0][1] - pegMidCells(+(pegDoor === 'cells'))[0][0])}，深 ${PEG_DUO.dep}，每排三格，淨高約 32、52、77，兩排上下顛倒，每格上緣藏線燈。門裡是活動層板。`
                 : `在鐵窗前面，用背板蓋住。分兩格，每格四層，層板深 28：112、150 兩層固定（每小格 20 公斤），182、210 兩層活動（每片 15 公斤）。${pegDoor === 'rib' ? '格柵板門' : '平板門'} 2 片，各 ${f1(PEG.W / 2)} × ${PEG.y1 - PEG.y0}，約 20 公斤，都往左開，反彈器。`,
     },
     {

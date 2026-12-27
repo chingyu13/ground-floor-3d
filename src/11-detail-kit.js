@@ -149,15 +149,16 @@ function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
     s = side === 'L' ? 1 : -1,
     hx = side === 'L' ? x0 + gap / 2 : x1 - gap / 2;
   const pv = new THREE.Group();
-  pv.position.set(hx, y0 + gap / 2, zf);
+  const zk = opt.tuck ? DR : 0; // cup hinge without a projecting pull: the open door stays inside its own width
+  pv.position.set(hx, y0 + gap / 2, zf + zk);
   g.add(pv);
-  const leaf = B(pv, w, h, DR, D3.paint(), (s * w) / 2, 0, DR / 2, 0.2);
+  const leaf = B(pv, w, h, DR, D3.paint(), (s * w) / 2, 0, DR / 2 - zk, 0.2);
   const n = opt.hinges || opt.hingeY?.length || (h > 160 ? 4 : h > 100 ? 3 : 2),
     ys = opt.hingeY || Array.from({ length: n }, (_, i) => 9 + (i * (h - 18)) / (n - 1));
   for (const y of ys) {
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 0.5, 18), metalM());
     cup.rotation.x = Math.PI / 2;
-    cup.position.set(s * 2.4, y, 0.2);
+    cup.position.set(s * 2.4, y, 0.2 - zk);
     pv.add(cup); // 35 mm cup in the door
     B(g, 1, 4, 6, metalM(), hx + s * ((opt.half ? T / 2 : T) + 0.5), y0 + y - 2, zf - 3.5); // mounting plate on the side
   }
