@@ -380,7 +380,7 @@ function toolWallDetail() {
       box: [px0, PEG.y0, zb, px1, PEG.y1, zb + PEG.D],
       text:
         pegDoor === 'strip'
-          ? `在鐵窗前面，用背板蓋住，黑橡木。由左到右：一排開放細格、兩片長門（各寬約 ${f1(pegStripX(2) - pegStripX(1))}）、一排開放細格、一片長門（寬約 ${PEG_STRIP[2]}）。細格每格淨寬約 ${f1(pegStripCells()[0][1] - pegStripCells()[0][0])}，深 ${PEG_DUO.dep}，兩排的層板高低錯開，每格上緣藏線燈。長門都到檯面，高 ${PEG.y1 - PEG.y0}，每片 4 個緩衝鉸鏈，木紋直把手。門裡是活動層板。`
+          ? `在鐵窗前面，用背板蓋住，黑橡木。由左到右：一排開放細格、兩片長門、一排開放細格、一片長門，三片門同寬，各約 ${f1(PEG_STRIP[2])}。細格每格淨寬約 ${f1(pegStripCells()[0][1] - pegStripCells()[0][0])}，深 ${PEG_DUO.dep}，每排三格，淨高約 32、52、77，第二排上下顛倒，每格上緣藏線燈。長門都到檯面，高 ${PEG.y1 - PEG.y0}，每片 4 個緩衝鉸鏈，木紋直把手。門裡是活動層板。`
           : ['duo', 'north', 'three'].includes(pegDoor)
             ? `在鐵窗前面，用背板蓋住，黑橡木。${pegDoor === 'duo' ? '左' : '右'}邊兩排開放細格，共寬 ${PEG_DUO.w[0]}，每格淨寬 ${f1(pegDuoCells()[0][1] - pegDuoCells()[0][0])}，深 ${PEG_DUO.dep}，層板左右高低錯開，每格上緣藏線燈。${
                 pegDoor === 'duo'

@@ -1052,7 +1052,12 @@ function pegThreeStuff(g) {
   pegCharger(g, -pegNorthX(2));
 }
 // A slim column of cells, two long doors, a second slim column, one long door (owner 2026-12-27)
-const PEG_STRIP = [23, 22.1, 36]; // column with its end board, column, single door; the two doors share the rest
+const PEG_STRIP = [23, 22.1, (PEG.W - 45.1) / 3]; // column with its end board, column, single door: three doors of one width
+// three cells a column, 32 / 52 / 77 high; the second column is the first turned upside down
+const PEG_STRIP_YS = [
+  [120, 174],
+  [165.2, 219.2],
+];
 const pegStripX = i => {
   const [c, c2, l] = PEG_STRIP,
     x = PEG.W - l - c2;
@@ -1064,8 +1069,8 @@ const pegStripDoors = () => [
   [pegStripX(4) - 0.7, pegStripX(5), PEG.y0, PEG.y1, 'R', true],
 ]; // they cover the side boards of the cells but for 2 mm
 const pegStripCells = () => [
-  [pegStripX(0) + 1.8, pegStripX(1) - 0.9, [PEG.y0, ...PEG_DUO.left], PEG.y1 - 1.8],
-  [pegStripX(3) + 0.9, pegStripX(4) - 0.9, [PEG.y0, ...PEG_DUO.right], PEG.y1 - 1.8],
+  [pegStripX(0) + 1.8, pegStripX(1) - 0.9, [PEG.y0, ...PEG_STRIP_YS[0]], PEG.y1 - 1.8],
+  [pegStripX(3) + 0.9, pegStripX(4) - 0.9, [PEG.y0, ...PEG_STRIP_YS[1]], PEG.y1 - 1.8],
 ];
 function pegStripFit(g, board = B) {
   const { W, D, y0, y1 } = PEG,
@@ -1091,7 +1096,82 @@ function pegStripFit(g, board = B) {
   }
 }
 function pegStripStuff(g) {
-  pegSlimStuff(g, 1, pegStripCells());
+  const [[l0, r0, a], [l1, r1, b]] = pegStripCells(),
+    x0 = (l0 + r0) / 2,
+    x1 = (l1 + r1) / 2,
+    q = new THREE.Group(),
+    clay = mat('#a8765a', { roughness: 0.55 }),
+    pale = mat('#e9e4d8', { roughness: 0.35 }),
+    stone = mat('#8d8578', { roughness: 0.5 }),
+    pot = (x, y, pts, m) =>
+      P(
+        q,
+        new THREE.LatheGeometry(
+          pts.map(v => new THREE.Vector2(...v)),
+          32,
+        ),
+        m,
+        x,
+        y,
+        4,
+      ); // one big thing a cell, quiet colours
+  q.userData.show = true;
+  g.add(q);
+  const leaf = new THREE.Group();
+  leaf.position.set(x0, a[0], 4);
+  plant(leaf, 15, 15, 25, '#efece6', 6);
+  q.add(leaf);
+  B(q, 16, 22, 1.4, '#b98a55', x0, a[1], 3);
+  B(q, 13, 19, 0.3, '#efe8d8', x0, a[1] + 1.5, 3.9); // photo frame
+  pot(
+    x0,
+    a[2],
+    [
+      [0, 0],
+      [4.5, 0],
+      [6.8, 8],
+      [7, 16],
+      [4, 27],
+      [2.2, 33],
+      [2.8, 38],
+      [2, 38],
+    ],
+    clay,
+  );
+  pot(
+    x1,
+    b[0],
+    [
+      [0, 0],
+      [5, 0],
+      [7.4, 9],
+      [7.4, 20],
+      [4.6, 32],
+      [2.6, 38],
+      [3.2, 44],
+      [2.4, 44],
+    ],
+    pale,
+  );
+  [
+    ['#5b6670', 2.8, 24],
+    ['#d8d0c0', 2.4, 22],
+    ['#8a5f4a', 3, 25],
+    ['#3a3a3c', 2.4, 23],
+  ].forEach(([c, w, h], i) => B(q, w, h, 15, c, x1 - 4.5 + i * 3, b[1], 3, 0.2));
+  pot(
+    x1,
+    b[2],
+    [
+      [0, 0],
+      [4.4, 0],
+      [7.4, 5],
+      [7.6, 10],
+      [5.6, 14],
+      [4.8, 14],
+    ],
+    stone,
+  );
   const [s0, s1] = PEG_DUO.shelves;
   for (const [i, y, w, h, c] of [
     [1, PEG.y0, 32, 18, '#2f5d5a'],
