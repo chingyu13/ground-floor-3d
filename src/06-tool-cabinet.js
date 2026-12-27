@@ -804,7 +804,8 @@ function pegMixStuff(g) {
 }
 // Two slim columns of staggered open cells, a see-through lattice door, two plain doors: all dark (owner's photo and words)
 const PEG_DUO = {
-  w: [46, 36],
+  w: 46, // two columns side by side
+  one: 23, // one column with its end board
   left: [120, 174],
   right: [165.2, 219.2],
   shelves: [118, 150, 182, 214],
@@ -813,17 +814,16 @@ const PEG_DUO = {
   rib: 1.2,
   dep: 20,
 }; // three cells a column, 32 / 52 / 77 high, the second column upside down (owner 2026-12-27); heights: tops of the boards; dep = clear depth of the cells, shallow so their sides look slim
-const pegDuoX = i => {
-  const [c, l] = PEG_DUO.w,
-    d = (PEG.W - c - l) / 2;
-  return [0, c, c + l, c + l + d, PEG.W][i] - PEG.W / 2;
-};
-const pegSlimEdge = () => pegDuoX(1) - 0.7; // the door beside the cells covers their side board but for 2 mm
+const pegSlimX = PEG_DUO.w - PEG.W / 2; // the inner upright of the two slim columns side by side
+const pegSlimEdge = () => pegSlimX - 0.7; // the door beside the cells covers their side board but for 2 mm
+// one slim column, the lattice door, two plain doors: three doors of one width (owner 2026-12-27)
+const pegDuoX = i => (i ? PEG_DUO.one + ((PEG.W - PEG_DUO.one) / 3) * (i - 1) : 0) - PEG.W / 2;
 const pegDuoDoors = () => [
-  [pegSlimEdge(), pegDuoX(2), PEG.y0, PEG.y1, 'R', false, true],
+  [pegDuoX(1) - 0.7, pegDuoX(2), PEG.y0, PEG.y1, 'R', false, true],
   [pegDuoX(2), pegDuoX(3), PEG.y0, PEG.y1, 'L', true],
   [pegDuoX(3), pegDuoX(4), PEG.y0, PEG.y1, 'R', true],
 ];
+const pegDuoCells = () => [[-PEG.W / 2 + 1.8, pegDuoX(1) - 0.9, [PEG.y0, ...PEG_DUO.left], PEG.y1 - 1.8]];
 function pegHollow(g, x, y, w, h, z, y0 = 0) {
   // the maker's hollow lattice door: a board with full-height slats, the grooves cut through inside a solid border; z = its back
   // the board stays whole at every shelf: it holds the slats straight and hides the shelf edges; y0 = height of the pivot
@@ -839,10 +839,10 @@ function pegHollow(g, x, y, w, h, z, y0 = 0) {
   for (let i = 0; i < n; i++) out.push(TB(g, bar, h, rib, oak, x - w / 2 + lip + bar / 2 + i * 2 * bar, y, z + 1.8 + rib / 2));
   return out;
 }
-const pegDuoCells = () => {
+const pegSlimCells = () => {
   // [left, right, floors, top] of the two slim columns
   const l = -PEG.W / 2 + 1.8,
-    r = pegDuoX(1) - 0.9,
+    r = pegSlimX - 0.9,
     m = (l + r) / 2,
     top = PEG.y1 - 1.8;
   return [
@@ -860,9 +860,9 @@ function pegSlimFit(g, board, s = 1) {
     zc = D / 2 - T - cd / 2, // the cells stop short of the back: room for the light wires behind
     oak = D3.oak(),
     h = y1 - T - y0,
-    cells = pegDuoCells();
+    cells = pegSlimCells();
   board(g, T, y1 - y0, dep, oak, s * (-PEG.W / 2 + T / 2), y0, z);
-  board(g, T, h, dep, oak, s * pegDuoX(1), y0, z);
+  board(g, T, h, dep, oak, s * pegSlimX, y0, z);
   board(g, T, h, cd, oak, s * (cells[0][1] + T / 2), y0, zc);
   for (const [l, r, ys, top] of cells) pegSlimColumn(g, board, (s * (l + r)) / 2, r - l, ys, top); // s = -1: mirrored, at the north end
 }
@@ -888,10 +888,12 @@ function pegDuoFit(g, board = B) {
     p = D3.paint(),
     oak = D3.oak(),
     h = y1 - T - y0;
-  pegSlimFit(g, board);
+  const [[l0, r0, ys, top]] = pegDuoCells();
+  pegSlimColumn(g, board, (l0 + r0) / 2, r0 - l0, ys, top);
+  board(g, T, y1 - y0, dep, oak, -a + T / 2, y0, z);
   board(g, T, y1 - y0, dep, p, a - T / 2, y0, z);
   board(g, W - 2 * T, T, dep, oak, 0, y1 - T, z);
-  for (const i of [2, 3]) board(g, T, h, dep, oak, pegDuoX(i), y0, z);
+  for (const i of [1, 2, 3]) board(g, T, h, dep, oak, pegDuoX(i), y0, z);
   for (let i = 1; i < 4; i++) {
     const l = pegDuoX(i) + T / 2,
       r = i === 3 ? a - T : pegDuoX(i + 1) - T / 2; // light backs: they make the gaps of the lattice door show without a lamp (owner 2026-12-27)
@@ -902,9 +904,9 @@ function pegDuoFit(g, board = B) {
     }
   }
 }
-function pegSlimStuff(g, side = 1, cols = pegDuoCells()) {
+function pegSlimStuff(g, side = 1, cols = pegSlimCells()) {
   // ornaments in the slim cells
-  const [[l0, r0, a], [l1, r1, b]] = cols,
+  const [[l0, r0, a], [l1, r1, b] = []] = cols,
     x0 = (side * (l0 + r0)) / 2,
     x1 = (side * (l1 + r1)) / 2,
     q = new THREE.Group(),
@@ -946,6 +948,7 @@ function pegSlimStuff(g, side = 1, cols = pegDuoCells()) {
     ],
     clay,
   );
+  if (!b) return;
   pot(
     x1,
     b[0],
@@ -983,14 +986,14 @@ function pegSlimStuff(g, side = 1, cols = pegDuoCells()) {
 }
 function pegDuoStuff(g) {
   // matching boxes behind the lattice, tools behind the plain doors
-  pegSlimStuff(g);
+  pegSlimStuff(g, 1, pegDuoCells());
   const sh = PEG_DUO.shelves,
     box = (i, y, w, h, c) => {
       const x = (pegDuoX(i) + pegDuoX(i + 1)) / 2;
       B(g, w, h, 20, c, x, y, 0, 0.6);
       B(g, w * 0.5, h * 0.35, 0.2, '#f4f2ea', x, y + h * 0.35, 10.1);
     };
-  for (const y of [PEG.y0, sh[0], sh[1]]) box(1, y, 27, 15, '#a08468');
+  for (const y of [PEG.y0, sh[0], sh[1]]) box(1, y, 34, 16, '#a08468');
   box(2, PEG.y0, 32, 18, '#2f5d5a');
   box(2, sh[0], 32, 14, '#c9a56c');
   box(2, sh[1], 30, 13, '#8d9296');
@@ -999,7 +1002,7 @@ function pegDuoStuff(g) {
   pegCharger(g, pegDuoX(3));
 }
 // The two slim columns at the north end, then three short doors over the free counter; worked out from the south and mirrored
-const pegNorthX = i => pegDuoX(1) + ((PEG.W / 2 - pegDuoX(1)) / 3) * i;
+const pegNorthX = i => pegSlimX + ((PEG.W / 2 - pegSlimX) / 3) * i;
 const pegNorthDoors = () => {
   const low = PEG_OPEN.base - PEG_OPEN.lip;
   return [
@@ -1020,7 +1023,7 @@ function pegNorthFit(g, board0 = B) {
     p = D3.paint(),
     oak = D3.oak(),
     in0 = base + 2.5,
-    l0 = pegDuoX(1) + T / 2,
+    l0 = pegSlimX + T / 2,
     rw = a - T - l0,
     rx = (a - T + l0) / 2;
   pegSlimFit(g, board0, -1);
