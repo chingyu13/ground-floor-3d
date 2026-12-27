@@ -239,9 +239,14 @@ function toolWallDetail() {
     g.add(q);
     stuff.add(q2);
     const pzf = zb + PEG.D - DR;
-    form.doors().forEach(([x0, x1, y0, y1, sd, pull], i) => {
+    form.doors().forEach(([x0, x1, y0, y1, sd, pull, hollow], i) => {
       const d = dDoor(g, doors, m + x0, m + x1, y0, y1, pzf, sd, `工具牆小門 ${i + 1}`, { part: 'F', handle: true, max: Math.PI / 2 });
       d.leaf.material = oak;
+      if (hollow) {
+        d.leaf.visible = false; // still takes the click
+        d.grab = pegHollow(d.pv, (d.s * (x1 - x0 - 0.3)) / 2, 0, x1 - x0 - 0.3, y1 - y0 - 0.3, 0);
+        for (const o of d.grab) o.userData.door = d;
+      }
       if (pull) B(d.pv, 1, PEG_PULL.h, PEG_PULL.d, oak, d.s * (x1 - x0 - 4.15), PEG_PULL.y - y0 - 0.15, DR + PEG_PULL.d / 2);
     });
     if (form.slider) {
@@ -359,22 +364,32 @@ function toolWallDetail() {
     {
       key: 'F',
       name: form
-        ? pegDoor === 'open'
-          ? '工具牆（半開放）'
-          : pegDoor === 'mix'
-            ? '工具牆（平板門＋格柵小滑門）'
-            : '工具牆（四片長門＋四個小格）'
+        ? pegDoor === 'duo'
+          ? '工具牆（兩排細格＋空心格柵門＋兩片門）'
+          : pegDoor === 'strip'
+            ? '工具牆（半開放＋兩排細格）'
+            : pegDoor === 'open'
+              ? '工具牆（半開放）'
+              : pegDoor === 'mix'
+                ? '工具牆（平板門＋格柵小滑門）'
+                : '工具牆（四片長門＋四個小格）'
         : '工具牆（層板 4 層）＋直條對開門 2 片',
       dim: `${f1(PEG.W)} × ${PEG.y1 - PEG.y0} × ${PEG.D}`,
       box: [px0, PEG.y0, zb, px1, PEG.y1, zb + PEG.D],
       text:
-        pegDoor === 'mix'
-          ? `在鐵窗前面，用背板蓋住。上面四片黑橡木平板門，各寬 ${f1(PEG.W / 4)}，下緣比底板低 ${PEG_MIX.lip} 當把手，用緩衝鉸鏈。檯面上方淨高 ${PEG_MIX.base - PEG.y0}，藏線燈，背板和抽屜用淺色；一片黑橡木鏤空木條滑門（寬 ${f1(PEG.W / 2 - 1.2)}）左右推，上軌道、下導引。左邊三個淺抽屜，前緣退後 ${PEG_MIX.set}。背板 18 mm。`
-          : pegDoor === 'cells'
-            ? `在鐵窗前面，用背板蓋住。四排各寬 ${f1(PEG.W / 4)}：三片黑橡木長門高 ${PEG.y1 - PEG.y0}（每片 4 個緩衝鉸鏈，木紋直把手 ${PEG_PULL.h}、凸出 ${PEG_PULL.d}）；左邊數來第二排上面是短門，下緣低 ${PEG_CELLS.lip} 當把手，下面四個開放小格，每格上緣藏線燈，每格淨高 ${f1(pegCellYs()[1] - pegCellYs()[0] - T)}。門裡是活動層板。`
-            : pegDoor === 'open'
-              ? `在鐵窗前面，用背板蓋住。檯面上方開放，淨高 ${PEG_OPEN.base - PEG_OPEN.lip - PEG.y0}，上面藏線燈。左邊檯面上三個淺抽屜（面板高 ${PEG_OPEN.dh}）放小零件，抽屜上面一格開放。黑橡木小門 4 片，各寬 ${f1(PEG.W / 4)}，下緣比底板低 ${PEG_OPEN.lip} 當把手，用緩衝鉸鏈。門裡是活動層板。背板 18 mm。`
-              : `在鐵窗前面，用背板蓋住。分兩格，每格四層，層板深 28：112、150 兩層固定（每小格 20 公斤），182、210 兩層活動（每片 15 公斤）。格柵板門 2 片，各 ${f1(PEG.W / 2)} × ${PEG.y1 - PEG.y0}，約 20 公斤，反彈器。`,
+        pegDoor === 'duo' || pegDoor === 'strip'
+          ? `在鐵窗前面，用背板蓋住，黑橡木。左邊兩排開放細格，共寬 ${PEG_DUO.w[0]}，每格淨寬 ${f1(pegDuoCells()[0][1] - pegDuoCells()[0][0])}，層板左右高低錯開，每格上緣藏線燈。${
+              pegDoor === 'duo'
+                ? `中間一片空心格柵門，寬 ${PEG_DUO.w[1]}：木框 ${PEG_DUO.fr}、直木條 ${PEG_DUO.bar}，背面三根細橫條，門後每層藏線燈。右邊兩片平板門各寬 ${f1(pegDuoX(4) - pegDuoX(3))}，木紋直把手。每片 4 個緩衝鉸鏈。`
+                : `右邊檯面上方開放，淨高 ${PEG_OPEN.base - PEG_OPEN.lip - PEG.y0}，上面藏線燈。小門 3 片，各寬 ${f1(pegStripX(1) - pegStripX(0))}，下緣比底板低 ${PEG_OPEN.lip} 當把手，用緩衝鉸鏈。背板 18 mm。`
+            }門裡是活動層板。`
+          : pegDoor === 'mix'
+            ? `在鐵窗前面，用背板蓋住。上面四片黑橡木平板門，各寬 ${f1(PEG.W / 4)}，下緣比底板低 ${PEG_MIX.lip} 當把手，用緩衝鉸鏈。檯面上方淨高 ${PEG_MIX.base - PEG.y0}，藏線燈，背板和抽屜用淺色；一片黑橡木鏤空木條滑門（寬 ${f1(PEG.W / 2 - 1.2)}）左右推，上軌道、下導引。左邊三個淺抽屜，前緣退後 ${PEG_MIX.set}。背板 18 mm。`
+            : pegDoor === 'cells'
+              ? `在鐵窗前面，用背板蓋住。四排各寬 ${f1(PEG.W / 4)}：三片黑橡木長門高 ${PEG.y1 - PEG.y0}（每片 4 個緩衝鉸鏈，木紋直把手 ${PEG_PULL.h}、凸出 ${PEG_PULL.d}）；左邊數來第二排上面是短門，下緣低 ${PEG_CELLS.lip} 當把手，下面四個開放小格，每格上緣藏線燈，每格淨高 ${f1(pegCellYs()[1] - pegCellYs()[0] - T)}。門裡是活動層板。`
+              : pegDoor === 'open'
+                ? `在鐵窗前面，用背板蓋住。檯面上方開放，淨高 ${PEG_OPEN.base - PEG_OPEN.lip - PEG.y0}，上面藏線燈。左邊檯面上三個淺抽屜（面板高 ${PEG_OPEN.dh}）放小零件，抽屜上面一格開放。黑橡木小門 4 片，各寬 ${f1(PEG.W / 4)}，下緣比底板低 ${PEG_OPEN.lip} 當把手，用緩衝鉸鏈。門裡是活動層板。背板 18 mm。`
+                : `在鐵窗前面，用背板蓋住。分兩格，每格四層，層板深 28：112、150 兩層固定（每小格 20 公斤），182、210 兩層活動（每片 15 公斤）。格柵板門 2 片，各 ${f1(PEG.W / 2)} × ${PEG.y1 - PEG.y0}，約 20 公斤，反彈器。`,
     },
     {
       key: 'G',
