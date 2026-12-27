@@ -145,11 +145,11 @@ function d3TallWood(g) {
     d3Doors(g, xd, a, y0, y1, f, 1);
   } // joints on the divider line
 }
-// The cabinet's living-room side to choose from: four boards on the panel, or the same things in a lit wood niche set into the cabinet, in two forms (owner 2026-12-27)
+// The cabinet's living-room side to choose from: four boards on the panel, or the same things in a lit wood niche set into the cabinet, in four forms (owner 2026-12-27)
 let tallSide = 'out';
 // x along the side (- = aisle), inside the frame; tops of the boards. It fills the whole side of the upper box: the right doors hinge on the middle upright (owner 2026-12-27)
 const SIDE_IN = { x0: -38.9, x1: 40.7, y0: 110.3, y1: 251.2, d: 18, T: 1.8 };
-// Tops of its full-width boards, no uprights (owner 2026-12-27: the six uneven cells looked bad)
+// Tops of its boards, no uprights; ends = [from, to] when they do not run the full width; rib = slats on the back (owner 2026-12-27: the six uneven cells looked bad)
 const SIDE_FORMS = {
   rows: {
     name: '三層長橫板',
@@ -158,8 +158,19 @@ const SIDE_FORMS = {
   rib: {
     name: '直條背板＋兩片橫板',
     boards: [170, 212],
+    rib: true,
   },
 };
+for (const rib of [false, true])
+  SIDE_FORMS[rib ? 'stepRib' : 'step'] = {
+    name: `兩片錯開的橫板${rib ? '＋直條背板' : ''}`,
+    boards: [158, 205.4],
+    ends: [
+      [SIDE_IN.x0, 14],
+      [-12, SIDE_IN.x1],
+    ],
+    rib,
+  };
 const tallShows = kind => (kind === 'in' ? tallSide !== 'out' : kind === tallSide);
 const tallSet = (g, kind) => {
   const q = new THREE.Group();
@@ -168,30 +179,78 @@ const tallSet = (g, kind) => {
   g.add(q);
   return q;
 };
-function d3SideNiche(g, form, board = B) {
+function d3SideNiche(g, form, board = TB) {
   // wood frame, back and boards; z = 0 is the panel's face, the niche goes to -z
   const oak = D3.oak(),
     { x0, x1, y0, y1, d, T } = SIDE_IN,
     xm = (x0 + x1) / 2,
     w = x1 - x0,
     zf = -(d + T) / 2,
-    boards = SIDE_FORMS[form].boards;
+    { boards, ends, rib } = SIDE_FORMS[form],
+    span = i => (ends ? ends[i] : [x0, x1]);
   B(g, w + 2 * T, 2.5, 0.1, oak, xm, TALL2.low, 0.05); // wood edge on the board under it
   for (const x of [x0 - T / 2, x1 + T / 2]) board(g, T, y1 - y0 + 2 * T, d + T, oak, x, y0 - T, zf);
   for (const y of [y0 - T, y1]) board(g, w, T, d + T, oak, xm, y, zf);
   board(g, w, y1 - y0, T, oak, xm, y0, -d - T / 2);
-  for (const y of boards) board(g, w, T, d, oak, xm, y - T, -d / 2);
-  if (form === 'rib') {
+  boards.forEach((y, i) => board(g, span(i)[1] - span(i)[0], T, d, oak, (span(i)[0] + span(i)[1]) / 2, y - T, -d / 2));
+  if (rib) {
     const n = 19,
       p = w / n;
     B(g, w, y1 - y0, 0.1, '#2e2018', xm, y0, -d + 0.05); // dark grooves
     for (let i = 0; i < n; i++) TB(g, p - 1.4, y1 - y0, 1, oak, x0 + p * (i + 0.5), y0, -d + 0.5);
   }
-  // one line light under the top and under each board
-  [y1, ...boards.map(y => y - T)].forEach((y, i) => {
-    const under = i === 1 ? y0 : boards[i ? 0 : 1];
-    pegCellLight(g, xm, w, y, y - under, -d + (form === 'rib' ? 1 : 0));
+  sideSpill(g, form, -d + (rib ? 1 : 0));
+}
+// one line light under the top and under each board; what each spot of the back gets from them (it runs past the free ends)
+function sideSpill(g, form, back) {
+  const { x0, x1, y0, y1, T } = SIDE_IN,
+    { boards } = SIDE_FORMS[form],
+    ends = SIDE_FORMS[form].ends || boards.map(() => [x0, x1]),
+    w = x1 - x0,
+    h = y1 - y0,
+    lamps = [[x0, x1, y1], ...boards.map((y, i) => [...ends[i], y - T])],
+    q = new THREE.Group();
+  q.userData.cellLight = true;
+  q.visible = pegCellLit;
+  g.add(q);
+  for (const [l, r, y] of lamps) ledStrip(q, r - l - 3, (l + r) / 2, y - 0.6, back + 7);
+  const map = smat(`sideSpill ${boards} ${ends}`, () => {
+    const c = document.createElement('canvas'),
+      W = (c.width = 80),
+      H = (c.height = 141),
+      k = c.getContext('2d'),
+      im = k.createImageData(W, H),
+      N = 24;
+    for (let j = 0; j < H; j++)
+      for (let i = 0; i < W; i++) {
+        const px = x0 + ((i + 0.5) / W) * w,
+          py = y1 - ((j + 0.5) / H) * h;
+        let sum = 0;
+        for (const [l, r, ly] of lamps) {
+          if (py >= ly) continue;
+          for (let n = 0; n < N; n++) {
+            const lx = l + ((n + 0.5) / N) * (r - l);
+            const hit = boards.some((b, m) => {
+              if (b >= ly || b <= py) return false;
+              const at = lx + ((ly - b) / (ly - py)) * (px - lx);
+              return at > ends[m][0] && at < ends[m][1];
+            });
+            const far = (px - lx) ** 2 + (ly - py) ** 2 + 60;
+            if (!hit) sum += ((r - l) / N / far) * Math.min(1, ((ly - py + 1) / Math.sqrt(far)) * 1.6);
+          }
+        }
+        const v = Math.min(1, (sum / 0.34) ** 1.15);
+        im.data.set([255 * v, 205 * v, 150 * v, 255], (j * W + i) * 4);
+      }
+    k.putImageData(im, 0, 0);
+    const t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    return new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending });
   });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), map);
+  m.userData.glow = true;
+  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, back + 0.15);
+  q.add(m);
 }
 function d3SideNicheThings(g, form) {
   // the same family things as on the four boards, in a few groups with room between them
@@ -231,6 +290,16 @@ function d3SideNicheThings(g, form) {
     put('photo_family', -7, y0);
     books(17, y0, pale);
     put('plaque_5', 33, y0);
+  } else if (SIDE_FORMS[form].ends) {
+    put('owls', -1, top);
+    put('trophy_small', 15, top);
+    books(24, top, dark);
+    put('carp_jade', -26, low);
+    put('photo_family', 1, low);
+    pile(-22, y0);
+    put('camel', -22, y0 + 3.6);
+    books(-3, y0, pale);
+    put('pothos', 25, y0, 2.4);
   } else {
     put('carp_jade', -22, y0);
     put('pothos', 18, y0, 2.4);

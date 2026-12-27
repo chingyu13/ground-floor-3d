@@ -458,6 +458,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button type="button" data-tallside="out" aria-pressed="true">四片木板（凸出來）</button>
         <button type="button" data-tallside="rows" aria-pressed="false">內縮：三層長橫板</button>
         <button type="button" data-tallside="rib" aria-pressed="false">內縮：直條背板＋兩片橫板</button>
+        <button type="button" data-tallside="step" aria-pressed="false">內縮：錯開橫板（沒有格柵）</button>
+        <button type="button" data-tallside="stepRib" aria-pressed="false">內縮：錯開橫板（格柵背板）</button>
       </div>
       <div id="cellLightRow" hidden>
         <h2 style="margin-top:16px">格子的燈</h2>
@@ -4517,7 +4519,15 @@ const SAMPLE = {
   walnut: { hex: '#6a5448', name: '胡桃木（暖逸）', line: '#49372f', hi: '#806554', n: 220, band: 0.16 },
   beige: { hex: '#efe3d2', name: 'U115 ST9 克拉米色（EGGER，台灣廠商）' },
   dark: { hex: '#50433b', name: 'H1369 ST40 卡塞拉栗黑橡木（EGGER，台灣廠商）', line: '#382d27', hi: '#66574c', n: 260 },
-  andalusia: { hex: '#8a6a55', name: 'H7536 STU9 安達盧西亞核桃木（EGGER，台灣廠商）', line: '#5a4030', hi: '#a5846a', n: 320, band: 0.2 }, // tool cabinet (owner 2026-12-27)
+  andalusia: {
+    hex: '#8c664c',
+    name: 'H7536 STU9 安達盧西亞核桃木（EGGER，台灣廠商）',
+    line: '#4b3325',
+    hi: '#a88062',
+    n: 240,
+    band: 0.16,
+    streaks: 9,
+  }, // tool cabinet (owner 2026-12-27)
   // the family's own wood cabinet: body, mouldings in shade, top edge
   oldwood: { hex: '#6b3f25', name: '舊實木鞋櫃', line: '#4a2813', hi: '#834f2f', n: 200, band: 0.12 },
   oldwoodDeep: { hex: '#5b341d', name: '舊實木鞋櫃', line: '#40220f', hi: '#6e4127', n: 160 },
@@ -4559,7 +4569,7 @@ function boardLight(indoors) {
 }
 const boardMaps = {};
 function boardGrain(key) {
-  const { hex, line, hi, n, band = 0.07 } = SAMPLE[key];
+  const { hex, line, hi, n, band = 0.07, streaks = 0 } = SAMPLE[key];
   return (boardMaps[key] ||= canvasTex(
     1024,
     (g, s) => {
@@ -4579,6 +4589,10 @@ function boardGrain(key) {
       };
       for (let i = 0; i < 9; i++) stroke(r() * s, 40 + r() * 70, i % 2 ? hi : line, band); // wide soft bands
       for (let i = 0; i < n; i++) stroke(r() * s, 0.8 + r() * 2.2, r() > 0.5 ? line : hi, 0.12 + r() * 0.3);
+      for (let i = 0; i < streaks; i++) {
+        const x = r() * s; // a few dark veins side by side, as on the sample
+        for (let k = 0; k < 4; k++) stroke(x + (r() - 0.5) * 70, 4 + r() * 9, line, 0.2 + r() * 0.3);
+      }
       g.globalAlpha = 1;
     },
     70,
@@ -4612,7 +4626,14 @@ function paintBoards(root, light, wood, scene = 'house', pick) {
   root.updateMatrixWorld(true);
   root.traverse(o => {
     if (!o.isMesh) return;
+    const was = o.material;
     o.material = Array.isArray(o.material) ? o.material.map(m => swap(m, o)) : swap(o.material, o);
+    if (wood === 'andalusia' && o.material !== was && o.material.map) {
+      o.geometry.computeBoundingBox();
+      const v = o.geometry.boundingBox.getSize(new THREE.Vector3()),
+        uv = o.geometry.attributes.uv;
+      if (v.x > v.y * 3) for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), uv.getX(i)); // counters and boards: grain along the length
+    }
   });
   return root;
 }
@@ -5302,11 +5323,11 @@ function d3TallWood(g) {
     d3Doors(g, xd, a, y0, y1, f, 1);
   } // joints on the divider line
 }
-// The cabinet's living-room side to choose from: four boards on the panel, or the same things in a lit wood niche set into the cabinet, in two forms (owner 2026-12-27)
+// The cabinet's living-room side to choose from: four boards on the panel, or the same things in a lit wood niche set into the cabinet, in four forms (owner 2026-12-27)
 let tallSide = 'out';
 // x along the side (- = aisle), inside the frame; tops of the boards. It fills the whole side of the upper box: the right doors hinge on the middle upright (owner 2026-12-27)
 const SIDE_IN = { x0: -38.9, x1: 40.7, y0: 110.3, y1: 251.2, d: 18, T: 1.8 };
-// Tops of its full-width boards, no uprights (owner 2026-12-27: the six uneven cells looked bad)
+// Tops of its boards, no uprights; ends = [from, to] when they do not run the full width; rib = slats on the back (owner 2026-12-27: the six uneven cells looked bad)
 const SIDE_FORMS = {
   rows: {
     name: '三層長橫板',
@@ -5315,8 +5336,19 @@ const SIDE_FORMS = {
   rib: {
     name: '直條背板＋兩片橫板',
     boards: [170, 212],
+    rib: true,
   },
 };
+for (const rib of [false, true])
+  SIDE_FORMS[rib ? 'stepRib' : 'step'] = {
+    name: `兩片錯開的橫板${rib ? '＋直條背板' : ''}`,
+    boards: [158, 205.4],
+    ends: [
+      [SIDE_IN.x0, 14],
+      [-12, SIDE_IN.x1],
+    ],
+    rib,
+  };
 const tallShows = kind => (kind === 'in' ? tallSide !== 'out' : kind === tallSide);
 const tallSet = (g, kind) => {
   const q = new THREE.Group();
@@ -5325,30 +5357,78 @@ const tallSet = (g, kind) => {
   g.add(q);
   return q;
 };
-function d3SideNiche(g, form, board = B) {
+function d3SideNiche(g, form, board = TB) {
   // wood frame, back and boards; z = 0 is the panel's face, the niche goes to -z
   const oak = D3.oak(),
     { x0, x1, y0, y1, d, T } = SIDE_IN,
     xm = (x0 + x1) / 2,
     w = x1 - x0,
     zf = -(d + T) / 2,
-    boards = SIDE_FORMS[form].boards;
+    { boards, ends, rib } = SIDE_FORMS[form],
+    span = i => (ends ? ends[i] : [x0, x1]);
   B(g, w + 2 * T, 2.5, 0.1, oak, xm, TALL2.low, 0.05); // wood edge on the board under it
   for (const x of [x0 - T / 2, x1 + T / 2]) board(g, T, y1 - y0 + 2 * T, d + T, oak, x, y0 - T, zf);
   for (const y of [y0 - T, y1]) board(g, w, T, d + T, oak, xm, y, zf);
   board(g, w, y1 - y0, T, oak, xm, y0, -d - T / 2);
-  for (const y of boards) board(g, w, T, d, oak, xm, y - T, -d / 2);
-  if (form === 'rib') {
+  boards.forEach((y, i) => board(g, span(i)[1] - span(i)[0], T, d, oak, (span(i)[0] + span(i)[1]) / 2, y - T, -d / 2));
+  if (rib) {
     const n = 19,
       p = w / n;
     B(g, w, y1 - y0, 0.1, '#2e2018', xm, y0, -d + 0.05); // dark grooves
     for (let i = 0; i < n; i++) TB(g, p - 1.4, y1 - y0, 1, oak, x0 + p * (i + 0.5), y0, -d + 0.5);
   }
-  // one line light under the top and under each board
-  [y1, ...boards.map(y => y - T)].forEach((y, i) => {
-    const under = i === 1 ? y0 : boards[i ? 0 : 1];
-    pegCellLight(g, xm, w, y, y - under, -d + (form === 'rib' ? 1 : 0));
+  sideSpill(g, form, -d + (rib ? 1 : 0));
+}
+// one line light under the top and under each board; what each spot of the back gets from them (it runs past the free ends)
+function sideSpill(g, form, back) {
+  const { x0, x1, y0, y1, T } = SIDE_IN,
+    { boards } = SIDE_FORMS[form],
+    ends = SIDE_FORMS[form].ends || boards.map(() => [x0, x1]),
+    w = x1 - x0,
+    h = y1 - y0,
+    lamps = [[x0, x1, y1], ...boards.map((y, i) => [...ends[i], y - T])],
+    q = new THREE.Group();
+  q.userData.cellLight = true;
+  q.visible = pegCellLit;
+  g.add(q);
+  for (const [l, r, y] of lamps) ledStrip(q, r - l - 3, (l + r) / 2, y - 0.6, back + 7);
+  const map = smat(`sideSpill ${boards} ${ends}`, () => {
+    const c = document.createElement('canvas'),
+      W = (c.width = 80),
+      H = (c.height = 141),
+      k = c.getContext('2d'),
+      im = k.createImageData(W, H),
+      N = 24;
+    for (let j = 0; j < H; j++)
+      for (let i = 0; i < W; i++) {
+        const px = x0 + ((i + 0.5) / W) * w,
+          py = y1 - ((j + 0.5) / H) * h;
+        let sum = 0;
+        for (const [l, r, ly] of lamps) {
+          if (py >= ly) continue;
+          for (let n = 0; n < N; n++) {
+            const lx = l + ((n + 0.5) / N) * (r - l);
+            const hit = boards.some((b, m) => {
+              if (b >= ly || b <= py) return false;
+              const at = lx + ((ly - b) / (ly - py)) * (px - lx);
+              return at > ends[m][0] && at < ends[m][1];
+            });
+            const far = (px - lx) ** 2 + (ly - py) ** 2 + 60;
+            if (!hit) sum += ((r - l) / N / far) * Math.min(1, ((ly - py + 1) / Math.sqrt(far)) * 1.6);
+          }
+        }
+        const v = Math.min(1, (sum / 0.34) ** 1.15);
+        im.data.set([255 * v, 205 * v, 150 * v, 255], (j * W + i) * 4);
+      }
+    k.putImageData(im, 0, 0);
+    const t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    return new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending });
   });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), map);
+  m.userData.glow = true;
+  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, back + 0.15);
+  q.add(m);
 }
 function d3SideNicheThings(g, form) {
   // the same family things as on the four boards, in a few groups with room between them
@@ -5388,6 +5468,16 @@ function d3SideNicheThings(g, form) {
     put('photo_family', -7, y0);
     books(17, y0, pale);
     put('plaque_5', 33, y0);
+  } else if (SIDE_FORMS[form].ends) {
+    put('owls', -1, top);
+    put('trophy_small', 15, top);
+    books(24, top, dark);
+    put('carp_jade', -26, low);
+    put('photo_family', 1, low);
+    pile(-22, y0);
+    put('camel', -22, y0 + 3.6);
+    books(-3, y0, pale);
+    put('pothos', 25, y0, 2.4);
   } else {
     put('carp_jade', -22, y0);
     put('pothos', 18, y0, 2.4);
@@ -12668,7 +12758,7 @@ function toolWallDetail() {
       dim: niche ? `${f1(SIDE_IN.x1 - SIDE_IN.x0)} × ${f1(SIDE_IN.y1 - SIDE_IN.y0)} × ${SIDE_IN.d} 內` : '長 50／46／40／70 × 深 15 × 厚 5',
       box: niche ? [a - 20, 122, -42.5, a, H, 42.5] : [a, 122, -42.5, a + 15, H, 42.5],
       text: niche
-        ? `縮進高櫃裡，不凸出來。外框、背板、層板都是核桃木 18 mm，做滿高櫃上段整個側面。${SIDE_FORMS[tallSide].name}，沒有立板，橫板從背後鎖。${tallSide === 'rib' ? '背板面貼直木條。' : ''}上緣和每片橫板下面藏線燈。背板就是櫃子的側板。高櫃右邊兩扇門的鉸鏈改鎖在正中間的立板（半蓋），往左開。櫃內右半淨寬剩約 ${f1(xr - xb - T)}。`
+        ? `縮進高櫃裡，不凸出來。外框、背板、層板都是核桃木 18 mm，做滿高櫃上段整個側面。${SIDE_FORMS[tallSide].name}，沒有立板，橫板從背後鎖。${SIDE_FORMS[tallSide].rib ? '背板面貼直木條。' : ''}上緣和每片橫板下面藏線燈。背板就是櫃子的側板。高櫃右邊兩扇門的鉸鏈改鎖在正中間的立板（半蓋），往左開。櫃內右半淨寬剩約 ${f1(xr - xb - T)}。`
         : '離地 218／186／165／122，左右錯開。空心盒＋隱藏支架，從櫃內鎖。靠走道的轉角留 14 不裝。',
     },
   ];

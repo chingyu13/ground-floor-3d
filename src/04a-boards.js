@@ -5,7 +5,15 @@ const SAMPLE = {
   walnut: { hex: '#6a5448', name: '胡桃木（暖逸）', line: '#49372f', hi: '#806554', n: 220, band: 0.16 },
   beige: { hex: '#efe3d2', name: 'U115 ST9 克拉米色（EGGER，台灣廠商）' },
   dark: { hex: '#50433b', name: 'H1369 ST40 卡塞拉栗黑橡木（EGGER，台灣廠商）', line: '#382d27', hi: '#66574c', n: 260 },
-  andalusia: { hex: '#8a6a55', name: 'H7536 STU9 安達盧西亞核桃木（EGGER，台灣廠商）', line: '#5a4030', hi: '#a5846a', n: 320, band: 0.2 }, // tool cabinet (owner 2026-12-27)
+  andalusia: {
+    hex: '#8c664c',
+    name: 'H7536 STU9 安達盧西亞核桃木（EGGER，台灣廠商）',
+    line: '#4b3325',
+    hi: '#a88062',
+    n: 240,
+    band: 0.16,
+    streaks: 9,
+  }, // tool cabinet (owner 2026-12-27)
   // the family's own wood cabinet: body, mouldings in shade, top edge
   oldwood: { hex: '#6b3f25', name: '舊實木鞋櫃', line: '#4a2813', hi: '#834f2f', n: 200, band: 0.12 },
   oldwoodDeep: { hex: '#5b341d', name: '舊實木鞋櫃', line: '#40220f', hi: '#6e4127', n: 160 },
@@ -47,7 +55,7 @@ function boardLight(indoors) {
 }
 const boardMaps = {};
 function boardGrain(key) {
-  const { hex, line, hi, n, band = 0.07 } = SAMPLE[key];
+  const { hex, line, hi, n, band = 0.07, streaks = 0 } = SAMPLE[key];
   return (boardMaps[key] ||= canvasTex(
     1024,
     (g, s) => {
@@ -67,6 +75,10 @@ function boardGrain(key) {
       };
       for (let i = 0; i < 9; i++) stroke(r() * s, 40 + r() * 70, i % 2 ? hi : line, band); // wide soft bands
       for (let i = 0; i < n; i++) stroke(r() * s, 0.8 + r() * 2.2, r() > 0.5 ? line : hi, 0.12 + r() * 0.3);
+      for (let i = 0; i < streaks; i++) {
+        const x = r() * s; // a few dark veins side by side, as on the sample
+        for (let k = 0; k < 4; k++) stroke(x + (r() - 0.5) * 70, 4 + r() * 9, line, 0.2 + r() * 0.3);
+      }
       g.globalAlpha = 1;
     },
     70,
@@ -100,7 +112,14 @@ function paintBoards(root, light, wood, scene = 'house', pick) {
   root.updateMatrixWorld(true);
   root.traverse(o => {
     if (!o.isMesh) return;
+    const was = o.material;
     o.material = Array.isArray(o.material) ? o.material.map(m => swap(m, o)) : swap(o.material, o);
+    if (wood === 'andalusia' && o.material !== was && o.material.map) {
+      o.geometry.computeBoundingBox();
+      const v = o.geometry.boundingBox.getSize(new THREE.Vector3()),
+        uv = o.geometry.attributes.uv;
+      if (v.x > v.y * 3) for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), uv.getX(i)); // counters and boards: grain along the length
+    }
   });
   return root;
 }
