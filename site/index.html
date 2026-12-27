@@ -4283,7 +4283,7 @@ const ledTex = () => {
   }
   return LED_TEX;
 }; // warm glow, strongest at the texture's top edge
-const ledStrip = (g, w, x, y, z) => B(g, w, 0.6, 1.2, mat('#000000', { emissive: '#ffdcae', emissiveIntensity: 1 }), x, y, z);
+const ledStrip = (g, w, x, y, z, h = 0.6, d = 1.2) => B(g, w, h, d, mat('#000000', { emissive: '#ffdcae', emissiveIntensity: 1 }), x, y, z);
 const ledPlane = (w, h, op = 1) => {
   const m = new THREE.Mesh(
     new THREE.PlaneGeometry(w, h),
@@ -4358,7 +4358,7 @@ function foldedChairs(stuff, x, y, back, front) {
   }
 }
 // 錯落階梯, the default bookshelf (owner 2026-12-23): on the living-room side each shelf carries the next step; the bay at the wall stays full height
-const STAG = { w: [3 * DIV.cw, 86, 54, 34], split: [53, 30] }; // widths from the bottom up, and where the two lower rows' middle posts stand
+const STAG = { w: [109.1, 84.6, 56.9, 33.3], split: [54.2, 29.7] }; // widths from the bottom up, and where the two lower rows' middle posts stand (the seller's drawing)
 function staggerShelf(g, stuff, a, x, t, D, C, S, oak, books) {
   const top = n => C + n * S,
     { w, split } = STAG,
@@ -4384,6 +4384,124 @@ function staggerShelf(g, stuff, a, x, t, D, C, S, oak, books) {
     if (bottom < item.position.y) item.position.y += item.position.y - bottom;
   }
 }
+// the divider as the seller's designer drew it (owner 2026-12-27), cm from the west wall: 18 mm boards everywhere, front and back flush with the counter
+const SD = {
+  L: 262.5,
+  D: 36,
+  T: 1.8,
+  kick: 5,
+  box: [0, 105.9, 209.5], // where each carcass starts; the last one is the folding chairs' bay
+  half: 36.9, // the half-deep partition's centre, under the shelf's upright
+  posts: [70.5, 140.4], // the partitions' centres
+  shelf: 36, // the shelf's second upright starts here
+  door: [36.8, 70.5, 105.9, 140.4, 174.45, 208.5, 260.7], // door seams; the last one is a fixed panel
+  joint: 146.3, // the counter's joint, on the boxes' top board
+  notch: [33.1, 34.1], // the light cord's way up, 1.8 in from the front edge
+  groove: [0.4, 1], // from the front edge; 0.3 deep
+  cord: [6, 13, 5], // phone cords at the wall: width, height in the front panel (up to the tall cabinet's notch), height in the plinth and the back
+};
+const SD_LEAF = 1.2; // a door is 1.8 thick with its slats: 1.2 behind, 0.6 of slat
+// counter in two pieces with the light's groove and the notch
+function sdCounter(g, a, C, oak) {
+  const f = SD.D / 2,
+    { T, L, joint, notch, groove } = SD,
+    y = C - T,
+    z1 = f - groove[0],
+    z0 = f - groove[1],
+    part = (u0, u1, v, h, q0, q1) => TB(g, u1 - u0, h, q1 - q0, oak, a + (u0 + u1) / 2, v, (q0 + q1) / 2);
+  for (const [x0, x1] of [
+    [0, joint],
+    [joint, L],
+  ]) {
+    const end = Math.min(x1, L - T);
+    for (const [u0, u1, zf] of x0
+      ? [[x0, x1, f]]
+      : [
+          [x0, notch[0], f],
+          [notch[0], notch[1], f - 1.8],
+          [notch[1], x1, f],
+        ]) {
+      part(u0, u1, y + 0.3, T - 0.3, -f, zf);
+      part(u0, u1, y, 0.3, -f, Math.min(zf, z0));
+      if (zf < f) continue;
+      part(u0, u1, y, 0.3, z1, f);
+      if (u0 === 0) part(u0, u1, y, 0.3, z0, z1);
+    }
+    if (end < x1) part(end, x1, y, 0.3, z0, z1);
+  }
+}
+// slats and their light on a door or panel whose left edge (dir 1) or right edge (dir -1) is the group's origin, back at z 0
+function sdSlats(pv, w, h, dir, slat) {
+  const n = Math.round(w / 3),
+    bw = w / n,
+    m = ledPlane(w, 30, 1); // the light runs down between the slats, which hide the rest
+  B(pv, w, h, 0.3, D3.groove(), (dir * w) / 2, 0, SD_LEAF - 0.1);
+  for (let k = 0; k < n; k++) TB(pv, bw - 1.1, h, SD.T - SD_LEAF, slat, dir * bw * (k + 0.5), 0, (SD_LEAF + SD.T) / 2);
+  for (const x of [0.15, w - 0.15]) TB(pv, 0.32, h + 0.02, SD_LEAF + 0.02, slat, dir * x, -0.01, SD_LEAF / 2); // edge band
+  m.position.set((dir * w) / 2, h - 15, SD_LEAF + 0.15);
+  m.userData.noHit = true;
+  pv.add(m);
+  return m;
+}
+// front panel of the corner box and the office back's west end: cut out at the wall for the phone cords
+function sdPhoneCut(g, a, x1, y1, h, z, m) {
+  return [
+    TB(g, x1 - SD.cord[0], y1, SD.T, m, a + (SD.cord[0] + x1) / 2, 0, z),
+    TB(g, SD.cord[0], y1 - h, SD.T, m, a + SD.cord[0] / 2, h, z),
+  ];
+}
+// the uprights and shelves of the bay at the wall
+function sdCorner(g, a, C, S, oak) {
+  const { T, D, shelf } = SD,
+    H = C + 4 * S;
+  for (const x of [0, shelf]) TB(g, T, H - T - C, D, oak, a + x + T / 2, C, 0);
+  for (let k = 1; k < 4; k++) TB(g, shelf - T, T, D, oak, a + (T + shelf) / 2, C + k * S - T, 0);
+}
+function d3StaggerDivider(g) {
+  const { T, D, L, door, shelf } = SD,
+    f = D / 2,
+    a = -DIV.L / 2,
+    C = TVL.low,
+    S = TVL.pitch,
+    yc = C - T,
+    zf = f - T,
+    slat = dividerWalnut(),
+    mid = (x0, x1) => a + (x0 + x1) / 2;
+  sdPhoneCut(g, a, L - T, yc, SD.cord[2], -f + T / 2, slat); // walnut toward the office
+  B(g, L - T, yc - SD.kick, zf - 0.2 + f - T, D3.groove(), mid(0, L - T), SD.kick, (T - 0.2 - T) / 2);
+  TB(g, SD.box[2] - SD.cord[0], SD.kick, T, slat, mid(SD.cord[0], SD.box[2]), 0, zf - 0.2 - T / 2); // plinth behind the doors
+  sdPhoneCut(g, a, door[0] - 0.15, yc, SD.cord[1], f - T / 2, slat);
+  for (let i = 0; i < 6; i++) {
+    const q = new THREE.Group(),
+      w = door[i + 1] - door[i] - 0.3,
+      h = yc - 1.4;
+    q.position.set(a + door[i] + 0.15, 1, zf);
+    g.add(q);
+    TB(q, w, h, SD_LEAF - 0.3, slat, w / 2, 0, (SD_LEAF - 0.3) / 2);
+    sdSlats(q, w, h, 1, slat);
+  }
+  ledStrip(g, L - T - door[0], mid(door[0], L - T), yc + 0.05, f - (SD.groove[0] + SD.groove[1]) / 2, 0.2, 0.5);
+  sdCounter(g, a, C, slat);
+  TB(g, T, yc - 1.4, D, slat, a + L - T / 2, 1, 0); // the chair bay's side door
+  sdCorner(g, a, C, S, slat);
+  const rr = rng(5),
+    cols = ['#cfc7b6', '#8a9680', '#b5674a', '#5f6f7a', '#e4dccb', '#c9a56c'],
+    books = m => (x, y) => {
+      for (let i = 0; i < m; i++) {
+        const w = 2.2 + rr() * 1.6,
+          h = 20 + rr() * 6;
+        B(g, w, h, 18, cols[(rr() * 6) | 0], x + w / 2, y, 0).userData.show = true;
+        x += w + 0.2;
+      }
+    };
+  DECOR_DIV.corner.forEach((v, k) => {
+    const x = a + T,
+      y = C + k * S;
+    if (v === 'box') B(g, 28, 18, 24, D3.linen(), x + 17.5, y, 0, 1).userData.show = true;
+    else if (v) decorCell(g, v, x - 0.5, x + shelf - T - 0.5, y);
+  });
+  staggerShelf(g, g, a, a + shelf + T, T, D, C, S, slat, books);
+}
 function d3Divider(g, steps = [4, 3, 2], O) {
   const D = (O && O.deep) || 35;
   {
@@ -4392,6 +4510,7 @@ function d3Divider(g, steps = [4, 3, 2], O) {
     g.add(h);
     g = h;
   } // 35 deep everywhere
+  if (O?.staggered) return d3StaggerDivider(g);
   const L = (O && O.L) || DIV.L,
     oak = D3.oak(),
     f = D / 2,
@@ -4481,10 +4600,6 @@ function d3Divider(g, steps = [4, 3, 2], O) {
     .forEach((fn, r) => fn(a + t + 0.5, corner ? yb + r * p2 : C + r * S)); // the corner cells
   const yc = open ? yb : C;
   upright(c + t / 2, yc, top(steps[0]) - yc - t);
-  if (O?.staggered) {
-    staggerShelf(g, g, a, c + t, t, D, C, S, oak, books);
-    return;
-  }
   TB(g, 36 + cw + t, t, D, oak, a + (36 + cw + t) / 2, top(steps[0]) - t, 0);
   for (let k = 0; k < steps.length; k++) {
     const rows = rowsOf(k),
@@ -9759,15 +9874,15 @@ function buildVersion(v) {
       );
       cord(
         '電話線 114（紫）',
-        '牆上電話孔 → 高櫃背板後面的線槽往北 → 高櫃北側板最下面靠牆的缺口 → 貼西牆沿地板從隔間櫃底下（踢腳台離牆 3 cm）穿到辦公室 → 沿隔間櫃踢腳板往東 → 兩張桌子中間的電話',
+        '牆上電話孔 → 高櫃背板後面的線槽往北 → 高櫃北側板最下面靠牆的缺口 → 貼西牆沿地板從隔間櫃靠牆角落的缺口穿到辦公室 → 沿隔間櫃背板下緣往東 → 兩張桌子中間的電話',
         '#8e44ad',
         [
           [-194.9, 33.5, 42.8],
           [lb, 30, 42.8],
           [lb, 9.8, 42.8],
-          [lb, 9.8, -34.6],
-          [-194, 9.8, -34.6],
-          [-194, 1.2, -34.6],
+          [lb, 9.8, -35.4],
+          [-194, 9.8, -35.4],
+          [-194, 1.2, -35.4],
           [-194, 1.2, -71],
           [-193.5, 1, -72],
           [-73, 1, -72],
@@ -9778,15 +9893,15 @@ function buildVersion(v) {
       );
       cord(
         '傳真線 050（橘）',
-        '牆上電話孔 → 高櫃背板後面的線槽往北 → 高櫃北側板最下面靠牆的缺口 → 貼西牆沿地板從隔間櫃底下穿到辦公室 → 沿西牆牆腳往北 → 影印機',
+        '牆上電話孔 → 高櫃背板後面的線槽往北 → 高櫃北側板最下面靠牆的缺口 → 從隔間櫃靠牆角落的缺口穿到辦公室 → 沿西牆牆腳往北 → 影印機',
         '#e67e22',
         [
           [-194.9, 33.5, 41.2],
           [lb, 30, 41.2],
           [lb, 11.6, 41.2],
-          [lb, 11.6, -34.6],
-          [-195.2, 11.6, -34.6],
-          [-195.2, 1.2, -34.6],
+          [lb, 11.6, -35.4],
+          [-195.2, 11.6, -35.4],
+          [-195.2, 1.2, -35.4],
           [-195.2, 1.2, -71],
           [-195.2, 1, -72],
           [-195.2, 1, -290],
@@ -9882,11 +9997,11 @@ function buildVersion(v) {
         '檯面底下的凹槽 → 凹槽西端的檯面缺口往上 → 在檯面上貼著高櫃側板往西 → 插座 10',
         '#e0a800',
         [
-          [-154, 84.3, -35.9],
-          [-162, 84.3, -35.9],
-          [-162, 87.6, -35.9],
-          [-183.5, 87.6, -35.9],
-          [-183.5, 94.5, -35.9], // the plug, in the east socket
+          [-159.6, 85.1, -35.2],
+          [-162.4, 85.1, -35.2],
+          [-162.4, 87.6, -35.2],
+          [-183.5, 87.6, -35.2],
+          [-183.5, 94.5, -35.2], // the plug, in the east socket
         ],
       );
     }
@@ -10289,7 +10404,7 @@ function buildVersion(v) {
     [
       [
         '系統櫃・隔間（錯落階梯）',
-        `${DIV.L} × 35 cm・書架 219／186／153／120・檯面 ${TVL.low} cm`,
+        `${SD.L} × ${SD.D} cm・書架 219／186／153／120・檯面 ${TVL.low} cm`,
         DIV.L / 2 - 196,
         -49,
         0,
@@ -11927,7 +12042,8 @@ function dPartition(g, inn, x, y0 = inn.y0, y1 = inn.y1, h = null) {
 }
 // one door on cup hinges
 function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
-  const { gap, DR, T } = DT,
+  const { gap, T } = DT,
+    DR = opt.dr || DT.DR, // leaf thickness
     w = x1 - x0 - gap,
     h = y1 - y0 - gap,
     s = side === 'L' ? 1 : -1,
@@ -13911,7 +14027,7 @@ function coatTestFloor(m, name = /^系統櫃・外套櫃＋(穿鞋椅（掛畫�
   }
 }
 // Office / living-room divider
-// fluted walnut doors and a line light under the counter (decided, owner 2026-12-25)
+// fluted walnut doors and a line light under the counter (decided, owner 2026-12-25); sizes as the seller's designer drew them (`SD`, owner 2026-12-27)
 function dividerDetail() {
   const g = new THREE.Group(),
     stuff = new THREE.Group(),
@@ -13919,169 +14035,119 @@ function dividerDetail() {
     oak = D3.oak(),
     p = D3.paint(),
     dark = D3.dark(),
-    { T, DR } = DT;
-  const L = DIV.L,
-    D = 35,
-    f = D / 2,
-    a = -L / 2,
-    e = L / 2,
-    c = a + 36,
+    { T, D, L, box, posts, door, shelf } = SD;
+  const f = D / 2,
+    a = -DIV.L / 2,
+    e = a + L,
+    c = a + shelf,
     C = TVL.low,
     S = TVL.pitch,
-    cw = DIV.cw,
-    t = 2.5,
+    t = T,
     xs = c + t, // the staggered shelf starts here
     top = n => C + n * S,
-    H = top(4);
-  const RT = 1.2, // the slats
-    zf = f - DR - RT,
+    H = top(4),
+    zf = f - T - 0.2, // the boxes' front edges, behind the doors
     zb = -f + T,
-    yc = C - 3, // door = 18 mm leaf + 12 mm slats
-    gr = { x0: a + 33, x1: e - 2, z0: f - 1.8, z1: f }, // the light's groove, its front edge in line with the slats' face (owner 2026-12-23); its cord goes up at the west end
-    slat = dividerWalnut();
-  const cb = c + t / 2; // corner box / door 1 joint under the 36 upright's centre line (owner 2026-12-22: it looked off)
-  const px = k => c + t + k * cw + cw - t,
-    pc = k => px(k) + t / 2; // post that closes column k: its left face, its centre line
-  const s1 = pc(0) + T / 2,
-    s2 = pc(1),
-    s3 = pc(2) - T / 2,
+    yc = C - T,
+    y0 = SD.kick + T, // inside: the bottom board's top
+    y1 = yc - T,
     end = e - T, // where the last bay stops: the side door
-    dw = (e - T - s3 - DIV_CHAIR.w) / 2,
-    s4 = s3 + dw,
-    s5 = s4 + dw, // door seams: every post has a carcass side or partition right under it
-    P1 = s1 - T / 2,
-    P3 = s3 + T / 2, // partitions' centre lines
-    jc = pc(2); // the counter's joint, always over a full-height carcass side or partition
-
-  const woodBack = (w, h, x, y) => {
-    const b = TB(g, w, h, T, oak, x, y, -f + T / 2); // walnut like the doors (owner 2026-12-26)
-    b.add(new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry), edgeMat));
-  };
-  // plinth 0..8, recessed 3 on both faces and both ends
-  // at the chair bay: the front strip runs on to the end door, the office side has no recess
-  for (const [z, x9] of [
-    [f - 3 - T / 2, end],
-    [-f + 3 + T / 2, s5],
-  ])
-    for (const [x0, x1] of [
-      [a + 3, s2],
-      [s2, x9],
-    ])
-      B(g, x1 - x0, 8, T, dark, (x0 + x1) / 2, 0, z);
-  for (const x of [a + 3 + T / 2, cb, s2, s4, s5 - T / 2]) B(g, T, 8, D - 6 - 2 * T, dark, x, 0, 0);
-  // base 8..77: K1 the closed corner behind the TV cupboard
-  const hole = [8, yc, (zb + zf) / 2, zf]; // corner box: both sides only the back half, the front half open full height (owner 2026-12-22)
-  const K1 = dCarcass(g, a, cb, 8, yc, zb, zf, undefined, { R: hole });
-  const K2 = dCarcass(g, cb, s2, 8, yc, zb, zf, undefined, { L: hole }),
-    K3 = dCarcass(g, s2, s5, 8, yc, zb, zf); // doors 4 and 5 open one wide bay: no upright between them
-  const zc9 = f - 3 - T; // chair bay floor: from the office back to the front plinth strip
-  dBoard(g, end - s5, T, zf - zb, p, (s5 + end) / 2, yc - T, (zb + zf) / 2);
-  dBoard(g, end - s5, T, zc9 - zb, p, (s5 + end) / 2, 0, (zb + zc9) / 2); // chair bay: top, and a bottom on the floor (no plinth inside)
-  woodBack(end - s5, 8, (s5 + end) / 2, 0); // office back runs to the floor here
-  dPartition(g, K2, P1);
-  dPartition(g, K3, P3);
-  const SH = 47, // loose shelves
+    [dA, s1, s2, s3, s4, s5] = door.map(x => a + x),
+    P1 = a + posts[0],
+    P3 = a + posts[1],
+    slat = dividerWalnut();
+  const line = b => b.add(new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry), edgeMat)) && b,
+    edged = b => ((b.material = [p, p, p, p, slat, p]), b), // walnut edge band toward the living room: no white in the door gaps
+    side = (x, lo, hi, z0 = zb, z1 = zf) => edged(dBoard(g, T, hi - lo, z1 - z0, p, x, lo, (z0 + z1) / 2)),
+    deck = (x0, x1, y, z0 = zb, z1 = zf) => edged(dBoard(g, x1 - x0, T, z1 - z0, p, (x0 + x1) / 2, y, (z0 + z1) / 2));
+  // two boxes on their own sides, 5 off the floor, and the chair bay straight on the floor
+  side(a + T / 2, SD.kick, yc); // stops above the phone cords
+  for (const x of [box[1] - T / 2, box[1] + T / 2 + 0.05, box[2] - T / 2 - 0.1]) side(a + x, 0, yc);
+  const inn = [
+    [a + T, a + box[1] - T],
+    [a + box[1] + T + 0.05, a + box[2] - T - 0.1],
+  ].map(([x0, x1]) => ({ x0, x1, y0, y1, zb, zf }));
+  inn.forEach(({ x0, x1 }, i) => {
+    deck(x0, x1, SD.kick);
+    deck(x0, x1, y1);
+    const k0 = i ? x0 : a + SD.cord[0];
+    line(TB(g, x1 - k0, SD.kick, T, slat, (k0 + x1) / 2, 0, zf - T / 2)); // plinth, walnut, behind the doors
+  });
+  side(P1, y0, y1);
+  side(P3, y0, y1);
+  const half = [y0, y1, zb, zb + 15]; // corner box: a partition in the back half only, the front half open full height (owner 2026-12-22)
+  side(a + SD.half, ...half);
+  const zc9 = zf - T; // chair bay: a fixed white panel behind the slats
+  deck(s5 + 1, end, y1, zb, zc9);
+  deck(s5 + 1, end, 0, zb, zc9);
+  line(TB(g, end - s5 - 1, yc, T, p, (s5 + 1 + end) / 2, 0, zf - T / 2));
+  const SH = 44.2, // loose shelves
     bays = [
-      [P1 + T / 2, K2.x1, K2],
-      [K3.x0, P3 - T / 2, K3],
-      [P3 + T / 2, K3.x1, K3],
+      [P1 + T / 2, inn[0].x1, inn[0]],
+      [inn[1].x0, P3 - T / 2, inn[1]],
+      [P3 + T / 2, inn[1].x1, inn[1]],
     ];
-  for (const [x0, x1, inn] of bays)
-    if (x1 - x0 < 58) dShelf(g, inn, SH, false, x0, x1);
-    else {
-      dBoard(g, x1 - x0 - 0.4, 2.5, inn.zf - inn.zb - 2, p, (x0 + x1) / 2, SH, inn.zb + (inn.zf - inn.zb - 2) / 2); // long shelf in 25 mm board
-      dPins(g, x0, x1, SH, [inn.zb + 4, inn.zf - 6]);
-    }
+  for (const [x0, x1, n] of bays) dShelf(g, n, SH, false, x0, x1);
   {
-    const z0 = hole[2] + 0.1, // corner box and door 1's bay: one loose shelf in the open front half, across both (owner 2026-12-22)
-      z1 = zf - 2;
-    dBoard(g, P1 - T / 2 - K1.x0, T, z1 - z0, p, (K1.x0 + P1 - T / 2) / 2, SH, (z0 + z1) / 2).userData.shelf = '活';
-    dPins(g, K1.x0, P1 - T / 2, SH, [z0 + 3, z1 - 3]);
+    const z0 = zb + 15.2, // corner box and door 1's bay: one loose shelf in the open front half, across both (owner 2026-12-22)
+      z1 = z0 + 15,
+      x0 = inn[0].x0,
+      x1 = P1 - T / 2;
+    dBoard(g, x1 - x0, T, z1 - z0, p, (x0 + x1) / 2, SH, (z0 + z1) / 2).userData.shelf = '活';
+    dPins(g, x0, x1, SH, [z0 + 3, z1 - 3]);
   }
-  const kf = TB(g, cb - a, yc - 8, T, oak, (a + cb) / 2, 8, zf + T / 2); // fixed front of the corner box, wood like the doors
-  kf.userData.plFace = 'front'; // left off the 內配 drawing, like a door
+  for (const b of sdPhoneCut(g, a, door[0] - 0.15, yc, SD.cord[1], f - T / 2, oak)) b.userData.plFace = 'front'; // fixed front of the corner box; left off the 內配 drawing, like a door
+  // walnut back toward the office in three pieces, down to the floor
+  sdPhoneCut(g, a, box[1], yc, SD.cord[2], -f + T / 2, oak);
   for (const [x0, x1] of [
-    [a, s2],
-    [s2, end],
+    [box[1], box[2]],
+    [box[2], L - T],
   ])
-    woodBack(x1 - x0, yc - 8, (x0 + x1) / 2, 8); // finished back toward the office, two pieces
+    line(TB(g, x1 - x0, yc, T, oak, a + (x0 + x1) / 2, 0, -f + T / 2));
   {
     const q = new THREE.Group();
     q.position.set(end, 0, 0);
     q.rotation.y = Math.PI / 2;
     g.add(q);
-    const d = dDoor(q, doors, -f + 0.5, f, 1, yc, 0, 'R', '東端側門（摺疊椅）', { part: 'B', latchIn: 8 });
-    const w = 2 * f - 0.5 - DT.gap,
-      skin = TB(d.pv, w + 0.1, yc - 1 - DT.gap + 0.1, DR + 0.1, oak, -w / 2, -0.05, DR / 2); // teak face like the old end panel
+    const d = dDoor(q, doors, -f, f, 0.85, yc - 0.25, 0, 'R', '東端側門（摺疊椅）', { part: 'B', latchIn: 8 });
+    const w = 2 * f - DT.gap,
+      skin = TB(d.pv, w + 0.1, yc - 1.4 + 0.1, T + 0.1, oak, -w / 2, -0.05, T / 2);
     skin.userData.door = d;
   } // the teak end panel is a door: hinged on the office back panel, the chairs go in from the east end
   // door 1 opens east; 2+3 and 4+5 open as pairs
   [
-    [cb, s1, 'R'],
+    [dA, s1, 'R'],
     [s1, s2, 'L'],
     [s2, s3, 'R'],
     [s3, s4, 'L'],
     [s4, s5, 'R'],
     [s5, end, 'L'],
   ].forEach(([x0, x1, sd], i) => {
-    const fx = i === 5, // the chair bay's front is a fixed panel that looks like a door
-      d = fx
-        ? { s: 1, pv: new THREE.Group() }
-        : dDoor(g, doors, x0, x1, 8, yc, zf, sd, `下櫃門 ${i + 1}`, {
-            part: i < 3 ? 'A' : 'B',
-            max: i < 4 ? Math.PI / 2 : undefined, // back to back on one partition with the next door
-          });
     const w = x1 - x0 - DT.gap,
-      h = yc - 8 - DT.gap;
-    if (fx) {
-      d.pv.position.set(x0 + DT.gap / 2, 8 + DT.gap / 2, zf);
+      h = yc - 1.4;
+    let d;
+    if (i < 5)
+      d = dDoor(g, doors, x0, x1, 0.85, yc - 0.25, f - T, sd, `下櫃門 ${i + 1}`, {
+        part: i < 3 ? 'A' : 'B',
+        dr: SD_LEAF,
+        max: i < 4 ? Math.PI / 2 : undefined, // back to back on one partition with the next door
+      });
+    else {
+      // the chair bay's front is a fixed panel that looks like a door
+      d = { s: 1, pv: new THREE.Group() };
+      d.pv.position.set(x0 + DT.gap / 2, 1, f - T);
       g.add(d.pv);
-      dBoard(d.pv, w, h, DR, p, w / 2, 0, DR / 2);
+      dBoard(d.pv, w, h, SD_LEAF, p, w / 2, 0, SD_LEAF / 2);
     }
-    const n = Math.round(w / 3),
-      bw = w / n;
-    B(d.pv, w, h, 0.15, D3.groove(), (d.s * w) / 2, 0, DR + 0.075);
-    for (let k = 0; k < n; k++) TB(d.pv, bw - 1.1, h, RT, slat, d.s * bw * (k + 0.5), 0, DR + RT / 2);
-    {
-      const m = ledPlane(w, 30, 1); // the light runs down between the slats, which hide the rest
-      m.position.set((d.s * w) / 2, h - 15, DR + 0.3);
-      d.pv.add(m);
-      d.lit = m; // the strip stays under the counter: doorLight fades this as the door opens
-    }
+    d.lit = sdSlats(d.pv, w, h, d.s, slat); // the strip stays under the counter: doorLight fades this as the door opens
   });
   {
-    const q = detailCord(g, '燈線（黃）：隔間櫃線條燈 → 插座 10', ([x, y, z]) => [x + 65, y, z + 52]); // up through the notch, then into outlet 10 (owner 2026-12-25)
-    if (q) B(g, 2.4, 2.8, 2.2, '#2b2d31', q[q.length - 1].x, 93, f - 1.4, 0.3).userData.cord = true; // its plug
-    ledStrip(g, gr.x1 - gr.x0 - 2, (gr.x0 + gr.x1) / 2 + 1, yc + 0.1, (gr.z0 + gr.z1) / 2);
+    const q = detailCord(g, '燈線（黃）：隔間櫃線條燈 → 插座 10', ([x, y, z]) => [x + 65, y, z + 52.5]); // up through the notch, then into outlet 10 (owner 2026-12-25)
+    if (q) B(g, 2.4, 2.8, 2.2, '#2b2d31', q[q.length - 1].x, 93, f - 0.9, 0.3).userData.cord = true; // its plug
+    ledStrip(g, end - dA, (dA + end) / 2, yc + 0.05, f - (SD.groove[0] + SD.groove[1]) / 2, 0.2, 0.5);
   }
-  // counter 77..80, 0.5 proud on both faces and at the free end
-  for (const [x0, x1] of [
-    [a, jc],
-    [jc, e + 0.5],
-  ]) {
-    // groove in the counter's underside for the light: 1.8 wide, 1 deep, 0.5 in from the front edge (owner 2026-12-23)
-    const [w0, w1] = [Math.max(x0, gr.x0), Math.min(x1, gr.x1)];
-    const part = (u0, u1, y, h, z0, z1) => TB(g, u1 - u0, h, z1 - z0, oak, (u0 + u1) / 2, y, (z0 + z1) / 2);
-    part(x0, x1, yc + 1, 2, -f - 0.5, gr.z0);
-    part(x0, x1, yc, 1, -f - 0.5, gr.z0);
-    for (const [u0, u1] of x0 === a
-      ? [
-          [x0, gr.x0],
-          [gr.x0 + 2, x1],
-        ]
-      : [[x0, x1]]) {
-      // at the groove's west end a notch cut in from the front edge lets the cord up to outlet 10
-      part(u0, u1, yc + 1, 2, gr.z0, f + 0.5);
-      part(u0, u1, yc, 1, gr.z1, f + 0.5);
-    }
-    if (w0 > x0) part(x0, w0, yc, 1, gr.z0, gr.z1);
-    if (w1 < x1) part(w1, x1, yc, 1, gr.z0, gr.z1);
-  }
-  // shelf frame in 25 mm boards
-  TB(g, t, H - t - C, D, oak, a + t / 2, C, 0);
-  TB(g, t, H - t - C, D, oak, c + t / 2, C, 0);
-  // corner cells: open both ways like the stairs; the TV-wall tall cupboard's side closes them on the living-room side
-  for (let r = 1; r < 4; r++) TB(g, c - a - t, t, D, oak, (a + t + c) / 2, top(r) - t, 0);
+  sdCounter(g, a, C, oak);
+  sdCorner(g, a, C, S, oak); // open both ways like the stairs; the TV-wall tall cupboard's side closes it on the living-room side
   for (const y of [95, 128, 161, 194]) B(g, 0.3, 1.6, 1.6, metalM(), a + t + 0.15, y, -4);
   dOutlet(g, '10', a + t + 7, C + 4, f + 0.8, Math.PI); // owner's outlet in the lowest corner cell, on the TV cupboard's north side and facing the office, wired from outlet 4's old box
   // around it: the west wall
@@ -14108,17 +14174,17 @@ function dividerDetail() {
       x += w + 0.2;
     }
   };
-  const box = (x, y) => B(stuff, 28, 18, 24, D3.linen(), x + 17, y, 0, 1),
-    cell = (v, w) => (v === 'box' ? box : v ? (x, y) => decorCell(stuff, v, x - 1, x - 1 + w, y) : () => {});
+  const linen = (x, y) => B(stuff, 28, 18, 24, D3.linen(), x + 17, y, 0, 1),
+    cell = (v, w) => (v === 'box' ? linen : v ? (x, y) => decorCell(stuff, v, x - 1, x - 1 + w, y) : () => {});
   DECOR_DIV.corner.map(v => cell(v, c - a - t)).forEach((fn, r) => fn(a + t + 0.5, top(r)));
   staggerShelf(g, stuff, a, xs, t, D, C, S, oak, books);
-  foldedChairs(stuff, end - 8 - DIV_CHAIR.cw / 2, T, zb, zc9); // clear of the hinge plates
+  foldedChairs(stuff, end - 6.5 - DIV_CHAIR.cw / 2, T, zb, zc9); // clear of the hinge plates
   // what goes inside the base
   bays.forEach(([x0, x1, inn], i) => {
     const m = (x0 + x1) / 2,
       w = x1 - x0,
       y0 = inn.y0,
-      y1 = SH + (w >= 58 ? 2.5 : T);
+      y1 = SH + T;
     if (i % 2) {
       stuffFiles(stuff, x0 + 3.2, x1 - 1, y0, -0.5, 28, 31 + i);
       stuffBox(stuff, w - 6, 20, 24, i === 3 ? D3.sage() : D3.linen(), m, y1, -0.5);
@@ -14133,30 +14199,30 @@ function dividerDetail() {
     {
       key: 'A',
       name: '下櫃・書架下面三格（門 1～3）',
-      dim: `門 ${n1(s1 - cb)}／${n1(s2 - s1)}／${n1(s3 - s2)} × ${C - 11}`,
-      box: [cb, 8, -f, s3, yc, f],
+      dim: `門 ${n1(s1 - dA)}／${n1(s2 - s1)}／${n1(s3 - s2)}`,
+      box: [dA, 0, -f, s3, yc, f],
       text: '格柵門三扇，反彈器。門 1 鉸鏈在右邊；門 2、3 對開。每格一片活動層板。',
     },
     {
       key: 'B',
       name: '下櫃・檯面下面三格（門 4～6）',
-      dim: `門 ${n1(dw)}／${n1(dw)} × ${C - 11}，固定板 ${n1(end - s5)} × ${C - 11}，側門 34.5 × ${C - 4}`,
-      box: [s3, 8, -f, e, yc, f],
-      text: `門 4、5 對開，打開是同一格（內寬約 ${n1(s5 - s3 - 2 * T)}），一片 25 mm 活動層板。最後 ${DIV_CHAIR.w} 是摺疊椅格：朝客廳是固定格柵板，從東端的側門開；底板直接在地上，內高約 ${n1(yc - 2 * T)}。`,
+      dim: `門 ${n1(s4 - s3)}／${n1(s5 - s4)}，固定板 ${n1(end - s5)}，側門 ${D}`,
+      box: [s3, 0, -f, e, yc, f],
+      text: `門 4、5 對開，打開是同一格（內寬約 ${n1(bays[2][1] - bays[2][0])}），一片活動層板。最後 ${n1(L - box[2])} 是摺疊椅格：朝客廳是固定格柵板，從東端的側門開；底板直接在地上，內高約 ${n1(y1 - T)}。`,
     },
     {
       key: 'C',
       name: '木紋檯面',
-      dim: `${L + 0.5} × 36 × 3，分兩片 ${n1(pc(2) - a)}＋${n1(e + 0.5 - pc(2))}`,
-      box: [a, yc, -f - 0.5, e + 0.5, C, f + 0.5],
-      text: `上緣離地 ${C}。前後和東端各凸出 0.5。接縫在書架最東邊的立板正下方。`,
+      dim: `${L} × ${D} × 1.8，分兩片 ${SD.joint}＋${n1(L - SD.joint)}`,
+      box: [a, yc, -f, e, C, f],
+      text: `上緣離地 ${C}，前後和門板、背板切齊。底下還有一片 1.8 的白色頂板。接縫在書架最東邊的立板正下方。`,
     },
     {
       key: 'D',
       name: '錯落階梯書架',
       dim: `由下往上寬 ${STAG.w.join('／')}，頂 ${[1, 2, 3, 4].map(top).join('／')}`,
       box: [c, C, -f, xs + STAG.w[0], H, f],
-      text: `25 mm 厚板，兩面開放，深 ${D}、每層淨高 ${n1(S - t)}。層板都鎖死。最下層分兩格（${n1(STAG.split[0] - t / 2)}／${n1(STAG.w[0] - t - STAG.split[0] - t / 2)}），第二層兩格（${n1(STAG.split[1] - t / 2)}／${n1(STAG.w[1] - t - STAG.split[1] - t / 2)}），第三層 ${n1(STAG.w[2] - t)}，最上層 ${n1(STAG.w[3] - t)}。書放最下層。`,
+      text: `18 mm 板，兩面開放，深 ${D}、每層淨高 ${n1(S - t)}。層板都鎖死。最下層分兩格（${n1(STAG.split[0] - t / 2)}／${n1(STAG.w[0] - t - STAG.split[0] - t / 2)}），第二層兩格（${n1(STAG.split[1] - t / 2)}／${n1(STAG.w[1] - t - STAG.split[1] - t / 2)}），第三層 ${n1(STAG.w[2] - t)}，最上層 ${n1(STAG.w[3] - t)}。書放最下層。`,
     },
     {
       key: 'E',
@@ -14164,37 +14230,37 @@ function dividerDetail() {
       dim: `36 × ${n1(H - C)}，四格`,
       box: [a, C, -f, c, H, f],
       cam: [a + 170, 175, -330],
-      text: `開放格，25 mm 厚板，每格淨寬 ${n1(c - a - t)}，從辦公室拿東西。最西邊的立板鎖進西牆。最下面那格有插座 10（在電視高櫃的側板上）。`,
+      text: `開放格，18 mm 板，每格淨寬 ${n1(c - a - t)}，從辦公室拿東西。最西邊的立板鎖進西牆。最下面那格有插座 10（在電視高櫃的側板上）。`,
     },
     {
       key: 'F',
       name: '轉角下櫃（從門 1 那格伸手進去）',
-      dim: `36 × ${n1(yc - 8)} × 35，側板只做後半，前半空 ${n1(hole[3] - hole[2])} × ${n1(hole[1] - hole[0])}`,
-      box: [a, 8, -f, cb, yc, f],
+      dim: `${n1(P1 - T / 2 - inn[0].x0)} 寬（跟門 1 那格相通），隔板只做後半，深 15`,
+      box: [a, 0, -f, dA, yc, f],
       cam: [a + 170, 100, -300],
-      text: `正面是固定面板（胡桃木平板），兩面都不開門。跟門 1 之間的兩片側板只做後半（深 ${n1(hole[2] - zb)}），前半空著，從門 1 伸手拿。活動層板跟門 1 共用一片。固定面板要鎖在上下板上。`,
+      text: `正面是固定面板（胡桃木平板），兩面都不開門。跟門 1 之間只有一片隔板，在書架立板正下方，只做後半，前半空著，從門 1 伸手拿。活動層板只做前半，跟門 1 共用一片。`,
     },
     {
       key: 'G',
       name: '朝辦公室那面',
-      dim: `胡桃木背板 ${n1(s2 - a)}＋${n1(end - s2)} × ${C - 11}`,
-      box: [a, 0, -f - 0.5, e, yc, -f + T],
+      dim: `胡桃木背板 ${[box[1], box[2] - box[1], L - T - box[2]].map(n1).join('＋')} × ${n1(yc)}`,
+      box: [a, 0, -f, e, yc, -f + T],
       cam: [20, 150, -560],
-      text: `整面素面，沒有門。接縫在離西牆 ${n1(s2 - a)}。下面 8 黑色內縮踢腳。`,
+      text: `整面素面，沒有門，做到地板。靠牆的下角開缺口 ${SD.cord[0]} × ${SD.cord[2]}，電話線、傳真線從這裡過。`,
     },
   ];
   parts.push({
     key: 'L',
     name: '上線燈（檯面底下）',
-    dim: `一條，約 ${n1(end - cb)} 長`,
-    box: [gr.x0, yc, gr.z0, gr.x1, yc + 1, gr.z1],
-    text: '檯面底下刻凹槽，寬 1.8 × 深 1，離前緣 0.5，放燈條往下照。格柵的溝要通到門頂。凹槽西端從前緣切穿一個缺口（寬 2 × 深 2.3），電線往上接插座 10。',
+    dim: `一條，約 ${n1(end - dA)} 長`,
+    box: [a + SD.notch[0], yc, f - 1.8, end, yc + 0.3, f],
+    text: '檯面底下刻淺槽，寬 0.6 × 深 0.3，對準格柵的溝，放燈條往下照。槽接到靠牆那頭的缺口（1 × 1.8），電線往上接插座 10。',
   });
   const zd = f + 2,
     we = STAG.w.map(w => xs + w); // each row's east end, bottom first
   const dims = [
     [[a, H, zd], [e, H, zd], [0, 26, 0], `總長 ${L}`],
-    [[a, H, zd], [c, H, zd], [0, 11, 0], '36'],
+    [[a, H, zd], [c, H, zd], [0, 11, 0], n1(shelf)],
     ...[c, we[3], we[2], we[1], we[0], e].slice(1).map((x, i) => {
       const x0 = [c, we[3], we[2], we[1], we[0]][i];
       return [[x0, H, zd], [x, H, zd], [0, 11, 0], n1(x - x0)];
@@ -14203,11 +14269,10 @@ function dividerDetail() {
     [[xs + STAG.split[0] + t / 2, C + 6, zd], [we[0] - t, C + 6, zd], [0, 0, 0], n1(STAG.w[0] - t - STAG.split[0] - t / 2)],
     [[xs, top(1) + 6, zd], [xs + STAG.split[1] - t / 2, top(1) + 6, zd], [0, 0, 0], n1(STAG.split[1] - t / 2)],
     [[xs + STAG.split[1] + t / 2, top(1) + 6, zd], [we[1] - t, top(1) + 6, zd], [0, 0, 0], n1(STAG.w[1] - t - STAG.split[1] - t / 2)],
-    [[e, 0, zd], [e, 8, zd], [14, 0, 0], '8'],
-    [[e, 8, zd], [e, yc, zd], [14, 0, 0], `${yc - 8}`],
-    [[e, yc, zd], [e, C, zd], [30, 0, 0], '檯面 3'],
+    [[e, 0, zd], [e, yc, zd], [14, 0, 0], n1(yc)],
+    [[e, yc, zd], [e, C, zd], [30, 0, 0], '檯面 1.8'],
     ...we.map((x, i) => [[x, 0, zd], [x, top(i + 1), zd], [e - x + 46 + 13 * i, 0, 0], i === 3 ? `總高 ${H}` : `${top(i + 1)}`]),
-    ...[cb, s1, s2, s3, s4, s5].map((x, i, q) => [
+    ...[dA, s1, s2, s3, s4, s5].map((x, i, q) => [
       [x, 0, f],
       [q[i + 1] || end, 0, f],
       [0, 0, 14],
@@ -14215,16 +14280,9 @@ function dividerDetail() {
     ]),
     [[e, C, -f], [e, C, f], [8, 6, 0], `深 ${D}`],
   ];
-  const reach = [
-    {
-      x: cb,
-      y0: hole[0],
-      y1: hole[1],
-      lines: ['側板只做後半', `前半空 ${n1(hole[3] - hole[2])} × ${n1(hole[1] - hole[0])}`, '從門 1 伸手'],
-    },
-  ]; // drawn on the 施工圖
+  const reach = [{ x: a + SD.half, y0, y1, lines: ['隔板只做後半（深 15）', '前半空，從門 1 伸手'] }]; // drawn on the 施工圖
   const noKick = [
-    { box: new THREE.Box3(new THREE.Vector3(s5, 0, -f), new THREE.Vector3(end + T, 8, f)), lines: ['東端這格沒有踢腳台', '底板直接落地'] },
+    { box: new THREE.Box3(new THREE.Vector3(a + box[2], 0, -f), new THREE.Vector3(e, SD.kick, f)), lines: ['東端這格底板直接落地'] },
   ]; // marked on the 施工圖
   const cells = STAG.w.flatMap((w, i) => {
     const q = STAG.split[i],
@@ -14670,33 +14728,32 @@ const DETAILS = {
     sub: '辦公室和客廳中間：下櫃是胡桃木格柵門，朝辦公室那面也是胡桃木，檯面底下藏一條燈往下照；上面是錯落階梯書架。',
     colors: '奶油白、胡桃木',
     facts: [
-      ['長', '262'],
+      ['長', '262.5'],
       ['高', '219 / 87'],
-      ['深', '35'],
+      ['深', '36'],
     ],
     spec: [
-      ['檯面', '兩片系統板（木紋色 3 cm）', ''],
-      ['門的格柵', '賣家現成的胡桃木格柵板', '圖上每條約 1.9 寬 × 1.2 厚、顏色都是估的；請給實際的寬、厚和色樣'],
+      ['檯面', '兩片木紋板（1.8 cm，下面再一片白色頂板 1.8）', ''],
+      ['門的格柵', '賣家現成的胡桃木格柵板', '門連格柵共 1.8 厚；每條的寬和溝深是估的'],
       ['東端', '木紋側門，不鎖地板', ''],
       ['摺疊椅尺寸', null, '圖上先當 41 寬 × 72 高 × 5 厚、5 張，還沒買'],
       [
         '燈',
-        'LED 燈條 1 條，暖黃光 3000 K，鋁槽加霧面罩',
-        '放在檯面底下的凹槽裡（寬 1.8 × 深 1）；線從凹槽西端的缺口直接上來，插轉角格裡的插座 10，帶調光器；燈自己買自己裝',
+        'LED 燈條 1 條（0.5 寬 × 0.2 厚），暖黃光 3000 K',
+        '放在檯面底下的淺槽裡（寬 0.6 × 深 0.3）；線從凹槽西端的缺口直接上來，插轉角格裡的插座 10，帶調光器；燈自己買自己裝',
       ],
-      ['轉角下櫃', '不開門', '跟門 1 那格之間的兩片側板只做後半，前半空著，從門 1 伸手拿'],
+      ['轉角下櫃', '不開門', '跟門 1 那格之間的隔板只做後半，前半空著，從門 1 伸手拿'],
       ['落地板件', '一般板＋防潮', '東端那格底板直接在地上'],
     ],
     hardware: [
-      '櫃體 18 mm、背板 8 mm，朝辦公室外加一片 18 mm 斯諾胡桃見光背板。格柵門連格柵約 3 厚。',
-      '書架 25 mm 厚板，三合一＋木榫鎖死；立板從下櫃頂板往上鎖。',
+      '櫃體、門、書架都是 18 mm。朝辦公室是一片 18 mm 斯諾胡桃背板，櫃子裡面看到的也是它。',
+      '書架三合一＋木榫鎖死；立板從下櫃頂板往上鎖。',
       'HINGES',
-      '格柵門用厚門鉸鏈。',
       '燈業主自己裝。',
       '固定：最西邊的立板用 4 支螺絲鎖磚牆；轉角格用 3 支 L 鐵件鎖電視高櫃側板。',
     ],
     notes: [
-      '262 比板材 244 長，要分段：下櫃 4 個箱體（37.3／72／97.9／53），見光背板 109.3＋151，檯面 145.3＋117.3，踢腳兩段。',
+      '262.5 比板材 244 長，要分段：下櫃和背板 105.9／103.6／53，檯面 146.3＋116.2。',
       '書架請提供每層承重；上面三層只放輕的。',
       '先裝電視高櫃並鎖牆，再裝隔間櫃。',
       '門 1 鉸鏈一定在右邊，不然會撞到電視高櫃。',
@@ -15781,14 +15838,14 @@ const PL_SUBSPEC = {
     '插座走線：從離地 114～122 的出線盒經背板後面的線槽到吊扇開關 9、插座 10、12、15 和展示格下櫃的插座 11',
   ],
   '2a': [
-    '暖白櫃體 18 mm',
-    '木紋檯面 3 cm 厚 × 262 長（板不夠長要接時，接縫放在書架立板正下方）',
-    '木紋立體直條門 5 扇＋固定直條板 1 片（連直條厚 3 cm，厚門鉸鏈）',
+    '暖白櫃體 18 mm，朝客廳的前緣封胡桃木邊',
+    '木紋檯面 18 mm，下面一片白色頂板 18 mm（板不夠長要接時，接縫放在書架立板正下方）',
+    '木紋格柵門 5 扇＋固定格柵板 1 片（門連格柵厚 18 mm）',
     '東端側門 1 扇，木紋面',
-    '朝辦公室加一片 18 mm 木紋見光背板（約 262 × 82）',
-    '走線缺口和開孔見隔間櫃那一頁',
+    '朝辦公室一片 18 mm 木紋背板，分三片，做到地板',
+    '走線缺口見隔間櫃那一頁',
   ],
-  '2b': ['木紋色 25 mm 厚板，深 35', '開放格，沒有門、沒有背板，兩面見光'],
+  '2b': ['木紋色 18 mm 板，深 36', '開放格，沒有門、沒有背板，兩面見光'],
   '3a': [
     '克拉米色櫃體 18 mm；下櫃深 50，上面工具牆深 33',
     '下櫃 4 扇門，落地、沒有底板；每格一片可拿掉的厚層板',
@@ -16521,8 +16578,8 @@ const PL_HOLES = {
     '矮櫃中間兩片門要散熱，目前考慮三種：開槽／四片都貼直條、中間兩片鏤空／格柵（中間兩片鏤空）。可現場討論。',
   ],
   divider: [
-    '檯面底下朝客廳那邊刻燈槽：寬 1.8 × 深 1，離前緣 0.5。槽的西端從前緣切穿一個缺口（寬 2 × 深 2.3），燈線從這裡上來。燈業主自己裝。',
-    '其他不開孔：電話、傳真線從電視牆高櫃北側板最下面的缺口出來，貼西牆沿地板從隔間櫃底下穿到辦公室。踢腳台兩面和靠牆那端都內縮 3 cm，靠牆那端不要封。',
+    '檯面底下朝客廳那邊刻燈槽：寬 0.6 × 深 0.3，對準格柵的溝。槽接到靠牆那頭的缺口（寬 1 × 深 1.8，切穿），燈線從這裡上來。燈業主自己裝。',
+    '靠西牆的下角開缺口，前後打通，電話、傳真線從這裡穿到辦公室：正面固定板寬 6 × 高 13（接電視牆高櫃北側板的缺口），踢腳板和辦公室背板寬 6 × 高 5。',
   ],
   tool: ['重機器下櫃（左側下方）沒有底板、沒有踢腳：側板直接站在地上，機器直接放地上推進去。', '重機器下櫃四扇一般平板門，下緣離地 2 cm。'],
   coat: ['矮櫃門要透氣（圖上畫門上面兩條透氣縫，款式可提供貴公司現有的與業主討論）。'],
@@ -16550,10 +16607,10 @@ const PL_BUILD = {
     '電視先用現有的 40 吋，連腳架放在懸空矮櫃檯面上；以後才換掛牆的（圖上畫的是掛牆後的樣子）。請提供檯面的承重。牆上不另外做電視插座，電視的電源線和 HDMI 從檯面後緣的空隙下去，接懸空矮櫃裡的插座 7。',
   ],
   divider: [
-    '262 比板材 244 長：圖上下櫃拆 4 個箱體、檯面兩片（145.3＋117.3），接縫壓在書架立板正下方；有其他分法請提出。',
-    '書架是木紋色 25 mm 厚板；靠牆兩支和最東邊那支立板的正下方有下櫃的側板或中立板；其他立板站在檯面或下一層的層板上，上面三層只放輕的東西。',
-    '轉角下櫃：正面是固定板、不開門；跟門 1 那格之間的兩片側板只做後半（辦公室那半），前半從底到頂空著（圖上虛線框），從門 1 伸手拿；正面固定板鎖在上下板上，撐住上面書架立板的前半。',
-    '東端摺疊椅那格（圖上紅框）沒有踢腳台，底板直接到地、側門到地。其他格站在 8 cm 黑色踢腳台上；朝客廳那面的黑色踢腳希望整排看起來連續。',
+    '262.5 比板材 244 長：下櫃分三段（105.9＋103.6＋53），檯面兩片（146.3＋116.2），接縫壓在書架立板正下方。',
+    '書架是木紋色 18 mm 板；靠牆兩支立板的正下方有下櫃的側板或隔板；其他立板站在檯面或下一層的層板上，上面三層只放輕的東西。',
+    '轉角下櫃：正面是固定板、不開門；跟門 1 那格之間只有一片隔板，在書架立板正下方，只做後半（辦公室那半，深 15），前半從底到頂空著（圖上虛線框），從門 1 伸手拿。',
+    '東端摺疊椅那格（圖上紅框）底板直接到地。其他格底下是 5 cm 胡桃木踢腳板，門板蓋到快到地板。',
     '書架兩面開放、沒有背板：請提供固定方式和每格的承重數字。西牆是磚牆，可以鎖。',
   ],
   tool: [

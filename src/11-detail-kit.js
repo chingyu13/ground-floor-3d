@@ -150,7 +150,8 @@ function dPartition(g, inn, x, y0 = inn.y0, y1 = inn.y1, h = null) {
 }
 // one door on cup hinges
 function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
-  const { gap, DR, T } = DT,
+  const { gap, T } = DT,
+    DR = opt.dr || DT.DR, // leaf thickness
     w = x1 - x0 - gap,
     h = y1 - y0 - gap,
     s = side === 'L' ? 1 : -1,
