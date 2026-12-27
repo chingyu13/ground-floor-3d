@@ -790,14 +790,14 @@ function pegCellsStuff(g) {
 // Plain light doors above, and over the counter one open lattice panel that slides sideways in front of the drawers and the charger
 const PEG_MIX = { base: 128, lip: 2, set: 4.4, bar: 1.2, gap: 1.5, d: 2, shelves: [168, 208] }; // set: how far the drawer fronts sit behind the doors
 const pegMixDoors = () => ['L', 'R', 'L', 'R'].map((side, i) => [pegCol(i), pegCol(i + 1), PEG_MIX.base - PEG_MIX.lip, PEG.y1, side]);
-const pegMixDrawers = () => PEG_OPEN.drawers.map(y => [pegCol(0) + 1.8, pegCol(1) - 0.9, y, y + PEG_OPEN.dh, PEG_MIX.set]);
-const pegSlide = () => PEG.W / 2 - 2.4; // travel of the panel, south half to north half
+const pegMixDrawers = () => PEG_OPEN.drawers.map(y => [pegCol(3) + 0.9, pegCol(4) - 1.8, y, y + PEG_OPEN.dh, PEG_MIX.set]);
+const pegSlide = () => 2.4 - PEG.W / 2; // travel of the panel: it rests over the north half and slides south (owner 2026-12-27)
 function pegSlider(g) {
-  // the panel over the south half; returns its parts
+  // the panel over the north half; returns its parts
   const { base, bar, gap, d } = PEG_MIX,
     oak = D3.oak(),
     w = PEG.W / 2 - 1.2,
-    x = -PEG.W / 2 + 1.8 + w / 2,
+    x = PEG.W / 2 - 1.8 - w / 2,
     y = PEG.y0 + 0.6,
     h = base - 1.4 - y,
     z = PEG.D / 2 - 1.8 - 0.3 - d / 2,
@@ -825,7 +825,7 @@ function pegMixFit(g, board = B) {
   for (const s of [-1, 1]) board(g, T, y1 - y0, dep, s < 0 ? D3.oak() : p, s * (a - T / 2), y0, z);
   board(g, W - 2 * T, T, dep, p, 0, y1 - T, z);
   board(g, W - 2 * T, 2.5, dep, p, 0, base, z);
-  board(g, T, base - y0, dep - set + T, p, pegCol(1), y0, z - (set - T) / 2); // drawers' side, behind the panel
+  board(g, T, base - y0, dep - set + T, p, pegCol(3), y0, z - (set - T) / 2); // drawers' side, behind the panel
   board(g, W - 2 * T, base - y0, T, p, 0, y0, zk); // light behind the dark lattice, or it cannot be seen
   board(g, W - 2 * T, H, T, p, 0, in0, zk); // back boards 18 mm, 1 cm off the wall: they carry the cupboard over the counter
   B(g, W - 2 * T, 1.2, d + 0.4, mat('#2b2b2b', { roughness: 0.5 }), 0, base - 1.2, D / 2 - T - 0.3 - d / 2); // sliding track under the cupboard
@@ -839,27 +839,27 @@ function pegMixFit(g, board = B) {
       if (b) b.userData.shelf = '活';
     }
   }
-  const x1 = pegCol(1) + T / 2;
-  ledStrip(g, a - T - x1 - 3, (a - T + x1) / 2, base - 0.6, D / 2 - 8);
+  const x1 = pegCol(3) - T / 2;
+  ledStrip(g, x1 + a - T - 3, (x1 - a + T) / 2, base - 0.6, D / 2 - 8);
 }
 function pegMixStuff(g) {
   // charger behind the panel, the week's tools and an ornament on the open counter, boxes behind the doors
   const { base, shelves } = PEG_MIX,
     y = PEG.y0,
     X = (i, d) => pegCol(i) + d;
-  B(g, 16, 5, 13, '#26282b', X(1, 12), y, -2, 0.8);
-  B(g, 9, 6, 8, '#2a9d8f', X(1, 12), y + 5, -2, 0.8);
-  B(g, 5.5, 17, 6, '#2a9d8f', X(1, 29), y, -2, 1.2);
-  B(g, 14, 6.5, 6, '#2a9d8f', X(1, 30), y + 15, -2, 1.5);
-  B(g, 24, 9, 13, '#8d9296', X(2, 22), y, 0, 1);
-  ['#c8423a', '#e0b021', '#2f5fa8', '#2f8f5a', '#26282b'].forEach((c, i) => Cyl(g, 1.2, 1, 8, c, X(2, 14) + i * 4, y + 7, (i % 2) * 3, 10));
+  B(g, 16, 5, 13, '#26282b', X(2, 12), y, -2, 0.8);
+  B(g, 9, 6, 8, '#2a9d8f', X(2, 12), y + 5, -2, 0.8);
+  B(g, 5.5, 17, 6, '#2a9d8f', X(2, 29), y, -2, 1.2);
+  B(g, 14, 6.5, 6, '#2a9d8f', X(2, 30), y + 15, -2, 1.5);
+  B(g, 24, 9, 13, '#8d9296', X(1, 22), y, 0, 1);
+  ['#c8423a', '#e0b021', '#2f5fa8', '#2f8f5a', '#26282b'].forEach((c, i) => Cyl(g, 1.2, 1, 8, c, X(1, 14) + i * 4, y + 7, (i % 2) * 3, 10));
   const s = new THREE.Group();
   s.userData.show = true;
   g.add(s);
-  B(s, 13, 17, 1.4, '#b98a55', X(3, 12), y, 2);
-  B(s, 10, 14, 0.3, '#efe8d8', X(3, 12), y + 1.5, 2.9);
+  B(s, 13, 17, 1.4, '#b98a55', X(0, 15), y, 2);
+  B(s, 10, 14, 0.3, '#efe8d8', X(0, 15), y + 1.5, 2.9);
   const q = new THREE.Group();
-  q.position.set(X(3, 29), y, 2);
+  q.position.set(X(0, 32), y, 2);
   plant(q, 12, 12, 22, '#efece6', 5);
   s.add(q);
   for (const [i, yy, w, h, c] of [
