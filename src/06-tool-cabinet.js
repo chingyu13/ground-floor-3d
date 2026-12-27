@@ -633,18 +633,23 @@ function pegOpenFit(g, board = B) {
   pegLit(g, rx, rw, base, base - y0, zk + T / 2);
   pegLit(g, cx, cw, cell, cell - in0, zk + T / 2);
 }
+function pegCounterTools(g, xb, xc) {
+  // the open tool box at xb, charger and drill at xc
+  const y0 = PEG.y0,
+    blk = '#26282b';
+  B(g, 24, 9, 13, '#8d9296', xb, y0, 2, 1); // open box with the tools used every week
+  ['#c8423a', '#e0b021', '#2f5fa8', '#2f8f5a', blk].forEach((c, i) => Cyl(g, 1.2, 1, 8, c, xb - 8 + i * 4, y0 + 7, 2 + (i % 2) * 3, 10));
+  B(g, 16, 5, 13, blk, xc, y0, 0, 0.8); // charger with a battery on it, drill beside it
+  B(g, 9, 6, 8, '#2a9d8f', xc, y0 + 5, 0, 0.8);
+  B(g, 5.5, 17, 6, '#2a9d8f', xc + 16, y0, 0, 1.2);
+  B(g, 8, 3, 8.5, blk, xc + 16, y0, 0, 0.8);
+  B(g, 18, 6.5, 6, '#2a9d8f', xc + 18, y0 + 15, 0, 1.5);
+}
 function pegOpenTools(g, X) {
   // a few tools only: most of it is small things
   const { base, shelves } = PEG_OPEN,
-    y0 = PEG.y0,
-    blk = '#26282b';
-  B(g, 24, 9, 13, '#8d9296', X(1, 20), y0, 2, 1); // open box with the tools used every week
-  ['#c8423a', '#e0b021', '#2f5fa8', '#2f8f5a', blk].forEach((c, i) => Cyl(g, 1.2, 1, 8, c, X(1, 12) + i * 4, y0 + 7, 2 + (i % 2) * 3, 10));
-  B(g, 16, 5, 13, blk, X(3, 12), y0, 0, 0.8); // charger with a battery on it, drill beside it
-  B(g, 9, 6, 8, '#2a9d8f', X(3, 12), y0 + 5, 0, 0.8);
-  B(g, 5.5, 17, 6, '#2a9d8f', X(3, 28), y0, 0, 1.2);
-  B(g, 8, 3, 8.5, blk, X(3, 28), y0, 0, 0.8);
-  B(g, 18, 6.5, 6, '#2a9d8f', X(3, 30), y0 + 15, 0, 1.5);
+    y0 = PEG.y0;
+  pegCounterTools(g, X(1, 20), X(3, 12));
   const c0 = base + 2.5;
   const box = (i, y, w, h, c, dx) => {
     B(g, w, h, 20, c, X(i, dx), y, 0, 0.6);
@@ -1002,9 +1007,16 @@ function pegDuoStuff(g) {
   B(g, 5.5, 17, 6, '#2a9d8f', x + 30, PEG.y0, 0, 1.2);
   B(g, 14, 6.5, 6, '#2a9d8f', x + 31, PEG.y0 + 15, 0, 1.5); // charger and drill
 }
-// Half open with the slim columns in place of its left strip: three doors over the free counter
+// The slim columns, one long door down to the counter, then two short doors over the free counter (owner 2026-12-27)
 const pegStripX = i => pegDuoX(1) + ((PEG.W / 2 - pegDuoX(1)) / 3) * i;
-const pegStripDoors = () => [0, 1, 2].map(i => [pegStripX(i), pegStripX(i + 1), PEG_OPEN.base - PEG_OPEN.lip, PEG.y1, i === 2 ? 'R' : 'L']);
+const pegStripDoors = () => {
+  const low = PEG_OPEN.base - PEG_OPEN.lip;
+  return [
+    [pegStripX(0), pegStripX(1), PEG.y0, PEG.y1, 'L', true],
+    [pegStripX(1), pegStripX(2), low, PEG.y1, 'L'],
+    [pegStripX(2), pegStripX(3), low, PEG.y1, 'R'],
+  ];
+};
 function pegStripFit(g, board = B) {
   const { W, D, y0, y1 } = PEG,
     { base, shelves } = PEG_OPEN,
@@ -1017,19 +1029,23 @@ function pegStripFit(g, board = B) {
     oak = D3.oak(),
     in0 = base + 2.5,
     l0 = pegDuoX(1) + T / 2,
-    rw = a - T - l0,
-    rx = (a - T + l0) / 2;
+    l1 = pegStripX(1) + T / 2,
+    lw = l1 - T - l0,
+    rw = a - T - l1,
+    rx = (a - T + l1) / 2;
   pegSlimFit(g, board);
   board(g, T, y1 - y0, dep, p, a - T / 2, y0, z);
   board(g, W - 2 * T, T, dep, oak, 0, y1 - T, z);
+  board(g, T, y1 - T - y0, dep, oak, pegStripX(1), y0, z);
+  board(g, lw, y1 - T - y0, T, p, l0 + lw / 2, y0, zk); // behind the long door
   board(g, rw, 2.5, dep, oak, rx, base, z);
-  for (const i of [1, 2]) board(g, T, y1 - T - in0, dep, oak, pegStripX(i), in0, z);
+  board(g, T, y1 - T - in0, dep, oak, pegStripX(2), in0, z);
   board(g, rw, base - y0, T, oak, rx, y0, zk); // 18 mm backs: they carry the cupboard over the counter
   board(g, rw, y1 - T - in0, T, p, rx, in0, zk);
   for (let i = 0; i < 3; i++) {
     const l = pegStripX(i) + T / 2,
       r = i === 2 ? a - T : pegStripX(i + 1) - T / 2;
-    for (const y of shelves) {
+    for (const y of i ? shelves : PEG_DUO.shelves) {
       const b = board(g, r - l - 0.4, T, dep - 5, p, (l + r) / 2, y - T, z + 1.5);
       if (b) b.userData.shelf = '活';
     }
@@ -1038,7 +1054,24 @@ function pegStripFit(g, board = B) {
 }
 function pegStripStuff(g) {
   pegSlimStuff(g);
-  pegOpenTools(g, (i, d) => pegStripX(i - 1) + d);
+  const c0 = PEG_OPEN.base + 2.5,
+    [s0, s1] = PEG_DUO.shelves,
+    [h0, h1] = PEG_OPEN.shelves,
+    x = i => (pegStripX(i) + pegStripX(i + 1)) / 2;
+  for (const [i, y, w, h, c] of [
+    [0, PEG.y0, 32, 18, '#2f5d5a'],
+    [0, s0, 32, 14, '#c9a56c'],
+    [0, s1, 30, 13, '#8d9296'],
+    [1, c0, 32, 18, '#4b5563'],
+    [1, h0, 30, 13, '#c9a56c'],
+    [2, c0, 32, 16, '#8d9296'],
+    [2, h0, 28, 14, '#2f5d5a'],
+    [1, h1, 32, 16, '#d8d2c4'],
+  ]) {
+    B(g, w, h, 20, c, x(i), y, 0, 0.6);
+    B(g, w * 0.5, h * 0.35, 0.2, '#f4f2ea', x(i), y + h * 0.35, 10.1);
+  } // labelled boxes
+  pegCounterTools(g, pegStripX(1) + 20, pegStripX(2) + 12);
 }
 const PEG_FORMS = {
   strip: { fit: pegStripFit, stuff: pegStripStuff, doors: pegStripDoors, drawers: () => [] },
