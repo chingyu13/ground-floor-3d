@@ -1126,25 +1126,25 @@ function d3PegPhotos(g) {
   // after the owner's reference
   const z = PEG.D / 2 + PEG_RIB,
     iron = pegIron(),
-    W = 42,
-    H = 49,
-    y0 = 147,
-    nx = 6,
-    ny = 7,
+    W = 36,
+    H = 65,
+    y0 = 137,
+    nx = 5,
+    ny = 9,
     sky = ['#b9cbd6', '#d8c9b0', '#c5d1bd', '#dcc4bd', '#c9c3d6', '#e6dcc6'],
     who = ['#3d4a57', '#a8452f', '#2f5d5a', '#d9a63a', '#6b5a4a'];
   const slots = [
-    [-10, 12, 18, 14],
-    [10.5, 11, 13, 17],
-    [-11, -11, 13, 17],
-    [9, -12, 18, 14],
-  ]; // [centre x, centre y, w, h] from the grid's centre
+    [-6, 17, 17, 22],
+    [10.5, 11, 10, 13],
+    [6.5, -8, 18, 13],
+    [-8.5, -21, 11, 14],
+  ]; // [centre x, centre y, w, h] from the grid's centre; sizes and heights all differ, a 2 × 2 block looked like a table (owner)
   [[43, slots.map((_, i) => i)]].forEach(([cx, use], pi) => {
     // one grid on the right-hand leaf
     for (let k = 0; k <= nx; k++) B(g, 0.4, H, 0.4, iron, cx - W / 2 + (W / nx) * k, y0, z + 0.4);
     for (let k = 0; k <= ny; k++) B(g, W, 0.4, 0.4, iron, cx, y0 + (H / ny) * k - 0.2, z + 0.4);
-    for (const hx of [-18, 0, 18]) pegHook(g, cx + hx, y0 + H - 0.2, z);
-    for (const hx of [-18, 18]) pegHook(g, cx + hx, y0 - 0.2, z); // three hooks carry the top wire
+    for (const hx of [-14.4, 0, 14.4]) pegHook(g, cx + hx, y0 + H - 0.2, z);
+    for (const hx of [-14.4, 14.4]) pegHook(g, cx + hx, y0 - 0.2, z); // three hooks carry the top wire
 
     use.forEach((si, i) => {
       const [dx, dy, w, h] = slots[si],
