@@ -6437,13 +6437,13 @@ const deskLegMat = () => {
   return m;
 };
 // Sit-stand desk: today's white ones, or the new walnut top
-// FUNTE add-ons (owner 2026-12-28): the short drawer 48 x 22 x 7 between the legs, and the pop-up socket's lid at the sitter's back right corner
+// FUNTE add-ons (owner 2026-12-28): the short drawer 48 x 22 x 7 between the legs, and the pop-up socket's lid at the sitter's front right corner
 function deskExtras(g, w, d, h, x) {
   const u = h - 2.5,
     ink = mat('#1f2022', { roughness: 0.5 }),
     [, , front] = deskTopMats(),
     px = 10 - w / 2,
-    pz = d / 2 - 10;
+    pz = 10 - d / 2;
   const tag = (m, part) => ((m.userData.extra = part), m);
   tag(B(g, 45, 6.8, 20, ink, x, u - 7, 12 - d / 2), 'drawer');
   tag(TB(g, 48, 7, 1.8, front, x, u - 7, 1.4 - d / 2), 'drawer');
@@ -6492,7 +6492,7 @@ function standDesk(g, w, d, h, lift = 0, dark = false, drawerX = 0) {
     B(g, 7, 2.5, d - 14, metal, x, h - 5, 0);
   }
   B(g, w - 48, 4, 5, metal, 0, h - 6.5, 0);
-  B(g, 13, 2, 3, mat('#2b2b2b'), dark ? 12 - w / 2 : w / 2 - 18, h - 4.5, -d / 2 + 1.5, 0.5); // height control on the sitting side
+  B(g, 13, 2, 3, mat('#2b2b2b'), w / 2 - (dark ? 12 : 18), h - 4.5, -d / 2 + 1.5, 0.5); // height control on the sitting side
 }
 function d3Drawers(g) {
   B(g, 38, 52, 48, mat('#17181a', { roughness: 0.5 }), 0, 4, 0);
