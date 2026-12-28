@@ -70,7 +70,7 @@ function dividerDetail() {
   }
   for (const b of sdPhoneCut(g, a, door[0] - 0.15, yc, SD.cord[1], f - T / 2, oak)) b.userData.plFace = 'front'; // fixed front of the corner box; left off the 內配 drawing, like a door
   // walnut back toward the office in three pieces, down to the floor
-  sdPhoneCut(g, a, box[1], yc, SD.cord[2], -f + T / 2, oak);
+  sdPhoneCut(g, a, box[1], yc, SD.cord[1], -f + T / 2, oak);
   for (const [x0, x1] of [
     [box[1], box[2]],
     [box[2], L - T],
@@ -218,7 +218,7 @@ function dividerDetail() {
       dim: `胡桃木背板 ${[box[1], box[2] - box[1], L - T - box[2]].map(n1).join('＋')} × ${n1(yc)}`,
       box: [a, 0, -f, e, yc, -f + T],
       cam: [20, 150, -560],
-      text: `整面素面，沒有門，做到地板。靠牆的下角開缺口 ${SD.cord[0]} × ${SD.cord[2]}，電話線、傳真線從這裡過。`,
+      text: `整面素面，沒有門，做到地板。靠牆的下角開缺口 ${SD.cord[0]} × ${SD.cord[1]}，電話線、傳真線從這裡過。`,
     },
   ];
   parts.push({

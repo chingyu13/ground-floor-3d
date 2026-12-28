@@ -102,7 +102,7 @@ function d3Tall(g, x0, x1, H, D, n, splits = [90, 205], ch = 0) {
   const x = (x0 + x1) / 2,
     w = x1 - x0,
     ys = [8, ...splits, H];
-  B(g, w, 8, D - 6, D3.dark(), x, 0, -3);
+  B(g, w, 8, D - 6 - ch, D3.dark(), x, 0, ch / 2 - 3); // the plinth leaves the channel open down to the floor
   if (ch) {
     const zb = -D / 2 + ch;
     B(g, w, H - 8, D / 2 - 2 - zb - 0.8, D3.gap(), x, 8, (zb + 0.8 + D / 2 - 2) / 2);
@@ -151,7 +151,9 @@ function d3WallNotches(g, zw, ys = () => [20, 25], nd = 3) {
       yb = o.position.y - h / 2,
       zb = o.position.z - d / 2;
     o.geometry.computeBoundingBox();
-    const [y0, y1] = ys(o),
+    const cut = ys(o);
+    if (!cut) continue;
+    const [y0, y1] = cut,
       c = o.geometry.boundingBox.getCenter(new THREE.Vector3()); // TB boards carry their place in the geometry: leave those
     if (
       c.length() > 0.01 ||
@@ -312,7 +314,7 @@ function d3TvWall(g, k = 'orig', R = 0) {
   }
   decorTvTop(g, a0, c0, tv, E1 + ch);
   if (R) B(g, 1.4, 3, 3.1, '#26282b', t0 - 0.35, 60, -f + 1.5); // second notch in the south side: outlet 11's cord goes straight across (owner 2026-12-24)
-  d3WallNotches(g, -f, o => (o.position.x > b ? [8, 13] : [20, 25])); // north side: at its bottom, the cords then run on the floor under the divider (owner 2026-12-22)
+  d3WallNotches(g, -f, o => (o.position.x > b ? null : [20, 25])); // north side: none, the phone cords leave on the floor behind the plinth (owner 2026-12-28)
 }
 // 方案 4's cords by name { size, col, pts in the house frame }, filled by buildVersion
 const V4_CORDS = new Map();
@@ -463,7 +465,7 @@ const SD = {
   joint: 146.3, // the counter's joint, on the boxes' top board
   notch: [33.1, 34.1], // the light cord's way up, 1.8 in from the front edge
   groove: [0.4, 1], // from the front edge; 0.3 deep
-  cord: [6, 13, 5], // phone cords at the wall: width, height in the front panel (up to the tall cabinet's notch), height in the plinth and the back
+  cord: [6, 5], // phone cords at the wall: width, height, the same in the front panel, the plinth and the back
 };
 const SD_LEAF = 1.2; // a door is 1.8 thick with its slats: 1.2 behind, 0.6 of slat
 // counter in two pieces with the light's groove and the notch
@@ -532,7 +534,7 @@ function d3StaggerDivider(g) {
     zf = f - T,
     slat = dividerWalnut(),
     mid = (x0, x1) => a + (x0 + x1) / 2;
-  sdPhoneCut(g, a, L - T, yc, SD.cord[2], -f + T / 2, slat); // walnut toward the office
+  sdPhoneCut(g, a, L - T, yc, SD.cord[1], -f + T / 2, slat); // walnut toward the office
   B(g, L - T, yc - SD.kick, zf - 0.2 + f - T, D3.groove(), mid(0, L - T), SD.kick, (T - 0.2 - T) / 2);
   TB(g, SD.box[2] - SD.cord[0], SD.kick, T, slat, mid(SD.cord[0], SD.box[2]), 0, zf - 0.2 - T / 2); // plinth behind the doors
   sdPhoneCut(g, a, door[0] - 0.15, yc, SD.cord[1], f - T / 2, slat);

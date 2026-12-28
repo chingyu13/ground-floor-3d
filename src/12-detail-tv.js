@@ -35,10 +35,11 @@ function tvWallDetail(D = 35, opt = {}) {
       for (const x of open ? [] : [x0 + DT.T / 2, x1 - DT.T / 2]) dBoard(g, DT.T, y1 - y0, CAV, p, x, y0, zb + CAV / 2);
       dBoard(g, x1 - x0 - 2 * DT.T, DT.T, CAV + DT.BK, p, (x0 + x1) / 2, y0, zb + (CAV + DT.BK) / 2);
     }; // sides and bottom run on to the wall
-  B(g, b - c0, 8, D - 6, D3.dark(), (b + c0) / 2, 0, -3); // recessed plinth under the tall part
+  B(g, t0 - c0, 8, D - 6, D3.dark(), (t0 + c0) / 2, 0, -3); // recessed plinth
+  B(g, b - t0, 8, D - 6 - TC, D3.dark(), (b + t0) / 2, 0, TC / 2 - 3); // the tall part's stops short of the wall: the phone cords leave on the floor behind it (owner 2026-12-28)
 
   // A: tall cupboard body
-  const A = dCarcass(g, t0, b, 8, hi, zb, zf, undefined, { L: opt.wall ? [NA, NJ] : NA, R: NA, back: TC });
+  const A = dCarcass(g, t0, b, 8, hi, zb, zf, undefined, { L: opt.wall ? [NA, NJ] : NA, back: TC });
   const T = DT.T,
     pL = mA - T / 2,
     pR = mA + T / 2;
@@ -203,7 +204,7 @@ function tvWallDetail(D = 35, opt = {}) {
     o.userData.wallBox = [n, up];
     o.visible = false;
   }; // boxes already in the wall, drawn on the 施工圖 only
-  for (const [x, N] of [[t0 + DT.T / 2, NA], [b - DT.T / 2, NA], ...(WL ? [[t0 + DT.T / 2, NJ]] : [])]) {
+  for (const [x, N] of [[t0 + DT.T / 2, NA], ...(WL ? [[t0 + DT.T / 2, NJ]] : [])]) {
     const o = B(g, 3, N[1] - N[0], N[3] - N[2], '#c2412d', x, N[0], (N[2] + N[3]) / 2);
     o.userData.cableNotch = true;
     o.visible = false;
@@ -266,7 +267,7 @@ function tvWallDetail(D = 35, opt = {}) {
       name: '高櫃主體',
       dim: `${f1(b - t0)} × ${hi - 8} × 35`,
       box: [t0, 8, zb, b, hi, D / 2],
-      text: `背板離牆 ${TC}，後面走線；頂板、底板、層板只做到背板。${lo} 和 ${lo + TVL.pitch} 兩片層板固定，下面有中立板；其他層板活動。背板開檢修口 28 × 12（離地 27.5～39.5）。${WL ? '側板靠牆開缺口 3 × 5：南側離地 20～25、北側 8～13；南側另開 3 × 3（離地 60～63）。南側板 87～219 的前緣封木紋邊。' : '兩片側板靠牆各開缺口 3 × 5（離地 20～25）。'}${piano ? '鋼琴塞進隔間櫃時，右下那扇門固定不開，從左下那扇門伸手拿。' : ''}`,
+      text: `背板離牆 ${TC}，後面走線；頂板、底板、層板只做到背板。${lo} 和 ${lo + TVL.pitch} 兩片層板固定，下面有中立板；其他層板活動。背板開檢修口 28 × 12（離地 27.5～39.5）。${WL ? '南側板靠牆開缺口 3 × 5（離地 20～25）和 3 × 3（離地 60～63）；北側板不開，踢腳台離牆留 3。南側板 87～219 的前緣封木紋邊。' : '南側板靠牆開缺口 3 × 5（離地 20～25）；北側板不開，踢腳台離牆留 3。'}${piano ? '鋼琴塞進隔間櫃時，右下那扇門固定不開，從左下那扇門伸手拿。' : ''}`,
     },
     {
       key: 'B',
