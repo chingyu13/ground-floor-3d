@@ -306,10 +306,11 @@ const TB_PAL = {
   shopGrey: {
     label: '深灰，木色層板，線燈',
     wood: () => TB_PAL.walnutBlack.wood(),
-    body: '#6c6c6d', // renders as the shop's own photo (#606060)
-    edge: '#a3978f',
-    gap: '#3c3c3e',
-    led: 0.5,
+    body: '#646161', // renders as the shop's own photo
+    edge: '#8d8078',
+    gap: '#2c2c2e',
+    shelfTop: true, // the shelves are wood on top
+    led: 0.16,
   },
   sandalIron: {
     label: '灰檀＋鐵灰，線燈',
@@ -488,6 +489,7 @@ function tbCabinet(g, id) {
     if (kind === 'open') {
       for (const x of [x0 + 0.5, x1 - 0.5]) B(g, 1.1, h, D - 2, body, X(x), y0, -0.6);
       for (const y of [y0 - 0.9, y1 - 0.9]) (P0.inside ? TB : B)(g, w - 0.6, t, D - 1, P0.inside ? wood : edge, xc, y, -0.3);
+      if (P0.shelfTop) TB(g, w - 1.8, 0.2, D - 2, wood, xc, y0 + 0.9, -0.4);
       if (P0.led) {
         ledStrip(g, w - 3, xc, y1 - 2.7, -f + 3); // under the board above, at the back
         const q = ledPlane(w - 2.4, h - 3, P0.led);
