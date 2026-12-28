@@ -165,7 +165,20 @@ const deskLegMat = () => {
   return m;
 };
 // Sit-stand desk: today's white ones, or the new walnut top
-function standDesk(g, w, d, h, lift = 0, dark = false) {
+// FUNTE add-ons (owner 2026-12-28): the short drawer 48 x 22 x 7 between the legs, and the pop-up socket's lid at the sitter's back right corner
+function deskExtras(g, w, d, h, x) {
+  const u = h - 2.5,
+    ink = mat('#1f2022', { roughness: 0.5 }),
+    [, , front] = deskTopMats(),
+    px = 10 - w / 2,
+    pz = d / 2 - 10;
+  const tag = (m, part) => ((m.userData.extra = part), m);
+  tag(B(g, 45, 6.8, 20, ink, x, u - 7, 12 - d / 2), 'drawer');
+  tag(TB(g, 48, 7, 1.8, front, x, u - 7, 1.4 - d / 2), 'drawer');
+  tag(Cyl(g, 3.9, 3.9, 0.4, ink, px, h, pz, 28), 'socket');
+  tag(Cyl(g, 2.8, 2.8, 31, ink, px, u - 31, pz, 20), 'socket');
+}
+function standDesk(g, w, d, h, lift = 0, dark = false, drawerX = 0) {
   const metal = dark ? deskLegMat() : mat('#d2d1cc', { roughness: 0.4 }),
     H = h + lift,
     y = -lift;
@@ -173,6 +186,7 @@ function standDesk(g, w, d, h, lift = 0, dark = false) {
     const top = TB(g, w, 2.5, d, deskTopMats(), 0, h - 2.5, 0),
       uv = top.geometry.attributes.uv;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), uv.getX(i)); // grain along the desk
+    deskExtras(g, w, d, h, drawerX);
   } else B(g, w, 2.5, d, mat('#dedcd6', { roughness: 0.45 }), 0, h - 2.5, 0, 0.9);
   for (const sx of [-1, 1]) {
     const x = sx * (w / 2 - 24);
@@ -206,7 +220,7 @@ function standDesk(g, w, d, h, lift = 0, dark = false) {
     B(g, 7, 2.5, d - 14, metal, x, h - 5, 0);
   }
   B(g, w - 48, 4, 5, metal, 0, h - 6.5, 0);
-  B(g, 13, 2, 3, mat('#2b2b2b'), dark ? 42 - w / 2 : w / 2 - 18, h - 4.5, -d / 2 + 1.5, 0.5); // height control on the sitting side
+  B(g, 13, 2, 3, mat('#2b2b2b'), dark ? 12 - w / 2 : w / 2 - 18, h - 4.5, -d / 2 + 1.5, 0.5); // height control on the sitting side
 }
 function d3Drawers(g) {
   B(g, 38, 52, 48, mat('#17181a', { roughness: 0.5 }), 0, 4, 0);
