@@ -13729,7 +13729,7 @@ function dividerDetail() {
     P3 = a + posts[1],
     slat = dividerWalnut();
   const line = b => b.add(new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry), edgeMat)) && b,
-    edged = b => ((b.material = [p, p, p, p, slat, p]), b), // walnut edge band toward the living room: no white in the door gaps
+    edged = b => ((b.material = [p, p, p, p, slat, p]), b), // walnut edge band toward the living room
     side = (x, lo, hi, z0 = zb, z1 = zf) => edged(dBoard(g, T, hi - lo, z1 - z0, p, x, lo, (z0 + z1) / 2)),
     deck = (x0, x1, y, z0 = zb, z1 = zf) => edged(dBoard(g, x1 - x0, T, z1 - z0, p, (x0 + x1) / 2, y, (z0 + z1) / 2));
   // two boxes on their own sides, 5 off the floor, and the chair bay straight on the floor
@@ -13749,7 +13749,7 @@ function dividerDetail() {
   side(P3, y0, y1);
   const half = [y0, y1, zb, zb + 15]; // corner box: a partition in the back half only, the front half open full height (owner 2026-12-22)
   side(a + SD.half, ...half);
-  const zc9 = zf - T; // chair bay: a fixed white panel behind the slats
+  const zc9 = zf - T; // chair bay: a fixed panel behind the slats
   deck(s5 + 1, end, y1, zb, zc9);
   deck(s5 + 1, end, 0, zb, zc9);
   line(TB(g, end - s5 - 1, yc, T, p, (s5 + 1 + end) / 2, 0, zf - T / 2));
@@ -13887,7 +13887,7 @@ function dividerDetail() {
       name: '木紋檯面',
       dim: `${L} × ${D} × 1.8，分兩片 ${SD.joint}＋${n1(L - SD.joint)}`,
       box: [a, yc, -f, e, C, f],
-      text: `上緣離地 ${C}，前後和門板、背板切齊。底下還有一片 1.8 的白色頂板。接縫在書架最東邊的立板正下方。`,
+      text: `上緣離地 ${C}，前後和門板、背板切齊。底下還有一片 1.8 的胡桃木頂板。接縫在書架最東邊的立板正下方。`,
     },
     {
       key: 'D',
@@ -14395,14 +14395,14 @@ const DETAILS = {
     short: '隔間櫃',
     match: /^系統櫃・隔間（錯落階梯）$/,
     sub: '辦公室和客廳中間：下櫃是胡桃木格柵門，朝辦公室那面也是胡桃木，檯面底下藏一條燈往下照；上面是錯落階梯書架。',
-    colors: '奶油白、胡桃木',
+    colors: '整座胡桃木',
     facts: [
       ['長', '262.5'],
       ['高', '219 / 87'],
       ['深', '36'],
     ],
     spec: [
-      ['檯面', '兩片木紋板（1.8 cm，下面再一片白色頂板 1.8）', ''],
+      ['檯面', '兩片木紋板（1.8 cm，下面再一片胡桃木頂板 1.8）', ''],
       ['門的格柵', '賣家現成的胡桃木格柵板', '門連格柵共 1.8 厚；每條的寬和溝深是估的'],
       ['東端', '木紋側門，不鎖地板', ''],
       ['摺疊椅尺寸', null, '圖上先當 41 寬 × 72 高 × 5 厚、5 張，還沒買'],
@@ -15447,7 +15447,7 @@ for (const key in DETAILS) {
         : key === 'coat_testing'
           ? m => paintBoards(m.group, 'cream', 'redoak', 'page')
           : key === 'divider'
-            ? m => paintBoards(m.group, 'cream', 'walnut', 'page')
+            ? m => paintBoards(m.group, 'walnut', 'walnut', 'page', o => m.doors.some(d => d.leaf === o) && 'cream') // walnut inside too (owner 2026-12-28); the fluted board's own back is white
             : null;
   if (!paint) continue;
   const build = DETAILS[key].build;
@@ -15512,7 +15512,7 @@ const PL_SUBSPEC = {
   ],
   '2a': [
     '暖白櫃體 18 mm，朝客廳的前緣封胡桃木邊',
-    '木紋檯面 18 mm，下面一片白色頂板 18 mm（板不夠長要接時，接縫放在書架立板正下方）',
+    '木紋檯面 18 mm，下面一片胡桃木頂板 18 mm（板不夠長要接時，接縫放在書架立板正下方）',
     '木紋格柵門 5 扇＋固定格柵板 1 片（門連格柵厚 18 mm）',
     '東端側門 1 扇，木紋面',
     '朝辦公室一片 18 mm 木紋背板，分三片，做到地板',

@@ -29,7 +29,7 @@ function dividerDetail() {
     P3 = a + posts[1],
     slat = dividerWalnut();
   const line = b => b.add(new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry), edgeMat)) && b,
-    edged = b => ((b.material = [p, p, p, p, slat, p]), b), // walnut edge band toward the living room: no white in the door gaps
+    edged = b => ((b.material = [p, p, p, p, slat, p]), b), // walnut edge band toward the living room
     side = (x, lo, hi, z0 = zb, z1 = zf) => edged(dBoard(g, T, hi - lo, z1 - z0, p, x, lo, (z0 + z1) / 2)),
     deck = (x0, x1, y, z0 = zb, z1 = zf) => edged(dBoard(g, x1 - x0, T, z1 - z0, p, (x0 + x1) / 2, y, (z0 + z1) / 2));
   // two boxes on their own sides, 5 off the floor, and the chair bay straight on the floor
@@ -49,7 +49,7 @@ function dividerDetail() {
   side(P3, y0, y1);
   const half = [y0, y1, zb, zb + 15]; // corner box: a partition in the back half only, the front half open full height (owner 2026-12-22)
   side(a + SD.half, ...half);
-  const zc9 = zf - T; // chair bay: a fixed white panel behind the slats
+  const zc9 = zf - T; // chair bay: a fixed panel behind the slats
   deck(s5 + 1, end, y1, zb, zc9);
   deck(s5 + 1, end, 0, zb, zc9);
   line(TB(g, end - s5 - 1, yc, T, p, (s5 + 1 + end) / 2, 0, zf - T / 2));
@@ -187,7 +187,7 @@ function dividerDetail() {
       name: '木紋檯面',
       dim: `${L} × ${D} × 1.8，分兩片 ${SD.joint}＋${n1(L - SD.joint)}`,
       box: [a, yc, -f, e, C, f],
-      text: `上緣離地 ${C}，前後和門板、背板切齊。底下還有一片 1.8 的白色頂板。接縫在書架最東邊的立板正下方。`,
+      text: `上緣離地 ${C}，前後和門板、背板切齊。底下還有一片 1.8 的胡桃木頂板。接縫在書架最東邊的立板正下方。`,
     },
     {
       key: 'D',

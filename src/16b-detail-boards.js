@@ -8,7 +8,7 @@ for (const key in DETAILS) {
         : key === 'coat_testing'
           ? m => paintBoards(m.group, 'cream', 'redoak', 'page')
           : key === 'divider'
-            ? m => paintBoards(m.group, 'cream', 'walnut', 'page')
+            ? m => paintBoards(m.group, 'walnut', 'walnut', 'page', o => m.doors.some(d => d.leaf === o) && 'cream') // walnut inside too (owner 2026-12-28); the fluted board's own back is white
             : null;
   if (!paint) continue;
   const build = DETAILS[key].build;
