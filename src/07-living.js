@@ -326,6 +326,12 @@ const TB_PAL = {
     wood: () => TB_PAL.walnutBlack.wood(),
     body: '#4a4546', // 鐵灰
   },
+  walnutIronGlass: {
+    label: '胡桃木＋鐵灰，玻璃門，線燈',
+    wood: () => TB_PAL.walnutBlack.wood(),
+    body: '#4a4546', // 鐵灰
+    led: 0.2,
+  },
 };
 
 const tbGrid = (xs, ys, kind) => xs.slice(1).flatMap((x, i) => ys.slice(1).map((y, k) => [xs[i], x, ys[k], y, kind]));
@@ -412,6 +418,7 @@ const TB_CABS = {
   5: { W: 160, pal: 'black', cells: tbMid(65, 124, 'flute') },
   10: { W: 160, pal: 'shopGrey', cells: tbGrey(0, 160) },
   16: { W: 160, pal: 'sandalIron', cells: tbFile },
+  18: { W: 160, pal: 'walnutIronGlass', make: tbGlass }, // two glass doors beside open shelves (owner 2026-12-28)
   17: { W: 160, pal: 'walnutIron', make: tbStep }, // staggered shelves over four doors (owner 2026-12-28)
 };
 // Working storage, no ornaments
@@ -502,6 +509,62 @@ function tbStep(g, id) {
     [122, 154, 168, 28, 6],
   ])
     tbFill(g, X(x0), X(x1), y, h, 13, seed);
+}
+// Two glass doors and open shelves over four tall doors; heights from the seller's picture at the stated 160 x 200
+function tbGlass(g, id) {
+  const { pal } = TB_CABS[id],
+    P0 = TB_PAL[pal],
+    wood = P0.wood(),
+    body = mat(P0.body, { roughness: 0.6 }),
+    frame = mat('#a9aaab', { roughness: 0.45, metalness: 0.1 }),
+    glass = mat('#2a2320', { transparent: true, opacity: 0.38, roughness: 0.1 }),
+    X = x => x - 80,
+    box = (fn, m, x0, x1, y0, y1, d, z) => fn(g, x1 - x0, y1 - y0, d, m, X((x0 + x1) / 2), y0, z);
+  body.userData.fixedTone = true;
+  box(B, body, 0, 160, 0, 4, 37, -1.5); // plinth
+  box(B, body, 0, 160, 4, 79.5, 37, -1.5);
+  box(B, mat('#1c1b1a'), 0.4, 159.6, 4.4, 79.2, 0.4, 17.3); // dark door gaps
+  for (let k = 0; k < 4; k++) box(B, body, k * 40 + 0.25, k * 40 + 39.75, 4.2, 79.3, 1.8, 19);
+  box(B, body, 1.8, 158.2, 82, 198, 1, -19.4); // back
+  box(TB, wood, 0, 160, 79.5, 82, 40, 0);
+  box(TB, wood, 0, 160, 197.5, 200, 40, 0);
+  box(TB, wood, 0, 1.8, 82, 197.5, 40, 0);
+  box(TB, wood, 158.2, 160, 82, 197.5, 40, 0);
+  box(TB, wood, 64.6, 66.4, 82, 197.5, 37, -1.4);
+  box(TB, wood, 66.4, 158.2, 121.5, 124, 37, -0.4);
+  box(TB, wood, 111.4, 113.2, 82, 121.5, 37, -0.4);
+  for (const y of [120.6, 159.2]) box(TB, wood, 1.8, 64.6, y, y + 1.8, 34, -2.5);
+  for (const [x0, x1, y0, y1] of [
+    [1.8, 64.6, 82, 120.6],
+    [1.8, 64.6, 122.4, 159.2],
+    [1.8, 64.6, 161, 197.5],
+    [66.4, 111.4, 82, 121.5],
+    [113.2, 158.2, 82, 121.5],
+    [66.4, 158.2, 124, 197.5],
+  ]) {
+    ledStrip(g, x1 - x0 - 2, X((x0 + x1) / 2), y1 - 2.4, -17);
+    const q = ledPlane(x1 - x0 - 1, y1 - y0 - 1, P0.led);
+    q.position.set(X((x0 + x1) / 2), (y0 + y1) / 2, -18.5);
+    g.add(q);
+  }
+  // working storage; the open side stays half empty
+  for (const [x0, x1, y, h, seed, zf] of [
+    [4, 62, 82, 36, 3, 12],
+    [4, 62, 122.4, 36, 8, 12],
+    [4, 50, 161, 36, 5, 12],
+    [70, 104, 82, 36, 2, 14],
+    [118, 155, 82, 36, 9, 14],
+    [116, 155, 124, 60, 4, 14],
+  ])
+    tbFill(g, X(x0), X(x1), y, h, zf, seed);
+  for (const [x0, x1] of [
+    [0.4, 32.6],
+    [32.8, 65],
+  ]) {
+    box(B, glass, x0 + 1.8, x1 - 1.8, 84.2, 195.3, 0.5, 19).castShadow = false;
+    for (const x of [x0, x1 - 2]) box(B, frame, x, x + 2, 82.3, 197.2, 1.8, 19);
+    for (const y of [82.3, 195.2]) box(B, frame, x0 + 2, x1 - 2, y, y + 2, 1.8, 19);
+  }
 }
 function tbCabinet(g, id) {
   if (TB_CABS[id].make) return TB_CABS[id].make(g, id);
