@@ -626,20 +626,6 @@ document.getElementById('planSec').addEventListener('click', e => {
     render();
     return;
   }
-  const dk = e.target.closest('[data-desk]');
-  if (dk) {
-    deskPick = dk.dataset.desk;
-    const m = deskTopMats();
-    world.group.traverse(o => {
-      if (o.userData.deskPart !== 'top') return;
-      const faded = o.userData.orig && o.material !== o.userData.orig;
-      if (o.userData.orig) o.userData.orig = m;
-      o.material = faded ? m.map(fadedOf) : m;
-    });
-    for (const b of document.querySelectorAll('[data-desk]')) b.setAttribute('aria-pressed', b === dk);
-    render();
-    return;
-  }
   const kp = e.target.closest('[data-piano]'),
     ks = e.target.closest('[data-sofa]'),
     k = kp || ks,

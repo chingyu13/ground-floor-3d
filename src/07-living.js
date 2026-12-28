@@ -153,17 +153,10 @@ function d3Lamp(g) {
   Cyl(g, 0.9, 0.9, 130, D3.ink(), 0, 2, 0, 10);
   Cyl(g, 14, 20, 26, mat('#f3ead7', { emissive: '#ffdfae', emissiveIntensity: 0.45, side: THREE.DoubleSide }), 0, 126, 0, 28);
 }
-// the desk shop's three wood tops, from its product photos: [top, dark and light grain, edge, dark and light grain]
-const DESK_TOPS = {
-  elegant: ['#6b5148', '#553d35', '#7e645b', '#55332a', '#40221a', '#684438'], // 典雅胡桃木
-  tobacco: ['#92705b', '#7a5a47', '#a6846e', '#824a2e', '#68371f', '#965d3f'], // 菸草橡木
-  european: ['#91695a', '#784f42', '#a37c6c', '#76301f', '#5c2114', '#8b4230'], // 歐風胡桃木
-};
-let deskPick = 'tobacco';
+// desk top 菸草橡木, from photos of the shop's real board beside a white one (owner 2026-12-28)
 function deskTopMats() {
-  const c = DESK_TOPS[deskPick],
-    top = tbWood('desk top ' + deskPick, ...c.slice(0, 3)),
-    side = tbWood('desk edge ' + deskPick, ...c.slice(3));
+  const top = tbWood('desk top tobacco', '#704f3c', '#563a2a', '#8b6852'),
+    side = tbWood('desk edge tobacco', '#674735', '#4e3324', '#7f5c48');
   return [side, side, top, side, side, side];
 }
 const deskLegMat = () => {
@@ -179,7 +172,6 @@ function standDesk(g, w, d, h, lift = 0, dark = false) {
   if (dark) {
     const top = TB(g, w, 2.5, d, deskTopMats(), 0, h - 2.5, 0),
       uv = top.geometry.attributes.uv;
-    top.userData.deskPart = 'top';
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), uv.getX(i)); // grain along the desk
   } else B(g, w, 2.5, d, mat('#dedcd6', { roughness: 0.45 }), 0, h - 2.5, 0, 0.9);
   for (const sx of [-1, 1]) {
@@ -319,11 +311,11 @@ const TB_PAL = {
     gap: '#3c3c3e',
     led: 0.5,
   },
-  ebonyIron: {
-    label: '烏金木＋鐵灰，線燈',
-    wood: () => tbWood('ebony', '#4e3d34', '#2e231d', '#6b564a'), // shelves and back; the doors are iron grey, as in the shop's photo
-    body: '#46423f', // renders as the photo's doors (#423e3b)
-    edge: '#4e3d34',
+  sandalIron: {
+    label: '灰檀＋鐵灰，線燈',
+    wood: () => tbWood('sandal', '#513b2b', '#33241a', '#6d5442'), // 灰檀 on the shop's colour card: shelves and back; the doors are iron grey
+    body: '#4a4546', // 鐵灰 on the same card
+    edge: '#513b2b',
     gap: '#1c1b1a',
     inside: true, // shelves and back in the wood
     led: 0.22,
@@ -413,7 +405,7 @@ const TB_CABS = {
   6: { W: 160, pal: 'khaki', cells: tbMid(73, 130, 'plain') },
   5: { W: 160, pal: 'black', cells: tbMid(65, 124, 'flute') },
   10: { W: 160, pal: 'shopGrey', cells: tbGrey(0, 160) },
-  16: { W: 160, pal: 'ebonyIron', cells: tbFile },
+  16: { W: 160, pal: 'sandalIron', cells: tbFile },
 };
 // Working storage, no ornaments
 function tbFill(g, x0, x1, y, h, zf, seed) {
@@ -505,7 +497,7 @@ function tbCabinet(g, id) {
       tbFill(g, X(x0) + 1.6, X(x1) - 1.6, y0 + 0.9, h - t, f - 5, parseInt(id) * 13 + i * 5 + 2);
       return;
     }
-    B(g, w - (P0.inside ? 0 : 1.6), h - 0.4, D - 4, mat(P0.inside ? P0.gap : '#2f2f31'), xc, y0 + 0.2, -1);
+    B(g, w - (P0.inside ? 0.1 : 1.6), h - 0.4, D - 4, mat(P0.inside ? P0.gap : '#2f2f31'), xc, y0 + 0.2, -1);
     if (kind === 'flute') {
       const n = Math.round(w / (P0.flute ? 3.6 : 2.6));
       B(g, w - 0.5, h - 0.5, 1, mat(P0.gap || '#2f2f31'), xc, y0 + 0.2, f - 1.6);
