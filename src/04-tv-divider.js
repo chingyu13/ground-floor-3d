@@ -385,7 +385,7 @@ function dividerWalnut() {
     return m;
   });
 }
-// 台灣廠商的木紋 (the display's north side, owner 2026-12-23): not chosen yet, drawn as the EGGER H3710 sample next to the walnut one in the owner's photo
+// 台灣廠商的木紋 (the display's north side, owner 2026-12-23): EGGER H1369 ST40, the nearest to 斯諾胡桃 (owner 2026-12-29); paintBoards gives it the sample's colour
 function taiwanWood() {
   return smat('taiwanWood', () => {
     const m = new THREE.MeshStandardMaterial({ map: D3.oak().map, roughness: 0.55 });

@@ -4334,7 +4334,7 @@ function dividerWalnut() {
     return m;
   });
 }
-// 台灣廠商的木紋 (the display's north side, owner 2026-12-23): not chosen yet, drawn as the EGGER H3710 sample next to the walnut one in the owner's photo
+// 台灣廠商的木紋 (the display's north side, owner 2026-12-23): EGGER H1369 ST40, the nearest to 斯諾胡桃 (owner 2026-12-29); paintBoards gives it the sample's colour
 function taiwanWood() {
   return smat('taiwanWood', () => {
     const m = new THREE.MeshStandardMaterial({ map: D3.oak().map, roughness: 0.55 });
@@ -14349,7 +14349,11 @@ function floorDetail() {
 const COMMON_SPEC = [
   ['板材', 'EGGER、Kronospan、Kaindl、Finsa、台灣龍疆，或同等級品牌', '報價單請附品牌、系列和保固年限'],
   ['淺色', '工具櫃、電視高櫃櫃體：EGGER U115 ST9 克拉米色', '電視高櫃的門由業主自備'],
-  ['木紋色', '電視牆、隔間櫃：胡桃木；工具櫃：EGGER H7536 STU9 安達盧西亞核桃木', '圖上寫「木紋」的板件；請帶最接近的色卡給業主比對'],
+  [
+    '木紋色',
+    '電視牆、隔間櫃：胡桃木（電視高櫃台灣做的木紋板：EGGER H1369 ST40 卡塞拉栗黑橡木）；工具櫃：EGGER H7536 STU9 安達盧西亞核桃木',
+    '圖上寫「木紋」的板件；請帶最接近的色卡給業主比對',
+  ],
   ['甲醛等級', 'E1（歐規 EN 717-1）', ''],
   ['防潮規格', 'V313', ''],
   ['封邊方式', 'EVA 熱熔', ''],
@@ -14636,7 +14640,7 @@ function walnutDetail(m) {
 }
 DETAILS.tv_ver2 = {
   ...DETAILS.tv_wall,
-  colors: '奶油白、胡桃木；高櫃和展示格下櫃的櫃體 EGGER U115 ST9 克拉米色',
+  colors: '奶油白、胡桃木；高櫃和展示格下櫃的櫃體 EGGER U115 ST9 克拉米色，台灣做的木紋板 EGGER H1369 ST40 卡塞拉栗黑橡木',
   title: '電視牆・二版（方案 4）',
   short: '電視牆二版',
   match: /^系統櫃・電視櫃 ver2/, // the piece in 方案 4
@@ -16416,7 +16420,7 @@ const PL_BUILD = {
 };
 const PL_NOTES = [
   'D = 深度。固 = 固定層板（鎖死）；活 = 活動層板（層板粒，3.2 cm 一段可調）。抽 H = 抽屜側板高。淨高 = 兩片板之間的空間。',
-  '門板圖的虛線：開門方向，尖端那一邊是鉸鏈。灰底是木紋色板件（電視牆、隔間櫃胡桃木，工具櫃 EGGER H7536 核桃木），白底是淺色櫃體／門片（工具櫃、電視高櫃櫃體 EGGER U115 克拉米色）。',
+  '門板圖的虛線：開門方向，尖端那一邊是鉸鏈。灰底是木紋色板件（電視牆、隔間櫃胡桃木，電視高櫃台灣做的木紋板 EGGER H1369 黑橡木，工具櫃 EGGER H7536 核桃木），白底是淺色櫃體／門片（工具櫃、電視高櫃櫃體 EGGER U115 克拉米色）。',
   '尺寸單位 cm，照平面圖換算，以現場丈量為準。',
 ];
 function plSheet(no, total, title, body, scale) {
