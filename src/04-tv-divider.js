@@ -464,39 +464,33 @@ const SD = {
   door: [36.8, 70.5, 105.9, 140.4, 174.45, 208.5, 260.7], // door seams; the last one is a fixed panel
   joint: 146.3, // the counter's joint, on the boxes' top board
   notch: [33.1, 34.1], // the light cord's way up, 1.8 in from the front edge
-  groove: [0.4, 1], // from the front edge; 0.3 deep
+  lip: [38.5, 1], // the counter stands 1 proud toward the living room from here to the east end; the strip is stuck under it (owner 2026-12-29)
+  top: 0.5, // the doors' gap under the counter
   cord: [6, 5], // phone cords at the wall: width, height, the same in the front panel, the plinth and the back
 };
 const SD_LEAF = 1.2; // a door is 1.8 thick with its slats: 1.2 behind, 0.6 of slat
-// counter in two pieces with the light's groove and the notch
+// counter in two pieces with the notch and the lip the light is stuck under
 function sdCounter(g, a, C, oak) {
   const f = SD.D / 2,
-    { T, L, joint, notch, groove } = SD,
+    { T, L, joint, notch, lip } = SD,
     y = C - T,
-    z1 = f - groove[0],
-    z0 = f - groove[1],
-    part = (u0, u1, v, h, q0, q1) => TB(g, u1 - u0, h, q1 - q0, oak, a + (u0 + u1) / 2, v, (q0 + q1) / 2);
+    part = (u0, u1, q1) => TB(g, u1 - u0, T, q1 + f, oak, a + (u0 + u1) / 2, y, (q1 - f) / 2);
   for (const [x0, x1] of [
     [0, joint],
     [joint, L],
-  ]) {
-    const end = Math.min(x1, L - T);
+  ])
     for (const [u0, u1, zf] of x0
-      ? [[x0, x1, f]]
+      ? [[x0, x1, f + lip[1]]]
       : [
           [x0, notch[0], f],
           [notch[0], notch[1], f - 1.8],
-          [notch[1], x1, f],
-        ]) {
-      part(u0, u1, y + 0.3, T - 0.3, -f, zf);
-      part(u0, u1, y, 0.3, -f, Math.min(zf, z0));
-      if (zf < f) continue;
-      part(u0, u1, y, 0.3, z1, f);
-      if (u0 === 0) part(u0, u1, y, 0.3, z0, z1);
-    }
-    if (end < x1) part(end, x1, y, 0.3, z0, z1);
-  }
+          [notch[1], lip[0], f],
+          [lip[0], x1, f + lip[1]],
+        ])
+      part(u0, u1, zf);
 }
+// the strip stuck under the lip, in front of the doors
+const sdStrip = (g, a, yc) => ledStrip(g, SD.L - SD.lip[0] - 0.5, a + (SD.L + SD.lip[0]) / 2, yc - 0.3, SD.D / 2 + SD.lip[1] / 2, 0.2, 0.5);
 // slats and their light on a door or panel whose left edge (dir 1) or right edge (dir -1) is the group's origin, back at z 0
 function sdSlats(pv, w, h, dir, slat) {
   const n = Math.round(w / 3),
@@ -541,15 +535,15 @@ function d3StaggerDivider(g) {
   for (let i = 0; i < 6; i++) {
     const q = new THREE.Group(),
       w = door[i + 1] - door[i] - 0.3,
-      h = yc - 1.4;
+      h = yc - 1 - SD.top;
     q.position.set(a + door[i] + 0.15, 1, zf);
     g.add(q);
     TB(q, w, h, SD_LEAF - 0.3, slat, w / 2, 0, (SD_LEAF - 0.3) / 2);
     sdSlats(q, w, h, 1, slat);
   }
-  ledStrip(g, L - T - door[0], mid(door[0], L - T), yc + 0.05, f - (SD.groove[0] + SD.groove[1]) / 2, 0.2, 0.5);
+  sdStrip(g, a, yc);
   sdCounter(g, a, C, slat);
-  TB(g, T, yc - 1.4, D, slat, a + L - T / 2, 1, 0); // the chair bay's side door
+  TB(g, T, yc - 1 - SD.top, D, slat, a + L - T / 2, 1, 0); // the chair bay's side door
   sdCorner(g, a, C, S, slat);
   const rr = rng(5),
     cols = ['#cfc7b6', '#8a9680', '#b5674a', '#5f6f7a', '#e4dccb', '#c9a56c'],

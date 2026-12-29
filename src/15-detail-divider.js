@@ -81,9 +81,9 @@ function dividerDetail() {
     q.position.set(end, 0, 0);
     q.rotation.y = Math.PI / 2;
     g.add(q);
-    const d = dDoor(q, doors, -f, f, 0.85, yc - 0.25, 0, 'R', '東端側門（摺疊椅）', { part: 'B', latchIn: 8 });
+    const d = dDoor(q, doors, -f, f, 0.85, yc - SD.top + DT.gap / 2, 0, 'R', '東端側門（摺疊椅）', { part: 'B', latchIn: 8 });
     const w = 2 * f - DT.gap,
-      skin = TB(d.pv, w + 0.1, yc - 1.4 + 0.1, T + 0.1, oak, -w / 2, -0.05, T / 2);
+      skin = TB(d.pv, w + 0.1, yc - 1 - SD.top + 0.1, T + 0.1, oak, -w / 2, -0.05, T / 2);
     skin.userData.door = d;
   } // the teak end panel is a door: hinged on the office back panel, the chairs go in from the east end
   // door 1 opens east; 2+3 and 4+5 open as pairs
@@ -96,10 +96,10 @@ function dividerDetail() {
     [s5, end, 'L'],
   ].forEach(([x0, x1, sd], i) => {
     const w = x1 - x0 - DT.gap,
-      h = yc - 1.4;
+      h = yc - 1 - SD.top;
     let d;
     if (i < 5)
-      d = dDoor(g, doors, x0, x1, 0.85, yc - 0.25, f - T, sd, `下櫃門 ${i + 1}`, {
+      d = dDoor(g, doors, x0, x1, 0.85, yc - SD.top + DT.gap / 2, f - T, sd, `下櫃門 ${i + 1}`, {
         part: i < 3 ? 'A' : 'B',
         dr: SD_LEAF,
         max: i < 4 ? Math.PI / 2 : undefined, // back to back on one partition with the next door
@@ -116,7 +116,7 @@ function dividerDetail() {
   {
     const q = detailCord(g, '燈線（黃）：隔間櫃線條燈 → 插座 10', ([x, y, z]) => [x + 65, y, z + 52.5]); // up through the notch, then into outlet 10 (owner 2026-12-25)
     if (q) B(g, 2.4, 2.8, 2.2, '#2b2d31', q[q.length - 1].x, 93, f - 0.9, 0.3).userData.cord = true; // its plug
-    ledStrip(g, end - dA, (dA + end) / 2, yc + 0.05, f - (SD.groove[0] + SD.groove[1]) / 2, 0.2, 0.5);
+    sdStrip(g, a, yc);
   }
   sdCounter(g, a, C, oak);
   sdCorner(g, a, C, S, oak); // open both ways like the stairs; the TV-wall tall cupboard's side closes it on the living-room side
@@ -185,9 +185,9 @@ function dividerDetail() {
     {
       key: 'C',
       name: '木紋檯面',
-      dim: `${L} × ${D} × 1.8，分兩片 ${SD.joint}＋${n1(L - SD.joint)}`,
-      box: [a, yc, -f, e, C, f],
-      text: `上緣離地 ${C}，前後和門板、背板切齊。底下還有一片 1.8 的胡桃木頂板。接縫在書架最東邊的立板正下方。`,
+      dim: `${L} × ${D + SD.lip[1]} × 1.8，分兩片 ${SD.joint}＋${n1(L - SD.joint)}`,
+      box: [a, yc, -f, e, C, f + SD.lip[1]],
+      text: `上緣離地 ${C}，後面跟背板切齊；朝客廳比門板多出 ${SD.lip[1]}（離西端 ${SD.lip[0]} 起到東端，西邊直角段差，西段 ${SD.lip[0]} 在電視高櫃旁邊跟門板切齊），燈條貼在多出來那段底下。底下還有一片 1.8 的胡桃木頂板。接縫在書架最東邊的立板正下方。`,
     },
     {
       key: 'D',
@@ -225,8 +225,8 @@ function dividerDetail() {
     key: 'L',
     name: '上線燈（檯面底下）',
     dim: `一條，約 ${n1(end - dA)} 長`,
-    box: [a + SD.notch[0], yc, f - 1.8, end, yc + 0.3, f],
-    text: '檯面底下刻淺槽，寬 0.6 × 深 0.3，對準格柵的溝，放燈條往下照。槽接到靠牆那頭的缺口（1 × 1.8），電線往上接插座 10。',
+    box: [a + SD.notch[0], yc - 0.5, f - 1.8, end, yc + 0.3, f + SD.lip[1]],
+    text: `檯面朝客廳多出 ${SD.lip[1]}（從離西端 ${SD.lip[0]} 到東端，西邊直角段差、東端跟側面切齊），燈條直接貼在多出來那段的底下、門板前面，往下照格柵。門上縫 ${SD.top}，門開關時從燈條下面過。電線從靠牆那頭的缺口（1 × 1.8）往上接插座 10。`,
   });
   const zd = f + 2,
     we = STAG.w.map(w => xs + w); // each row's east end, bottom first
