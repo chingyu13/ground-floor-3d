@@ -205,13 +205,13 @@ function tvOwn(g, tv, y) {
 const DSP = 1.8,
   DSP_H = 130,
   DSP_P = DSP_H / 4; // its four cells: 30.7 clear each, the seller's drawing
-function displayCells(g, c0, t0, lo, zb, zf, R, oak) {
+function displayCells(g, c0, t0, lo, zb, zf, oak) {
   const h = DSP_H,
     x1 = t0 - DSP;
   TB(g, 5, h, DSP, D3.paint(), c0 + 2.5, lo, zb + DSP / 2);
   TB(g, x1 - c0, h, DSP, oak, (c0 + x1) / 2, lo, zb + DSP * 1.5);
   TB(g, DSP, h, zf - zb - DSP, oak, t0 - DSP / 2, lo, (zb + DSP + zf) / 2);
-  for (let i = 0; i < 4; i++) tvCap(g, c0, x1, zb + 2 * DSP, zf, R, DSP, oak, lo + i * DSP_P);
+  for (let i = 0; i < 4; i++) tvCap(g, c0, x1, zb + 2 * DSP, zf, 13, DSP, oak, lo + i * DSP_P);
 }
 function d3TvWall(g, k = 'orig', R = 0) {
   // R: 方案 4 (#tv_ver2), the floating cabinet's south end rounded, its two middle doors scooped at the top
@@ -248,7 +248,7 @@ function d3TvWall(g, k = 'orig', R = 0) {
   d3Doors(g, c0, t0, 8, lo, f, 1);
   B(g, w, H - hi, D - 2, D3.gap(), x, hi, -1);
   d3Doors(g, c0, t0, hi, H, f, 1);
-  if (R) displayCells(g, c0, t0, lo, -f, f, R, oak);
+  if (R) displayCells(g, c0, t0, lo, -f, f, oak);
   else {
     TB(g, w, hi - lo, 1.5, oak, x, lo, -f + 0.8);
     TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0);

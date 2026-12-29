@@ -43,6 +43,7 @@ function tvWallDetail(D = 35, opt = {}) {
   const T = DT.T,
     pL = mA - T / 2,
     pR = mA + T / 2;
+  const PLAY = RC ? 0.4 : 0; // loose shelves 0.2 clear on each side, as on the factory's sheet
   dShelf(g, A, lo - T, true);
   dPartition(g, A, mA, A.y0, lo - T, piano ? [A.y0 + 4, lo - T - 4, A.zb + 6.5, A.zf - 8] : undefined); // centre panel under the files: stops at the back panel, the channel runs on behind it
   dPartition(g, A, mA, lo, lo + 33);
@@ -50,28 +51,29 @@ function tvWallDetail(D = 35, opt = {}) {
     [A.x0, pL],
     [pR, A.x1],
   ])
-    dShelf(g, A, 49, false, x0, x1);
+    dShelf(g, A, 49, false, x0, x1, PLAY);
   dShelf(g, A, lo + 33, true);
   const S3 = lo + (RC ? 70 : 66); // 方案 4: clear of the seller's middle hinge at 153
-  for (const y of [S3, lo + 99]) dShelf(g, A, y, false);
+  for (const y of [S3, lo + 99]) dShelf(g, A, y, false, A.x0, A.x1, PLAY);
   const hingeE = RC ? 10 : 9, // the seller's doors: top and bottom hinges 10 from the edge (2026-12-29)
-    hingeY = [hingeE, RC ? (hi - lo - DT.gap) / 2 : 75.7, hi - lo - DT.gap - hingeE]; // the seller's tall doors have three, the third in the middle (2026-12-29)
-  dDoor(g, doors, t0, mA, 8, lo, zf, 'L', '高櫃左下', { part: 'A', hingeE });
-  dDoor(g, doors, mA, b, 8, lo, zf, 'R', '高櫃右下', { part: 'A', hingeE, fixed: piano });
-  dDoor(g, doors, t0, mA, lo, hi, zf, 'L', '高櫃左上', { part: 'A', hingeY });
-  dDoor(g, doors, mA, b, lo, hi, zf, 'R', '高櫃右上', { part: 'A', hingeY });
+    SZ = RC ? { low: [42.3, 78.7], tall: [42.4, 131.6], top: [42.3, 33.7] } : {}, // the seller's final door sizes
+    hingeY = RC ? [10, 65.8, 121.6] : [hingeE, 75.7, hi - lo - DT.gap - hingeE]; // the seller's tall doors have three, the third in the middle (2026-12-29)
+  dDoor(g, doors, t0, mA, 8, lo, zf, 'L', '高櫃左下', { size: SZ.low, part: 'A', hingeE });
+  dDoor(g, doors, mA, b, 8, lo, zf, 'R', '高櫃右下', { size: SZ.low, part: 'A', hingeE, fixed: piano });
+  dDoor(g, doors, t0, mA, lo, hi, zf, 'L', '高櫃左上', { size: SZ.tall, part: 'A', hingeY });
+  dDoor(g, doors, mA, b, lo, hi, zf, 'R', '高櫃右上', { size: SZ.tall, part: 'A', hingeY });
   // B: low cupboard under the display cells
   const Bx = dCarcass(g, c0, t0, 8, lo, zb + CAV, zf);
   cavity(c0, t0, 8, lo, opt.wall); // #tv_ver2: both sides stop at the back panel, the channel is open to the notches beside it
-  dShelf(g, Bx, 49, false);
+  dShelf(g, Bx, 49, false, Bx.x0, Bx.x1, PLAY);
   if (!opt.wall) B(g, 2 * DT.T + 0.4, 10, 3, holeM(), c0, 22, zb + 2); // B and E share the channel: an opening through both sides
   B(g, 28, 12, T + 0.3, holeM(), t0 + 18 - NORTH3, 27.5, A.zb - T / 2); // access in the tall cabinet's back panel over both wall holes (phone, network; owner's photos 2026-12-17)
-  dDoor(g, doors, c0, t0, 8, lo, zf, 'L', '展示格下門', { part: 'B', hingeE });
+  dDoor(g, doors, c0, t0, 8, lo, zf, 'L', '展示格下門', { size: SZ.low, part: 'B', hingeE });
   // C: open teak display cells lo..hi
   const xC = t0 - (RC ? DSP : 2), // the display cells' north face
     tC = RC ? T : 2, // their shelves
     pC = RC ? DSP_P : TVL.pitch;
-  if (RC) displayCells(g, c0, t0, lo, zb, D / 2, RC, oak);
+  if (RC) displayCells(g, c0, t0, lo, zb, D / 2, oak);
   else {
     TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0);
     TB(g, t0 - 2 - c0, hi - lo, 1.5, oak, (c0 + t0 - 2) / 2, lo, zb + 0.75);
@@ -85,9 +87,9 @@ function tvWallDetail(D = 35, opt = {}) {
   // D: top box hi..253 over A and C
   const Dx = dCarcass(g, c0, b, hi, H, zb, zf);
   dPartition(g, Dx, t0);
-  dDoor(g, doors, c0, t0, hi, H, zf, 'L', '頂箱左', { part: 'D', hingeE });
-  dDoor(g, doors, t0, mA, hi, H, zf, 'L', '頂箱中', { part: 'D', hingeE });
-  dDoor(g, doors, mA, b, hi, H, zf, 'R', '頂箱右', { part: 'D', hingeE });
+  dDoor(g, doors, c0, t0, hi, H, zf, 'L', '頂箱左', { size: SZ.top, part: 'D', hingeE });
+  dDoor(g, doors, t0, mA, hi, H, zf, 'L', '頂箱中', { size: SZ.top, part: 'D', hingeE });
+  dDoor(g, doors, mA, b, hi, H, zf, 'R', '頂箱右', { size: SZ.top, part: 'D', hingeE });
   // E: floating cabinet
   const BKE = opt.wall ? DT.T : DT.BK, // #tv_ver2: the seller's boards are all 18 mm, back panels and the top too
     CH = opt.wall ? DT.T : 3,

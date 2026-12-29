@@ -134,10 +134,11 @@ function nichePlate(g, n, turn, x0) {
   return miniPlate(q, 0, { 9: 'switch', 15: 'lan' }[n]);
 }
 // shelf: fixed ones are full depth and screwed in
-function dShelf(g, inn, y, fixed, x0 = inn.x0, x1 = inn.x1) {
+function dShelf(g, inn, y, fixed, x0 = inn.x0, x1 = inn.x1, play = 0) {
+  // play: how much narrower a loose shelf is than its bay
   const d = inn.zf - inn.zb - (fixed ? 0 : 2),
     z = inn.zb + d / 2;
-  dBoard(g, x1 - x0, DT.T, d, D3.paint(), (x0 + x1) / 2, y, z).userData.shelf = fixed ? '固' : '活'; // for the 施工圖
+  dBoard(g, x1 - x0 - play, DT.T, d, D3.paint(), (x0 + x1) / 2, y, z).userData.shelf = fixed ? '固' : '活'; // for the 施工圖
   if (!fixed) dPins(g, x0, x1, y, [inn.zb + 4, inn.zb + d - 4]);
 }
 // column of 5 mm shelf-pin holes on a panel face (dir: +1 faces +x), 3.2 cm apart, n above and below y
@@ -186,13 +187,14 @@ function dPartition(g, inn, x, y0 = inn.y0, y1 = inn.y1, h = null) {
 function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
   const { gap, T } = DT,
     DR = opt.dr || DT.DR, // leaf thickness
-    w = x1 - x0 - gap,
-    h = y1 - y0 - gap,
+    [w, h] = opt.size || [x1 - x0 - gap, y1 - y0 - gap], // size: a door ordered elsewhere, centred in its opening
+    ex = (x1 - x0 - w) / 2,
+    ey = (y1 - y0 - h) / 2,
     s = side === 'L' ? 1 : -1,
-    hx = side === 'L' ? x0 + gap / 2 : x1 - gap / 2;
+    hx = side === 'L' ? x0 + ex : x1 - ex;
   const pv = new THREE.Group();
   const zk = opt.tuck ? DR : 0; // cup hinge without a projecting pull: the open door stays inside its own width
-  pv.position.set(hx, y0 + gap / 2, zf + zk);
+  pv.position.set(hx, y0 + ey, zf + zk);
   g.add(pv);
   const leaf = B(pv, w, h, DR, D3.paint(), (s * w) / 2, 0, DR / 2 - zk, 0.2);
   const n = opt.hinges || opt.hingeY?.length || (h > 160 ? 4 : h > 100 ? 3 : 2),
@@ -214,7 +216,7 @@ function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
     return [
       body,
       B(g, 0.6, 0.6, 0.7, mat('#3a3d40'), lx, ly + 0.1, zf - 0.35),
-      B(pv, 1.8, 0.8, 0.1, metalM(), s * (w - li), ly - 0.1 - (y0 + gap / 2), -0.1),
+      B(pv, 1.8, 0.8, 0.1, metalM(), s * (w - li), ly - 0.1 - (y0 + ey), -0.1),
     ];
   });
   const rec = { pv, leaf, s, angle: 0, target: 0, fixed: !!opt.fixed, label, hinges: n, part: opt.part, max: opt.max, latches, y0, y1 }; // max: a hinge that stops earlier than DT.open (radians)
