@@ -52,9 +52,10 @@ function tvWallDetail(D = 35, opt = {}) {
   ])
     dShelf(g, A, 49, false, x0, x1);
   dShelf(g, A, lo + 33, true);
-  for (const y of [lo + 66, lo + 99]) dShelf(g, A, y, false);
+  const S3 = lo + (RC ? 70 : 66); // 方案 4: clear of the seller's middle hinge at 153
+  for (const y of [S3, lo + 99]) dShelf(g, A, y, false);
   const hingeE = RC ? 10 : 9, // the seller's doors: top and bottom hinges 10 from the edge (2026-12-29)
-    hingeY = [hingeE, 75.7, hi - lo - DT.gap - hingeE]; // the middle hinge clear of the shelf at lo + 66
+    hingeY = [hingeE, RC ? (hi - lo - DT.gap) / 2 : 75.7, hi - lo - DT.gap - hingeE]; // the seller's tall doors have three, the third in the middle (2026-12-29)
   dDoor(g, doors, t0, mA, 8, lo, zf, 'L', '高櫃左下', { part: 'A', hingeE });
   dDoor(g, doors, mA, b, 8, lo, zf, 'R', '高櫃右下', { part: 'A', hingeE, fixed: piano });
   dDoor(g, doors, t0, mA, lo, hi, zf, 'L', '高櫃左上', { part: 'A', hingeY });
@@ -243,8 +244,8 @@ function tvWallDetail(D = 35, opt = {}) {
     [pR + 1, A.x1, lo + 33 + T, 28, 12],
   ])
     stuffFiles(stuff, x0, x1, y, -1, h, n); // files only on the two rows the centre panel carries
-  stuffBox(stuff, 30, 18, 24, '#e8e2d4', t0 + 18, lo + 66 + T, A.zb + 12.3);
-  stuffBox(stuff, 26, 14, 20, '#b5674a', b - 16, lo + 66 + T, A.zb + 10.3);
+  stuffBox(stuff, 30, 18, 24, '#e8e2d4', t0 + 18, S3 + T, A.zb + 12.3);
+  stuffBox(stuff, 26, 14, 20, '#b5674a', b - 16, S3 + T, A.zb + 10.3);
   stuffBox(stuff, 37, 22, 24, D3.sage(), t0 + 21, lo + 99 + T, A.zb + 12.3);
   stuffBox(stuff, 37, 22, 24, D3.linen(), b - 21, lo + 99 + T, A.zb + 12.3);
   for (const x of [c0 + 20, t0 + 22, b - 22]) stuffBox(stuff, 34, 26, 28, '#d8d2c4', x, Dx.y0, -2);
@@ -258,7 +259,7 @@ function tvWallDetail(D = 35, opt = {}) {
   vac.castShadow = true; // robot vacuum fits under
   decorTvTop(stuff, a, c0, k.tv, TOP);
 
-  const sh = [49, lo - T, lo + 33, lo + 66, lo + 99],
+  const sh = [49, lo - T, lo + 33, S3, lo + 99],
     f1 = v => +v.toFixed(1),
     net = [...[A.y0, ...sh.map(y => y + T)].map((y, i) => [y, [...sh, A.y1][i]]), [Dx.y0, Dx.y1]]; // bays bottom to top, then the top box
   const parts = [
