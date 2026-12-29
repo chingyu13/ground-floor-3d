@@ -464,15 +464,15 @@ const SD = {
   door: [36.8, 70.5, 105.9, 140.4, 174.45, 208.5, 260.7], // door seams; the last one is a fixed panel
   joint: 146.3, // the counter's joint, on the boxes' top board
   notch: [33.1, 34.1], // the light cord's way up, 1.8 in from the front edge
-  lip: [38.5, 1], // the counter stands 1 proud toward the living room from here to the east end; the strip is stuck under it (owner 2026-12-29)
+  strip: [0.4, 0.9], // the light stuck under the counter right over the slats, from the front edge; no groove (owner 2026-12-29)
   top: 0.5, // the doors' gap under the counter
   cord: [6, 5], // phone cords at the wall: width, height, the same in the front panel, the plinth and the back
 };
 const SD_LEAF = 1.2; // a door is 1.8 thick with its slats: 1.2 behind, 0.6 of slat
-// counter in two pieces with the notch and the lip the light is stuck under
+// counter in two pieces with the notch for the light's cord
 function sdCounter(g, a, C, oak) {
   const f = SD.D / 2,
-    { T, L, joint, notch, lip } = SD,
+    { T, L, joint, notch } = SD,
     y = C - T,
     part = (u0, u1, q1) => TB(g, u1 - u0, T, q1 + f, oak, a + (u0 + u1) / 2, y, (q1 - f) / 2);
   for (const [x0, x1] of [
@@ -480,17 +480,17 @@ function sdCounter(g, a, C, oak) {
     [joint, L],
   ])
     for (const [u0, u1, zf] of x0
-      ? [[x0, x1, f + lip[1]]]
+      ? [[x0, x1, f]]
       : [
           [x0, notch[0], f],
           [notch[0], notch[1], f - 1.8],
-          [notch[1], lip[0], f],
-          [lip[0], x1, f + lip[1]],
+          [notch[1], x1, f],
         ])
       part(u0, u1, zf);
 }
-// the strip stuck under the lip, in front of the doors
-const sdStrip = (g, a, yc) => ledStrip(g, SD.L - SD.lip[0] - 0.5, a + (SD.L + SD.lip[0]) / 2, yc - 0.3, SD.D / 2 + SD.lip[1] / 2, 0.2, 0.5);
+// the strip stuck under the counter over the doors' slats, so the light runs down the flutes
+const sdStrip = (g, a, yc) =>
+  ledStrip(g, SD.L - SD.T - SD.door[0], a + (SD.door[0] + SD.L - SD.T) / 2, yc - 0.3, SD.D / 2 - (SD.strip[0] + SD.strip[1]) / 2, 0.2, 0.5);
 // slats and their light on a door or panel whose left edge (dir 1) or right edge (dir -1) is the group's origin, back at z 0
 function sdSlats(pv, w, h, dir, slat) {
   const n = Math.round(w / 3),

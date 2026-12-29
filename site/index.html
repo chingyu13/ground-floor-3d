@@ -4413,15 +4413,15 @@ const SD = {
   door: [36.8, 70.5, 105.9, 140.4, 174.45, 208.5, 260.7], // door seams; the last one is a fixed panel
   joint: 146.3, // the counter's joint, on the boxes' top board
   notch: [33.1, 34.1], // the light cord's way up, 1.8 in from the front edge
-  lip: [38.5, 1], // the counter stands 1 proud toward the living room from here to the east end; the strip is stuck under it (owner 2026-12-29)
+  strip: [0.4, 0.9], // the light stuck under the counter right over the slats, from the front edge; no groove (owner 2026-12-29)
   top: 0.5, // the doors' gap under the counter
   cord: [6, 5], // phone cords at the wall: width, height, the same in the front panel, the plinth and the back
 };
 const SD_LEAF = 1.2; // a door is 1.8 thick with its slats: 1.2 behind, 0.6 of slat
-// counter in two pieces with the notch and the lip the light is stuck under
+// counter in two pieces with the notch for the light's cord
 function sdCounter(g, a, C, oak) {
   const f = SD.D / 2,
-    { T, L, joint, notch, lip } = SD,
+    { T, L, joint, notch } = SD,
     y = C - T,
     part = (u0, u1, q1) => TB(g, u1 - u0, T, q1 + f, oak, a + (u0 + u1) / 2, y, (q1 - f) / 2);
   for (const [x0, x1] of [
@@ -4429,17 +4429,17 @@ function sdCounter(g, a, C, oak) {
     [joint, L],
   ])
     for (const [u0, u1, zf] of x0
-      ? [[x0, x1, f + lip[1]]]
+      ? [[x0, x1, f]]
       : [
           [x0, notch[0], f],
           [notch[0], notch[1], f - 1.8],
-          [notch[1], lip[0], f],
-          [lip[0], x1, f + lip[1]],
+          [notch[1], x1, f],
         ])
       part(u0, u1, zf);
 }
-// the strip stuck under the lip, in front of the doors
-const sdStrip = (g, a, yc) => ledStrip(g, SD.L - SD.lip[0] - 0.5, a + (SD.L + SD.lip[0]) / 2, yc - 0.3, SD.D / 2 + SD.lip[1] / 2, 0.2, 0.5);
+// the strip stuck under the counter over the doors' slats, so the light runs down the flutes
+const sdStrip = (g, a, yc) =>
+  ledStrip(g, SD.L - SD.T - SD.door[0], a + (SD.door[0] + SD.L - SD.T) / 2, yc - 0.3, SD.D / 2 - (SD.strip[0] + SD.strip[1]) / 2, 0.2, 0.5);
 // slats and their light on a door or panel whose left edge (dir 1) or right edge (dir -1) is the group's origin, back at z 0
 function sdSlats(pv, w, h, dir, slat) {
   const n = Math.round(w / 3),
@@ -13994,9 +13994,9 @@ function dividerDetail() {
     {
       key: 'C',
       name: '木紋檯面',
-      dim: `${L} × ${D + SD.lip[1]} × 1.8，分兩片 ${SD.joint}＋${n1(L - SD.joint)}`,
-      box: [a, yc, -f, e, C, f + SD.lip[1]],
-      text: `上緣離地 ${C}，後面跟背板切齊；朝客廳比門板多出 ${SD.lip[1]}（離西端 ${SD.lip[0]} 起到東端，西邊直角段差，西段 ${SD.lip[0]} 在電視高櫃旁邊跟門板切齊），燈條貼在多出來那段底下。底下還有一片 1.8 的胡桃木頂板。接縫在書架最東邊的立板正下方。`,
+      dim: `${L} × ${D} × 1.8，分兩片 ${SD.joint}＋${n1(L - SD.joint)}`,
+      box: [a, yc, -f, e, C, f],
+      text: `上緣離地 ${C}，前後和門板、背板切齊，底下不刻槽。底下還有一片 1.8 的胡桃木頂板。接縫在書架最東邊的立板正下方。`,
     },
     {
       key: 'D',
@@ -14034,8 +14034,8 @@ function dividerDetail() {
     key: 'L',
     name: '上線燈（檯面底下）',
     dim: `一條，約 ${n1(end - dA)} 長`,
-    box: [a + SD.notch[0], yc - 0.5, f - 1.8, end, yc + 0.3, f + SD.lip[1]],
-    text: `檯面朝客廳多出 ${SD.lip[1]}（從離西端 ${SD.lip[0]} 到東端，西邊直角段差、東端跟側面切齊），燈條直接貼在多出來那段的底下、門板前面，往下照格柵。門上縫 ${SD.top}，門開關時從燈條下面過。電線從靠牆那頭的缺口（1 × 1.8）往上接插座 10。`,
+    box: [a + SD.notch[0], yc - 0.5, f - 1.8, end, yc + 0.3, f],
+    text: `燈條直接貼在檯面底下、格柵門正上方（離檯面前緣 ${SD.strip[0]}～${SD.strip[1]}），光順著格柵的溝往下照；不刻槽。門上縫 ${SD.top}，門開關時從燈條下面過。電線從靠牆那頭的缺口（1 × 1.8）往上接插座 10。`,
   });
   const zd = f + 2,
     we = STAG.w.map(w => xs + w); // each row's east end, bottom first
@@ -14508,17 +14508,17 @@ const DETAILS = {
     facts: [
       ['長', '262.5'],
       ['高', '219 / 87'],
-      ['深', '36（檯面朝客廳多 1）'],
+      ['深', '36'],
     ],
     spec: [
-      ['檯面', '兩片木紋板（1.8 cm，下面再一片胡桃木頂板 1.8）', '朝客廳比門板多出 1（離西端 38.5 起到東端），不刻槽'],
+      ['檯面', '兩片木紋板（1.8 cm，下面再一片胡桃木頂板 1.8）', '跟門板切齊，底下不刻槽'],
       ['門的格柵', '賣家現成的胡桃木格柵板', '門連格柵共 1.8 厚；每條的寬和溝深是估的'],
       ['東端', '木紋側門，不鎖地板', ''],
       ['摺疊椅尺寸', null, '圖上先當 41 寬 × 72 高 × 5 厚、5 張，還沒買'],
       [
         '燈',
         'LED 燈條 1 條（0.5 寬 × 0.2 厚），暖黃光 3000 K',
-        '直接貼在檯面多出來那 1 cm 底下、門板前面，往下照格柵；門上縫 0.5；線從檯面西端的缺口上來，插轉角格裡的插座 10，帶調光器；燈自己買自己裝',
+        '直接貼在檯面底下、格柵門正上方，光順著格柵的溝往下照，不刻槽；門上縫 0.5；線從檯面西端的缺口上來，插轉角格裡的插座 10，帶調光器；燈自己買自己裝',
       ],
       ['轉角下櫃', '不開門', '跟門 1 那格之間的隔板只做後半，前半空著，從門 1 伸手拿'],
       ['落地板件', '一般板＋防潮', '東端那格底板直接在地上'],
@@ -16365,7 +16365,7 @@ const PL_HOLES = {
     '矮櫃中間兩片門要散熱，目前考慮三種：開槽／四片都貼直條、中間兩片鏤空／格柵（中間兩片鏤空）。可現場討論。',
   ],
   divider: [
-    `檯面不刻槽：朝客廳那邊比門板多出 ${SD.lip[1]} cm（深 ${SD.D + SD.lip[1]}），從離西端 ${SD.lip[0]} 到東端；西邊直角段差，東端跟側面切齊。燈條業主自己貼在多出來那段底下。門上緣離檯面 ${SD.top} cm。檯面靠牆那頭的缺口照舊（寬 1 × 深 1.8，切穿），燈線從這裡上來。`,
+    `檯面底下不刻槽，跟門板切齊；燈條業主自己貼在檯面底下、格柵門正上方。門上緣離檯面 ${SD.top} cm。檯面靠牆那頭的缺口照舊（寬 1 × 深 1.8，切穿），燈線從這裡上來。`,
     '靠西牆的下角開缺口，前後打通，電話、傳真線從這裡穿到辦公室：正面固定板、踢腳板、辦公室背板都是寬 6 × 高 5。',
   ],
   tool: ['重機器下櫃（左側下方）沒有底板、沒有踢腳：側板直接站在地上，機器直接放地上推進去。', '重機器下櫃四扇一般平板門，下緣離地 2 cm。'],

@@ -185,9 +185,9 @@ function dividerDetail() {
     {
       key: 'C',
       name: '木紋檯面',
-      dim: `${L} × ${D + SD.lip[1]} × 1.8，分兩片 ${SD.joint}＋${n1(L - SD.joint)}`,
-      box: [a, yc, -f, e, C, f + SD.lip[1]],
-      text: `上緣離地 ${C}，後面跟背板切齊；朝客廳比門板多出 ${SD.lip[1]}（離西端 ${SD.lip[0]} 起到東端，西邊直角段差，西段 ${SD.lip[0]} 在電視高櫃旁邊跟門板切齊），燈條貼在多出來那段底下。底下還有一片 1.8 的胡桃木頂板。接縫在書架最東邊的立板正下方。`,
+      dim: `${L} × ${D} × 1.8，分兩片 ${SD.joint}＋${n1(L - SD.joint)}`,
+      box: [a, yc, -f, e, C, f],
+      text: `上緣離地 ${C}，前後和門板、背板切齊，底下不刻槽。底下還有一片 1.8 的胡桃木頂板。接縫在書架最東邊的立板正下方。`,
     },
     {
       key: 'D',
@@ -225,8 +225,8 @@ function dividerDetail() {
     key: 'L',
     name: '上線燈（檯面底下）',
     dim: `一條，約 ${n1(end - dA)} 長`,
-    box: [a + SD.notch[0], yc - 0.5, f - 1.8, end, yc + 0.3, f + SD.lip[1]],
-    text: `檯面朝客廳多出 ${SD.lip[1]}（從離西端 ${SD.lip[0]} 到東端，西邊直角段差、東端跟側面切齊），燈條直接貼在多出來那段的底下、門板前面，往下照格柵。門上縫 ${SD.top}，門開關時從燈條下面過。電線從靠牆那頭的缺口（1 × 1.8）往上接插座 10。`,
+    box: [a + SD.notch[0], yc - 0.5, f - 1.8, end, yc + 0.3, f],
+    text: `燈條直接貼在檯面底下、格柵門正上方（離檯面前緣 ${SD.strip[0]}～${SD.strip[1]}），光順著格柵的溝往下照；不刻槽。門上縫 ${SD.top}，門開關時從燈條下面過。電線從靠牆那頭的缺口（1 × 1.8）往上接插座 10。`,
   });
   const zd = f + 2,
     we = STAG.w.map(w => xs + w); // each row's east end, bottom first
