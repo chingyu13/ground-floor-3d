@@ -265,6 +265,25 @@ function d3SideBoards(g) {
   d3SideNicheThings(g);
 }
 
+// the north bay's 25 mm shelf: a notch in its rear edge goes round a short upright (15 deep, at the back), pulls out to the front (owner 2026-12-29)
+const RUN_MID = { d: 15, w: 2.2, nd: 12.3 };
+function notchShelf(g, w, d, m, x, y, z) {
+  const s = new THREE.Shape(),
+    { w: nw, nd } = RUN_MID;
+  for (const [i, [u, v]] of [
+    [-w / 2, -d / 2],
+    [w / 2, -d / 2],
+    [w / 2, d / 2],
+    [nw / 2, d / 2],
+    [nw / 2, d / 2 - nd],
+    [-nw / 2, d / 2 - nd],
+    [-nw / 2, d / 2],
+    [-w / 2, d / 2],
+  ].entries())
+    i ? s.lineTo(u, v) : s.moveTo(u, v);
+  const geo = new THREE.ExtrudeGeometry(s, { depth: 2.5, bevelEnabled: false }).rotateX(-Math.PI / 2);
+  return P(g, geo, m, x, y, z);
+}
 function d3RunHeavy(g) {
   // heavy-tool run: no plinth and no bottom board
   const { D, H, top } = RUN,
@@ -283,7 +302,10 @@ function d3RunHeavy(g) {
     const cx = (s * a) / 2,
       x0 = s < 0 ? -a + 1.8 : 0.9,
       x1 = s < 0 ? -0.9 : a - 1.8;
-    for (const y of shelves[i]) B(g, x1 - x0 - 0.4, 2.5, D - 6, p, cx, y - 1.3, -1); // 25 mm board shelf on pins, lift it out for a tall machine
+    for (const y of shelves[i]) {
+      B(g, 1.8, H - top, RUN_MID.d, p, (x0 + x1) / 2, 0, -f + 0.8 + RUN_MID.d / 2);
+      notchShelf(g, x1 - x0 - 0.4, 41.4, p, (x0 + x1) / 2, y - 1.3, -f + 24.5); // on pins, lift it out for a tall machine
+    }
   });
   const blk = D3.ink(),
     teal = mat('#2f5d5a', { roughness: 0.5 }),

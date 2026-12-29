@@ -163,7 +163,14 @@ function toolWallDetail() {
     [rm + T / 2, r1 - T, 38],
   ]) {
     if (sh) {
-      dBoard(g, x1 - x0 - 0.4, 2.5, R.D - DR - BK - 6, p, (x0 + x1) / 2, sh - 1.3, rzc + BK / 2).userData.shelf = '活'; // 25 mm board shelf on pins
+      const xc = (x0 + x1) / 2,
+        G = notchShelf(g, x1 - x0 - 0.4, R.D - DR - BK - 6, p, xc, sh - 1.3, rzc + BK / 2); // 25 mm board shelf on pins, round the short upright
+      G.userData.shelf = '活';
+      G.add(new THREE.LineSegments(new THREE.EdgesGeometry(G.geometry), edgeMat));
+      dBoard(g, T, hb, RUN_MID.d, p, xc, 0, zb + BK + RUN_MID.d / 2);
+      dPins(g, xc + T / 2, xc - T / 2, sh - 1.3, [zb + BK + 5, zb + BK + 12]);
+      B(g, 4, 0.3, 3, steel, xc + T / 2 + 2, 0, zb + BK + RUN_MID.d - 2.5); // L bracket to the floor at its front foot
+      B(g, 0.3, 4, 3, steel, xc + T / 2 + 0.15, 0, zb + BK + RUN_MID.d - 2.5);
       dPins(g, x0, x1, sh - 1.3, [zb + BK + 6, rzf - 9]);
     }
   }
@@ -205,16 +212,17 @@ function toolWallDetail() {
     B(stuff, 22, 36, 26, '#1f6f8b', xl + 76, 0, rzc, 2);
     B(stuff, 22.4, 1, 26.4, blk, xl + 76, 24, rzc);
     B(stuff, 10, 3, 3, blk, xl + 76, 36, rzc, 1); // rotary hammer in its case
-    B(stuff, 44, 22, 24, '#c8423a', xr2 + 29, 0, rzc, 2);
-    B(stuff, 44.4, 6, 24.4, blk, xr2 + 29, 22, rzc, 1.5);
-    B(stuff, 16, 2.5, 3, '#8f9396', xr2 + 29, 28, rzc, 1); // tool box
+    const zr = zb + 29; // in front of the short upright
+    B(stuff, 44, 22, 24, '#c8423a', xr2 + 29, 0, zr, 2);
+    B(stuff, 44.4, 6, 24.4, blk, xr2 + 29, 22, zr, 1.5);
+    B(stuff, 16, 2.5, 3, '#8f9396', xr2 + 29, 28, zr, 1); // tool box
     B(stuff, 28, 28, 26, '#e0b021', xr2 + 69, 0, rzc, 2);
     B(stuff, 20, 12, 0.4, blk, xr2 + 69, 10, rzc + 13.2);
     for (const dx of [-6, 6]) Cyl(stuff, 1.6, 1.6, 1, '#c8423a', xr2 + 69 + dx, 3, rzc + 13.2, 12).rotation.x = Math.PI / 2;
     B(stuff, 18, 3, 3, blk, xr2 + 69, 28, rzc, 1); // welding machine
-    B(stuff, 38, 13, 27, '#2f5d5a', xr2 + 26, sy, rzc, 1.5);
-    B(stuff, 36, 12, 26, '#1f6f8b', xr2 + 26, sy + 13, rzc, 1.5);
-    B(stuff, 9, 2.5, 2.5, blk, xr2 + 26, sy + 25, rzc, 1); // drill and grinder cases on the shelf
+    B(stuff, 38, 13, 27, '#2f5d5a', xr2 + 21.5, sy, rzc, 1.5);
+    B(stuff, 36, 12, 26, '#1f6f8b', xr2 + 21.5, sy + 13, rzc, 1.5);
+    B(stuff, 9, 2.5, 2.5, blk, xr2 + 21.5, sy + 25, rzc, 1); // drill and grinder cases on the shelf
     B(stuff, 30, 24, 26, '#b98a55', xr2 + 68, sy, rzc, 0.5);
     B(stuff, 16, 9, 0.3, '#f1ede4', xr2 + 68, sy + 8, rzc + 13.1);
     P(stuff, new THREE.TorusGeometry(9, 2, 8, 22), '#2f7d4f', xr2 + 68, sy + 26.2, rzc).rotation.x = Math.PI / 2;
@@ -337,7 +345,7 @@ function toolWallDetail() {
       name: '重機器下櫃',
       dim: `${RW} × ${R.H} × ${R.D}`,
       box: [r0, 0, zb, r1, R.H, rzf + DR],
-      text: `沒有底板和踢腳，機器直接推進去。兩格，每格一片 25 mm 活動層板。左格中間一片固定立板（高 ${f1(hb)}、深 30，靠背板），前端用 L 鐵件鎖地。四扇平板門，下緣離地 2。木紋檯面 5 厚。`,
+      text: `沒有底板和踢腳，機器直接推進去。兩格，中間各一片固定立板（高 ${f1(hb)}，靠背板）：左格深 30，右格深 ${RUN_MID.d}，前端用 L 鐵件鎖地。右格一片 25 mm 活動層板，後緣中間開ㄩ形缺口 ${RUN_MID.w} × ${RUN_MID.nd} 卡住立板，也架在立板上。左格不做層板。四扇平板門，下緣離地 2。木紋檯面 5 厚。`,
     },
     {
       key: 'F',
