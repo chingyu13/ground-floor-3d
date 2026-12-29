@@ -53,9 +53,10 @@ function tvWallDetail(D = 35, opt = {}) {
     dShelf(g, A, 49, false, x0, x1);
   dShelf(g, A, lo + 33, true);
   for (const y of [lo + 66, lo + 99]) dShelf(g, A, y, false);
-  const hingeY = [9, 75.7, 122.7]; // the middle hinge clear of the shelf at lo + 66
-  dDoor(g, doors, t0, mA, 8, lo, zf, 'L', '高櫃左下', { part: 'A' });
-  dDoor(g, doors, mA, b, 8, lo, zf, 'R', '高櫃右下', { part: 'A', fixed: piano });
+  const hingeE = RC ? 10 : 9, // the seller's doors: top and bottom hinges 10 from the edge (2026-12-29)
+    hingeY = [hingeE, 75.7, hi - lo - DT.gap - hingeE]; // the middle hinge clear of the shelf at lo + 66
+  dDoor(g, doors, t0, mA, 8, lo, zf, 'L', '高櫃左下', { part: 'A', hingeE });
+  dDoor(g, doors, mA, b, 8, lo, zf, 'R', '高櫃右下', { part: 'A', hingeE, fixed: piano });
   dDoor(g, doors, t0, mA, lo, hi, zf, 'L', '高櫃左上', { part: 'A', hingeY });
   dDoor(g, doors, mA, b, lo, hi, zf, 'R', '高櫃右上', { part: 'A', hingeY });
   // B: low cupboard under the display cells
@@ -64,7 +65,7 @@ function tvWallDetail(D = 35, opt = {}) {
   dShelf(g, Bx, 49, false);
   if (!opt.wall) B(g, 2 * DT.T + 0.4, 10, 3, holeM(), c0, 22, zb + 2); // B and E share the channel: an opening through both sides
   B(g, 28, 12, T + 0.3, holeM(), t0 + 18 - NORTH3, 27.5, A.zb - T / 2); // access in the tall cabinet's back panel over both wall holes (phone, network; owner's photos 2026-12-17)
-  dDoor(g, doors, c0, t0, 8, lo, zf, 'L', '展示格下門', { part: 'B' });
+  dDoor(g, doors, c0, t0, 8, lo, zf, 'L', '展示格下門', { part: 'B', hingeE });
   // C: open teak display cells lo..hi
   const xC = t0 - (RC ? DSP : 2), // the display cells' north face
     tC = RC ? T : 2; // their shelves
@@ -82,9 +83,9 @@ function tvWallDetail(D = 35, opt = {}) {
   // D: top box hi..253 over A and C
   const Dx = dCarcass(g, c0, b, hi, H, zb, zf);
   dPartition(g, Dx, t0);
-  dDoor(g, doors, c0, t0, hi, H, zf, 'L', '頂箱左', { part: 'D' });
-  dDoor(g, doors, t0, mA, hi, H, zf, 'L', '頂箱中', { part: 'D' });
-  dDoor(g, doors, mA, b, hi, H, zf, 'R', '頂箱右', { part: 'D' });
+  dDoor(g, doors, c0, t0, hi, H, zf, 'L', '頂箱左', { part: 'D', hingeE });
+  dDoor(g, doors, t0, mA, hi, H, zf, 'L', '頂箱中', { part: 'D', hingeE });
+  dDoor(g, doors, mA, b, hi, H, zf, 'R', '頂箱右', { part: 'D', hingeE });
   // E: floating cabinet
   const BKE = opt.wall ? DT.T : DT.BK, // #tv_ver2: the seller's boards are all 18 mm, back panels and the top too
     CH = opt.wall ? DT.T : 3,

@@ -11899,7 +11899,7 @@ function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
   g.add(pv);
   const leaf = B(pv, w, h, DR, D3.paint(), (s * w) / 2, 0, DR / 2 - zk, 0.2);
   const n = opt.hinges || opt.hingeY?.length || (h > 160 ? 4 : h > 100 ? 3 : 2),
-    ys = opt.hingeY || Array.from({ length: n }, (_, i) => 9 + (i * (h - 18)) / (n - 1));
+    ys = opt.hingeY || Array.from({ length: n }, (_, i) => (opt.hingeE || 9) + (i * (h - 2 * (opt.hingeE || 9))) / (n - 1)); // hingeE: outer hinges' distance from the door's edge
   for (const y of ys) {
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 0.5, 18), metalM());
     cup.rotation.x = Math.PI / 2;
@@ -12079,9 +12079,10 @@ function tvWallDetail(D = 35, opt = {}) {
     dShelf(g, A, 49, false, x0, x1);
   dShelf(g, A, lo + 33, true);
   for (const y of [lo + 66, lo + 99]) dShelf(g, A, y, false);
-  const hingeY = [9, 75.7, 122.7]; // the middle hinge clear of the shelf at lo + 66
-  dDoor(g, doors, t0, mA, 8, lo, zf, 'L', '高櫃左下', { part: 'A' });
-  dDoor(g, doors, mA, b, 8, lo, zf, 'R', '高櫃右下', { part: 'A', fixed: piano });
+  const hingeE = RC ? 10 : 9, // the seller's doors: top and bottom hinges 10 from the edge (2026-12-29)
+    hingeY = [hingeE, 75.7, hi - lo - DT.gap - hingeE]; // the middle hinge clear of the shelf at lo + 66
+  dDoor(g, doors, t0, mA, 8, lo, zf, 'L', '高櫃左下', { part: 'A', hingeE });
+  dDoor(g, doors, mA, b, 8, lo, zf, 'R', '高櫃右下', { part: 'A', hingeE, fixed: piano });
   dDoor(g, doors, t0, mA, lo, hi, zf, 'L', '高櫃左上', { part: 'A', hingeY });
   dDoor(g, doors, mA, b, lo, hi, zf, 'R', '高櫃右上', { part: 'A', hingeY });
   // B: low cupboard under the display cells
@@ -12090,7 +12091,7 @@ function tvWallDetail(D = 35, opt = {}) {
   dShelf(g, Bx, 49, false);
   if (!opt.wall) B(g, 2 * DT.T + 0.4, 10, 3, holeM(), c0, 22, zb + 2); // B and E share the channel: an opening through both sides
   B(g, 28, 12, T + 0.3, holeM(), t0 + 18 - NORTH3, 27.5, A.zb - T / 2); // access in the tall cabinet's back panel over both wall holes (phone, network; owner's photos 2026-12-17)
-  dDoor(g, doors, c0, t0, 8, lo, zf, 'L', '展示格下門', { part: 'B' });
+  dDoor(g, doors, c0, t0, 8, lo, zf, 'L', '展示格下門', { part: 'B', hingeE });
   // C: open teak display cells lo..hi
   const xC = t0 - (RC ? DSP : 2), // the display cells' north face
     tC = RC ? T : 2; // their shelves
@@ -12108,9 +12109,9 @@ function tvWallDetail(D = 35, opt = {}) {
   // D: top box hi..253 over A and C
   const Dx = dCarcass(g, c0, b, hi, H, zb, zf);
   dPartition(g, Dx, t0);
-  dDoor(g, doors, c0, t0, hi, H, zf, 'L', '頂箱左', { part: 'D' });
-  dDoor(g, doors, t0, mA, hi, H, zf, 'L', '頂箱中', { part: 'D' });
-  dDoor(g, doors, mA, b, hi, H, zf, 'R', '頂箱右', { part: 'D' });
+  dDoor(g, doors, c0, t0, hi, H, zf, 'L', '頂箱左', { part: 'D', hingeE });
+  dDoor(g, doors, t0, mA, hi, H, zf, 'L', '頂箱中', { part: 'D', hingeE });
+  dDoor(g, doors, mA, b, hi, H, zf, 'R', '頂箱右', { part: 'D', hingeE });
   // E: floating cabinet
   const BKE = opt.wall ? DT.T : DT.BK, // #tv_ver2: the seller's boards are all 18 mm, back panels and the top too
     CH = opt.wall ? DT.T : 3,
@@ -16426,7 +16427,7 @@ const PL_TV2 = {
   '1b': [
     ...PL_TV1['1b'].slice(0, 3),
     '高櫃背板退 3 cm（側板做到牆）、展示格下櫃背板退 5 cm',
-    '業主另訂（18 mm）：門板（鉸鏈孔已打好，附鉸鏈和底座）；胡桃木展示格一整座，寬 42.7 × 深 33.2 × 高 130',
+    '業主自備（18 mm）：門板（鉸鏈孔已打好，上下鉸鏈離門邊 10）和五金（鉸鏈、底座、反彈器）；胡桃木展示格一整座，寬 42.7 × 深 33.2 × 高 130',
     '貴公司：櫃體、開孔和全部安裝。展示格的位置留空（高 132），業主的展示格放在下櫃上，正面和門切齊，後面離牆 1.8，左邊緣墊一條 1.8 厚的櫃體同色板',
     '頂箱左邊 42.7 底下沒有東西撐，請鎖牆',
   ],

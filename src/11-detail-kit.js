@@ -196,7 +196,7 @@ function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
   g.add(pv);
   const leaf = B(pv, w, h, DR, D3.paint(), (s * w) / 2, 0, DR / 2 - zk, 0.2);
   const n = opt.hinges || opt.hingeY?.length || (h > 160 ? 4 : h > 100 ? 3 : 2),
-    ys = opt.hingeY || Array.from({ length: n }, (_, i) => 9 + (i * (h - 18)) / (n - 1));
+    ys = opt.hingeY || Array.from({ length: n }, (_, i) => (opt.hingeE || 9) + (i * (h - 2 * (opt.hingeE || 9))) / (n - 1)); // hingeE: outer hinges' distance from the door's edge
   for (const y of ys) {
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 0.5, 18), metalM());
     cup.rotation.x = Math.PI / 2;
