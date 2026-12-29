@@ -459,6 +459,7 @@ function pegEdgeDoor(g, kind, side, x, y, w, h, z) {
   }
   return out;
 }
+const PEG_FIX = 182;
 function pegMidFit(g, board = B) {
   const { W, D, y0, y1 } = PEG,
     T = 1.8,
@@ -480,8 +481,9 @@ function pegMidFit(g, board = B) {
       r = i < 3 ? pegMidX(i + 1) - T / 2 : a - T;
     board(g, r - l, h, 0.8, p, (l + r) / 2, y0, -D / 2 + 1.4);
     for (const y of PEG_DUO.shelves) {
-      const b = board(g, r - l - 0.4, T, dep - 5, p, (l + r) / 2, y - T, z + 1);
-      if (b) b.userData.shelf = '活';
+      const fix = y === PEG_FIX, // the middle row is fixed against the back: it ties the tall uprights (owner 2026-12-29)
+        b = board(g, r - l - (fix ? 0 : 0.4), T, dep - (fix ? 3.3 : 5), p, (l + r) / 2, y - T, z + (fix ? 0.15 : 1));
+      if (b) b.userData.shelf = fix ? '固' : '活';
     }
   }
 }
@@ -938,7 +940,7 @@ const PEG_FORMS = {
   south: {
     name: '三片長門＋兩排細格，在最南邊',
     text: () =>
-      `三片長門到檯面，高 ${PEG.y1 - PEG.y0}，各寬約 ${pegN(pegMidX(3) - pegMidX(2))}，每片 4 個緩衝鉸鏈，鉸鏈由左到右是右、左、右，北邊兩片對開。把手做在門邊：左右兩片切斜邊（背面），中間那片 SFJB 半 J 型（下半段）。最右邊那片限開 90°。${pegCellsText('最左邊（靠大門）是')}`,
+      `三片長門到檯面，高 ${PEG.y1 - PEG.y0}，各寬約 ${pegN(pegMidX(3) - pegMidX(2))}，每片 4 個緩衝鉸鏈，鉸鏈由左到右是右、左、右，北邊兩片對開。把手做在門邊：左右兩片切斜邊（背面），中間那片 SFJB 半 J 型（下半段）。最右邊那片限開 90°。${pegCellsText('最左邊（靠大門）是')}從上往下第 2 排層板固定，把立板拉住。`,
     fit: pegMidFit,
     stuff: pegMidStuff,
     doors: pegSouthDoors,
