@@ -9522,7 +9522,7 @@ function buildVersion(v) {
               0,
               1,
             ],
-            ['插座 11（新增・展示格下櫃南側板，檯面上方）', -179.5, 97.3, v4 ? 61.5 : 57.3, 'S'],
+            ['插座 11（新增・展示格下櫃南側板，檯面上方）', v4 ? -176.9 : -179.5, 97.3, v4 ? 61.5 : 57.3, 'S'],
             ['插座 10（新增・隔間櫃轉角格，電視牆高櫃北側板上，線從插座 3 在高櫃裡往北拉過來）', -186.5, -32.4, 94.5, 'N'],
             [
               '插座 15（新增・木紋展示格由上往下第 2 格，靠高櫃那片側板上，黑色單孔插座＋網路插座，Wi-Fi 機用；盒子在高櫃裡）',
@@ -9793,7 +9793,7 @@ function buildVersion(v) {
                 [lb, 50, 93],
                 [-182, 55, 93],
               ]),
-          [-179.5, v4 ? 61.5 : 57.3, 94.6],
+          [v4 ? -176.9 : -179.5, v4 ? 61.5 : 57.3, 94.6],
         ],
       );
       if (!v4)
@@ -11932,7 +11932,7 @@ function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
     cup.rotation.x = Math.PI / 2;
     cup.position.set(s * 2.4, y, 0.2 - zk);
     pv.add(cup); // 35 mm cup in the door
-    B(g, 1, 4, 6, metalM(), hx + s * ((opt.half ? T / 2 : T) + 0.5), y0 + y - 2, zf - 3.5); // mounting plate on the side
+    B(g, 1, 4, 6, metalM(), hx + s * ((opt.half ? T / 2 : T) + 0.5), y0 + ey + y - 2, zf - 3.5); // mounting plate on the side
   }
   // push latches at the free edge (two on a tall door): body under/on a board, plunger, steel plate on the door
   const lys = opt.handle ? [] : opt.latchY || (h > 120 ? [y1 - T - 1.6, y0 + T + 0.2] : [y1 - T - 1.6]);
@@ -12255,7 +12255,7 @@ function tvWallDetail(D = 35, opt = {}) {
     g.add(o);
     for (const n in NICHE) nichePlate(o, n, nicheTurn, 0).userData.outlet = n;
   }
-  outlet('11', c0, E0 + 35, zb + 16.5, -Math.PI / 2); // on B's south side over the counter, box inside B
+  outlet('11', c0, E0 + 35, zb + (RC ? 19.1 : 16.5), -Math.PI / 2); // on B's south side, mid-depth of the board (5–33.2 off the wall) over the counter, box inside B
   const wallBox = (n, x, y, up, h = 7) => {
     const o = B(g, 12, h, 0.2, '#f4f4f2', x, y, zb + 0.1);
     o.userData.wallBox = [n, up];
@@ -16481,7 +16481,13 @@ const PL_TV2 = {
   ],
   // outlet rows that differ on 方案 4: 7 and 16 in the wall, 17 behind the TV (owner 2026-12-17)
   outlets: {
-    11: ['11', 'new', '展示格下櫃南側板，檯面上方，前後置中', '58', '橫式 12 × 7，面板朝南。側板開孔 7.5 × 5.5，插座本體在下櫃裡面'],
+    11: [
+      '11',
+      'new',
+      '展示格下櫃南側板，檯面上方，前後置中（中心離牆 19.1）',
+      '58',
+      '橫式 12 × 7，面板朝南。側板開孔 7.5 × 5.5，插座本體在下櫃裡面',
+    ],
     7: [
       '7',
       'inwall',

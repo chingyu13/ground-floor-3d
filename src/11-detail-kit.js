@@ -204,7 +204,7 @@ function dDoor(g, list, x0, x1, y0, y1, zf, side, label, opt = {}) {
     cup.rotation.x = Math.PI / 2;
     cup.position.set(s * 2.4, y, 0.2 - zk);
     pv.add(cup); // 35 mm cup in the door
-    B(g, 1, 4, 6, metalM(), hx + s * ((opt.half ? T / 2 : T) + 0.5), y0 + y - 2, zf - 3.5); // mounting plate on the side
+    B(g, 1, 4, 6, metalM(), hx + s * ((opt.half ? T / 2 : T) + 0.5), y0 + ey + y - 2, zf - 3.5); // mounting plate on the side
   }
   // push latches at the free edge (two on a tall door): body under/on a board, plunger, steel plate on the door
   const lys = opt.handle ? [] : opt.latchY || (h > 120 ? [y1 - T - 1.6, y0 + T + 0.2] : [y1 - T - 1.6]);

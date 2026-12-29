@@ -202,7 +202,7 @@ function tvWallDetail(D = 35, opt = {}) {
     g.add(o);
     for (const n in NICHE) nichePlate(o, n, nicheTurn, 0).userData.outlet = n;
   }
-  outlet('11', c0, E0 + 35, zb + 16.5, -Math.PI / 2); // on B's south side over the counter, box inside B
+  outlet('11', c0, E0 + 35, zb + (RC ? 19.1 : 16.5), -Math.PI / 2); // on B's south side, mid-depth of the board (5–33.2 off the wall) over the counter, box inside B
   const wallBox = (n, x, y, up, h = 7) => {
     const o = B(g, 12, h, 0.2, '#f4f4f2', x, y, zb + 0.1);
     o.userData.wallBox = [n, up];
