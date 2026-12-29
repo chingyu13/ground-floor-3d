@@ -203,14 +203,15 @@ function tvOwn(g, tv, y) {
 // 方案 4's display cells: one walnut unit from the Taobao seller, 42.7 × 33.2 × 130, all 18 mm boards, front in line with the doors on a 1.8
 // strip at the wall; the Taiwan maker only leaves its place (owner 2026-12-29). DSP = its side board, beside the tall cabinet's white one
 const DSP = 1.8,
-  DSP_H = 130;
+  DSP_H = 130,
+  DSP_P = DSP_H / 4; // its four cells: 30.7 clear each, the seller's drawing
 function displayCells(g, c0, t0, lo, zb, zf, R, oak) {
   const h = DSP_H,
     x1 = t0 - DSP;
   TB(g, 5, h, DSP, D3.paint(), c0 + 2.5, lo, zb + DSP / 2);
   TB(g, x1 - c0, h, DSP, oak, (c0 + x1) / 2, lo, zb + DSP * 1.5);
   TB(g, DSP, h, zf - zb - DSP, oak, t0 - DSP / 2, lo, (zb + DSP + zf) / 2);
-  for (let i = 0; i < 4; i++) tvCap(g, c0, x1, zb + 2 * DSP, zf, R, DSP, oak, lo + i * TVL.pitch);
+  for (let i = 0; i < 4; i++) tvCap(g, c0, x1, zb + 2 * DSP, zf, R, DSP, oak, lo + i * DSP_P);
 }
 function d3TvWall(g, k = 'orig', R = 0) {
   // R: 方案 4 (#tv_ver2), the floating cabinet's south end rounded, its two middle doors scooped at the top
@@ -238,7 +239,7 @@ function d3TvWall(g, k = 'orig', R = 0) {
     w = t0 - c0,
     lo = TVL.low,
     hi = TVL.top,
-    rows = [0, 1, 2, 3].map(i => lo + i * TVL.pitch); // one lit display column
+    rows = [0, 1, 2, 3].map(i => lo + i * (R ? DSP_P : TVL.pitch)); // one lit display column
   B(g, w, 8, D - 6, D3.dark(), x, 0, -3);
   if (R) {
     B(g, w, lo - 8, f - 1 - (-f + 6.8), D3.gap(), x, 8, (f - 1 - f + 6.8) / 2);

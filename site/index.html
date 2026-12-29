@@ -4152,14 +4152,15 @@ function tvOwn(g, tv, y) {
 // 方案 4's display cells: one walnut unit from the Taobao seller, 42.7 × 33.2 × 130, all 18 mm boards, front in line with the doors on a 1.8
 // strip at the wall; the Taiwan maker only leaves its place (owner 2026-12-29). DSP = its side board, beside the tall cabinet's white one
 const DSP = 1.8,
-  DSP_H = 130;
+  DSP_H = 130,
+  DSP_P = DSP_H / 4; // its four cells: 30.7 clear each, the seller's drawing
 function displayCells(g, c0, t0, lo, zb, zf, R, oak) {
   const h = DSP_H,
     x1 = t0 - DSP;
   TB(g, 5, h, DSP, D3.paint(), c0 + 2.5, lo, zb + DSP / 2);
   TB(g, x1 - c0, h, DSP, oak, (c0 + x1) / 2, lo, zb + DSP * 1.5);
   TB(g, DSP, h, zf - zb - DSP, oak, t0 - DSP / 2, lo, (zb + DSP + zf) / 2);
-  for (let i = 0; i < 4; i++) tvCap(g, c0, x1, zb + 2 * DSP, zf, R, DSP, oak, lo + i * TVL.pitch);
+  for (let i = 0; i < 4; i++) tvCap(g, c0, x1, zb + 2 * DSP, zf, R, DSP, oak, lo + i * DSP_P);
 }
 function d3TvWall(g, k = 'orig', R = 0) {
   // R: 方案 4 (#tv_ver2), the floating cabinet's south end rounded, its two middle doors scooped at the top
@@ -4187,7 +4188,7 @@ function d3TvWall(g, k = 'orig', R = 0) {
     w = t0 - c0,
     lo = TVL.low,
     hi = TVL.top,
-    rows = [0, 1, 2, 3].map(i => lo + i * TVL.pitch); // one lit display column
+    rows = [0, 1, 2, 3].map(i => lo + i * (R ? DSP_P : TVL.pitch)); // one lit display column
   B(g, w, 8, D - 6, D3.dark(), x, 0, -3);
   if (R) {
     B(g, w, lo - 8, f - 1 - (-f + 6.8), D3.gap(), x, 8, (f - 1 - f + 6.8) / 2);
@@ -12119,14 +12120,15 @@ function tvWallDetail(D = 35, opt = {}) {
   dDoor(g, doors, c0, t0, 8, lo, zf, 'L', '展示格下門', { part: 'B', hingeE });
   // C: open teak display cells lo..hi
   const xC = t0 - (RC ? DSP : 2), // the display cells' north face
-    tC = RC ? T : 2; // their shelves
+    tC = RC ? T : 2, // their shelves
+    pC = RC ? DSP_P : TVL.pitch;
   if (RC) displayCells(g, c0, t0, lo, zb, D / 2, RC, oak);
   else {
     TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0);
     TB(g, t0 - 2 - c0, hi - lo, 1.5, oak, (c0 + t0 - 2) / 2, lo, zb + 0.75);
   }
   for (let i = 0; i < 4; i++) {
-    const y = lo + i * TVL.pitch;
+    const y = lo + i * pC;
     if (!RC) TB(g, t0 - 2 - c0, 2, D - 1.5, oak, (c0 + t0 - 2) / 2, y, 0.75);
     decorTvCell(stuff, i, c0 + 3, xC - 1, y + tC);
     if (i === 2) wifiRouter(stuff, (c0 + t0) / 2, y + tC, 0);
@@ -12332,7 +12334,7 @@ function tvWallDetail(D = 35, opt = {}) {
       name: RC ? '業主的展示格' : '木紋展示格',
       dim: RC ? `寬 ${f1(t0 - c0)} × 深 33.2 × 高 ${DSP_H}` : `${f1(t0 - c0)} × ${hi - lo}，四格各 ${TVL.pitch}`,
       box: [c0, lo, zb, t0, hi, D / 2],
-      text: `開放格，每格淨高 ${RC ? '31.2' : '31'}，朝電視那側不加側板。${RC ? `層板前角圓角 R${RC}。一整座業主自備，放在展示格下櫃上，正面和門切齊，後面離牆 1.8（左邊緣墊一條 1.8 厚的櫃體同色板）；上面留 2。` : ''}靠高櫃的側板上有三個黑色面板（中心離地）：插座 15 加網路（${nicheAt(15)[0]}）、吊扇開關 9 加 USB（${nicheAt(9)[0]}）、插座 12（${nicheAt(12)[0]}），都是${nicheTurn === 'flat' ? '橫的' : '直的'}。`,
+      text: `開放格，每格淨高 ${f1(pC - tC)}，朝電視那側不加側板。${RC ? `層板前角圓角 R${Math.round(RC)}。一整座業主自備，放在展示格下櫃上，正面和門切齊，後面離牆 1.8（左邊緣墊一條 1.8 厚的櫃體同色板）；上面留 2。` : ''}靠高櫃的側板上有三個黑色面板（中心離地）：插座 15 加網路（${nicheAt(15)[0]}）、吊扇開關 9 加 USB（${nicheAt(9)[0]}）、插座 12（${nicheAt(12)[0]}），都是${nicheTurn === 'flat' ? '橫的' : '直的'}。`,
     },
     {
       key: 'D',
@@ -12344,10 +12346,10 @@ function tvWallDetail(D = 35, opt = {}) {
     {
       key: 'E',
       name: '懸空矮櫃',
-      dim: `${f1(c0 - a)} × 27 × 35，離地 ${E0}${RC ? `，南端圓角 R${RC}` : ''}`,
+      dim: `${f1(c0 - a)} × 27 × 35，離地 ${E0}${RC ? `，南端圓角 R${Math.round(RC)}` : ''}`,
       box: [a, E0, zb, c0, TOP, D / 2],
       text: WL
-        ? `四扇門各 48.9，最北 9 是固定板。南端圓弧 R${RC}，檯面跟著圓；檯面頂離地 ${TOP}。用兩端上方的吊碼掛牆。門 2、3 上緣往中縫低 ${TV_SCOOP.dip}，當扣手和透氣，不裝反彈器；門 1、4 用反彈器。每格一片活動層板，中間兩格的層板後緣少 1 走線。中間 61.8 寬的下層不做背板，露出牆上的插座 7、16。底板開散熱孔，第 2 格靠牆再開缺口 6 × 3（充電座的線）。北側板靠牆開缺口 3 × 5（離地 25～30）。`
+        ? `四扇門各 48.9，最北 9 是固定板。南端圓弧 R${Math.round(RC)}，檯面跟著圓；檯面頂離地 ${TOP}。用兩端上方的吊碼掛牆。門 2、3 上緣往中縫低 ${TV_SCOOP.dip}，當扣手和透氣，不裝反彈器；門 1、4 用反彈器。每格一片活動層板，中間兩格的層板後緣少 1 走線。中間 61.8 寬的下層不做背板，露出牆上的插座 7、16。底板開散熱孔，第 2 格靠牆再開缺口 6 × 3（充電座的線）。北側板靠牆開缺口 3 × 5（離地 25～30）。`
         : `分四格。門 1 鉸鏈在最左、門 4 在最右，中間兩扇對開。${tvFrontText()}背板離牆 ${CAV} 走線，隔板靠背板開缺口 5 × 5。第 2、3 格底板各開百葉 30 × 10，背板上緣各開穿線孔 8 × 4。檯面後緣開槽 100 × 3，蓋兩片散熱片。插座 7 在第 2 格、16 在第 3 格（下緣離地 30），插座 8 在南側板外面。`,
     },
   ];
@@ -12366,12 +12368,7 @@ function tvWallDetail(D = 35, opt = {}) {
     [[a, E1, zf + 2], [a, TOP, zf + 2], [-30, 0, 0], `檯面 ${CH}`],
     [[b, H, zb], [b, H, D / 2], [8, 8, 0], '深 35'],
     ...net.map(([y0, y1]) => [[A.x0 + 2, y0, zf], [A.x0 + 2, y1, zf], [5, 0, 0], `淨 ${f1(y1 - y0)}`]), // clear height of each bay
-    ...[0, 1, 2, 3].map(i => [
-      [c0 + 3, lo + i * TVL.pitch + tC, zf],
-      [c0 + 3, lo + (i + 1) * TVL.pitch, zf],
-      [5, 0, 0],
-      `淨 ${f1(TVL.pitch - tC)}`,
-    ]),
+    ...[0, 1, 2, 3].map(i => [[c0 + 3, lo + i * pC + tC, zf], [c0 + 3, lo + (i + 1) * pC, zf], [5, 0, 0], `淨 ${f1(pC - tC)}`]),
   ];
   return {
     group: g,
@@ -12414,7 +12411,10 @@ function toolWallDetail() {
   dBoard(g, T, low, CD, p, xd, 0, zc);
   dBoard(g, W - T, 2.5, CD, p, (-a + T + a) / 2, low, zc);
   for (const x of [a - 9, a - 30]) dLBracket(g, x, low, zb, 45, 25, 5); // two wall brackets under the open north end, set in from the edge
-  for (const x of [-a + 12, a - 12]) dLBracket(g, x, H + 0.4, zb, 6, 6, 3); // anti-tip brackets on top
+  const tip = new THREE.Group();
+  for (const x of [-a + 12, a - 12]) dLBracket(tip, x, H + 0.4, zb, 6, 6, 3); // anti-tip brackets on top
+  tip.traverse(o => (o.userData.latch = true)); // not on the 施工圖: they would make it 253.4 high
+  g.add(tip);
   {
     const m = (gx0 + gx1) / 2,
       w = gx1 - gx0,
@@ -14391,7 +14391,7 @@ const COMMON_SPEC = [
 const QUOTE_NOTES = [
   '每座的總價（含稅或未稅），包含上面的門片、抽屜數量。',
   '見光板、收邊條、踢腳板、櫃頂封板：含在總價內或另計（另計的話每處的價錢）。電視牆矮櫃中間兩片散熱門：開槽、直條鏤空、格柵三種做法請分別報價。',
-  '安裝、搬運（一樓）、拆舊櫃清運（如有）、插座開孔、穿線缺口、檢修口等開孔（位置見各櫃「要開的孔」和「插座位置」；插座和配線由水電做；插座開孔 7.5 × 5.5，不放鐵盒）、施工期間地面保護、丈量設計費（成交是否折抵）。',
+  '安裝、搬運（一樓）、拆舊櫃清運（如有）、插座開孔、穿線缺口、檢修口等開孔（位置見各櫃「要開的孔」和「插座位置」；插座和配線業主另外安排；插座開孔 7.5 × 5.5，不放鐵盒）、施工期間地面保護、丈量設計費（成交是否折抵）。',
   '板材和五金的品牌、系列、型號，各自的保固年限；施工保固幾年。',
 ];
 // the house piece whose frame each detail page is drawn in: its floor is borrowed from there
@@ -15634,7 +15634,7 @@ const PL_SUBSPEC = {
     '背板和側板開插座孔 3 處',
   ],
   '1b': [
-    '暖白櫃體 18 mm，主體＋頂箱，總高 245',
+    '暖白櫃體 18 mm，主體＋頂箱，連踢腳總高 253',
     '門 8 扇，反彈器 10 個（高過 120 的 2 扇上下各裝 1 個）；較高的門 3 個鉸鏈（照門板圖）',
     '木紋色開放展示格 4 格',
     '背板往前退 3 cm 留線槽（側板做到牆）；背板開弱電檢修口 28 × 12 一處、插座孔 4 處',
@@ -15660,7 +15660,7 @@ const PL_SUBSPEC = {
   '3b': [
     '克拉米色櫃體 18 mm，深 85（比一般深），分三段',
     '門 5 扇，反彈器',
-    '抽屜 1 個，木紋小把手',
+    '抽屜 1 個；抽屜和旁邊假門板各裝 1 支木質把手（業主自備）',
     '下段右格留空，放業主的舊鞋櫃（不做）',
   ],
   '3c': [
@@ -16680,7 +16680,7 @@ function buildPlans() {
             ])
           : []),
         ['收邊', '見光板、收邊條、踢腳板', '分項報價沒含的話，請寫怎麼算和大約多少；櫃頂都留空不封板', '內含／另計'],
-        ['開孔', '插座開孔、穿線缺口、檢修口', '位置見各櫃「要開的孔」和「插座位置」；插座和配線由水電做', '內含／另計'],
+        ['開孔', '插座開孔、穿線缺口、檢修口', '位置見各櫃「要開的孔」和「插座位置」；插座和配線業主另外安排', '內含／另計'],
         ['工程', '一樓搬運、組裝安裝、地面保護', '', '內含／另計'],
         ['工程', '拆舊櫃清運（如有）', '', '另計'],
         ['設計', '現場丈量、施工圖', '下料前給業主確認施工圖；成交是否全額折抵', '另計（可折抵）'],
@@ -16729,7 +16729,7 @@ function buildPlans() {
       '50（平面）',
       '插座位置',
       `<figure class="plfig">${plPlan(img, PL_SHOW, null, 50, outs)}<figcaption><span class="k wall">■</span>牆上既有　<span class="k hit">■</span>被櫃子擋住　<span class="k elec">■</span>水電明裝　<span class="k new">■</span>做在系統櫃上</figcaption></figure>
-     <div class="pltext half"><h3>插座（插座、配線由水電做，不在系統櫃報價內；櫃子要配合開孔）</h3><p style="font-size:7.5pt;margin:0 0 1mm">做在櫃子上的橫式 12 × 7 插座不放鐵盒：開孔 7.5 × 5.5（寬 × 高），面板背面安裝框左右兩個橢圓孔（間距 8.35）用螺絲直接鎖在 1.8 板上，所以孔不能開更寬。</p>
+     <div class="pltext half"><h3>插座（插座、配線業主另外安排，不在系統櫃報價內；櫃子要配合開孔）</h3><p style="font-size:7.5pt;margin:0 0 1mm">做在櫃子上的橫式 12 × 7 插座不放鐵盒：開孔 7.5 × 5.5（寬 × 高），面板背面安裝框左右兩個橢圓孔（間距 8.35）用螺絲直接鎖在 1.8 板上，所以孔不能開更寬。</p>
      <table class="pltab plouts"><tr><th>#</th><th style="width:62mm">位置</th><th>下緣離地</th><th>做法</th></tr>${Object.keys(PL_OUT_KIND)
        .map(
          k =>

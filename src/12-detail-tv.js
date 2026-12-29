@@ -69,14 +69,15 @@ function tvWallDetail(D = 35, opt = {}) {
   dDoor(g, doors, c0, t0, 8, lo, zf, 'L', '展示格下門', { part: 'B', hingeE });
   // C: open teak display cells lo..hi
   const xC = t0 - (RC ? DSP : 2), // the display cells' north face
-    tC = RC ? T : 2; // their shelves
+    tC = RC ? T : 2, // their shelves
+    pC = RC ? DSP_P : TVL.pitch;
   if (RC) displayCells(g, c0, t0, lo, zb, D / 2, RC, oak);
   else {
     TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0);
     TB(g, t0 - 2 - c0, hi - lo, 1.5, oak, (c0 + t0 - 2) / 2, lo, zb + 0.75);
   }
   for (let i = 0; i < 4; i++) {
-    const y = lo + i * TVL.pitch;
+    const y = lo + i * pC;
     if (!RC) TB(g, t0 - 2 - c0, 2, D - 1.5, oak, (c0 + t0 - 2) / 2, y, 0.75);
     decorTvCell(stuff, i, c0 + 3, xC - 1, y + tC);
     if (i === 2) wifiRouter(stuff, (c0 + t0) / 2, y + tC, 0);
@@ -282,7 +283,7 @@ function tvWallDetail(D = 35, opt = {}) {
       name: RC ? '業主的展示格' : '木紋展示格',
       dim: RC ? `寬 ${f1(t0 - c0)} × 深 33.2 × 高 ${DSP_H}` : `${f1(t0 - c0)} × ${hi - lo}，四格各 ${TVL.pitch}`,
       box: [c0, lo, zb, t0, hi, D / 2],
-      text: `開放格，每格淨高 ${RC ? '31.2' : '31'}，朝電視那側不加側板。${RC ? `層板前角圓角 R${RC}。一整座業主自備，放在展示格下櫃上，正面和門切齊，後面離牆 1.8（左邊緣墊一條 1.8 厚的櫃體同色板）；上面留 2。` : ''}靠高櫃的側板上有三個黑色面板（中心離地）：插座 15 加網路（${nicheAt(15)[0]}）、吊扇開關 9 加 USB（${nicheAt(9)[0]}）、插座 12（${nicheAt(12)[0]}），都是${nicheTurn === 'flat' ? '橫的' : '直的'}。`,
+      text: `開放格，每格淨高 ${f1(pC - tC)}，朝電視那側不加側板。${RC ? `層板前角圓角 R${Math.round(RC)}。一整座業主自備，放在展示格下櫃上，正面和門切齊，後面離牆 1.8（左邊緣墊一條 1.8 厚的櫃體同色板）；上面留 2。` : ''}靠高櫃的側板上有三個黑色面板（中心離地）：插座 15 加網路（${nicheAt(15)[0]}）、吊扇開關 9 加 USB（${nicheAt(9)[0]}）、插座 12（${nicheAt(12)[0]}），都是${nicheTurn === 'flat' ? '橫的' : '直的'}。`,
     },
     {
       key: 'D',
@@ -294,10 +295,10 @@ function tvWallDetail(D = 35, opt = {}) {
     {
       key: 'E',
       name: '懸空矮櫃',
-      dim: `${f1(c0 - a)} × 27 × 35，離地 ${E0}${RC ? `，南端圓角 R${RC}` : ''}`,
+      dim: `${f1(c0 - a)} × 27 × 35，離地 ${E0}${RC ? `，南端圓角 R${Math.round(RC)}` : ''}`,
       box: [a, E0, zb, c0, TOP, D / 2],
       text: WL
-        ? `四扇門各 48.9，最北 9 是固定板。南端圓弧 R${RC}，檯面跟著圓；檯面頂離地 ${TOP}。用兩端上方的吊碼掛牆。門 2、3 上緣往中縫低 ${TV_SCOOP.dip}，當扣手和透氣，不裝反彈器；門 1、4 用反彈器。每格一片活動層板，中間兩格的層板後緣少 1 走線。中間 61.8 寬的下層不做背板，露出牆上的插座 7、16。底板開散熱孔，第 2 格靠牆再開缺口 6 × 3（充電座的線）。北側板靠牆開缺口 3 × 5（離地 25～30）。`
+        ? `四扇門各 48.9，最北 9 是固定板。南端圓弧 R${Math.round(RC)}，檯面跟著圓；檯面頂離地 ${TOP}。用兩端上方的吊碼掛牆。門 2、3 上緣往中縫低 ${TV_SCOOP.dip}，當扣手和透氣，不裝反彈器；門 1、4 用反彈器。每格一片活動層板，中間兩格的層板後緣少 1 走線。中間 61.8 寬的下層不做背板，露出牆上的插座 7、16。底板開散熱孔，第 2 格靠牆再開缺口 6 × 3（充電座的線）。北側板靠牆開缺口 3 × 5（離地 25～30）。`
         : `分四格。門 1 鉸鏈在最左、門 4 在最右，中間兩扇對開。${tvFrontText()}背板離牆 ${CAV} 走線，隔板靠背板開缺口 5 × 5。第 2、3 格底板各開百葉 30 × 10，背板上緣各開穿線孔 8 × 4。檯面後緣開槽 100 × 3，蓋兩片散熱片。插座 7 在第 2 格、16 在第 3 格（下緣離地 30），插座 8 在南側板外面。`,
     },
   ];
@@ -316,12 +317,7 @@ function tvWallDetail(D = 35, opt = {}) {
     [[a, E1, zf + 2], [a, TOP, zf + 2], [-30, 0, 0], `檯面 ${CH}`],
     [[b, H, zb], [b, H, D / 2], [8, 8, 0], '深 35'],
     ...net.map(([y0, y1]) => [[A.x0 + 2, y0, zf], [A.x0 + 2, y1, zf], [5, 0, 0], `淨 ${f1(y1 - y0)}`]), // clear height of each bay
-    ...[0, 1, 2, 3].map(i => [
-      [c0 + 3, lo + i * TVL.pitch + tC, zf],
-      [c0 + 3, lo + (i + 1) * TVL.pitch, zf],
-      [5, 0, 0],
-      `淨 ${f1(TVL.pitch - tC)}`,
-    ]),
+    ...[0, 1, 2, 3].map(i => [[c0 + 3, lo + i * pC + tC, zf], [c0 + 3, lo + (i + 1) * pC, zf], [5, 0, 0], `淨 ${f1(pC - tC)}`]),
   ];
   return {
     group: g,

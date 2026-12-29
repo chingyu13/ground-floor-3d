@@ -25,7 +25,10 @@ function toolWallDetail() {
   dBoard(g, T, low, CD, p, xd, 0, zc);
   dBoard(g, W - T, 2.5, CD, p, (-a + T + a) / 2, low, zc);
   for (const x of [a - 9, a - 30]) dLBracket(g, x, low, zb, 45, 25, 5); // two wall brackets under the open north end, set in from the edge
-  for (const x of [-a + 12, a - 12]) dLBracket(g, x, H + 0.4, zb, 6, 6, 3); // anti-tip brackets on top
+  const tip = new THREE.Group();
+  for (const x of [-a + 12, a - 12]) dLBracket(tip, x, H + 0.4, zb, 6, 6, 3); // anti-tip brackets on top
+  tip.traverse(o => (o.userData.latch = true)); // not on the 施工圖: they would make it 253.4 high
+  g.add(tip);
   {
     const m = (gx0 + gx1) / 2,
       w = gx1 - gx0,
