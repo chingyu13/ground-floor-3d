@@ -4,7 +4,6 @@ const SAMPLE = {
   redoak: { hex: '#7b5c4c', name: '煙棕紅橡（暖逸）', line: '#553b30', hi: '#94735f', n: 300 },
   walnut: { hex: '#6a5448', name: '胡桃木（暖逸）', line: '#49372f', hi: '#806554', n: 220, band: 0.16 },
   beige: { hex: '#efe3d2', name: 'U115 ST9 克拉米色（EGGER，台灣廠商）' },
-  dark: { hex: '#50433b', name: 'H1369 ST40 卡塞拉栗黑橡木（EGGER，台灣廠商）', line: '#382d27', hi: '#66574c', n: 260 },
   andalusia: {
     hex: '#8c664c',
     name: 'H7536 STU9 安達盧西亞核桃木（EGGER，台灣廠商）',
@@ -99,13 +98,11 @@ function paintBoards(root, light, wood, scene = 'house', pick) {
       const key =
         m === dividerWalnut()
           ? 'walnut'
-          : m === taiwanWood()
-            ? 'dark'
-            : m === oak || (m.map && m.map === oak.map) || (!m.map && near(m, teak, 6))
-              ? wood
-              : !m.map && near(m, paint, 10)
-                ? (pick && pick(o)) || light
-                : null;
+          : m === oak || (m.map && m.map === oak.map) || (!m.map && near(m, teak, 6))
+            ? wood
+            : !m.map && near(m, paint, 10)
+              ? (pick && pick(o)) || light
+              : null;
       if (wood === 'andalusia' && !m.map && near(m, groove, 2)) return mat('#3f2d22', { roughness: 0.8 }); // between the slats and behind them: the same wood in shadow
       return key ? sampleMat(key, scene, m.side) : m;
     };

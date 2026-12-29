@@ -200,13 +200,14 @@ function tvOwn(g, tv, y) {
     ...[-32, 32].map(s => B(g, 3, 4.8, 22, '#1c1d20', tv + s, y, 0, 0.5)),
   ];
 }
-// 方案 4's display cells: the Taiwan maker's back, and the Taobao seller's walnut back, side and four shelves, all 18 mm, where the maker's
-// own loose side and shelves would stand (owner 2026-12-24); DSP = that side board, beside the tall cabinet's white one
-const DSP = 1.8;
-function displayCells(g, c0, t0, lo, hi, zb, zf, R, oak) {
-  const h = hi - lo,
+// 方案 4's display cells: one walnut unit from the Taobao seller, 42.7 × 33.2 × 130, all 18 mm boards, front in line with the doors on a 1.8
+// strip at the wall; the Taiwan maker only leaves its place (owner 2026-12-29). DSP = its side board, beside the tall cabinet's white one
+const DSP = 1.8,
+  DSP_H = 130;
+function displayCells(g, c0, t0, lo, zb, zf, R, oak) {
+  const h = DSP_H,
     x1 = t0 - DSP;
-  TB(g, t0 - c0, h, DSP, taiwanWood(), (c0 + t0) / 2, lo, zb + DSP / 2);
+  TB(g, 5, h, DSP, D3.paint(), c0 + 2.5, lo, zb + DSP / 2);
   TB(g, x1 - c0, h, DSP, oak, (c0 + x1) / 2, lo, zb + DSP * 1.5);
   TB(g, DSP, h, zf - zb - DSP, oak, t0 - DSP / 2, lo, (zb + DSP + zf) / 2);
   for (let i = 0; i < 4; i++) tvCap(g, c0, x1, zb + 2 * DSP, zf, R, DSP, oak, lo + i * TVL.pitch);
@@ -246,7 +247,7 @@ function d3TvWall(g, k = 'orig', R = 0) {
   d3Doors(g, c0, t0, 8, lo, f, 1);
   B(g, w, H - hi, D - 2, D3.gap(), x, hi, -1);
   d3Doors(g, c0, t0, hi, H, f, 1);
-  if (R) displayCells(g, c0, t0, lo, hi, -f, f, R, oak);
+  if (R) displayCells(g, c0, t0, lo, -f, f, R, oak);
   else {
     TB(g, w, hi - lo, 1.5, oak, x, lo, -f + 0.8);
     TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0);
@@ -381,15 +382,6 @@ function dividerWalnut() {
   return smat('dividerWalnut', () => {
     const m = new THREE.MeshStandardMaterial({ map: D3.oak().map, roughness: 0.55 });
     m.color.setRGB(0.194, 0.148, 0.148);
-    m.userData.fixedTone = true;
-    return m;
-  });
-}
-// 台灣廠商的木紋 (the display's north side, owner 2026-12-23): EGGER H1369 ST40, the nearest to 斯諾胡桃 (owner 2026-12-29); paintBoards gives it the sample's colour
-function taiwanWood() {
-  return smat('taiwanWood', () => {
-    const m = new THREE.MeshStandardMaterial({ map: D3.oak().map, roughness: 0.55 });
-    m.color.setRGB(0.224, 0.217, 0.229);
     m.userData.fixedTone = true;
     return m;
   });

@@ -4149,13 +4149,14 @@ function tvOwn(g, tv, y) {
     ...[-32, 32].map(s => B(g, 3, 4.8, 22, '#1c1d20', tv + s, y, 0, 0.5)),
   ];
 }
-// 方案 4's display cells: the Taiwan maker's back, and the Taobao seller's walnut back, side and four shelves, all 18 mm, where the maker's
-// own loose side and shelves would stand (owner 2026-12-24); DSP = that side board, beside the tall cabinet's white one
-const DSP = 1.8;
-function displayCells(g, c0, t0, lo, hi, zb, zf, R, oak) {
-  const h = hi - lo,
+// 方案 4's display cells: one walnut unit from the Taobao seller, 42.7 × 33.2 × 130, all 18 mm boards, front in line with the doors on a 1.8
+// strip at the wall; the Taiwan maker only leaves its place (owner 2026-12-29). DSP = its side board, beside the tall cabinet's white one
+const DSP = 1.8,
+  DSP_H = 130;
+function displayCells(g, c0, t0, lo, zb, zf, R, oak) {
+  const h = DSP_H,
     x1 = t0 - DSP;
-  TB(g, t0 - c0, h, DSP, taiwanWood(), (c0 + t0) / 2, lo, zb + DSP / 2);
+  TB(g, 5, h, DSP, D3.paint(), c0 + 2.5, lo, zb + DSP / 2);
   TB(g, x1 - c0, h, DSP, oak, (c0 + x1) / 2, lo, zb + DSP * 1.5);
   TB(g, DSP, h, zf - zb - DSP, oak, t0 - DSP / 2, lo, (zb + DSP + zf) / 2);
   for (let i = 0; i < 4; i++) tvCap(g, c0, x1, zb + 2 * DSP, zf, R, DSP, oak, lo + i * TVL.pitch);
@@ -4195,7 +4196,7 @@ function d3TvWall(g, k = 'orig', R = 0) {
   d3Doors(g, c0, t0, 8, lo, f, 1);
   B(g, w, H - hi, D - 2, D3.gap(), x, hi, -1);
   d3Doors(g, c0, t0, hi, H, f, 1);
-  if (R) displayCells(g, c0, t0, lo, hi, -f, f, R, oak);
+  if (R) displayCells(g, c0, t0, lo, -f, f, R, oak);
   else {
     TB(g, w, hi - lo, 1.5, oak, x, lo, -f + 0.8);
     TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0);
@@ -4330,15 +4331,6 @@ function dividerWalnut() {
   return smat('dividerWalnut', () => {
     const m = new THREE.MeshStandardMaterial({ map: D3.oak().map, roughness: 0.55 });
     m.color.setRGB(0.194, 0.148, 0.148);
-    m.userData.fixedTone = true;
-    return m;
-  });
-}
-// 台灣廠商的木紋 (the display's north side, owner 2026-12-23): EGGER H1369 ST40, the nearest to 斯諾胡桃 (owner 2026-12-29); paintBoards gives it the sample's colour
-function taiwanWood() {
-  return smat('taiwanWood', () => {
-    const m = new THREE.MeshStandardMaterial({ map: D3.oak().map, roughness: 0.55 });
-    m.color.setRGB(0.224, 0.217, 0.229);
     m.userData.fixedTone = true;
     return m;
   });
@@ -4641,7 +4633,6 @@ const SAMPLE = {
   redoak: { hex: '#7b5c4c', name: '煙棕紅橡（暖逸）', line: '#553b30', hi: '#94735f', n: 300 },
   walnut: { hex: '#6a5448', name: '胡桃木（暖逸）', line: '#49372f', hi: '#806554', n: 220, band: 0.16 },
   beige: { hex: '#efe3d2', name: 'U115 ST9 克拉米色（EGGER，台灣廠商）' },
-  dark: { hex: '#50433b', name: 'H1369 ST40 卡塞拉栗黑橡木（EGGER，台灣廠商）', line: '#382d27', hi: '#66574c', n: 260 },
   andalusia: {
     hex: '#8c664c',
     name: 'H7536 STU9 安達盧西亞核桃木（EGGER，台灣廠商）',
@@ -4736,13 +4727,11 @@ function paintBoards(root, light, wood, scene = 'house', pick) {
       const key =
         m === dividerWalnut()
           ? 'walnut'
-          : m === taiwanWood()
-            ? 'dark'
-            : m === oak || (m.map && m.map === oak.map) || (!m.map && near(m, teak, 6))
-              ? wood
-              : !m.map && near(m, paint, 10)
-                ? (pick && pick(o)) || light
-                : null;
+          : m === oak || (m.map && m.map === oak.map) || (!m.map && near(m, teak, 6))
+            ? wood
+            : !m.map && near(m, paint, 10)
+              ? (pick && pick(o)) || light
+              : null;
       if (wood === 'andalusia' && !m.map && near(m, groove, 2)) return mat('#3f2d22', { roughness: 0.8 }); // between the slats and behind them: the same wood in shadow
       return key ? sampleMat(key, scene, m.side) : m;
     };
@@ -12094,7 +12083,6 @@ function tvWallDetail(D = 35, opt = {}) {
   dDoor(g, doors, t0, mA, 8, lo, zf, 'L', '高櫃左下', { part: 'A' });
   dDoor(g, doors, mA, b, 8, lo, zf, 'R', '高櫃右下', { part: 'A', fixed: piano });
   dDoor(g, doors, t0, mA, lo, hi, zf, 'L', '高櫃左上', { part: 'A', hingeY });
-  if (RC) P(g, new THREE.BoxGeometry(DT.T, hi - lo, 0.05), taiwanWood(), t0 + DT.T / 2, (lo + hi) / 2, zf - 0.025); // the tall cabinet's left side: wood edge band where it meets the display cells, no white line in the door gap
   dDoor(g, doors, mA, b, lo, hi, zf, 'R', '高櫃右上', { part: 'A', hingeY });
   // B: low cupboard under the display cells
   const Bx = dCarcass(g, c0, t0, 8, lo, zb + CAV, zf);
@@ -12106,7 +12094,7 @@ function tvWallDetail(D = 35, opt = {}) {
   // C: open teak display cells lo..hi
   const xC = t0 - (RC ? DSP : 2), // the display cells' north face
     tC = RC ? T : 2; // their shelves
-  if (RC) displayCells(g, c0, t0, lo, hi, zb, D / 2, RC, oak);
+  if (RC) displayCells(g, c0, t0, lo, zb, D / 2, RC, oak);
   else {
     TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0);
     TB(g, t0 - 2 - c0, hi - lo, 1.5, oak, (c0 + t0 - 2) / 2, lo, zb + 0.75);
@@ -12304,7 +12292,7 @@ function tvWallDetail(D = 35, opt = {}) {
       name: '高櫃主體',
       dim: `${f1(b - t0)} × ${hi - 8} × 35`,
       box: [t0, 8, zb, b, hi, D / 2],
-      text: `背板離牆 ${TC}，後面走線；頂板、底板、層板只做到背板。${lo} 和 ${lo + TVL.pitch} 兩片層板固定，下面有中立板；其他層板活動。背板開檢修口 28 × 12（離地 27.5～39.5）。${WL ? '南側板靠牆開缺口 3 × 5（離地 20～25）和 3 × 3（離地 60～63）；北側板不開，踢腳台離牆留 3。南側板 87～219 的前緣封木紋邊。' : '南側板靠牆開缺口 3 × 5（離地 20～25）；北側板不開，踢腳台離牆留 3。'}${piano ? '鋼琴塞進隔間櫃時，右下那扇門固定不開，從左下那扇門伸手拿。' : ''}`,
+      text: `背板離牆 ${TC}，後面走線；頂板、底板、層板只做到背板。${lo} 和 ${lo + TVL.pitch} 兩片層板固定，下面有中立板；其他層板活動。背板開檢修口 28 × 12（離地 27.5～39.5）。${WL ? '南側板靠牆開缺口 3 × 5（離地 20～25）和 3 × 3（離地 60～63）；北側板不開，踢腳台離牆留 3。' : '南側板靠牆開缺口 3 × 5（離地 20～25）；北側板不開，踢腳台離牆留 3。'}${piano ? '鋼琴塞進隔間櫃時，右下那扇門固定不開，從左下那扇門伸手拿。' : ''}`,
     },
     {
       key: 'B',
@@ -12315,10 +12303,10 @@ function tvWallDetail(D = 35, opt = {}) {
     },
     {
       key: 'C',
-      name: '木紋展示格',
-      dim: `${f1(t0 - c0)} × ${hi - lo}，四格各 ${TVL.pitch}`,
+      name: RC ? '業主的展示格' : '木紋展示格',
+      dim: RC ? `寬 ${f1(t0 - c0)} × 深 33.2 × 高 ${DSP_H}` : `${f1(t0 - c0)} × ${hi - lo}，四格各 ${TVL.pitch}`,
       box: [c0, lo, zb, t0, hi, D / 2],
-      text: `開放格，每格淨高 ${RC ? '31.2' : '31'}，朝電視那側不加側板。${RC ? `層板前角圓角 R${RC}。背板 1、層板 4，靠高櫃那側另加一片木紋側板（132 × 33.2）；側板和層板要能拆。` : ''}靠高櫃的側板上有三個黑色面板（中心離地）：插座 15 加網路（${nicheAt(15)[0]}）、吊扇開關 9 加 USB（${nicheAt(9)[0]}）、插座 12（${nicheAt(12)[0]}），都是${nicheTurn === 'flat' ? '橫的' : '直的'}。`,
+      text: `開放格，每格淨高 ${RC ? '31.2' : '31'}，朝電視那側不加側板。${RC ? `層板前角圓角 R${RC}。一整座業主自備，放在展示格下櫃上，正面和門切齊，後面離牆 1.8（左邊緣墊一條 1.8 厚的櫃體同色板）；上面留 2。` : ''}靠高櫃的側板上有三個黑色面板（中心離地）：插座 15 加網路（${nicheAt(15)[0]}）、吊扇開關 9 加 USB（${nicheAt(9)[0]}）、插座 12（${nicheAt(12)[0]}），都是${nicheTurn === 'flat' ? '橫的' : '直的'}。`,
     },
     {
       key: 'D',
@@ -14349,11 +14337,7 @@ function floorDetail() {
 const COMMON_SPEC = [
   ['板材', 'EGGER、Kronospan、Kaindl、Finsa、台灣龍疆，或同等級品牌', '報價單請附品牌、系列和保固年限'],
   ['淺色', '工具櫃、電視高櫃櫃體：EGGER U115 ST9 克拉米色', '電視高櫃的門由業主自備'],
-  [
-    '木紋色',
-    '電視牆、隔間櫃：胡桃木（電視高櫃台灣做的木紋板：EGGER H1369 ST40 卡塞拉栗黑橡木）；工具櫃：EGGER H7536 STU9 安達盧西亞核桃木',
-    '圖上寫「木紋」的板件；請帶最接近的色卡給業主比對',
-  ],
+  ['木紋色', '電視牆、隔間櫃：胡桃木；工具櫃：EGGER H7536 STU9 安達盧西亞核桃木', '圖上寫「木紋」的板件；請帶最接近的色卡給業主比對'],
   ['甲醛等級', 'E1（歐規 EN 717-1）', ''],
   ['防潮規格', 'V313', ''],
   ['封邊方式', 'EVA 熱熔', ''],
@@ -14640,7 +14624,7 @@ function walnutDetail(m) {
 }
 DETAILS.tv_ver2 = {
   ...DETAILS.tv_wall,
-  colors: '奶油白、胡桃木；高櫃和展示格下櫃的櫃體 EGGER U115 ST9 克拉米色，台灣做的木紋板 EGGER H1369 ST40 卡塞拉栗黑橡木',
+  colors: '奶油白、胡桃木；高櫃和展示格下櫃的櫃體 EGGER U115 ST9 克拉米色',
   title: '電視牆・二版（方案 4）',
   short: '電視牆二版',
   match: /^系統櫃・電視櫃 ver2/, // the piece in 方案 4
@@ -16420,7 +16404,7 @@ const PL_BUILD = {
 };
 const PL_NOTES = [
   'D = 深度。固 = 固定層板（鎖死）；活 = 活動層板（層板粒，3.2 cm 一段可調）。抽 H = 抽屜側板高。淨高 = 兩片板之間的空間。',
-  '門板圖的虛線：開門方向，尖端那一邊是鉸鏈。灰底是木紋色板件（電視牆、隔間櫃胡桃木，電視高櫃台灣做的木紋板 EGGER H1369 黑橡木，工具櫃 EGGER H7536 核桃木），白底是淺色櫃體／門片（工具櫃、電視高櫃櫃體 EGGER U115 克拉米色）。',
+  '門板圖的虛線：開門方向，尖端那一邊是鉸鏈。灰底是木紋色板件（電視牆、隔間櫃胡桃木，工具櫃 EGGER H7536 核桃木），白底是淺色櫃體／門片（工具櫃、電視高櫃櫃體 EGGER U115 克拉米色）。',
   '尺寸單位 cm，照平面圖換算，以現場丈量為準。',
 ];
 function plSheet(no, total, title, body, scale) {
@@ -16442,8 +16426,9 @@ const PL_TV2 = {
   '1b': [
     ...PL_TV1['1b'].slice(0, 3),
     '高櫃背板退 3 cm（側板做到牆）、展示格下櫃背板退 5 cm',
-    '業主另訂（18 mm）：門板（鉸鏈孔已打好，附鉸鏈和底座）；展示格內襯的胡桃木背板、側板、4 片層板',
-    '貴公司：櫃體、展示格、開孔和全部安裝。展示格木紋色 18 mm：背板 1、層板 4（40.9 寬）、靠高櫃那側另加側板 1（132 × 33.2，跟下櫃側板對齊，前緣和門面齊）；側板和層板要拆得下來',
+    '業主另訂（18 mm）：門板（鉸鏈孔已打好，附鉸鏈和底座）；胡桃木展示格一整座，寬 42.7 × 深 33.2 × 高 130',
+    '貴公司：櫃體、開孔和全部安裝。展示格的位置留空（高 132），業主的展示格放在下櫃上，正面和門切齊，後面離牆 1.8，左邊緣墊一條 1.8 厚的櫃體同色板',
+    '頂箱左邊 42.7 底下沒有東西撐，請鎖牆',
   ],
   holes: [
     '高櫃：背板離牆 3 cm，側板做到牆；踢腳台後面也離牆 3、不封（電話線貼地往北出去）',
@@ -16454,7 +16439,7 @@ const PL_TV2 = {
     '高櫃背板檢修口 28 × 12（離地 27.5～39.5）',
     'NICHE',
     '穿線孔：高櫃背板在插座旁邊 ø2，離地 168 再一個 ø2.5（網路線）。展示格的層板、背板不開孔',
-    '展示格靠高櫃那側有兩片側板（共 3.6 厚），這些孔兩片都要開',
+    '業主的展示格側板已經開好孔：展示格放好後，高櫃側板照著開（兩片共 3.6 厚）',
   ],
   // outlet rows that differ on 方案 4: 7 and 16 in the wall, 17 behind the TV (owner 2026-12-17)
   outlets: {
@@ -16478,7 +16463,9 @@ const PL_TV2 = {
   build: PL_TV1.build.map(s =>
     s.startsWith('懸空矮櫃和展示格下櫃後面要能走線')
       ? '櫃子後面的線槽、通道要接通（見「要開的孔」）。'
-      : s.replace('懸空矮櫃離地 18', '懸空矮櫃離地 23'),
+      : s.startsWith('木紋展示格朝電視那側')
+        ? '展示格是業主自備的一整座，不用做；放上去的做法見 1b。'
+        : s.replace('懸空矮櫃離地 18', '懸空矮櫃離地 23'),
   ),
 };
 function buildPlans() {

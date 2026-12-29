@@ -57,7 +57,6 @@ function tvWallDetail(D = 35, opt = {}) {
   dDoor(g, doors, t0, mA, 8, lo, zf, 'L', '高櫃左下', { part: 'A' });
   dDoor(g, doors, mA, b, 8, lo, zf, 'R', '高櫃右下', { part: 'A', fixed: piano });
   dDoor(g, doors, t0, mA, lo, hi, zf, 'L', '高櫃左上', { part: 'A', hingeY });
-  if (RC) P(g, new THREE.BoxGeometry(DT.T, hi - lo, 0.05), taiwanWood(), t0 + DT.T / 2, (lo + hi) / 2, zf - 0.025); // the tall cabinet's left side: wood edge band where it meets the display cells, no white line in the door gap
   dDoor(g, doors, mA, b, lo, hi, zf, 'R', '高櫃右上', { part: 'A', hingeY });
   // B: low cupboard under the display cells
   const Bx = dCarcass(g, c0, t0, 8, lo, zb + CAV, zf);
@@ -69,7 +68,7 @@ function tvWallDetail(D = 35, opt = {}) {
   // C: open teak display cells lo..hi
   const xC = t0 - (RC ? DSP : 2), // the display cells' north face
     tC = RC ? T : 2; // their shelves
-  if (RC) displayCells(g, c0, t0, lo, hi, zb, D / 2, RC, oak);
+  if (RC) displayCells(g, c0, t0, lo, zb, D / 2, RC, oak);
   else {
     TB(g, 2, hi - lo, D, oak, t0 - 1, lo, 0);
     TB(g, t0 - 2 - c0, hi - lo, 1.5, oak, (c0 + t0 - 2) / 2, lo, zb + 0.75);
@@ -267,7 +266,7 @@ function tvWallDetail(D = 35, opt = {}) {
       name: '高櫃主體',
       dim: `${f1(b - t0)} × ${hi - 8} × 35`,
       box: [t0, 8, zb, b, hi, D / 2],
-      text: `背板離牆 ${TC}，後面走線；頂板、底板、層板只做到背板。${lo} 和 ${lo + TVL.pitch} 兩片層板固定，下面有中立板；其他層板活動。背板開檢修口 28 × 12（離地 27.5～39.5）。${WL ? '南側板靠牆開缺口 3 × 5（離地 20～25）和 3 × 3（離地 60～63）；北側板不開，踢腳台離牆留 3。南側板 87～219 的前緣封木紋邊。' : '南側板靠牆開缺口 3 × 5（離地 20～25）；北側板不開，踢腳台離牆留 3。'}${piano ? '鋼琴塞進隔間櫃時，右下那扇門固定不開，從左下那扇門伸手拿。' : ''}`,
+      text: `背板離牆 ${TC}，後面走線；頂板、底板、層板只做到背板。${lo} 和 ${lo + TVL.pitch} 兩片層板固定，下面有中立板；其他層板活動。背板開檢修口 28 × 12（離地 27.5～39.5）。${WL ? '南側板靠牆開缺口 3 × 5（離地 20～25）和 3 × 3（離地 60～63）；北側板不開，踢腳台離牆留 3。' : '南側板靠牆開缺口 3 × 5（離地 20～25）；北側板不開，踢腳台離牆留 3。'}${piano ? '鋼琴塞進隔間櫃時，右下那扇門固定不開，從左下那扇門伸手拿。' : ''}`,
     },
     {
       key: 'B',
@@ -278,10 +277,10 @@ function tvWallDetail(D = 35, opt = {}) {
     },
     {
       key: 'C',
-      name: '木紋展示格',
-      dim: `${f1(t0 - c0)} × ${hi - lo}，四格各 ${TVL.pitch}`,
+      name: RC ? '業主的展示格' : '木紋展示格',
+      dim: RC ? `寬 ${f1(t0 - c0)} × 深 33.2 × 高 ${DSP_H}` : `${f1(t0 - c0)} × ${hi - lo}，四格各 ${TVL.pitch}`,
       box: [c0, lo, zb, t0, hi, D / 2],
-      text: `開放格，每格淨高 ${RC ? '31.2' : '31'}，朝電視那側不加側板。${RC ? `層板前角圓角 R${RC}。背板 1、層板 4，靠高櫃那側另加一片木紋側板（132 × 33.2）；側板和層板要能拆。` : ''}靠高櫃的側板上有三個黑色面板（中心離地）：插座 15 加網路（${nicheAt(15)[0]}）、吊扇開關 9 加 USB（${nicheAt(9)[0]}）、插座 12（${nicheAt(12)[0]}），都是${nicheTurn === 'flat' ? '橫的' : '直的'}。`,
+      text: `開放格，每格淨高 ${RC ? '31.2' : '31'}，朝電視那側不加側板。${RC ? `層板前角圓角 R${RC}。一整座業主自備，放在展示格下櫃上，正面和門切齊，後面離牆 1.8（左邊緣墊一條 1.8 厚的櫃體同色板）；上面留 2。` : ''}靠高櫃的側板上有三個黑色面板（中心離地）：插座 15 加網路（${nicheAt(15)[0]}）、吊扇開關 9 加 USB（${nicheAt(9)[0]}）、插座 12（${nicheAt(12)[0]}），都是${nicheTurn === 'flat' ? '橫的' : '直的'}。`,
     },
     {
       key: 'D',
