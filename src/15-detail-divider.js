@@ -81,7 +81,7 @@ function dividerDetail() {
     q.position.set(end, 0, 0);
     q.rotation.y = Math.PI / 2;
     g.add(q);
-    const d = dDoor(q, doors, -f, f, 0.85, yc - SD.top + DT.gap / 2, 0, 'R', '東端側門（摺疊椅）', { part: 'B', latchIn: 8 });
+    const d = dDoor(q, doors, -f, f, 0.85, yc - SD.top + DT.gap / 2, 0, 'R', '東端側門（圖本）', { part: 'B', latchIn: 8 });
     const w = 2 * f - DT.gap,
       skin = TB(d.pv, w + 0.1, yc - 1 - SD.top + 0.1, T + 0.1, oak, -w / 2, -0.05, T / 2);
     skin.userData.door = d;
@@ -150,7 +150,7 @@ function dividerDetail() {
     cell = (v, w) => (v === 'box' ? linen : v ? (x, y) => decorCell(stuff, v, x - 1, x - 1 + w, y) : () => {});
   DECOR_DIV.corner.map(v => cell(v, c - a - t)).forEach((fn, r) => fn(a + t + 0.5, top(r)));
   staggerShelf(g, stuff, a, xs, t, D, C, S, oak, books);
-  foldedChairs(stuff, end - 6.5 - DIV_CHAIR.cw / 2, T, zb, zc9); // clear of the hinge plates
+  drawingBooks(stuff, end - 3, T, zb + 1.3); // spines toward the east door
   // what goes inside the base
   bays.forEach(([x0, x1, inn], i) => {
     const m = (x0 + x1) / 2,
@@ -180,7 +180,7 @@ function dividerDetail() {
       name: '下櫃・檯面下面三格（門 4～6）',
       dim: `門 ${n1(s4 - s3)}／${n1(s5 - s4)}，固定板 ${n1(end - s5)}，側門 ${D}`,
       box: [s3, 0, -f, e, yc, f],
-      text: `門 4、5 對開，打開是同一格（內寬約 ${n1(bays[2][1] - bays[2][0])}），一片活動層板。最後 ${n1(L - box[2])} 是摺疊椅格：朝客廳是固定格柵板，從東端的側門開；底板直接在地上，內高約 ${n1(y1 - T)}。`,
+      text: `門 4、5 對開，打開是同一格（內寬約 ${n1(bays[2][1] - bays[2][0])}），一片活動層板。最後 ${n1(L - box[2])} 是放施工圖本的格子：朝客廳是固定格柵板，從東端的側門開；底板直接在地上，內高約 ${n1(y1 - T)}，60 × 42 的圖本像書一樣立著、書背朝側門。`,
     },
     {
       key: 'C',

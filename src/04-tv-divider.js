@@ -398,24 +398,17 @@ function walnutWood(root) {
 }
 // Divider between office and living room
 const DIV = { L: 262, cw: 36 }; // length; shelf column pitch = the 36 corner behind the TV cupboard, so all four columns are equal
-const DIV_CHAIR = { w: 53, cw: 41, ch: 72, ct: 5, n: 5 }; // end bay for folding chairs: length; assumed chair width, folded height and thickness
-function foldedChairs(stuff, x, y, back, front) {
-  for (let k = 0; k < DIV_CHAIR.n; k++) {
-    const q = new THREE.Group(),
-      { cw: w, ch: h, ct, n } = DIV_CHAIR,
-      wood = mat('#f1eee6', { roughness: 0.5 }),
-      pitch = (front - back) / n;
-    q.position.set(x, y, back + pitch * (k + 0.5));
-    for (const sx of [-1, 1]) {
-      B(q, 3, h, 2.2, wood, sx * (w / 2 - 1.5), 0, ct / 2 - 1.1);
-      B(q, 3, h - 16, 2.2, wood, sx * (w / 2 - 4.6), 0, -ct / 2 + 1.1);
-    }
-    B(q, w - 6, 9, 2, wood, 0, h - 10, ct / 2 - 1.1);
-    B(q, w - 13, 34, 3, '#ece2cf', 0, 22, -0.5, 0.8);
-    B(q, w - 12, 3, 2, wood, 0, 8, -ct / 2 + 1.1);
-    q.userData.owned = `摺疊椅（示意：摺起來高 ${h}、厚 ${ct}）`;
-    stuff.add(q);
-  }
+const DIV_BOOK = { d: 42, h: 60, t: [5, 3, 6, 2.5, 4, 3.5] }; // the end bay keeps the blue site-drawing books: depth, height, each one's thickness (owner 2026-12-30)
+function drawingBooks(stuff, x1, y, z0) {
+  const { d, h, t } = DIV_BOOK,
+    blue = ['#1f4e8c', '#2a5d9e', '#1c457c'];
+  let z = z0;
+  t.forEach((w, k) => {
+    const q = B(stuff, d, h, w - 0.2, blue[k % 3], x1 - d / 2, y, z + w / 2, 0.3);
+    q.userData.owned = `施工圖本（藍色封面，${h} × ${d}，像書一樣立著、書背朝東端側門）`;
+    B(stuff, 0.3, 8, w - 0.8, '#f2efe8', x1 + 0.1, y + 40, z + w / 2).userData.owned = q.userData.owned; // label on the spine
+    z += w;
+  });
 }
 // 錯落階梯, the default bookshelf (owner 2026-12-23): on the living-room side each shelf carries the next step; the bay at the wall stays full height
 const STAG = { w: [109.1, 84.6, 56.9, 33.3], split: [54.2, 29.7] }; // widths from the bottom up, and where the two lower rows' middle posts stand (the seller's drawing)

@@ -4347,24 +4347,17 @@ function walnutWood(root) {
 }
 // Divider between office and living room
 const DIV = { L: 262, cw: 36 }; // length; shelf column pitch = the 36 corner behind the TV cupboard, so all four columns are equal
-const DIV_CHAIR = { w: 53, cw: 41, ch: 72, ct: 5, n: 5 }; // end bay for folding chairs: length; assumed chair width, folded height and thickness
-function foldedChairs(stuff, x, y, back, front) {
-  for (let k = 0; k < DIV_CHAIR.n; k++) {
-    const q = new THREE.Group(),
-      { cw: w, ch: h, ct, n } = DIV_CHAIR,
-      wood = mat('#f1eee6', { roughness: 0.5 }),
-      pitch = (front - back) / n;
-    q.position.set(x, y, back + pitch * (k + 0.5));
-    for (const sx of [-1, 1]) {
-      B(q, 3, h, 2.2, wood, sx * (w / 2 - 1.5), 0, ct / 2 - 1.1);
-      B(q, 3, h - 16, 2.2, wood, sx * (w / 2 - 4.6), 0, -ct / 2 + 1.1);
-    }
-    B(q, w - 6, 9, 2, wood, 0, h - 10, ct / 2 - 1.1);
-    B(q, w - 13, 34, 3, '#ece2cf', 0, 22, -0.5, 0.8);
-    B(q, w - 12, 3, 2, wood, 0, 8, -ct / 2 + 1.1);
-    q.userData.owned = `摺疊椅（示意：摺起來高 ${h}、厚 ${ct}）`;
-    stuff.add(q);
-  }
+const DIV_BOOK = { d: 42, h: 60, t: [5, 3, 6, 2.5, 4, 3.5] }; // the end bay keeps the blue site-drawing books: depth, height, each one's thickness (owner 2026-12-30)
+function drawingBooks(stuff, x1, y, z0) {
+  const { d, h, t } = DIV_BOOK,
+    blue = ['#1f4e8c', '#2a5d9e', '#1c457c'];
+  let z = z0;
+  t.forEach((w, k) => {
+    const q = B(stuff, d, h, w - 0.2, blue[k % 3], x1 - d / 2, y, z + w / 2, 0.3);
+    q.userData.owned = `施工圖本（藍色封面，${h} × ${d}，像書一樣立著、書背朝東端側門）`;
+    B(stuff, 0.3, 8, w - 0.8, '#f2efe8', x1 + 0.1, y + 40, z + w / 2).userData.owned = q.userData.owned; // label on the spine
+    z += w;
+  });
 }
 // 錯落階梯, the default bookshelf (owner 2026-12-23): on the living-room side each shelf carries the next step; the bay at the wall stays full height
 const STAG = { w: [109.1, 84.6, 56.9, 33.3], split: [54.2, 29.7] }; // widths from the bottom up, and where the two lower rows' middle posts stand (the seller's drawing)
@@ -13916,7 +13909,7 @@ function dividerDetail() {
     q.position.set(end, 0, 0);
     q.rotation.y = Math.PI / 2;
     g.add(q);
-    const d = dDoor(q, doors, -f, f, 0.85, yc - SD.top + DT.gap / 2, 0, 'R', '東端側門（摺疊椅）', { part: 'B', latchIn: 8 });
+    const d = dDoor(q, doors, -f, f, 0.85, yc - SD.top + DT.gap / 2, 0, 'R', '東端側門（圖本）', { part: 'B', latchIn: 8 });
     const w = 2 * f - DT.gap,
       skin = TB(d.pv, w + 0.1, yc - 1 - SD.top + 0.1, T + 0.1, oak, -w / 2, -0.05, T / 2);
     skin.userData.door = d;
@@ -13985,7 +13978,7 @@ function dividerDetail() {
     cell = (v, w) => (v === 'box' ? linen : v ? (x, y) => decorCell(stuff, v, x - 1, x - 1 + w, y) : () => {});
   DECOR_DIV.corner.map(v => cell(v, c - a - t)).forEach((fn, r) => fn(a + t + 0.5, top(r)));
   staggerShelf(g, stuff, a, xs, t, D, C, S, oak, books);
-  foldedChairs(stuff, end - 6.5 - DIV_CHAIR.cw / 2, T, zb, zc9); // clear of the hinge plates
+  drawingBooks(stuff, end - 3, T, zb + 1.3); // spines toward the east door
   // what goes inside the base
   bays.forEach(([x0, x1, inn], i) => {
     const m = (x0 + x1) / 2,
@@ -14015,7 +14008,7 @@ function dividerDetail() {
       name: '下櫃・檯面下面三格（門 4～6）',
       dim: `門 ${n1(s4 - s3)}／${n1(s5 - s4)}，固定板 ${n1(end - s5)}，側門 ${D}`,
       box: [s3, 0, -f, e, yc, f],
-      text: `門 4、5 對開，打開是同一格（內寬約 ${n1(bays[2][1] - bays[2][0])}），一片活動層板。最後 ${n1(L - box[2])} 是摺疊椅格：朝客廳是固定格柵板，從東端的側門開；底板直接在地上，內高約 ${n1(y1 - T)}。`,
+      text: `門 4、5 對開，打開是同一格（內寬約 ${n1(bays[2][1] - bays[2][0])}），一片活動層板。最後 ${n1(L - box[2])} 是放施工圖本的格子：朝客廳是固定格柵板，從東端的側門開；底板直接在地上，內高約 ${n1(y1 - T)}，60 × 42 的圖本像書一樣立著、書背朝側門。`,
     },
     {
       key: 'C',
@@ -14540,7 +14533,7 @@ const DETAILS = {
       ['檯面', '兩片木紋板（1.8 cm，下面再一片胡桃木頂板 1.8）', '跟門板切齊，底下不刻槽'],
       ['門的格柵', '賣家現成的胡桃木格柵板', '門連格柵共 1.8 厚；每條的寬和溝深是估的'],
       ['東端', '木紋側門，不鎖地板', ''],
-      ['摺疊椅尺寸', null, '圖上先當 41 寬 × 72 高 × 5 厚、5 張，還沒買'],
+      ['東端那格', '放施工圖本（60 × 42、厚 2～6）', '圖本立著、書背朝東端側門；格內高約 81.6、長約 49'],
       [
         '燈',
         'LED 燈條 1 條（0.5 寬 × 0.2 厚），暖黃光 3000 K',
@@ -16421,7 +16414,7 @@ const PL_BUILD = {
     '262.5 比板材 244 長：下櫃分三段（105.9＋103.6＋53），檯面兩片（146.3＋116.2），接縫壓在書架立板正下方。',
     '書架是木紋色 18 mm 板；靠牆兩支立板的正下方有下櫃的側板或隔板；其他立板站在檯面或下一層的層板上，上面三層只放輕的東西。',
     '轉角下櫃：正面是固定板、不開門；跟門 1 那格之間只有一片隔板，在書架立板正下方，只做後半（辦公室那半，深 15），前半從底到頂空著（圖上虛線框），從門 1 伸手拿。',
-    '東端摺疊椅那格（圖上紅框）底板直接到地。其他格底下是 5 cm 胡桃木踢腳板，門板蓋到快到地板。',
+    '東端放圖本那格（圖上紅框）底板直接到地。其他格底下是 5 cm 胡桃木踢腳板，門板蓋到快到地板。',
     '書架兩面開放、沒有背板：請提供固定方式和每格的承重數字。西牆是磚牆，可以鎖。',
   ],
   tool: [
